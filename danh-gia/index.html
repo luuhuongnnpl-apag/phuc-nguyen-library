@@ -142,7 +142,7 @@ html.nhung .band{display:none}
 
 <script>if(/[?&]nhung=1/.test(location.search))document.documentElement.classList.add("nhung")</script>
 <script src="../assets/pnl-nk.js?v=20261127a"></script>
-<script src="qt-apag.js?v=20261127a"></script>
+<script src="qt-apag.js?v=20261130a"></script>
 <script src="../assets/pnl-gv.js?v=20261127a"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -824,6 +824,7 @@ function viewCai(){
   body.querySelector("#c-del").onclick=async()=>{if(!await QTA.ask("Xóa lớp "+l.id,"Toàn bộ danh sách, bài làm và điểm của lớp <b>"+esc(l.id)+"</b> sẽ bị xóa vĩnh viễn.","Xóa vĩnh viễn",true))return;
     try{const refs=[];for(const c of ["pnl_dg_sv","pnl_dg_bai","pnl_dg_cham"]){(await db.collection(c).where("maLop","==",l.id).get()).docs.forEach(d=>refs.push(d.ref))}
       if(l.cha)refs.push(db.doc("pnl_dg_de/"+l.id),db.doc("pnl_dg_dap/"+l.id));else refs.push(db.doc("pnl_dg_ds/"+l.id));
+      (await db.collection("pnl_kq").where(l.cha?"dot":"maLop","==",l.id).get()).docs.forEach(d=>refs.push(d.ref));
       refs.push(db.doc("pnl_dg_lop/"+l.id));for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
       if(l.cha)await db.doc("pnl_dg_lop/"+l.cha).set({dgs:FV.arrayRemove(l.id)},{merge:true});
       AD={view:"ds"};location.hash="#quan-tri"}catch(x){QTA.info("Không xóa được: "+esc(x.code||x.message))}};

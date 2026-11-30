@@ -309,6 +309,8 @@ async function delLop(l){const ok=await confirmDlg("Xóa lớp "+lopName(l)+"?",
     const rows=await loadDs(l.id);await loadAcc(rows.map(r=>r.mssv));
     for(const r of rows){const a=S.acc[normId(r.mssv)];if(a&&Array.isArray(a.lop)&&a.lop.includes(l.id)){const lop=a.lop.filter(x=>x!==l.id);a.lop=lop;refs.push({_set:db.doc("pnl_tk/"+normId(r.mssv)),data:{lop}})}}
     refs.push(db.doc("pnl_dg_ds/"+l.id),db.doc("pnl_dg_lop/"+l.id));
+    (await db.collection("pnl_kq").where("maLop","==",l.id).get()).docs.forEach(d=>refs.push(d.ref));
+    for(const id of (l.dgs||[])){(await db.collection("pnl_kq").where("dot","==",id).get()).docs.forEach(d=>refs.push(d.ref))}
     for(const id of (l.dgs||[])){for(const c of ["pnl_dg_bai","pnl_dg_cham"]){(await db.collection(c).where("maLop","==",id).get()).docs.forEach(d=>refs.push(d.ref))}refs.push(db.doc("pnl_dg_de/"+id),db.doc("pnl_dg_dap/"+id),db.doc("pnl_dg_lop/"+id))}
     for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>r._set?b.set(r._set,r.data,{merge:true}):b.delete(r));await b.commit()}
     S.lop=S.lop.filter(x=>x.id!==l.id);S.dg=(S.dg||[]).filter(x=>x.cha!==l.id);delete S.ds[l.id];toast("Đã xóa lớp "+l.id);location.hash="#lop";render()}catch(x){toast("Chưa xóa được: "+errMsg(x))}}
@@ -549,6 +551,13 @@ async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const
       :`<div class="empty">${lops.length?"Các lớp của bạn chưa có đợt kiểm tra định kỳ nào.":"Bạn chưa được xếp vào lớp nào."}</div>`}
     <p class="note">Mỗi bài làm một lần bằng tài khoản này. Đợt chỉ làm được khi giảng viên mở và trong khung giờ; điểm kiểm tra định kỳ từ 9 trở lên và nộp sớm (30 bạn đầu) được cộng vào điểm kiểm tra thường xuyên.</p></div></main>`;
   $("#app").innerHTML=rail(SV_RAIL(),true,"kiemtra")+body;bindOut()}
+/* Dọn điểm mồ côi (30/11/2026): điểm đã công bố (pnl_kq) của đợt đã xóa hoặc của lớp gốc không còn là đề kiểm tra
+   → gỡ khi quản trị đăng nhập, để sinh viên chỉ thấy điểm của đợt đang có. Không đụng bài làm (pnl_dg_bai). */
+async function donKqMoCoi(){if(!S.admin)return 0;const db=S.fs;const by={};
+  (await db.collection("pnl_kq").get()).docs.forEach(d=>{const t=String(d.data().dot||d.id.split("__")[0]);(by[t]=by[t]||[]).push(d.ref)});
+  const del=[];for(const [dot,refs] of Object.entries(by)){const s=await db.doc("pnl_dg_lop/"+dot).get();if(!s.exists||!dgLaDe(s.data()))del.push(...refs)}
+  for(let i=0;i<del.length;i+=400){const b=db.batch();del.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+  if(del.length)console.info("Đã gỡ "+del.length+" dòng điểm của đợt không còn tồn tại");return del.length}
 /* Điểm các học phần (24/11/2026): đọc pnl_kq — quy tắc máy chủ chỉ trả điểm của chính sinh viên đang đăng nhập.
    Điểm được ghi khi giảng viên mở Bảng điểm của lớp; đã làm tròn (dưới 0,5 bỏ, từ 0,5 lấy 0,5). */
 async function viewSvDiem(){const me=svMe();let xs=[],err="";
@@ -611,7 +620,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.inc
   S.sv=store.get(SV_KEY,null);S.gv=S.sv?null:store.get(GV_KEY,null);await loadCourses();
   let first=true;
   S.auth.onAuthStateChanged(async u=>{S.user=u;const adm=fbIsAdmin(u);
-    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
+    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
     if(!adm&&S.admin){S.admin=false;S.loaded=false;if(typeof rsBar==="function")rsBar()}
     S.admin=adm;
     if(first){first=false;if(!adm&&!u){try{await S.auth.signInAnonymously()}catch(e){}return}}

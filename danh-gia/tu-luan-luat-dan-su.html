@@ -21,7 +21,7 @@ html.nhung .band{display:none}
 </head><body><header><div class="wrap"><div><h1>PHÚC NGUYÊN LIBRARY</h1><div>Đánh giá định kỳ · Trắc nghiệm và tự luận Luật Dân sự</div></div><nav><a href="./index.html">Đánh giá định kỳ</a> &nbsp; <a href="../index.html">Thư viện</a> &nbsp; <a href="#quan-tri" id="adminLink">Quản trị</a></nav></div></header>
 <main id="app"><article>Đang nạp dữ liệu…</article></main><footer>© Phúc Nguyên Library · Đánh giá định kỳ</footer>
 <script src="../assets/pnl-nk.js?v=20261127a"></script>
-<script src="./qt-apag.js?v=20261127a"></script>
+<script src="./qt-apag.js?v=20261130a"></script>
 <script src="../assets/pnl-gv.js?v=20261127a"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -460,6 +460,7 @@ function tlSettings(){const l=TLC.l,ap=l.apag||{};
   try{await db.doc("pnl_dg_lop/"+l.id).set({ten:$("#s-ten").value.trim(),namHoc:$("#s-nh").value.trim(),openAt:TS.fromDate(A),closeAt:TS.fromDate(B),apag:{tenMon:$("#ap-mon").value.trim(),tenLopTc:$("#ap-lop").value.trim(),hocKy:$("#ap-hk").value.trim(),soTc:$("#ap-tc").value.trim()}},{merge:true});manageClass(l.id,"cai")}catch(x){err(x)}};
  body.querySelector("#s-del").onclick=async()=>{if(!await QTA.ask("Xóa lớp "+l.id,"Toàn bộ danh sách, bài làm và điểm của lớp <b>"+E(l.id)+"</b> sẽ bị xóa vĩnh viễn.","Xóa vĩnh viễn",true))return;
   try{const refs=[];for(const c of ["pnl_dg_sv","pnl_dg_bai","pnl_dg_cham"]){(await db.collection(c).where("maLop","==",l.id).get()).docs.forEach(d=>refs.push(d.ref))}
+   for(const f of ["dot","maLop"])(await db.collection("pnl_kq").where(f,"==",l.id).get()).docs.forEach(d=>refs.push(d.ref));
    refs.push(db.doc("pnl_dg_ds/"+l.id),db.doc("pnl_dg_lop/"+l.id));for(let i=0;i<refs.length;i+=350){const b=db.batch();refs.slice(i,i+350).forEach(r=>b.delete(r));await b.commit()}
    location.hash="#quan-tri"}catch(x){QTA.info("Không xóa được: "+E(x.code||x.message))}};
 }

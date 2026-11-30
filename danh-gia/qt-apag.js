@@ -283,7 +283,10 @@ async function kqPublish1(ma,rows,opts){if(!window.firebase)return;const fs=fire
   let st=KQ[ma];if(!st){st=KQ[ma]={cur:{},lop:null};
     const [ls,q]=await Promise.all([fs.doc("pnl_dg_lop/"+ma).get(),fs.collection("pnl_kq").where("dot","==",ma).get()]);
     st.lop=ls.exists?ls.data():{};q.docs.forEach(d=>st.cur[d.id]=d.data())}
-  const l=st.lop||{},cha=l.cha||ma,hp=(l.deNh&&l.deNh.hp)||(Array.isArray(l.hps)&&l.hps[0])||({"luat-dan-su-tu-luan":"luat-dan-su"})[l.hocPhan]||l.hocPhan||"";
+  const l=st.lop||{};
+  /* 30/11/2026: mã không còn là đợt kiểm tra (đợt đã xóa, hoặc lớp gốc đã chuyển đề sang đợt mới) → không công bố, gỡ điểm cũ để SV không thấy hai dòng */
+  if(!(l.hocPhan&&(l.hocPhan!=="nh"||l.deNh))){const ids=Object.keys(st.cur);for(let i=0;i<ids.length;i+=400){const b=fs.batch();ids.slice(i,i+400).forEach(id=>b.delete(fs.doc("pnl_kq/"+id)));await b.commit()}st.cur={};return}
+  const cha=l.cha||ma,hp=(l.deNh&&l.deNh.hp)||(Array.isArray(l.hps)&&l.hps[0])||({"luat-dan-su-tu-luan":"luat-dan-su"})[l.hocPhan]||l.hocPhan||"";
   const hpTen=(l.deNh&&l.deNh.hpTen)||String(l.hocPhanTen||hp).replace(/\s*[–-]\s*(Đánh giá định kỳ|Đề cũ).*$/i,"").trim();
   const ops=[];
   for(const r of rows){const k=String(r.mssv||"").toUpperCase();if(!k)continue;const x=kttxOf(ma,k,dkGoc(r))||{};
