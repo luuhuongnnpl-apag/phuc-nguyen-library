@@ -104,3 +104,11 @@ Chỉ giữ bản đang chạy; bản cũ xem ở nhánh `backup-truoc-don-dep-2
 - Mọi học phần (kể cả học phần có trang trên GitHub) sửa được ngay trên trang chủ khi đăng nhập quản trị/giảng viên học phần: **Tóm tắt & mind map** từng chương mở bản gốc (đọc `noi-dung/<id>/chuong-NN.md`, không có thì đọc khối Tóm tắt trong `hp/<id>.html`) để sửa; lưu vào `pnl_hp_ch` và **thay bản gốc** trên Mind map và Tóm tắt lý thuyết (`assets/pnlib-course.js` ghép chương đã sửa khi dựng). "Bỏ bản sửa" trả về bản gốc.
 - **Sửa học phần** (tên, màu, ảnh bìa) cho mọi học phần; học phần GitHub lưu phần bổ sung `pnl_hp/{id}` kind `bo-sung`.
 - **Thanh Quản trị học phần** ngay dưới thanh mục của mọi trang trong học phần: Sửa chương đang xem, Sửa học phần, Tóm tắt & mind map, Ngân hàng câu hỏi, Lớp & kiểm tra định kỳ (trang `lop/` nhúng tại chỗ bằng `?nhung=1`), Tài liệu, thư mục.
+
+## Bài giảng — e-learning (30/11/2026)
+
+- Mục **Bài giảng** đứng đầu mọi học phần (`assets/pnl-bg.js`, đường dẫn `#bg:<học phần>`, `#bg:<học phần>:<chương>`). Mỗi chương một bài: slide (Canva "Xem công khai"/nhúng, Google Slides, PDF Drive) + video (YouTube không công khai, Drive) + câu hỏi nhanh rút ngẫu nhiên từ câu hỏi lý thuyết của chương (trang học phần + Ngân hàng câu hỏi).
+- Quản trị, giảng viên học phần soạn tại chỗ: bảng "Bài giảng theo chương" (Soạn/Sửa, Nháp/Công bố), cài đặt học phần (số câu, ngưỡng đạt %, thời gian học tối thiểu, điểm cộng mỗi bài, cộng tối đa), bảng tiến độ sinh viên.
+- Sinh viên: học đủ thời gian tối thiểu mới mở câu hỏi nhanh; đạt ngưỡng = hoàn thành bài, làm lại không giới hạn. Mặc định 5 câu, đạt 80%, 5 phút, +0,25/bài, tối đa +1.
+- Điểm cộng vào **Kiểm tra thường xuyên** (`danh-gia/qt-apag.js kttxLoad/kttxOf`, học phần lấy từ `hps[0]`/`hocPhan` của đợt).
+- Firestore: `pnl_bg`, `pnl_bg_cfg`, `pnl_bg_kq`; quy tắc bản `20261130a` (bấm **Cập nhật ngay** ở trang Quản trị một lần).

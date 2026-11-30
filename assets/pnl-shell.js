@@ -16,10 +16,11 @@ const SH_DEF_LINKS=[{id:"_pnd",name:"Phúc Nguyên Digital (PND)",url:"https://l
 const SH_PALETTE=["#1d5677","#3d7fc1","#6fa8d6","#2e7d6b","#7aa62e","#e3b928","#e08a3c","#c0392b","#8e2c3f","#6a3fa0","#4a5d8a","#3e4a57","#8a5a1e","#607d8b"];
 const SH_STATUS={an:["Ẩn","Chỉ quản trị thấy"],sap:["Sắp có","Hiện trong danh mục, ghi Sắp có"],mo:["Công khai","Lớp được gắn học phần vào học"]};
 /* Thứ tự học trong mỗi học phần (14/11/2026): Tóm tắt → Mind map → Câu hỏi lý thuyết → Câu hỏi tình huống → Thi thử → Văn bản */
-const SH_TASKS=[["tomtat","Tóm tắt lý thuyết","Cây kiến thức có cơ sở pháp lý",["#6a3fa0","#9a73c9"],"tree"],["mindmap","Mind map","Sơ đồ tư duy từng chương",["#a5402d","#d36d52"],"map"],
+/* 30/11/2026: thêm "Bài giảng" (e-learning: slide, video, câu hỏi nhanh — assets/pnl-bg.js) đứng đầu */
+const SH_TASKS=[["baigiang","Bài giảng","Slide, video, câu hỏi nhanh",["#8e2c3f","#c4566a"],"play"],["tomtat","Tóm tắt lý thuyết","Cây kiến thức có cơ sở pháp lý",["#6a3fa0","#9a73c9"],"tree"],["mindmap","Mind map","Sơ đồ tư duy từng chương",["#a5402d","#d36d52"],"map"],
   ["luyentap","Câu hỏi lý thuyết","Theo chương, mức độ",["#1f527d","#5c8fbf"],"q"],["tinhhuong","Câu hỏi tình huống","Vận dụng giải quyết vụ việc",["#2f6f4f","#58a37a"],"case"],
   ["thithu","Thi thử","Đề trộn ngẫu nhiên, chấm điểm",["#173f66","#3c6ea3"],"exam"],["vanban","Văn bản, án lệ","Văn bản hiện hành, án lệ",["#8a5a1e","#c08a45"],"law"]];
-const SH_ICON={exam:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 11l2 2 4-4M9 17h7" stroke="currentColor" stroke-width="1.7" fill="none"/>',
+const SH_ICON={play:'<rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.7"/>',exam:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 11l2 2 4-4M9 17h7" stroke="currentColor" stroke-width="1.7" fill="none"/>',
   q:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.6-2.5 2-2.5 3.5M12 17h.01" stroke="currentColor" stroke-width="1.8" fill="none"/>',
   case:'<path d="M4 7h16v12H4zM9 7V5h6v2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.7"/>',
   law:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8" fill="none" stroke="currentColor" stroke-width="1.6"/>',
@@ -54,7 +55,8 @@ async function shLoad(fs){SH.fs=fs;
 function shApplyOrder(){const L=SH.layout||{};
   const byList=(arr,list,key)=>{if(!Array.isArray(list)||!list.length)return;const idx=new Map(list.map((x,i)=>[x,i]));const orig=new Map(arr.map((x,i)=>[x,i]));
     arr.sort((a,b)=>{const ia=idx.has(key(a))?idx.get(key(a)):1e4+orig.get(a),ib=idx.has(key(b))?idx.get(key(b)):1e4+orig.get(b);return ia-ib})};
-  byList(COURSES,L.courses,c=>c.id);byList(SH_TASKS,L.tasks,t=>t[0])}
+  byList(COURSES,L.courses,c=>c.id);byList(SH_TASKS,L.tasks,t=>t[0]);
+  if(Array.isArray(L.tasks)&&!L.tasks.includes("baigiang")){const i=SH_TASKS.findIndex(t=>t[0]==="baigiang");if(i>0)SH_TASKS.unshift(SH_TASKS.splice(i,1)[0])}}
 async function shSaveLayout(part){if(!shAdmin())return;Object.assign(SH.layout,part);
   try{await SH.fs.doc("pnl_meta/layout").set(part,{merge:true});shToast("Đã lưu vị trí mới.")}catch(ex){shToast("Chưa lưu được vị trí: "+shErrMsg(ex))}}
 /* Kéo thả (chỉ quản trị): sắp xếp phần tử trong một hoặc nhiều khung chứa */
@@ -82,7 +84,7 @@ function shRerender(){if(typeof cur==="undefined")return;const h=decodeURICompon
   if(cur==="home"&&h&&h!=="home"&&(course(h)||tlParse(h)||shKnown(h)))t=h;
   ROUTE_POP=true;try{route(t)}finally{ROUTE_POP=false}}
 function shRefresh(){shNav();shSide();if(typeof cur==="undefined")return;
-  if(cur==="home"||course(cur)||/^tm:|^qt-|^tim:/.test(cur))shRerender()}
+  if(cur==="home"||course(cur)||/^tm:|^qt-|^tim:|^bg:/.test(cur))shRerender()}
 /* Ghép một học phần (Firestore) vào danh mục đang chạy */
 function shApplyHp(h,adminView){if(!h||h.kind!=="moi")return;
   let e=COURSES.find(c=>c.id===h.id);
@@ -102,8 +104,8 @@ function shHasMaps(id){return !!(TL[id]&&TL[id].chapters.some(x=>x.maps.length))
 /* Trang ôn tập nhúng: chuyển mục bằng nút menu (đã ẩn) của trang ôn tập */
 function shFrameTab(fr,tab){try{const d=fr.contentDocument;const go=()=>{const b=d.querySelector('.pn-menu [data-pn="'+tab+'"]');if(b){b.click();return true}return false};
   if(!go()){let n=0;const t=setInterval(()=>{if(go()||++n>40)clearInterval(t)},150)}}catch(e){}}
-function shScope(id){if(/^tim:/.test(id))return "";if(/^(on|qt):/.test(id))return id.split(":")[1];if(/^tm:/.test(id)){const f=SH.folders.find(x=>x.id===id.slice(3));return f?f.course:""}if(/^qt-/.test(id))return "";return null}
-function shKnown(id){return !!(id&&(/^(on|tm|tim|qt):/.test(id)||/^qt-(ma|dg|sl|gy)$/.test(id)))}
+function shScope(id){if(/^tim:/.test(id))return "";if(/^(on|qt|bg):/.test(id))return id.split(":")[1];if(/^tm:/.test(id)){const f=SH.folders.find(x=>x.id===id.slice(3));return f?f.course:""}if(/^qt-/.test(id))return "";return null}
+function shKnown(id){return !!(id&&(/^(on|tm|tim|qt|bg):/.test(id)||/^qt-(ma|dg|sl|gy)$/.test(id)))}
 function shRoute(id,m){
   const lay=document.getElementById("layout");if(lay)lay.classList.toggle("no-tools",id!=="home");
   if(/^on:/.test(id)){const [,cid,tab]=id.split(":");const c=course(cid);if(!c){route("home");return true}
@@ -112,6 +114,7 @@ function shRoute(id,m){
     if(old){m.querySelector(".chead").outerHTML=shCourseHead(cid,tab);shBindPage(m);shFrameTab(old,tab);return true}
     m.innerHTML=shCourseHead(cid,tab)+`<iframe class="pnl-frame" data-cid="${esc(cid)}" src="${shSrc(c)}${tab?"#"+tab:""}" title="Ôn tập ${esc(c.name)}"></iframe>`;
     const fr=m.querySelector("iframe.pnl-frame");fr.addEventListener("load",()=>{try{fr.contentDocument.documentElement.classList.add("pn-embed")}catch(e){}shFrameTab(fr,tab)});shBindPage(m);return true}
+  if(/^bg:/.test(id)&&typeof bgRoute==="function")return bgRoute(id,m);
   if(/^qt:/.test(id)){const [,cid,k]=id.split(":");const c=course(cid);if(!c||!shEdit(cid)){route(c?cid:"home");return true}
     if(k==="chuong"){m.innerHTML=shCourseHead(cid,"qt-chuong")+`<section class="box">${shChapterAdminHTML(c)}</section>`;shBindPage(m);shGhLoad(c);return true}
     const hash=k==="nh"?"#nganhang/"+encodeURIComponent(cid):"#hocphan/"+encodeURIComponent(cid);
@@ -171,7 +174,7 @@ function shBlocks(){const L=(SH.layout&&SH.layout.home)||{};const all=["dg","hoc
 function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướng dẫn sử dụng</h2><ol class="guide2">
       <li>Bấm <b>Đăng nhập</b> trên cùng, đăng nhập <b>tài khoản</b> giảng viên cấp (ID là mã sinh viên). Các học phần của lớp mở ngay.</li>
       <li>Chọn <b>học phần</b> ở danh mục bên trái hoặc ô học phần ở trang chủ.</li>
-      <li>Học theo thứ tự: <b>Tóm tắt lý thuyết</b> → <b>Mind map</b> → <b>Câu hỏi lý thuyết</b> → <b>Câu hỏi tình huống</b> → <b>Thi thử</b>; tra <b>Văn bản, án lệ</b> khi cần.</li>
+      <li>Học theo thứ tự: <b>Bài giảng</b> (slide, video, câu hỏi nhanh — hoàn thành bài được cộng điểm Kiểm tra thường xuyên) → <b>Tóm tắt lý thuyết</b> → <b>Mind map</b> → <b>Câu hỏi lý thuyết</b> → <b>Câu hỏi tình huống</b> → <b>Thi thử</b>; tra <b>Văn bản, án lệ</b> khi cần.</li>
       <li>Đọc thêm tài liệu, giáo trình trong từng học phần.</li>
       <li><b>Kiểm tra định kỳ</b>: vào <b>Quản trị → Kiểm tra định kỳ</b> sau khi đăng nhập; bài nào đang mở thì bấm Làm bài.</li></ol>
       <p class="muted" style="margin:8px 0 0">Thông tin cung cấp vì mục đích học thuật, không có yếu tố thương mại.</p>
@@ -239,11 +242,11 @@ function shFmt(d){const u=String(d.url||""),m=String(d.mime||""),n=String(d.titl
 function shDocCard(d){const [f,c]=shFmt(d);const hp=course(d.course);return `<button type="button" class="dcard" data-open="${esc(d.id)}" title="${esc(d.title)}"><span class="bk" style="--c1:${c[0]};--c2:${c[1]}"><span class="fmt">${f}</span><span class="tt">${esc(d.title)}</span><span class="hp">${esc(hp?hp.name:"Phúc Nguyên Library")}</span></span><span class="t">${esc(d.title)}</span></button>`}
 
 /* ================= Trang học phần ================= */
-function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:"on:"+cid+":"+k}
+function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:k==="baigiang"?"bg:"+cid:"on:"+cid+":"+k}
 /* Đầu trang học phần: tên, đường dẫn, thanh task theo thứ tự học — dùng cho trang học phần và các trang mind map */
 function shCourseHead(cid,active,sub){const c=course(cid)||{id:cid,name:(TL[cid]||{}).name||cid};const has=shHasMaps(cid);
   if(sub===" "){const pp=typeof cur!=="undefined"&&tlParse(cur);sub=pp&&pp.ch?"Chương "+pp.ch:""}
-  const crumbs=[[c.name,active==="home"?"":cid]];if(active==="mindmap")crumbs.push(["Mind map",sub?"tl-"+cid:""]);if(sub)crumbs.push([sub,""]);
+  const crumbs=[[c.name,active==="home"?"":cid]];if(active==="mindmap")crumbs.push(["Mind map",sub?"tl-"+cid:""]);if(active==="baigiang")crumbs.push(["Bài giảng",sub?"bg:"+cid:""]);if(sub)crumbs.push([sub,""]);
   return `<section class="box chead"><h2 class="box-title">${esc(c.name)}</h2>${shCrumbs(crumbs)}<nav class="ctabs" aria-label="Nội dung học phần">${SH_TASKS.map(([k,t,,col,ic],i)=>{const off=k==="mindmap"&&!has;
     return `<button type="button" class="${active===k?"on":""}${off?" off":""}" ${off?"disabled":`data-go="${shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><b>${i+1}</b>${shSvg(ic)}${t}</button>`}).join("")}</nav>${shAdminBar(cid,active,sub)}</section>`}
 /* 30/11/2026: thanh quản trị ngay trong học phần — quản trị, giảng viên học phần sửa tại chỗ, không phải sang trang quản trị riêng */
@@ -383,7 +386,7 @@ function shCourseDlg(h,cid){if(!shAdmin())return;const cc=cid&&course(cid);if(cc
       <div class="drop2" data-dc tabindex="0"><b>⤒ Tải đề cương chi tiết học phần (PDF, Word .docx, .txt) để đọc danh sách chương</b>Hệ thống tìm các dòng "Chương 1…", "Chương 2…" trong đề cương; sếp xem lại trước khi lưu.<input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden data-dcin></div>
       <p class="ok2" data-dcmsg></p>
       <textarea data-f="ch" rows="9" placeholder="Chương 1. Khái quát chung về …&#10;Chương 2. …">${esc((h.chapters||[]).map(c=>"Chương "+c.n+". "+c.t).join("\n"))}</textarea>
-      <small>Học phần mới tự có đủ các mục: Thi thử, Lý thuyết, Tình huống, Văn bản & án lệ, Tóm tắt lý thuyết, Mind map và Tài liệu, giáo trình.</small></div>
+      <small>Học phần mới tự có đủ các mục: Bài giảng, Thi thử, Lý thuyết, Tình huống, Văn bản & án lệ, Tóm tắt lý thuyết, Mind map và Tài liệu, giáo trình.</small></div>
     <p class="err2" data-err role="alert"></p>`,
     `${isNew?"":`<button type="button" class="b2 danger" data-del>Xóa học phần</button>`}<span class="sp"></span><span class="muted" data-msg></span><button type="button" class="b2" data-x>Hủy</button><button type="button" class="b2 pri" data-save>${isNew?"Tạo học phần":"Lưu"}</button>`,true);
   const q=s=>d.querySelector(s);let color=h.c||SH_PALETTE[0],status=h.status||"an",img=h.img||"";

@@ -362,3 +362,22 @@ tr.dnd{cursor:grab}
 .abar button.on{background:var(--p-navy);border-color:var(--p-navy);color:#fff}
 .abar button.hl{background:#e3b928;border-color:#c99d14;color:#1f2d3a}
 html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
+/* ===== Bài giảng — e-learning (30/11/2026) ===== */
+.bg-media{position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.bg-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bg-seg{margin-bottom:10px}
+.bg-sum{background:#f6f9fd;border:1px solid #d6e3f1;border-left:4px solid var(--p-navy-l);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.bg-bar{height:8px;background:#e5e7eb;border-radius:99px;margin-top:8px;overflow:hidden}
+.bg-bar span{display:block;height:100%;background:linear-gradient(90deg,#1b6e3a,#3f9a62)}
+.bg-card.done .nm small{color:#1b6e3a;font-weight:600}
+.bg-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.bg-qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px}
+.bg-qs li{border:1px solid var(--p-line);border-radius:6px;padding:10px 12px}
+.bg-qs li.ok{border-color:#9fd3b1;background:#f3faf5}.bg-qs li.bad{border-color:#f0c4bf;background:#fdf5f4}
+.bg-q{margin:0 0 8px;font-weight:600;line-height:1.5}
+.bg-o{display:block;padding:5px 6px;border-radius:4px;cursor:pointer;line-height:1.5}.bg-o:hover{background:var(--p-soft)}
+.bg-ex{margin-top:8px;font-size:13.5px;line-height:1.55;color:#334155}
+.bg-res{margin-top:14px;padding:10px 12px;border-radius:6px;font-size:14.5px;line-height:1.7}
+.bg-res.ok{background:#e8f5ec;border:1px solid #9fd3b1}.bg-res.bad{background:#fdf1ef;border:1px solid #f0c4bf}
+.bg-qs li.ok,.bg-qs li.bad,.bg-qs li .bg-o{color:var(--p-ink);font-weight:400}
+.bg-o.right{background:#dff2e5;font-weight:600}.bg-o.wrong{background:#fbe3e0;text-decoration:line-through}

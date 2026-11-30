@@ -1,5 +1,5 @@
     // ===== PNL - Phúc Nguyên Library (viết lại 11/11/2026 — khớp mã đang chạy, bỏ toàn bộ quy tắc PNL cũ) =====
-    // ĐÃ XUẤT BẢN trong console 11/11/2026 15:11; thêm Giảng viên 27/11/2026 (bản 20261127a); thêm khối Quản trị 13/11/2026; thêm pnl_tk, pnl_phien 17/11/2026; thêm pnl_nh, pnl_nh_pub 18/11/2026; thêm pnl_kq 24/11/2026; từ 18/11 trang quản trị tự xuất bản khối này (lop/rules-sync.js) (bản cũ: firestore-pnl-cu-0511.rules).
+    // ĐÃ XUẤT BẢN trong console 11/11/2026 15:11; thêm Giảng viên 27/11/2026 (bản 20261127a); thêm khối Quản trị 13/11/2026; thêm pnl_tk, pnl_phien 17/11/2026; thêm pnl_nh, pnl_nh_pub 18/11/2026; thêm pnl_kq 24/11/2026; thêm pnl_bg, pnl_bg_cfg, pnl_bg_kq 30/11/2026 (bản 20261130a); từ 18/11 trang quản trị tự xuất bản khối này (lop/rules-sync.js) (bản cũ: firestore-pnl-cu-0511.rules).
     // Dùng hàm chung isAdmin() và signedIn() ở đầu tệp; không đụng phần PNW, PND.
     // 27/11/2026: thêm GIẢNG VIÊN (pnl_gv, pnl_phien_gv): đăng nhập ID + mã quản trị cấp; chỉ làm việc trong lớp (lop) và học phần (hp) được giao.
 
@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261127a'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261130a'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -311,5 +311,20 @@
         && (!('nd' in request.resource.data) || request.resource.data.nd.size() <= 400);
       allow get, list: if isAdmin() || (pnlSvHopLe() && resource.data.mssv == pnlPhien().mssv);
       allow update, delete: if isAdmin();
+    }
+    // --- Bài giảng e-learning (30/11/2026, assets/pnl-bg.js): bài giảng, cài đặt ai cũng đọc; quản trị, GV học phần ghi.
+    //     Tiến độ: SV ghi của chính mình (giờ máy chủ), đọc của mình; quản trị, GV học phần đọc để cộng KTTX ---
+    match /pnl_bg/{id} { allow read: if true; allow write: if isAdmin() || pnlGvGhiHp(); }
+    match /pnl_bg_cfg/{hp} { allow read: if true; allow write: if isAdmin() || pnlGvHp(hp); }
+    match /pnl_bg_kq/{id} {
+      allow get, list: if isAdmin() || (pnlSvHopLe() && resource.data.mssv == pnlPhien().mssv) || pnlGvHp(resource.data.hp);
+      allow create, update: if pnlSvHopLe()
+        && request.resource.data.mssv == pnlPhien().mssv
+        && id == request.resource.data.hp + '__' + request.resource.data.mssv
+        && request.resource.data.keys().hasOnly(['hp','mssv','hoTen','lop','ch','luc'])
+        && request.resource.data.luc == request.time
+        && request.resource.data.ch is map && request.resource.data.ch.size() <= 60
+        && request.resource.data.lop is list && request.resource.data.lop.size() <= 10;
+      allow delete: if isAdmin() || pnlGvHp(resource.data.hp);
     }
     // Hết khối PNL
