@@ -98,3 +98,9 @@ Chỉ giữ bản đang chạy; bản cũ xem ở nhánh `backup-truoc-don-dep-2
 - Xóa dữ liệu, tệp cũ: `data/ma-lop.json`, `data/luat-thuong-mai-cau-hoi.json`, `exports/` (CSV Quizizz cũ), `firebase/firestore-pnl-cu-0511.rules`, khóa đáp án tự luận cũ `luat-dan-su-tu-luan-key.enc.json` (đáp án đang dùng: `luat-dan-su-tu-luan-rubric.enc.json`), ảnh mind map không còn dùng (`assets/luat-doanh-nghiep/`, `assets/luat-hinh-su/`, `assets/luat-thuong-mai/ch1–2`).
 - Xóa mã chết: toàn bộ quản lý mã lớp cũ trong `index.html` và `assets/pnl-shell.js`; bộ chấm tự luận cũ 09/11 (`legalGrade`) và các hàm lớp cũ trong `danh-gia/tu-luan-luat-dan-su.html` — chỉ còn khung chấm 26/11; lớp thử dữ liệu giả và ngưỡng chấm 05/11 trong `danh-gia/index.html`.
 - Sửa `tools/kiem_tra.py`: trước đây chỉ soát được thẻ `<script>` không thuộc tính; nay soát mọi khối mã của trang tự luận và kiểm tệp đáp án đang dùng.
+
+## Sửa tại chỗ mọi học phần, một giao diện (30/11/2026)
+
+- Mọi học phần (kể cả học phần có trang trên GitHub) sửa được ngay trên trang chủ khi đăng nhập quản trị/giảng viên học phần: **Tóm tắt & mind map** từng chương mở bản gốc (đọc `noi-dung/<id>/chuong-NN.md`, không có thì đọc khối Tóm tắt trong `hp/<id>.html`) để sửa; lưu vào `pnl_hp_ch` và **thay bản gốc** trên Mind map và Tóm tắt lý thuyết (`assets/pnlib-course.js` ghép chương đã sửa khi dựng). "Bỏ bản sửa" trả về bản gốc.
+- **Sửa học phần** (tên, màu, ảnh bìa) cho mọi học phần; học phần GitHub lưu phần bổ sung `pnl_hp/{id}` kind `bo-sung`.
+- **Thanh Quản trị học phần** ngay dưới thanh mục của mọi trang trong học phần: Sửa chương đang xem, Sửa học phần, Tóm tắt & mind map, Ngân hàng câu hỏi, Lớp & kiểm tra định kỳ (trang `lop/` nhúng tại chỗ bằng `?nhung=1`), Tài liệu, thư mục.

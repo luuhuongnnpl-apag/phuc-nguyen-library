@@ -35,7 +35,7 @@
   catch(e){console.warn("Chưa tải được dữ liệu học phần",e)}
   const name=hp.name||ten;document.title="Tài liệu "+name+" · Phúc Nguyên Library";
   const list=(hp.chapters||[]).length?hp.chapters:chs.map(c=>({n:c.n,t:c.t}));
-  const data={meta:{id,name,title:"Tài liệu "+name,menuTitle:name,asof,laws:[]},
+  const data={meta:{id,name,title:"Tài liệu "+name,menuTitle:name,asof,laws:[],dyn:true},
     chapters:list.map(c=>({n:c.n,name:c.t,ch:"Chương "+c.n})),
     q:[],th:list.map(c=>({name:"Chương "+c.n+". "+c.t,items:[]})),vb:[],al:[],
     ly:{root:name.toUpperCase(),ch:chs.filter(c=>c.ly).map(c=>c.ly),upd:null}};

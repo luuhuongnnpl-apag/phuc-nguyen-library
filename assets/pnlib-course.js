@@ -11,10 +11,29 @@ if(PN_EL&&!PN_EL.dataset.nh&&document.currentScript&&document.currentScript.src&
   pnNhMerge(PN_EL).catch(()=>{}).then(()=>{const s=document.createElement("script");s.src=src;document.body.appendChild(s)});
   return}
 async function pnNhMerge(el){const D0=JSON.parse(el.textContent);const id=D0.meta&&D0.meta.id;if(!id)return;
+  const ok=await Promise.all([pnNhGet(D0,id).catch(()=>false),D0.meta.dyn?false:pnLyGet(D0,id).catch(()=>false)]);
+  if(ok[0]||ok[1])el.textContent=JSON.stringify(D0)}
+/* 30/11/2026: chương quản trị sửa tại chỗ (Firestore pnl_hp_ch, pub == true) thay chương cùng số trong Tóm tắt lý thuyết;
+   tên học phần sửa ở pnl_hp/{id} thay tên trên đầu trang. */
+function pnFv(v){if(!v)return null;if("stringValue" in v)return v.stringValue;if("integerValue" in v)return +v.integerValue;if("doubleValue" in v)return v.doubleValue;if("booleanValue" in v)return v.booleanValue;
+  if("arrayValue" in v)return (v.arrayValue.values||[]).map(pnFv);if("mapValue" in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=pnFv(f[k]);return o}return null}
+async function pnLyGet(D,id){const PN_FS="https://firestore.googleapis.com/v1/projects/phuc-nguyen-library/databases/(default)/documents",PN_KEY="AIzaSyCIYY-dzhJ4rUYsXvBQivIxcziUC3hR1-U";const ctl=window.AbortController?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),4000);let ch=false;
+  try{const eq=(f,v)=>({fieldFilter:{field:{fieldPath:f},op:"EQUAL",value:v}});
+    const [r,h]=await Promise.all([fetch(PN_FS+":runQuery?key="+PN_KEY,{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({structuredQuery:{select:{fields:[{fieldPath:"n"},{fieldPath:"t"},{fieldPath:"ly"}]},from:[{collectionId:"pnl_hp_ch"}],where:{compositeFilter:{op:"AND",filters:[eq("hp",{stringValue:id}),eq("pub",{booleanValue:true})]}}}})}),
+      fetch(PN_FS+"/pnl_hp/"+encodeURIComponent(id)+"?key="+PN_KEY,{cache:"no-store",signal:ctl?ctl.signal:undefined}).catch(()=>null)]);
+    if(h&&h.ok){const j=await h.json();const nm=pnFv(j.fields&&j.fields.name);if(nm&&j.fields.kind&&pnFv(j.fields.kind)!=="moi"&&nm!==D.meta.name){const o=D.meta.name;D.meta.name=nm;D.meta.title=String(D.meta.title||"").replace(o,nm)||nm;D.meta.menuTitle=nm;ch=true}}
+    if(!r.ok)return ch;const rows=(await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields||{};return {n:pnFv(f.n),t:pnFv(f.t),ly:pnFv(f.ly)}}).filter(x=>x.n&&x.ly);
+    if(!rows.length)return ch;D.ly=D.ly||{root:String(D.meta.name||"").toUpperCase(),ch:[]};D.ly.ch=D.ly.ch||[];
+    const no=(t,i)=>{const m=String(t||"").match(/^\s*(?:chương\s*)?(\d+)\s*[.:\-–]/i);return m?+m[1]:i+1};
+    rows.forEach(x=>{const i=D.ly.ch.findIndex((y,k)=>no(y.t,k)===x.n);if(i>=0)D.ly.ch[i]=x.ly;else{D.ly.ch.push(x.ly);D.ly.ch.sort((a,b)=>no(a.t,0)-no(b.t,0))}
+      const c=(D.chapters||[]).find(y=>+y.n===x.n);if(c&&x.t)c.name=x.t});
+    return true}finally{clearTimeout(tm)}}
+async function pnNhGet(D0,id){
   const ctl=window.AbortController?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),4000);
   try{const r=await fetch("https://firestore.googleapis.com/v1/projects/phuc-nguyen-library/databases/(default)/documents/pnl_nh_pub/"+encodeURIComponent(id)+"?key=AIzaSyCIYY-dzhJ4rUYsXvBQivIxcziUC3hR1-U",{cache:"no-store",signal:ctl?ctl.signal:undefined});
     if(!r.ok)return;const j=await r.json();const s=j&&j.fields&&j.fields.data&&j.fields.data.stringValue;if(!s)return;
-    if(pnNhApply(D0,JSON.parse(s)))el.textContent=JSON.stringify(D0)}finally{clearTimeout(tm)}}
+    return pnNhApply(D0,JSON.parse(s))}finally{clearTimeout(tm)}}
 /* Bản xuất bản của Ngân hàng câu hỏi là phần chênh lệch so với dữ liệu của trang:
    del/delc: ẩn câu, tình huống sẵn có; chg/chgc: thay nội dung; q/th: câu, tình huống mới.
    Mã mới theo kiểu sẵn có: câu lý thuyết "chương.số tiếp", tình huống "THchương.NN", câu của tình huống "THchương.NN.k". */

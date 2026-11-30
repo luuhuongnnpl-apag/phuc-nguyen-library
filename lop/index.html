@@ -269,7 +269,12 @@ dialog .dbody{display:flex;flex-direction:column;gap:12px;padding:14px 22px 22px
 .rv .rv-ok,.rv .right{color:#2e7d4f;font-weight:700}.rv .rv-bad,.rv .wrong{color:#c0392b;font-weight:700}
 .rv .rv-ans,.rv .ans{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0}.rv .rv-lab,.rv .lab{font-weight:600;margin:8px 0 2px}.rv details summary{cursor:pointer;color:var(--navy);margin-top:6px}
 @media print{body>*:not(#dlg){display:none!important}#dlg{position:static;box-shadow:none;max-width:none!important}.rv{max-height:none;overflow:visible}#dlg .df,#dlg .x{display:none}}
+/* 30/11/2026: nhúng trong trang học phần (?nhung=1) — bỏ thanh trái và đầu trang, dùng khung của trang chủ */
+html.nhung .rail,html.nhung header.top{display:none!important}
+html.nhung #app{min-height:0}
 </style>
+<script>if(/[?&]nhung=1/.test(location.search)&&window.top!==window.self){document.documentElement.classList.add("nhung");
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target)return;const h=a.getAttribute("href")||"";if(h.charAt(0)!=="#"&&!/^javascript:/i.test(h))a.target="_top"},true)}</script>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>

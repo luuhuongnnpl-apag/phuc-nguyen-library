@@ -692,10 +692,12 @@ async function loadDyn(fs){DYN_FS=fs;let docs;
   items.forEach(h=>{const T=TL[h.id]||(course(h.id)?(TL[h.id]={name:course(h.id).name,review:h.id,chapters:[],laws:[],refs:[],cases:[]}):null);if(!T)return;
     if(h.kind!=="moi"&&!DOCS.some(x=>x.id===h.id)){const c=course(h.id);DOCS.push({id:h.id,name:c.name,img:h.img||coverSVG(c.name,c.c||"#1d5677"),tl:h.id})}
     (h.chapters||[]).forEach(x=>{let c=T.chapters.find(y=>y.n===x.n);
-      if(c&&c.maps.length&&!c.dyn)return; /* chương đã có trên GitHub: giữ nguyên */
       if(!c){c={n:x.n,t:x.t,maps:[]};T.chapters.push(c)}
-      c.t=x.t||c.t;if(x.has&&!x.draft){c.dyn=true;c.loaded=false;c.maps=new Array(Math.max(1,x.nmaps|0)).fill(null)}});
+      c.t=x.t||c.t;
+      /* 30/11/2026: chương có sẵn trên GitHub được sửa tại chỗ — bản sửa (đã công bố) thay bản gốc, bản gốc giữ ở ghMaps */
+      if(x.has&&!x.draft){if(!c.dyn&&c.maps.length)c.ghMaps=c.maps;c.dyn=true;c.loaded=false;c.maps=new Array(Math.max(1,x.nmaps|0)).fill(null)}});
     T.chapters.sort((a,b)=>a.n-b.n)});
+  items.forEach(h=>{if(typeof shGhApply==="function")shGhApply(h)});
   return items.length>0}
 (async function boot(){
   session=loadSession();
