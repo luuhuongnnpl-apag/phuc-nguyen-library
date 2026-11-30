@@ -2,9 +2,9 @@
 /* PHÚC NGUYÊN LIBRARY — Không gian quản trị (lop/) — khung Azota, 17/11/2026
    Một màn đăng nhập chung: sinh viên ID + mật khẩu (mật khẩu chung của lớp do giảng viên đặt), giảng viên/quản trị Google.
    Dữ liệu Firestore:
-     pnl_dg_lop/{mã}   lớp (dùng chung với Đánh giá định kỳ) + nhom, luuTru, diemKhoa, ghiChu
+     pnl_dg_lop/{mã}   lớp (dùng chung với Kiểm tra định kỳ) + nhom, luuTru, diemKhoa, ghiChu
      pnl_dg_ds/{mã}    danh sách lớp {rows, matKhau} — chỉ quản trị đọc
-     pnl_dg_sv/{mã}__{mssv}  tên sinh viên cho Đánh giá định kỳ
+     pnl_dg_sv/{mã}__{mssv}  tên sinh viên cho Kiểm tra định kỳ
      pnl_tk/{mssv}     tài khoản sinh viên {hoTen, lop[], pw (băm), pwDefault} — quản trị ghi; sinh viên chỉ đổi pw của mình
      pnl_phien/{uid}   phiên đăng nhập sinh viên: tạo được khi băm mật khẩu gửi lên khớp pnl_tk (quy tắc đối chiếu, không ai đọc được băm)
      pnl_gv/{id}       tài khoản giảng viên {ten, email, pw (băm), pwDefault, lop[], hp[], khoa} — quản trị ghi (27/11/2026)
@@ -104,7 +104,7 @@ async function loadLopGv(){S.lop=[];S.dg=[];
    lớp cha ghi dgs:[mã đợt]. Lớp cũ có đề gắn thẳng vào lớp (đề Luật Dân sự, Kỹ năng tư vấn, đề NH cũ) vẫn là một đợt. */
 const dgLaDe=l=>!!l&&!!l.hocPhan&&(l.hocPhan!=="nh"||!!l.deNh);
 const dgHp=e=>(e.deNh&&e.deNh.hp)||lopHps(e)[0]||e.hocPhan||"";
-const dgTen=e=>(e.deNh&&e.deNh.hpTen)||e.hocPhanTen||lopHpTen(e)||e.id;
+const dgTen=e=>String((e.deNh&&e.deNh.hpTen)||e.hocPhanTen||lopHpTen(e)||e.id).replace(/Đánh giá định kỳ/g,"Kiểm tra định kỳ");
 const dgMs=t=>{if(!t)return null;const d=t.toDate?t.toDate():new Date(t);return isNaN(d)?null:d.getTime()};
 function dgMo(e){if(!e||!e.open)return false;const n=Date.now(),a=dgMs(e.openAt),b=dgMs(e.closeAt);return !(a&&n<a)&&!(b&&n>b)}
 async function dgGet(id){S.dg=S.dg||[];let e=S.dg.find(x=>x.id===id);if(e)return e;try{const d=await S.fs.doc("pnl_dg_lop/"+id).get();if(d.exists){e=Object.assign({id},d.data());S.dg.push(e)}}catch(x){}return e||null}
@@ -117,7 +117,7 @@ async function loadAcc(mssvs){const need=[...new Set(mssvs.map(normId))].filter(
    Lớp đã có bài đề cũ → không đụng (giữ bài để xem, chấm), chỉ báo. */
 async function suaLopDeCu(){const cu=[...S.lop,...(S.dg||[])].filter(l=>l.hocPhan==="luat-dan-su");if(!cu.length)return;const ok=[],giu=[];
   for(const l of cu){try{const b=await S.fs.collection("pnl_dg_bai").where("maLop","==",l.id).limit(1).get();if(!b.empty){giu.push(l.id);continue}
-    const d={hocPhan:"luat-dan-su-tu-luan",hocPhanTen:"Luật Dân sự – Đánh giá định kỳ (trắc nghiệm + tự luận)",thoiGian:+l.thoiGian||40,migratedFrom:"luat-dan-su",migratedAt:FV().serverTimestamp()};
+    const d={hocPhan:"luat-dan-su-tu-luan",hocPhanTen:"Luật Dân sự – Kiểm tra định kỳ (trắc nghiệm + tự luận)",thoiGian:+l.thoiGian||40,migratedFrom:"luat-dan-su",migratedAt:FV().serverTimestamp()};
     if(!l.cha&&!(Array.isArray(l.hps)&&l.hps.length))d.hps=["luat-dan-su"];
     await S.fs.doc("pnl_dg_lop/"+l.id).set(d,{merge:true});Object.assign(l,d);ok.push(l.id)}catch(e){console.warn("suaLopDeCu",l.id,e&&e.code)}}
   if(ok.length||giu.length){toast((ok.length?"Đã chuyển "+ok.length+" lớp từ đề trắc nghiệm cũ sang đề Luật Dân sự 12+1: "+ok.join(", ")+". ":"")+(giu.length?"Lớp còn bài đề cũ, giữ nguyên: "+giu.join(", ")+".":""),9000);render()}}
@@ -157,7 +157,7 @@ setInterval(async()=>{try{const t=await (await fetch("index.html?t="+Date.now(),
     b.innerHTML='<span>Web vừa có <b>bản mới</b>.</span><button type="button" class="btn sm pri">Tải lại</button>';b.querySelector("button").onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}},300000);
 const courseOf=id=>S.courses.find(c=>c.id===id)||(id?{id,name:S.lop.find(l=>l.hocPhan===id)?.hocPhanTen||id,c:"#1d5677"}:null);
 /* Học phần của lớp (18/11/2026): l.hps = các học phần gán cho lớp (sinh viên vào học không cần mã).
-   l.hocPhan là LOẠI ĐỀ đánh giá định kỳ ("nh" = đề rút từ ngân hàng; mã cũ của trang danh-gia), không còn dùng làm học phần. */
+   l.hocPhan là LOẠI ĐỀ kiểm tra định kỳ ("nh" = đề rút từ ngân hàng; mã cũ của trang danh-gia), không còn dùng làm học phần. */
 const DG_HP={"luat-dan-su-tu-luan":"luat-dan-su","luat-dan-su":"luat-dan-su"};
 function lopHps(l){if(!l)return [];if(Array.isArray(l.hps)&&l.hps.length)return l.hps.slice();const h=l.hocPhan;if(h==="nh")return l.deNh&&l.deNh.hp?[l.deNh.hp]:[];
   const m=DG_HP[h]||h;return m&&S.courses.some(c=>c.id===m)?[m]:[]}
@@ -165,15 +165,15 @@ const lopHpTen=l=>lopHps(l).map(id=>(S.courses.find(c=>c.id===id)||{}).name||id)
 const courseHref=c=>c&&c.src?(c.src.startsWith("hp/")?HOME+"#"+c.id:"../"+c.src):(c?HOME+"#"+c.id:HOME);
 const grpOf=l=>l.nhom||l.namHoc||"Khác";
 const lopName=l=>l.id+(l.ten?" — "+l.ten:"");
-/* nhúng quản trị Đánh giá định kỳ ngay trong khung (iframe cùng nguồn, tự giãn chiều cao) */
-const dgEmbed=(ma,view)=>`<iframe class="dgf" id="dgf" title="Đánh giá định kỳ" src="${DG}index.html?embed=1#quan-tri${ma?"/"+encodeURIComponent(ma)+(view?"/"+view:""):""}"></iframe>`;
+/* nhúng quản trị Kiểm tra định kỳ ngay trong khung (iframe cùng nguồn, tự giãn chiều cao) */
+const dgEmbed=(ma,view)=>`<iframe class="dgf" id="dgf" title="Kiểm tra định kỳ" src="${DG}index.html?embed=1#quan-tri${ma?"/"+encodeURIComponent(ma)+(view?"/"+view:""):""}"></iframe>`;
 /* Chọn tất cả / Bỏ chọn cho mọi nhóm ô đánh dấu: nút [data-chkall="bộ chọn"] / [data-chknone="bộ chọn"] trong cùng hộp thoại, ô nhập hoặc mục (bỏ qua ô bị khóa, ô đang ẩn do lọc) */
 document.addEventListener("click",e=>{const a=e.target.closest("[data-chkall],[data-chknone]");if(!a)return;e.preventDefault();const on=a.hasAttribute("data-chkall");const sel=on?a.dataset.chkall:a.dataset.chknone;
   const box=a.closest("dialog,.fld,section,form,.scard")||document;$$(sel,box).filter(x=>!x.disabled&&x.offsetParent!==null).forEach(x=>{if(x.checked!==on){x.checked=on;x.dispatchEvent(new Event("change",{bubbles:true}))}})});
 window.addEventListener("message",e=>{const d=e.data;if(!d||!d.pnlEmbed)return;const f=$("#dgf");if(f&&d.h)f.style.height=Math.max(520,d.h+24)+"px"});
 
 /* ============ khung trang ============ */
-const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#dg","de","Đề thi, đánh giá định kỳ","dg"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
+const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#dg","de","Kiểm tra định kỳ","dg"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
 /* thanh trái theo vai: giảng viên không có Đồng bộ quy tắc, Sinh viên toàn hệ, Góp ý, Giảng viên & phân quyền */
 const GV_AN=["hethong","sinhvien","gopy","giangvien"];
 const railOf=()=>S.admin?RAIL.concat([["#giangvien","key","Giảng viên & phân quyền","giangvien"]]):RAIL.filter(r=>!GV_AN.includes(r[3])).concat([["#taikhoan","user","Tài khoản của tôi","taikhoan"]]);
@@ -190,7 +190,7 @@ function keepFocus(sel){const i=$(sel);if(i){i.focus();i.setSelectionRange(i.val
 
 /* ============ đăng nhập ============ */
 function viewLogin(msg){$("#app").innerHTML=`<div class="login"><div class="box">
-  <section class="side"><div class="logo"><img src="../assets/logo.png" alt=""></div><h1>PHÚC NGUYÊN LIBRARY</h1><p><b>Lớp học</b> — một nơi cho việc học, kiểm tra, thi, điểm danh và kết quả của các lớp do giảng viên quản lý.</p>
+  <section class="side"><div class="logo"><img src="../assets/logo.png" alt=""></div><h1>PHÚC NGUYÊN LIBRARY</h1><p><b>Lớp học</b> — một nơi cho việc học, kiểm tra định kỳ, điểm danh và kết quả của các lớp do giảng viên quản lý.</p>
     <ul><li><b>Sinh viên</b>: đăng nhập bằng <b>mã sinh viên</b> và <b>mật khẩu chung của lớp</b> do giảng viên cấp; sau đó tự đổi mật khẩu riêng.</li><li><b>Giảng viên</b>: ID và mật khẩu do quản trị cấp; chỉ thấy lớp, học phần được giao.</li><li><b>Quản trị</b>: đăng nhập Google.</li><li>Chưa có tài khoản thì <b>không có quyền đăng nhập</b>: báo giảng viên của lớp.</li></ul></section>
   <section class="form"><h2>Đăng nhập</h2>
     <form id="f-sv" autocomplete="on"><div class="fld"><label for="sv-id">ID (sinh viên: mã sinh viên; giảng viên: ID được cấp)</label><input id="sv-id" name="username" autocomplete="username" placeholder="VD: 2405CCLT001" required></div>
@@ -251,12 +251,12 @@ function viewHome(){const nOpen=S.lop.filter(l=>!l.luuTru).length,nSv=S.lop.redu
   const tile=(h,ic,t,o)=>`<a href="${h}" class="tile${o&&o.soon?" soon":""}">${o&&o.badge?`<span class="badge ${o.badge[1]||""}">${o.badge[0]}</span>`:""}<span class="ic">${I[ic]}</span>${t}</a>`;
   const soon={soon:true,badge:["SẮP CÓ","gray"]};
   const body=`<div class="page">
-    <div class="kpi"><div><b>${nOpen}</b><span>lớp đang quản lý</span></div><div><b>${nSv}</b><span>sinh viên trong các lớp</span></div><div><b>${nMo}</b><span>lớp đang mở đánh giá định kỳ</span></div><div><b>${nHp}</b><span>học phần trong thư viện</span></div></div>
+    <div class="kpi"><div><b>${nOpen}</b><span>lớp đang quản lý</span></div><div><b>${nSv}</b><span>sinh viên trong các lớp</span></div><div><b>${nMo}</b><span>lớp đang mở kiểm tra định kỳ</span></div><div><b>${nHp}</b><span>học phần trong thư viện</span></div></div>
     <section><h2 class="sec">Quản lý học tập</h2><div class="grid4">
       ${tile("#lop","lop","Quản lý lớp")}
       ${tile("#lop","qr","Điểm danh QR")}
       ${tile("#lop","task","Bài tập")}
-      ${tile("#dg","exam","Kiểm tra &amp; Thi")}
+      ${tile("#dg","exam","Kiểm tra định kỳ")}
       ${tile("#dg","grade","Bảng điểm")}
       ${S.admin?tile("#giangvien","key","Giảng viên &amp; phân quyền"):tile("#taikhoan","key","Tài khoản của tôi")}
       ${S.admin?tile("#sinhvien","user","Sinh viên &amp; tài khoản"):""}
@@ -284,7 +284,7 @@ function viewLop(){const q=strip(S.q);const arch=location.hash.includes("/luu-tr
   const gkeys=Object.keys(groups).sort((a,b)=>b.localeCompare(a,"vi"));
   const card=l=>`<div class="card" data-lop="${esc(l.id)}" tabindex="0" role="link"><button type="button" class="dots" data-menu="${esc(l.id)}" aria-label="Thao tác với lớp">···</button><b class="nm" title="${esc(lopName(l))}">${esc(lopName(l))}</b>
     <span class="meta"><span>Sĩ số: <strong>${l.siSo||0}</strong></span><span>Buổi: <strong>${l.buoi||0}</strong></span><span>Điểm: <strong>${l.diemKhoa?"đã khóa":(l.siSo?"đang mở":"—")}</strong></span></span>
-    <span class="meta" style="margin-top:8px"><span>${esc(lopHpTen(l))}</span>${l.open?'<span class="pill">ĐGĐK đang mở</span>':""}${l.thu?'<span class="pill gray">lớp thử</span>':""}</span></div>`;
+    <span class="meta" style="margin-top:8px"><span>${esc(lopHpTen(l))}</span>${l.open?'<span class="pill">KTĐK đang mở</span>':""}${l.thu?'<span class="pill gray">lớp thử</span>':""}</span></div>`;
   const body=`<div class="page">
     <div class="bar"><div><h1 class="t">${arch?"Lớp lưu trữ":"Danh sách lớp"}</h1><span class="t-sub">${S.lop.filter(l=>!l.luuTru).length} lớp đang mở · ${S.lop.filter(l=>l.luuTru).length} lớp lưu trữ</span></div>
       <div class="tools">${S.admin?`<button type="button" class="btn pri" data-add>${I.plus}Thêm lớp</button><button type="button" class="btn" data-import>${I.xls}Nhập danh sách từ Excel</button>`:""}<a class="btn" href="${arch?"#lop":"#lop/luu-tru"}">${arch?"Lớp đang mở":"Lưu trữ ("+S.lop.filter(l=>l.luuTru).length+")"}</a></div></div>
@@ -297,7 +297,7 @@ function viewLop(){const q=strip(S.q);const arch=location.hash.includes("/luu-tr
   if(S.admin){$("[data-add]").onclick=()=>dlgLop(null);$("[data-import]").onclick=()=>dlgLop(null,true)}
   $$("[data-grp]").forEach(b=>b.onclick=()=>{const g=b.dataset.grp;S.open[g]=S.open[g]===false;viewLop()});
   $$("[data-lop]").forEach(c=>{const go=()=>location.hash="#lop/"+encodeURIComponent(c.dataset.lop);c.onclick=e=>{if(e.target.closest("[data-menu]"))return;go()};c.onkeydown=e=>{if(e.key==="Enter")go()}});
-  $$("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=S.lop.find(x=>x.id===b.dataset.menu);openMenu(b,[["Xem danh sách sinh viên",()=>location.hash="#lop/"+encodeURIComponent(l.id)],["Sửa thông tin, mật khẩu chung",()=>dlgLop(l)],["Đánh giá định kỳ của lớp",()=>location.hash="#lop/"+encodeURIComponent(l.id)+"/bt"],
+  $$("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=S.lop.find(x=>x.id===b.dataset.menu);openMenu(b,[["Xem danh sách sinh viên",()=>location.hash="#lop/"+encodeURIComponent(l.id)],["Sửa thông tin, mật khẩu chung",()=>dlgLop(l)],["Kiểm tra định kỳ của lớp",()=>location.hash="#lop/"+encodeURIComponent(l.id)+"/bt"],
     [l.diemKhoa?"Mở lại điểm":"Khóa điểm",()=>saveLop(l.id,{diemKhoa:!l.diemKhoa})],[l.luuTru?"Đưa về lớp đang mở":"Chuyển vào lưu trữ",()=>saveLop(l.id,{luuTru:!l.luuTru})]].concat(S.admin?[["Xóa lớp…",()=>delLop(l),"danger"]]:[]))})}
 function openMenu(anchor,items){closeMenu();const m=document.createElement("div");m.className="menu";m.innerHTML=items.map(([t,,cls],i)=>`<button type="button" data-i="${i}" class="${cls||""}">${esc(t)}</button>`).join("");document.body.appendChild(m);
   const r=anchor.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+"px";m.style.left=Math.min(r.left+window.scrollX,window.innerWidth-230)+"px";
@@ -320,12 +320,12 @@ async function dlgLop(l,withImport,preset){const dlg=$("#dlg");const isNew=!l;if
   const curPw=l?(S.pwLop[l.id]||""):"";preset=preset||{};
   dlg.className=withImport?"wide":"";dlg.innerHTML=`<div class="dh"><h3>${isNew?(withImport?"Thêm lớp và nhập danh sách sinh viên":"Thêm lớp"):"Sửa thông tin lớp"}</h3><button type="button" class="x" data-x aria-label="Đóng">×</button></div>
   <form id="f-lop"><div class="row2">
-    <div class="fld"><label for="l-ma">Mã lớp *</label><input id="l-ma" value="${esc(l?l.id:"")}" ${l?"readonly":""} placeholder="VD: CCCT.01" required><span class="hint">Chữ không dấu, số, dấu . _ -; sinh viên dùng mã này ở Đánh giá định kỳ.</span></div>
+    <div class="fld"><label for="l-ma">Mã lớp *</label><input id="l-ma" value="${esc(l?l.id:"")}" ${l?"readonly":""} placeholder="VD: CCCT.01" required><span class="hint">Chữ không dấu, số, dấu . _ -; sinh viên dùng mã này ở Kiểm tra định kỳ.</span></div>
     <div class="fld"><label for="l-ten">Tên lớp</label><input id="l-ten" value="${esc(l?l.ten||"":"")}" placeholder="VD: Công chứng Liên thông"></div></div>
     <div class="row2"><div class="fld"><label>Học phần của lớp * <span class="hint" style="font-weight:400">(chọn một hoặc nhiều — sinh viên đăng nhập là vào học được)</span> <button type="button" class="lnk" data-chkall="#l-hp input">Chọn tất cả</button> · <button type="button" class="lnk" data-chknone="#l-hp input">Bỏ chọn</button></label><div class="hpchk" id="l-hp">${S.courses.map(c=>`<label><input type="checkbox" value="${esc(c.id)}"${(l?lopHps(l):[preset.hocPhan]).includes(c.id)?" checked":""}${S.admin?"":" disabled"}> ${esc(c.name)}</label>`).join("")}</div>${S.admin?"":'<span class="hint">Học phần gắn với lớp do quản trị đặt.</span>'}</div>
     <div class="fld"><label for="l-nam">Năm học / nhóm *</label><input id="l-nam" list="l-years" value="${esc(l?grpOf(l):defYear)}" required><datalist id="l-years">${years.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><span class="hint">Lớp được xếp nhóm theo ô này ở Danh sách lớp.</span></div></div>
     <div class="row2"><div class="fld"><label for="l-pw">Mật khẩu chung của lớp ${isNew?"*":""}</label><input id="l-pw" value="${esc(curPw)}" ${isNew?"required":""} minlength="4" maxlength="32" autocomplete="off" placeholder="VD: ccct2026"><span class="hint">${isNew?"Sinh viên đăng nhập lần đầu bằng ID = mã SV và mật khẩu này.":"Đổi ở đây thì sinh viên <b>chưa tự đổi mật khẩu</b> sẽ dùng mật khẩu mới; ai đã đổi riêng không bị ảnh hưởng."}</span>${isNew?"":`<label style="font-weight:500;font-size:12.5px;margin-top:4px"><input type="checkbox" id="l-pwall" style="width:auto"> Đặt lại cả tài khoản sinh viên đã tự đổi mật khẩu riêng</label><span class="hint">Bấm Lưu là mật khẩu chung được đồng bộ cho mọi tài khoản của lớp.</span>`}</div>
-    <div class="fld"><label for="l-tg">Thời gian làm bài ĐGĐK (phút)</label><input id="l-tg" type="number" min="5" max="180" value="${esc(l&&l.thoiGian||40)}"></div></div>
+    <div class="fld"><label for="l-tg">Thời gian làm bài KTĐK (phút)</label><input id="l-tg" type="number" min="5" max="180" value="${esc(l&&l.thoiGian||40)}"></div></div>
     <div class="fld"><label for="l-nc">Ghi chú</label><input id="l-nc" value="${esc(l?l.ghiChu||"":"")}" placeholder="VD: lớp liên thông, học tối"></div>
     ${withImport?`<div class="fld"><label>Danh sách sinh viên (Excel/CSV: cột Mã SV, Họ tên, Ngày sinh, Lớp)</label><div class="drop" id="drop">Kéo thả file vào đây hoặc <label style="color:var(--navy);font-weight:600;cursor:pointer">chọn file<input type="file" id="l-file" accept=".xlsx,.xls,.csv,.txt" class="sr"></label><br><span class="hint">Nhận file bảng điểm / danh sách lớp tải từ APAG. Mỗi sinh viên được tạo tài khoản ID = mã SV với mật khẩu chung của lớp.</span></div><div id="prev"></div></div>`:""}
     <p class="err" id="l-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${isNew?"Tạo lớp":"Lưu"}</button></div></form>`;
@@ -378,7 +378,7 @@ async function readRoster(file){let grid=[];if(/\.(csv|txt)$/i.test(file.name)){
     const row={mssv,hoTen:ten};if(ns)row.ngaySinh=String(ns).trim();if(lop)row.lopNienChe=String(lop).trim();rows.push(row)});
   if(!rows.length)throw new Error("Không đọc được sinh viên nào. Hãy để dòng tiêu đề có cột 'Mã SV' (hoặc MSSV) và 'Họ và tên'.");rows.info=info;return rows}
 function previewRows(rows){return `<p class="note" style="margin:8px 0">Đọc được <b>${rows.length}</b> sinh viên:</p><div class="prev"><table><thead><tr><th>STT</th><th>Mã SV</th><th>Họ tên</th><th>Ngày sinh</th><th>Lớp</th></tr></thead><tbody>${rows.slice(0,200).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.mssv)}</td><td>${esc(r.hoTen)}</td><td>${esc(r.ngaySinh||"")}</td><td>${esc(r.lopNienChe||"")}</td></tr>`).join("")}</tbody></table></div>`}
-/* ghi danh sách lớp: pnl_dg_ds (bản đầy đủ), pnl_dg_sv/{ma__mssv} (cho ĐGĐK), pnl_tk/{mssv} (tài khoản, mật khẩu chung của lớp), siSo */
+/* ghi danh sách lớp: pnl_dg_ds (bản đầy đủ), pnl_dg_sv/{ma__mssv} (cho KTĐK), pnl_tk/{mssv} (tài khoản, mật khẩu chung của lớp), siSo */
 async function saveRoster(ma,rows,merge){const db=S.fs;const old=merge?await loadDs(ma):(await loadDs(ma),[]);const pw=S.pwLop[ma]||"";const map=new Map((merge?old:[]).map(r=>[normId(r.mssv),r]));
   rows.forEach(r=>{const k=normId(r.mssv);map.set(k,Object.assign({},map.get(k)||{},r,{mssv:k}))});const all=[...map.values()];
   await loadAcc(all.map(r=>r.mssv));const ops=[];
@@ -396,16 +396,16 @@ async function viewLopDetail(ma,tab,dgId){const l=S.lop.find(x=>x.id===ma);if(!l
   $("#app").innerHTML=shell("lop",`<div class="page"><div class="empty">Đang tải danh sách lớp…</div></div>`,crumb);bindOut();
   const rows=await loadDs(ma);await loadAcc(rows.map(r=>r.mssv));const pw=S.pwLop[ma]||"";
   const q=strip(S.q);const list=rows.filter(r=>!q||strip(r.mssv+" "+r.hoTen+" "+(r.lopNienChe||"")).includes(q));
-  const sub=[["sv","user","Danh sách sinh viên"],["dd","qr","Điểm danh &amp; chuyên cần"],["btap","task","Bài tập"],["de","de","Đề kiểm tra (giao đề)"],["bt","exam","Kiểm tra, thi (ĐGĐK)"],["bd","grade","Bảng điểm"],["tk","chart","Thống kê"],["hp","hp","Học phần &amp; tài liệu của lớp"],["bt2","news","Bảng tin"],["ls","hist","Lịch sử hoạt động"]];
+  const sub=[["sv","user","Danh sách sinh viên"],["dd","qr","Điểm danh &amp; chuyên cần"],["btap","task","Bài tập"],["de","de","Giao đề kiểm tra định kỳ"],["bt","exam","Mở/đóng đợt kiểm tra định kỳ"],["bd","grade","Bảng điểm"],["tk","chart","Thống kê"],["hp","hp","Học phần &amp; tài liệu của lớp"],["bt2","news","Bảng tin"],["ls","hist","Lịch sử hoạt động"]];
   const subnav=`<aside class="subnav">${sub.map(([k,ic,t,soon])=>`<a href="#lop/${encodeURIComponent(ma)}/${k}" class="${tab===k?"on":""}">${I[ic]}${t}${soon?'<span class="soon">sắp có</span>':""}</a>`).join("")}</aside>`;
-  const head=`<div class="bar"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 class="t">${esc(l.ten||l.id)}</h1><span class="pill gray">${esc(grpOf(l))}</span><span class="pill ${l.diemKhoa?"gray":""}">${l.diemKhoa?"Điểm đã khóa":"Điểm đang mở"}</span>${(l.dgs||[]).some(id=>dgMo((S.dg||[]).find(x=>x.id===id)))||dgMo(l)?'<span class="pill live">ĐGĐK đang mở</span>':""}</div>
+  const head=`<div class="bar"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 class="t">${esc(l.ten||l.id)}</h1><span class="pill gray">${esc(grpOf(l))}</span><span class="pill ${l.diemKhoa?"gray":""}">${l.diemKhoa?"Điểm đã khóa":"Điểm đang mở"}</span>${(l.dgs||[]).some(id=>dgMo((S.dg||[]).find(x=>x.id===id)))||dgMo(l)?'<span class="pill live">KTĐK đang mở</span>':""}</div>
     <div class="tools"><button type="button" class="btn sm" data-export>${I.down}Xuất danh sách</button><a class="btn sm" href="#lop/${encodeURIComponent(ma)}/bd">${I.chart}Bảng điểm</a><button type="button" class="btn sm" data-import>${I.up}Nhập Excel</button><button type="button" class="btn sm pri" data-add>${I.plus}Thêm</button></div></div>`;
   let content="";
   if(tab==="sv"){const nAcc=rows.filter(r=>S.acc[normId(r.mssv)]).length;content=`${head}
     <div class="tools" style="align-items:center"><span class="t-sub">Học phần: <b style="color:var(--ink)">${esc(lopHpTen(l))}</b> · Mã lớp: <b style="color:var(--ink)">${esc(l.id)}</b> · Mật khẩu chung: ${pw?`<b style="color:var(--ink)" data-pw>••••••</b> <button type="button" class="btn sm" data-showpw style="padding:3px 8px">${I.eye}Hiện</button>`:'<span class="pill bad">chưa đặt</span>'} <button type="button" class="btn sm" data-editlop style="padding:3px 8px">${I.edit}Sửa lớp</button></span>
       <label class="search" style="flex:1 1 260px"><span class="sr">Tìm sinh viên</span><input type="search" id="q" value="${esc(S.q)}" placeholder="Tìm theo mã SV, tên, lớp niên chế…"></label></div>
     ${!pw?`<div class="empty" style="text-align:left;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)">Lớp chưa có <b>mật khẩu chung</b> nên chưa tạo được tài khoản cho sinh viên. Bấm <b>Sửa lớp</b> để đặt; tài khoản sẽ được tạo cho ${rows.length} sinh viên đang có.</div>`:`<div class="tools" style="align-items:center"><span class="t-sub">${nAcc<rows.length?`<b style="color:var(--warn)">${rows.length-nAcc} sinh viên chưa có tài khoản.</b> `:`Tài khoản: ${nAcc}/${rows.length}. `}</span><button type="button" class="btn sm${nAcc<rows.length?" pri":""}" data-mkacc>${I.key}Đồng bộ mật khẩu chung cho cả lớp</button></div>`}
-    ${!rows.length?`<div class="empty">Lớp chưa có sinh viên. Bấm <b>Nhập Excel</b> (file danh sách / bảng điểm APAG) hoặc <b>Thêm</b> từng người.</div>`:`<div class="tbl"><table><thead><tr><th>STT</th><th>Họ và tên <span style="font-weight:500;text-transform:none;letter-spacing:0">· Sĩ số ${rows.length}</span></th><th>Ngày sinh</th><th>Có mặt</th><th>Kiểm tra / thi</th><th>Tài khoản</th><th class="acts">Hành động</th></tr></thead><tbody>
+    ${!rows.length?`<div class="empty">Lớp chưa có sinh viên. Bấm <b>Nhập Excel</b> (file danh sách / bảng điểm APAG) hoặc <b>Thêm</b> từng người.</div>`:`<div class="tbl"><table><thead><tr><th>STT</th><th>Họ và tên <span style="font-weight:500;text-transform:none;letter-spacing:0">· Sĩ số ${rows.length}</span></th><th>Ngày sinh</th><th>Có mặt</th><th>Kiểm tra định kỳ</th><th>Tài khoản</th><th class="acts">Hành động</th></tr></thead><tbody>
       ${list.map((r,i)=>{const a=S.acc[normId(r.mssv)];return `<tr><td>${i+1}</td><td><div class="sv"><div class="av" style="background:${avc(r.hoTen)}">${esc(initials(r.hoTen))}</div><div><b>${esc(r.hoTen)}</b><span>ID: ${esc(r.mssv)}${r.lopNienChe?" · "+esc(r.lopNienChe):""}</span></div></div></td><td>${esc(r.ngaySinh||"—")}</td><td><span class="pill gray">—</span></td><td><a href="#lop/${encodeURIComponent(ma)}/bd" class="pill gray" title="Xem bảng điểm">xem điểm</a></td>
         <td>${!a?'<span class="pill bad">chưa có</span>':a.pwDefault===false?'<span class="pill">đã đổi MK riêng</span>':'<span class="pill warn">MK chung của lớp</span>'}</td>
         <td class="acts"><button type="button" class="ico" data-edit="${esc(r.mssv)}" aria-label="Sửa" title="Sửa">${I.edit}</button> <button type="button" class="ico key" data-reset="${esc(r.mssv)}" aria-label="Đặt lại mật khẩu về mật khẩu chung" title="Đặt lại về mật khẩu chung của lớp">${I.key}</button> <button type="button" class="ico del" data-del="${esc(r.mssv)}" aria-label="Xóa khỏi lớp" title="Xóa khỏi lớp">${I.del}</button></td></tr>`}).join("")}</tbody></table></div>`}
@@ -463,7 +463,7 @@ async function viewHocPhan(id){if(id)return viewHocPhanDetail(id);const q=strip(
       <div class="meta"><span><strong>${sv}</strong> SV · ${ls.length} lớp</span><span>${ch?ch+" chương":(c.src?"web ôn tập":"chưa có đề")}</span></div>
       <div class="tags">${c.src?["Thi thử","Tóm tắt","Mind map","Tài liệu"].map(t=>`<span class="tag">${t}</span>`).join(""):'<span class="tag off">Thi thử</span><span class="tag off">Tóm tắt</span>'}</div>
       <div class="act"><a href="#hocphan/${encodeURIComponent(c.id)}">Quản trị</a>${c.src?`<a href="${courseHref(c)}" class="pri" target="_blank" rel="noopener">Mở nội dung</a>`:`<a href="${HOME}#home" class="pri">Biên soạn</a>`}</div></div></article>`};
-  const body=`<div class="page"><div class="bar"><div><h1 class="t">Học phần</h1><span class="t-sub">Mỗi học phần = web ôn tập + tài liệu + ngân hàng câu hỏi; lớp, đánh giá định kỳ quản trị theo học phần${S.admin?"":" — chỉ học phần được giao"}</span></div>
+  const body=`<div class="page"><div class="bar"><div><h1 class="t">Học phần</h1><span class="t-sub">Mỗi học phần = web ôn tập + tài liệu + ngân hàng câu hỏi; lớp, kiểm tra định kỳ quản trị theo học phần${S.admin?"":" — chỉ học phần được giao"}</span></div>
     <div class="tools">${S.admin?`<a class="btn pri" href="${HOME}#home">${I.plus}Thêm học phần</a>`:""}<label class="search" style="flex:0 1 280px"><span class="sr">Tìm học phần</span><input type="search" id="q" value="${esc(S.q)}" placeholder="Tìm học phần…"></label></div></div>
     <section><h2 class="grp" style="cursor:default">${I.chev}Đã xuất bản <span class="n">(${pub.length} học phần)</span></h2><div class="grid4">${f(pub).map(card).join("")||'<div class="empty">Không có học phần khớp.</div>'}</div></section>
     <section><h2 class="grp" style="cursor:default">${I.chev}Đang biên soạn <span class="n">(${draft.length} học phần)</span></h2><div class="grid4">${f(draft).map(card).join("")||'<div class="empty">Không có.</div>'}</div></section>
@@ -475,14 +475,14 @@ async function viewHocPhanDetail(id){const c=courseOf(id);if(!c||!gvHp(id)){loca
   const body=`<div class="page">
     <div class="bar"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="av" style="width:44px;height:44px;border-radius:12px;background:${esc(c.c||"#1d5677")}"></span><div><h1 class="t">${esc(c.name)}</h1><span class="t-sub">${c.src?"Đã xuất bản":"Đang biên soạn"} · ${(h.chapters||[]).length?(h.chapters||[]).length+" chương":"chương theo đề cương trên web"}</span></div></div>
       <div class="tools">${S.admin?`<button type="button" class="btn" data-addlop>${I.plus}Thêm lớp</button>`:""}${c.src?`<a class="btn pri" href="${courseHref(c)}" target="_blank" rel="noopener">${I.go}Mở nội dung</a>`:`<a class="btn pri" href="${HOME}#home">${I.edit}Biên soạn</a>`}</div></div>
-    <div class="kpi"><div><b>${act.length}</b><span>lớp đang học</span></div><div><b>${act.reduce((a,l)=>a+(l.siSo||0),0)}</b><span>sinh viên</span></div><div><b>${act.filter(l=>l.open).length}</b><span>lớp đang mở ĐGĐK</span></div><div><b>${(h.chapters||[]).length||"—"}</b><span>chương</span></div></div>
-    <section><h2 class="sec">Lớp của học phần</h2>${act.length?`<div class="grid4">${act.map(l=>`<a class="card" href="#lop/${encodeURIComponent(l.id)}"><b class="nm">${esc(lopName(l))}</b><span class="meta"><span>Sĩ số: <strong>${l.siSo||0}</strong></span><span>${esc(grpOf(l))}</span><span>${l.open?'<span class="pill">ĐGĐK mở</span>':(l.diemKhoa?'<span class="pill gray">đã khóa điểm</span>':"")}</span></span></a>`).join("")}</div>`:`<div class="empty">Chưa có lớp nào dùng học phần này. Bấm <b>Thêm lớp</b>.</div>`}${arch.length?`<p class="note" style="margin-top:8px">Lưu trữ: ${arch.map(l=>esc(l.id)).join(", ")}</p>`:""}</section>
-    <section><h2 class="sec">Đánh giá định kỳ</h2><div class="scard" style="padding:0"><div class="tbl"><table><thead><tr><th>Lớp</th><th>Trạng thái</th><th>Thời gian</th><th class="acts"></th></tr></thead><tbody>${act.length?act.map(l=>`<tr><td><b>${esc(lopName(l))}</b></td><td>${l.open?'<span class="pill live">đang mở</span>':'<span class="pill gray">đóng</span>'}</td><td>${l.thoiGian||40} phút${l.closeAt?" · đến "+fmtD(l.closeAt):""}</td><td class="acts"><a class="btn sm" href="#lop/${encodeURIComponent(l.id)}/bt">Quản trị đợt</a></td></tr>`).join(""):'<tr><td colspan="4" class="empty" style="border:0">Chưa có lớp.</td></tr>'}</tbody></table></div></div></section>
+    <div class="kpi"><div><b>${act.length}</b><span>lớp đang học</span></div><div><b>${act.reduce((a,l)=>a+(l.siSo||0),0)}</b><span>sinh viên</span></div><div><b>${act.filter(l=>l.open).length}</b><span>lớp đang mở KTĐK</span></div><div><b>${(h.chapters||[]).length||"—"}</b><span>chương</span></div></div>
+    <section><h2 class="sec">Lớp của học phần</h2>${act.length?`<div class="grid4">${act.map(l=>`<a class="card" href="#lop/${encodeURIComponent(l.id)}"><b class="nm">${esc(lopName(l))}</b><span class="meta"><span>Sĩ số: <strong>${l.siSo||0}</strong></span><span>${esc(grpOf(l))}</span><span>${l.open?'<span class="pill">KTĐK mở</span>':(l.diemKhoa?'<span class="pill gray">đã khóa điểm</span>':"")}</span></span></a>`).join("")}</div>`:`<div class="empty">Chưa có lớp nào dùng học phần này. Bấm <b>Thêm lớp</b>.</div>`}${arch.length?`<p class="note" style="margin-top:8px">Lưu trữ: ${arch.map(l=>esc(l.id)).join(", ")}</p>`:""}</section>
+    <section><h2 class="sec">Kiểm tra định kỳ</h2><div class="scard" style="padding:0"><div class="tbl"><table><thead><tr><th>Lớp</th><th>Trạng thái</th><th>Thời gian</th><th class="acts"></th></tr></thead><tbody>${act.length?act.map(l=>`<tr><td><b>${esc(lopName(l))}</b></td><td>${l.open?'<span class="pill live">đang mở</span>':'<span class="pill gray">đóng</span>'}</td><td>${l.thoiGian||40} phút${l.closeAt?" · đến "+fmtD(l.closeAt):""}</td><td class="acts"><a class="btn sm" href="#lop/${encodeURIComponent(l.id)}/bt">Quản trị đợt</a></td></tr>`).join(""):'<tr><td colspan="4" class="empty" style="border:0">Chưa có lớp.</td></tr>'}</tbody></table></div></div></section>
     <section><h2 class="sec">Nội dung &amp; học liệu</h2><div class="grid4">${[["Tóm tắt lý thuyết","map"],["Mind map","map"],["Câu hỏi lý thuyết","de"],["Câu hỏi tình huống","task"],["Thi thử","exam"],["Văn bản, án lệ","bank"],["Tài liệu, giáo trình","folder"],["Ngân hàng câu hỏi","bank"]].map(([t2,ic])=>{const nh=t2==="Ngân hàng câu hỏi";return `<a class="quick" href="${nh?"#nganhang/"+encodeURIComponent(id):courseHref(c)}"><span class="ic" style="background:var(--soft);color:var(--navy)">${I[ic]}</span><div><b>${t2}</b><span>${nh?"nhập, duyệt, xuất bản câu hỏi":"mở trên web học phần"}</span></div></a>`}).join("")}</div></section></div>`;
   $("#app").innerHTML=shell("hocphan",body,crumb);bindOut();const al=$("[data-addlop]");if(al)al.onclick=()=>dlgLop(null,false,{hocPhan:id})}
 
-/* ============ QUẢN TRỊ: đề thi, đánh giá định kỳ (nhúng) ============ */
-function viewDg(){const body=`<div class="page" style="max-width:none"><div class="bar"><div><h1 class="t">Đề thi, đánh giá định kỳ</h1><span class="t-sub">Tất cả lớp đang có đợt đánh giá định kỳ — mở/đóng đợt, danh sách, điểm, thống kê. Mỗi lớp cũng có các tab này trong mục Lớp.</span></div></div>${dgEmbed()}</div>`;
+/* ============ QUẢN TRỊ: kiểm tra định kỳ (nhúng) ============ */
+function viewDg(){const body=`<div class="page" style="max-width:none"><div class="bar"><div><h1 class="t">Kiểm tra định kỳ</h1><span class="t-sub">Tất cả lớp đang có đợt kiểm tra định kỳ — mở/đóng đợt, danh sách, điểm, thống kê. Mỗi lớp cũng có các tab này trong mục Lớp.</span></div></div>${dgEmbed()}</div>`;
   $("#app").innerHTML=shell("dg",body);bindOut()}
 
 /* ============ QUẢN TRỊ: góp ý, báo lỗi ============ */
@@ -507,12 +507,12 @@ async function viewSinhVien(){$("#app").innerHTML=shell("sinhvien",`<div class="
     <div class="scard" style="padding:0"><div class="tbl"><table><thead><tr><th>Họ và tên</th><th>Lớp</th><th>Học phần</th><th>Tài khoản</th><th class="acts">Mở</th></tr></thead><tbody>
     ${list.map(r=>{const a=S.acc[normId(r.mssv)];return `<tr><td><div class="sv"><div class="av" style="background:${avc(r.hoTen)}">${esc(initials(r.hoTen))}</div><div><b>${esc(r.hoTen)}</b><span>ID: ${esc(r.mssv)}${r.lopNienChe?" · "+esc(r.lopNienChe):""}</span></div></div></td><td>${esc(lopName(r.lop))}</td><td>${esc(lopHpTen(r.lop))}</td><td>${!a?'<span class="pill bad">chưa có</span>':a.pwDefault===false?'<span class="pill">đã đổi MK riêng</span>':'<span class="pill warn">MK chung của lớp</span>'}</td><td class="acts"><a class="ico" href="#lop/${encodeURIComponent(r.lop.id)}" aria-label="Mở lớp">${I.go}</a></td></tr>`}).join("")||`<tr><td colspan="5" class="empty" style="border:0">${all.length?"Không có kết quả.":"Chưa có sinh viên. Thêm lớp và nhập danh sách trước."}</td></tr>`}
     </tbody></table></div></div>${!q&&all.length>60?'<p class="note">Đang hiện 60 dòng đầu — gõ vào ô tìm để lọc.</p>':""}
-    <p class="note">Phân quyền hiện có: <b>Quản trị</b> (Google) thấy và sửa tất cả; <b>Sinh viên</b> (ID + mật khẩu) thấy Học tập, Kiểm tra, Thi, Điểm danh của lớp mình. <b>Giảng viên</b> (ID + mã quản trị cấp) chỉ thấy lớp, học phần được giao — quản lý ở <a href="#giangvien">Giảng viên &amp; phân quyền</a>.</p></div>`;
+    <p class="note">Phân quyền hiện có: <b>Quản trị</b> (Google) thấy và sửa tất cả; <b>Sinh viên</b> (ID + mật khẩu) thấy Học tập, Kiểm tra định kỳ, Điểm danh của lớp mình. <b>Giảng viên</b> (ID + mã quản trị cấp) chỉ thấy lớp, học phần được giao — quản lý ở <a href="#giangvien">Giảng viên &amp; phân quyền</a>.</p></div>`;
   $("#app").innerHTML=shell("sinhvien",body);bindOut();$("#q").oninput=e=>{S.q=e.target.value;clearTimeout(viewSinhVien._t);viewSinhVien._t=setTimeout(()=>viewSinhVien().then(()=>keepFocus("#q")),250)}}
 
 /* ============ SINH VIÊN ============ */
-/* Khung quản trị của sinh viên (18/11/2026): Trang chủ (về màn hình chính thư viện) · Bảng điều khiển · Học tập · Kiểm tra, thi · Bài tập · Điểm danh · Tài khoản */
-const SV_RAIL=cur=>[[HOME,"home","Trang chủ thư viện"],["#sv","grade","Bảng điều khiển","home"],["#sv/hoctap","hp","Học tập","hoctap"],["#sv/kiemtra","exam","Kiểm tra, thi","kiemtra"],["#sv/baitap","task","Bài tập & bảng tin","baitap"],["#sv/diemdanh","qr","Điểm danh","diemdanh"],["#sv/diem","grade","Điểm các học phần","diem"],["#sv/lichsu","hist","Lịch sử hoạt động","lichsu"],["#sv/taikhoan","user","Tài khoản","taikhoan"]];
+/* Khung quản trị của sinh viên (18/11/2026): Trang chủ (về màn hình chính thư viện) · Bảng điều khiển · Học tập · Kiểm tra định kỳ · Bài tập · Điểm danh · Tài khoản */
+const SV_RAIL=cur=>[[HOME,"home","Trang chủ thư viện"],["#sv","grade","Bảng điều khiển","home"],["#sv/hoctap","hp","Học tập","hoctap"],["#sv/kiemtra","exam","Kiểm tra định kỳ","kiemtra"],["#sv/baitap","task","Bài tập & bảng tin","baitap"],["#sv/diemdanh","qr","Điểm danh","diemdanh"],["#sv/diem","grade","Điểm các học phần","diem"],["#sv/lichsu","hist","Lịch sử hoạt động","lichsu"],["#sv/taikhoan","user","Tài khoản","taikhoan"]];
 async function svLops(me){const lops=[];for(const ma of me.lop||[]){let l=S.lop.find(x=>x.id===ma);if(!l){try{const d=await S.fs.doc("pnl_dg_lop/"+ma).get();if(d.exists){l=Object.assign({id:ma},d.data());if(!l.cha)S.lop.push(l)}}catch(e){}}if(l&&!l.cha)lops.push(l)}return lops}
 const svMe=()=>S.sv||{mssv:"XEM-THU",hoTen:ADMIN_NAME,lop:S.lop.filter(l=>!l.luuTru).slice(0,2).map(l=>l.id),pwDefault:false};
 const svHead=(me,text)=>`<header class="top"><div class="crumb">${text}</div><div style="display:flex;align-items:center;gap:10px"><a class="btn sm" href="${HOME}">${I.home}Trang chủ</a>${S.sv?who(me.hoTen,me.mssv+" · Sinh viên"):`<div class="who"><span class="pill warn">Đang xem như sinh viên</span><a class="out" href="#home">Về quản trị</a></div>`}</div></header>`;
@@ -536,7 +536,7 @@ async function viewSvHome(){const me=svMe();const lops=await svLops(me);const fi
     ${can.map(x=>`<div class="scard" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:var(--navy);background:#f3f8fb"><div style="display:flex;align-items:center;gap:14px"><span class="pill live">${x.act==="tiep"?"ĐANG LÀM":"ĐANG MỞ"}</span><div><b style="display:block;font-size:15px">Kiểm tra định kỳ — ${esc(dgTen(x.e))}</b><span style="font-size:13px;color:var(--muted)">Lớp ${esc(x.l.id)} · đợt ${esc(x.e.id)}${dgMs(x.e.closeAt)?" · đóng "+fmtD(x.e.closeAt):""} · ${+x.e.thoiGian||40} phút</span></div></div><a class="btn pri" href="${DG}?ma=${encodeURIComponent(x.e.id)}">${x.act==="tiep"?"Tiếp tục làm bài":"Vào làm bài"}</a></div>`).join("")}
     <section><h2 class="sec">Các mục của bạn</h2><div class="grid4">
       <a href="#sv/hoctap" class="stile"><span class="ic">${I.hp}</span><b>Học tập</b><span>${hpCards.length} học phần · ôn tập, tóm tắt, mind map, tài liệu</span></a>
-      <a href="#sv/kiemtra" class="stile"><span class="ic">${I.exam}</span><b>Kiểm tra, thi</b><span>${can.length?can.length+" bài cần làm":"Chưa có bài đang mở"} · ${dgs.length} đợt của các lớp</span></a>
+      <a href="#sv/kiemtra" class="stile"><span class="ic">${I.exam}</span><b>Kiểm tra định kỳ</b><span>${can.length?can.length+" bài cần làm":"Chưa có bài đang mở"} · ${dgs.length} đợt của các lớp</span></a>
       <a href="#sv/baitap" class="stile"><span class="ic">${I.task}</span><b>Bài tập &amp; bảng tin</b><span>Bài được giao, hạn nộp, thông báo của lớp</span></a>
       <a href="#sv/diem" class="stile"><span class="ic">${I.grade}</span><b>Điểm các học phần</b><span>Kiểm tra thường xuyên (chuyên cần) và kiểm tra định kỳ của bạn</span></a>
       <a href="#sv/diemdanh" class="stile"><span class="ic">${I.qr}</span><b>Điểm danh</b><span>Có mặt ${dd.co.length}/${dd.buoi.filter(b=>b.trangThai!=="huy").length} buổi · quét QR hoặc nhập mã buổi</span></a>
@@ -545,8 +545,8 @@ async function viewSvHome(){const me=svMe();const lops=await svLops(me);const fi
     <section class="scard"><h2 class="sec">Bài kiểm tra cần làm</h2>${can.concat(sap).map(svDgRow).join("")||'<div class="row"><span>Chưa có bài kiểm tra nào đang mở.</span><a class="btn sm" href="#sv/kiemtra">Xem tất cả</a></div>'}</section></div></div></main>`;
   $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{})}
 async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const dgs=await svDgs(me,lops);const by={};dgs.forEach(x=>(by[x.hp]=by[x.hp]||[]).push(x));
-  const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Kiểm tra, thi</span>`)}
-  <div class="page" style="max-width:1000px"><h1 class="t">Kiểm tra, thi</h1>
+  const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Kiểm tra định kỳ</span>`)}
+  <div class="page" style="max-width:1000px"><h1 class="t">Kiểm tra định kỳ</h1>
     ${Object.keys(by).length?Object.entries(by).map(([h,xs])=>{const c=courseOf(h)||{name:dgTen(xs[0].e)};return `<section class="scard"><h2 class="sec" style="margin-top:0">${esc(c.name)}</h2>${xs.map(svDgRow).join("")}</section>`}).join("")
       :`<div class="empty">${lops.length?"Các lớp của bạn chưa có đợt kiểm tra định kỳ nào.":"Bạn chưa được xếp vào lớp nào."}</div>`}
     <p class="note">Mỗi bài làm một lần bằng tài khoản này. Đợt chỉ làm được khi giảng viên mở và trong khung giờ; điểm kiểm tra định kỳ từ 9 trở lên và nộp sớm (30 bạn đầu) được cộng vào điểm kiểm tra thường xuyên.</p></div></main>`;
@@ -558,6 +558,9 @@ async function donKqMoCoi(){if(!S.admin)return 0;const db=S.fs;const by={};
   const del=[];for(const [dot,refs] of Object.entries(by)){const s=await db.doc("pnl_dg_lop/"+dot).get();if(!s.exists||!dgLaDe(s.data()))del.push(...refs)}
   for(let i=0;i<del.length;i+=400){const b=db.batch();del.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
   if(del.length)console.info("Đã gỡ "+del.length+" dòng điểm của đợt không còn tồn tại");return del.length}
+/* 30/11/2026: thống nhất thuật ngữ "Kiểm tra định kỳ" — đổi tên lưu cũ "Đánh giá định kỳ" trong pnl_dg_lop */
+async function doiTenKtdk(){if(!S.admin)return;const cu=[...S.lop,...(S.dg||[])].filter(l=>/Đánh giá định kỳ/.test(l.hocPhanTen||""));
+  for(const l of cu){const t=l.hocPhanTen.replace(/Đánh giá định kỳ/g,"Kiểm tra định kỳ");try{await S.fs.doc("pnl_dg_lop/"+l.id).set({hocPhanTen:t},{merge:true});l.hocPhanTen=t}catch(e){}}}
 /* Điểm các học phần (24/11/2026): đọc pnl_kq — quy tắc máy chủ chỉ trả điểm của chính sinh viên đang đăng nhập.
    Điểm được ghi khi giảng viên mở Bảng điểm của lớp; đã làm tròn (dưới 0,5 bỏ, từ 0,5 lấy 0,5). */
 async function viewSvDiem(){const me=svMe();let xs=[],err="";
@@ -620,7 +623,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.inc
   S.sv=store.get(SV_KEY,null);S.gv=S.sv?null:store.get(GV_KEY,null);await loadCourses();
   let first=true;
   S.auth.onAuthStateChanged(async u=>{S.user=u;const adm=fbIsAdmin(u);
-    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
+    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e)).then(doiTenKtdk).catch(e=>console.warn("doiTenKtdk",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
     if(!adm&&S.admin){S.admin=false;S.loaded=false;if(typeof rsBar==="function")rsBar()}
     S.admin=adm;
     if(first){first=false;if(!adm&&!u){try{await S.auth.signInAnonymously()}catch(e){}return}}

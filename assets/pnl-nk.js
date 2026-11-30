@@ -26,7 +26,7 @@
   }
   /* tên hiển thị của từng loại việc (dùng chung cho trang quản trị và trang sinh viên) */
   const TEN={"dang-nhap":"Đăng nhập","dang-xuat":"Đăng xuất","doi-mk":"Đổi mật khẩu","on-tap":"Mở trang ôn tập","on-tap-muc":"Ôn tập","thi-thu":"Nộp bài thi thử",
-    "vao-kt":"Vào trang Kiểm tra, thi","bat-dau":"Bắt đầu bài kiểm tra","tiep-tuc":"Mở lại bài đang làm","luu":"Lưu bài","roi-trang":"Rời trang làm bài",
+    "vao-kt":"Vào trang Kiểm tra định kỳ","bat-dau":"Bắt đầu bài kiểm tra","tiep-tuc":"Mở lại bài đang làm","luu":"Lưu bài","roi-trang":"Rời trang làm bài",
     "nop":"Nộp bài kiểm tra","tu-nop":"Hệ thống tự nộp bài","nop-loi":"Nộp bài KHÔNG thành công","loi-vao":"Không vào được bài","xem-diem":"Xem điểm","xem-lai":"Xem lại bài làm"};
   window.PNK={log,acc,TEN};
 })();

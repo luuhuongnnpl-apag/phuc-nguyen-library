@@ -1,4 +1,4 @@
-/* Quản trị Đánh giá định kỳ – giao diện thống nhất theo kiểu APAG UniTeach (08/11/2026).
+/* Quản trị Kiểm tra định kỳ – giao diện thống nhất theo kiểu APAG UniTeach (08/11/2026).
    Dùng chung cho mọi học phần: index.html#quan-tri (quản trị chung) và tu-luan-luat-dan-su.html#quan-tri.
    - Khung: cột menu trái có biểu tượng, thanh đường dẫn + nút thao tác màu (Import excel / Export excel / Khóa…), bộ lọc, lưới.
    - Danh sách sinh viên của lớp = bảng điểm (STT · Mã SV · Họ tên · Ngày sinh · Điểm quá trình: Kiểm tra định kỳ · Bài làm · Ghi chú);
@@ -161,7 +161,7 @@ function mount(o){
   const crumbs=(o.crumbs||[]).map((c,i,a)=>i===a.length-1?`<b>${esc(c.t)}</b>`:(c.href?`<a href="${esc(c.href)}">${esc(c.t)}</a>`:esc(c.t))).join("<i>/</i>");
   const acts=(o.actions||[]).filter(Boolean).map(a=>`<button type="button" class="qb ${a.kind||"blue"}" data-qact="${esc(a.id)}" ${a.disabled?"disabled":""} title="${esc(a.title||"")}">${ICON[a.icon]||""}${esc(a.label)}</button>`).join("");
   app.innerHTML=`<div class="qta" id="qta"><header class="qta-top"><button class="qta-burger" type="button" aria-label="Menu" id="qta-burger">${ICON.menu}</button>
-      <a class="qta-brand" href="${esc(o.homeHref||"../lop/#home")}"><img src="${esc(o.logo||"../assets/logo.png")}" alt=""><span><b>Phúc Nguyên</b><small>Không gian quản trị · Đánh giá định kỳ</small></span></a>
+      <a class="qta-brand" href="${esc(o.homeHref||"../lop/#home")}"><img src="${esc(o.logo||"../assets/logo.png")}" alt=""><span><b>Phúc Nguyên</b><small>Không gian quản trị · Kiểm tra định kỳ</small></span></a>
       <div class="qta-user"><span class="av">${ICON.user}</span><span class="em">${esc(o.user||"")}</span>${o.onLogout?`<button type="button" id="qta-out">${ICON.out}<span>Đăng xuất</span></button>`:""}</div></header>
     <nav class="qta-side" aria-label="Menu quản trị">${side}</nav>
     <main class="qta-main"><div class="qta-bar"><div class="qta-crumb">${crumbs}</div><div class="qta-acts">${acts}</div></div><div class="qta-body" id="qta-body">${o.body||""}</div></main></div>`;
@@ -207,7 +207,7 @@ function grid(el,rows,opts){
     <div class="qta-tw"><table class="qg"><thead><tr>
       <th rowspan="2" style="width:52px">STT</th><th rowspan="2" class="sort" data-s="mssv">Mã sinh viên<span></span></th><th rowspan="2" class="sort" data-s="ten" style="min-width:190px">Họ tên<span></span></th><th rowspan="2">Ngày sinh</th>
       <th colspan="2" class="sep">Điểm quá trình</th><th rowspan="2" class="sep">Bài làm</th><th rowspan="2">Rời trang</th><th rowspan="2" class="sep" style="min-width:200px">Ghi chú</th></tr>
-      <tr><th class="sep" title="Điểm danh (đủ = 8, vắng −0,5/buổi) + thưởng ĐGĐK (từ 9: +0,5; từ 9,5: +1) + 30 bạn nộp ĐGĐK sớm nhất +0,5 + mỗi dấu tích trên ảnh/file điểm danh +0,5; tối đa 10; làm tròn xuống 0,5">Kiểm tra thường xuyên</th><th class="sort" data-s="diem">${esc(opts.scoreTitle||"Kiểm tra định kỳ")}<span></span></th></tr></thead><tbody id="qg-tb"></tbody></table></div>`;
+      <tr><th class="sep" title="Điểm danh (đủ = 8, vắng −0,5/buổi) + thưởng KTĐK (từ 9: +0,5; từ 9,5: +1) + 30 bạn nộp KTĐK sớm nhất +0,5 + mỗi dấu tích trên ảnh/file điểm danh +0,5; tối đa 10; làm tròn xuống 0,5">Kiểm tra thường xuyên</th><th class="sort" data-s="diem">${esc(opts.scoreTitle||"Kiểm tra định kỳ")}<span></span></th></tr></thead><tbody id="qg-tb"></tbody></table></div>`;
   ["sv","st","hd"].forEach(k=>{const s=el.querySelector("#qg-"+k);s.value=S[k];s.onchange=()=>{S[k]=s.value;draw()}});
   const q=el.querySelector("#qg-q");q.oninput=()=>{S.q=q.value;draw()};
   el.querySelectorAll("th.sort").forEach(th=>th.onclick=()=>{if(S.sort===th.dataset.s)S.dir=-S.dir;else{S.sort=th.dataset.s;S.dir=1}draw()});
@@ -239,7 +239,7 @@ function grid(el,rows,opts){
    Lớp chưa có buổi điểm danh nào → điểm điểm danh mặc định 8 (sếp chốt 18/11/2026). Sửa tay lưu pnl_cc/{lớp}.kttx[mssv] (xóa trống = tính lại). */
 const KT={},KT_SOM=30;
 async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]&&!force)return KT[ma];const fs=firebase.firestore();
-  /* đợt kiểm tra con (cha = mã lớp): điểm danh lấy của lớp cha, thưởng ĐGĐK / nộp sớm lấy theo bài của đợt */
+  /* đợt kiểm tra con (cha = mã lớp): điểm danh lấy của lớp cha, thưởng KTĐK / nộp sớm lấy theo bài của đợt */
   let cha=ma;try{const l=await fs.doc("pnl_dg_lop/"+ma).get();if(l.exists&&l.data().cha)cha=l.data().cha}catch(e){}
   const [b,c,cc,bl]=await Promise.all([fs.collection("pnl_dd").where("maLop","==",cha).get(),fs.collection("pnl_dd_sv").where("maLop","==",cha).get(),fs.doc("pnl_cc/"+ma).get(),fs.collection("pnl_dg_bai").where("maLop","==",ma).get()]);
   const ms=t=>t&&t.toMillis?t.toMillis():t&&t.seconds?t.seconds*1000:Infinity;
@@ -261,9 +261,9 @@ function kttxOf(ma,mssv,dk){const K=KT[ma];if(!K)return null;const k=String(mssv
   /* vắng không phép −0,5/buổi; vắng có phép −0,25/buổi (sếp chốt 25/11/2026) */
   const base=K.tong||vt||vp?Math.max(0,8-0.5*vang-0.25*vp):8,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=0.5*nTich;const auto=base==null?null:lam05(Math.min(10,base+bonus+som+tich));
   const o={auto,base,vang,vp,bonus,som,thuTu,tong:K.tong,nTich,tich};if(K.sua[k]!=null&&K.sua[k]!=="")return Object.assign(o,{v:+K.sua[k],sua:true});return Object.assign(o,{v:auto,sua:false})}
-const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 8"})${x.bonus?" + thưởng ĐGĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × 0,5 = "+fnum(x.tich):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
+const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 8"})${x.bonus?" + thưởng KTĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × 0,5 = "+fnum(x.tich):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
 function kttxDialog(ma,r,after){const x=kttxOf(ma,r.mssv,dkGoc(r))||{};const d=modal(`<h2>Kiểm tra thường xuyên — ${esc(r.hoTen)}</h2>
-  <p class="qta-msg" style="margin-top:0">${esc(r.mssv)} · ${`Tự tính: điểm danh <b>${fnum(x.base)}</b> (${x.tong?"vắng "+x.vang+"/"+x.tong+" buổi":"lớp chưa điểm danh — mặc định 8"}) + thưởng Kiểm tra định kỳ <b>${fnum(x.bonus)}</b> (ĐGĐK ${r.diem==null?"chưa có":fnum(r.diem)}) + nộp sớm <b>${fnum(x.som)}</b>${x.thuTu?" (nộp thứ "+x.thuTu+"/"+KT_SOM+")":""} + dấu tích <b>${fnum(x.tich||0)}</b>${x.nTich?" ("+x.nTich+" tích × 0,5)":""} = <b>${fnum(x.auto)}</b> (tối đa 10).`}</p>
+  <p class="qta-msg" style="margin-top:0">${esc(r.mssv)} · ${`Tự tính: điểm danh <b>${fnum(x.base)}</b> (${x.tong?"vắng "+x.vang+"/"+x.tong+" buổi":"lớp chưa điểm danh — mặc định 8"}) + thưởng Kiểm tra định kỳ <b>${fnum(x.bonus)}</b> (KTĐK ${r.diem==null?"chưa có":fnum(r.diem)}) + nộp sớm <b>${fnum(x.som)}</b>${x.thuTu?" (nộp thứ "+x.thuTu+"/"+KT_SOM+")":""} + dấu tích <b>${fnum(x.tich||0)}</b>${x.nTich?" ("+x.nTich+" tích × 0,5)":""} = <b>${fnum(x.auto)}</b> (tối đa 10).`}</p>
   <div class="fr"><div><label for="kt-v">Điểm Kiểm tra thường xuyên (để trống = dùng điểm tự tính)</label><input type="text" inputmode="decimal" id="kt-v" value="${x.sua?fnum(x.v):""}" placeholder="${x.auto==null?"":fnum(x.auto)}"></div></div>
   <div class="qta-err" id="kt-err"></div><div class="foot"><button class="qb ghost" id="kt-x">Hủy</button><button class="qb exp" id="kt-ok">Lưu</button></div>`);
   d.querySelector("#kt-x").onclick=close;d.querySelector("#kt-ok").onclick=async()=>{const v=d.querySelector("#kt-v").value.trim().replace(",",".");const K=KT[ma];const k=String(r.mssv).toUpperCase();
@@ -287,7 +287,7 @@ async function kqPublish1(ma,rows,opts){if(!window.firebase)return;const fs=fire
   /* 30/11/2026: mã không còn là đợt kiểm tra (đợt đã xóa, hoặc lớp gốc đã chuyển đề sang đợt mới) → không công bố, gỡ điểm cũ để SV không thấy hai dòng */
   if(!(l.hocPhan&&(l.hocPhan!=="nh"||l.deNh))){const ids=Object.keys(st.cur);for(let i=0;i<ids.length;i+=400){const b=fs.batch();ids.slice(i,i+400).forEach(id=>b.delete(fs.doc("pnl_kq/"+id)));await b.commit()}st.cur={};return}
   const cha=l.cha||ma,hp=(l.deNh&&l.deNh.hp)||(Array.isArray(l.hps)&&l.hps[0])||({"luat-dan-su-tu-luan":"luat-dan-su"})[l.hocPhan]||l.hocPhan||"";
-  const hpTen=(l.deNh&&l.deNh.hpTen)||String(l.hocPhanTen||hp).replace(/\s*[–-]\s*(Đánh giá định kỳ|Đề cũ).*$/i,"").trim();
+  const hpTen=(l.deNh&&l.deNh.hpTen)||String(l.hocPhanTen||hp).replace(/\s*[–-]\s*(Đánh giá định kỳ|Kiểm tra định kỳ|Đề cũ).*$/i,"").trim();
   const ops=[];
   for(const r of rows){const k=String(r.mssv||"").toUpperCase();if(!k)continue;const x=kttxOf(ma,k,dkGoc(r))||{};
     const d={mssv:k,hoTen:r.hoTen||"",dot:ma,maLop:cha,hp,hpTen,tenLop:l.ten||"",namHoc:l.namHoc||"",
@@ -408,7 +408,7 @@ function studentDialog(o){
 
 /* ---------- xuất Excel ---------- */
 const rnd=(x,m)=>x==null?null:m==="1"?Math.round(x*10)/10:m==="05"?lam05(x):Math.round(x*100)/100;
-function tenMonOf(l){return (l.apag&&l.apag.tenMon)||String(l.hocPhanTen||l.hocPhan||"").replace(/\s*[–-]\s*(Đánh giá định kỳ|Đề cũ).*$/i,"").trim()}
+function tenMonOf(l){return (l.apag&&l.apag.tenMon)||String(l.hocPhanTen||l.hocPhan||"").replace(/\s*[–-]\s*(Đánh giá định kỳ|Kiểm tra định kỳ|Đề cũ).*$/i,"").trim()}
 function download(buf,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const safeName=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9_.-]+/g,"_").replace(/^_+|_+$/g,"");
 

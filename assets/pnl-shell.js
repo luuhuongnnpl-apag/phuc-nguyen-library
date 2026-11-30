@@ -1,5 +1,5 @@
 /* PHÚC NGUYÊN LIBRARY — khung trang theo PND và chế độ quản trị gộp chung (14/11/2026)
-   - Đăng nhập Google bằng tài khoản quản trị: hiện nút thêm/sửa ngay trên trang (học phần, chương, tài liệu, thư mục, liên kết, đánh giá định kỳ).
+   - Đăng nhập Google bằng tài khoản quản trị: hiện nút thêm/sửa ngay trên trang (học phần, chương, tài liệu, thư mục, liên kết, kiểm tra định kỳ).
    - Sinh viên, giảng viên đăng nhập tài khoản (trang lop/): chỉ đọc học phần của lớp. 27/11/2026: bỏ mã lớp.
    Dữ liệu Firestore (dự án phuc-nguyen-library):
      pnl_hp/{id}, pnl_hp_ch/{id}__{NN}  học phần thêm mới / phần bổ sung, nội dung chương (dàn ý, mind map, tóm tắt)
@@ -115,7 +115,7 @@ function shRoute(id,m){
   if(/^tm:/.test(id)){m.innerHTML=shFolderHTML(id.slice(3));shBindPage(m);return true}
   if(/^tim:/.test(id)){m.innerHTML=shSearchBar(id.slice(4))+shSearchHTML(id.slice(4));shBindPage(m);return true}
   if(id==="qt-ma"){route("home");return true} /* 27/11/2026: bỏ mã lớp */
-  if(id==="qt-dg"){m.innerHTML=shGuard()||`<section class="box"><h2 class="box-title">Quản trị đánh giá định kỳ<span class="sp"></span><a class="b2 sm" href="danh-gia/#quan-tri" target="_blank" rel="noopener">Mở thẻ mới ↗</a></h2><iframe src="danh-gia/?nhung=1#quan-tri" title="Quản trị đánh giá định kỳ" style="width:100%;height:calc(100vh - 220px);min-height:640px;border:1px solid var(--p-line);border-radius:6px"></iframe></section>`;shBindPage(m);return true}
+  if(id==="qt-dg"){m.innerHTML=shGuard()||`<section class="box"><h2 class="box-title">Quản trị kiểm tra định kỳ<span class="sp"></span><a class="b2 sm" href="danh-gia/#quan-tri" target="_blank" rel="noopener">Mở thẻ mới ↗</a></h2><iframe src="danh-gia/?nhung=1#quan-tri" title="Quản trị kiểm tra định kỳ" style="width:100%;height:calc(100vh - 220px);min-height:640px;border:1px solid var(--p-line);border-radius:6px"></iframe></section>`;shBindPage(m);return true}
   if(id==="qt-sl"){m.innerHTML=shGuard()||shBackupHTML();if(shAdmin())shBackupBind(m);else shBindPage(m);return true}
   const c=course(id);if(c){m.innerHTML=shCourseHTML(c);shBindPage(m);return true}
   return false}
@@ -152,7 +152,7 @@ function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COU
   if(adm){h+=`<button type="button" class="cat add" data-newcourse><span class="nm">＋ Thêm học phần</span></button>`}
   nav.innerHTML=h;
   const adminNav=document.getElementById("adminNav");
-  if(adminNav){adminNav.hidden=!adm;if(adm)adminNav.querySelector(".catnav").innerHTML='<div class="nav-h">Quản trị</div><a class="cat" href="lop/#home" style="text-decoration:none"><span style="width:18px;text-align:center">🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong" style="text-decoration:none"><span style="width:18px;text-align:center">🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><p class="muted" style="margin:4px 10px 0;font-size:12px">Lớp, sinh viên, mã lớp, đánh giá định kỳ, góp ý — tất cả ở một nơi. Sửa nội dung thì bấm nút sửa ngay trên trang.</p>'+[["qt-sl","💾","Sao lưu dữ liệu"]].map(([k,ic,t])=>`<button type="button" class="cat${cur===k?" on":""}" data-go="${k}"><span style="width:18px;text-align:center">${ic}</span><span class="nm">${t}</span></button>`).join("")}
+  if(adminNav){adminNav.hidden=!adm;if(adm)adminNav.querySelector(".catnav").innerHTML='<div class="nav-h">Quản trị</div><a class="cat" href="lop/#home" style="text-decoration:none"><span style="width:18px;text-align:center">🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong" style="text-decoration:none"><span style="width:18px;text-align:center">🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><p class="muted" style="margin:4px 10px 0;font-size:12px">Lớp, sinh viên, mã lớp, kiểm tra định kỳ, góp ý — tất cả ở một nơi. Sửa nội dung thì bấm nút sửa ngay trên trang.</p>'+[["qt-sl","💾","Sao lưu dữ liệu"]].map(([k,ic,t])=>`<button type="button" class="cat${cur===k?" on":""}" data-go="${k}"><span style="width:18px;text-align:center">${ic}</span><span class="nm">${t}</span></button>`).join("")}
   shBindNav();
   shSortable([nav],".cat[data-go]",()=>shSaveCourseOrder([...nav.querySelectorAll(".cat[data-go]")].map(b=>b.dataset.go)),{axis:"y"})}
 function shSaveCourseOrder(ids){const rest=COURSES.map(c=>c.id).filter(id=>!ids.includes(id));ids=ids.concat(rest);
@@ -169,7 +169,7 @@ function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướ
       <li>Chọn <b>học phần</b> ở danh mục bên trái hoặc ô học phần ở trang chủ.</li>
       <li>Học theo thứ tự: <b>Tóm tắt lý thuyết</b> → <b>Mind map</b> → <b>Câu hỏi lý thuyết</b> → <b>Câu hỏi tình huống</b> → <b>Thi thử</b>; tra <b>Văn bản, án lệ</b> khi cần.</li>
       <li>Đọc thêm tài liệu, giáo trình trong từng học phần.</li>
-      <li><b>Đánh giá định kỳ</b>: vào <b>Quản trị → Kiểm tra, thi</b> sau khi đăng nhập; bài nào đang mở thì bấm Làm bài.</li></ol>
+      <li><b>Kiểm tra định kỳ</b>: vào <b>Quản trị → Kiểm tra định kỳ</b> sau khi đăng nhập; bài nào đang mở thì bấm Làm bài.</li></ol>
       <p class="muted" style="margin:8px 0 0">Thông tin cung cấp vì mục đích học thuật, không có yếu tố thương mại.</p>
       <button type="button" class="sbtn ghost" data-go="gop-y">Gửi góp ý, báo lỗi</button></section>`}
 function shBlockHTML(k){const adm=shAdmin();let h="";

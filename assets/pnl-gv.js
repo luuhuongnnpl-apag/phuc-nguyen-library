@@ -1,4 +1,4 @@
-/* PHÚC NGUYÊN LIBRARY — phiên giảng viên dùng chung cho các trang quản trị Đánh giá định kỳ (27/11/2026).
+/* PHÚC NGUYÊN LIBRARY — phiên giảng viên dùng chung cho các trang quản trị Kiểm tra định kỳ (27/11/2026).
    Giảng viên đăng nhập ở lop/ (ID + mã quản trị cấp): localStorage "pnl-lop-gv" {id, uid, …} + pnl_phien_gv/{uid} trên máy chủ.
    PNGV.check(db,user) → {id, ten, lop[], hp[]} nếu phiên còn hợp lệ, ngược lại null.
    Quy tắc Firestore (bản 20261127a) giới hạn giảng viên trong lớp, đợt (cha = lớp) và học phần được giao. */

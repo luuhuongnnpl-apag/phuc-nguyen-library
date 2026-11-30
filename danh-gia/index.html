@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đánh giá định kỳ – Phúc Nguyên Library</title>
+<title>Kiểm tra định kỳ – Phúc Nguyên Library</title>
 <link rel="icon" href="../assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,7 +133,7 @@ html.nhung .band{display:none}
 </head>
 <body>
 <header class="band"><div class="wrap bar">
-  <a class="brand" href="../index.html"><img src="../assets/logo.png" alt=""><span>Phúc Nguyên Library<small>Đánh giá định kỳ</small></span></a>
+  <a class="brand" href="../index.html"><img src="../assets/logo.png" alt=""><span>Phúc Nguyên Library<small>Kiểm tra định kỳ</small></span></a>
   <nav id="nav"></nav>
 </div></header>
 <main id="app" class="wrap"><div class="card narrow"><p class="msg">Đang tải…</p></div></main>
@@ -141,9 +141,9 @@ html.nhung .band{display:none}
 <footer>© Bản quyền: Phúc Nguyên</footer>
 
 <script>if(/[?&]nhung=1/.test(location.search))document.documentElement.classList.add("nhung")</script>
-<script src="../assets/pnl-nk.js?v=20261127a"></script>
-<script src="qt-apag.js?v=20261130a"></script>
-<script src="../assets/pnl-gv.js?v=20261127a"></script>
+<script src="../assets/pnl-nk.js?v=20261130b"></script>
+<script src="qt-apag.js?v=20261130b"></script>
+<script src="../assets/pnl-gv.js?v=20261130b"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -157,7 +157,7 @@ const ADMIN_EMAILS=["luuhuong.nnpl@gmail.com"]; /* quản trị duy nhất của
 /* tuLuan: chương lấy tình huống tự luận (so khớp tên nhóm tình huống) */
 /* mode:"tl" = bài chỉ có 01 câu tự luận (đề trong de/<id>.json, ý chính + từ khóa trong de/<id>.dat, chỉ quản trị tải) */
 const HOCPHAN=[{id:"luat-dan-su",name:"Luật Dân sự – Đề cũ (lưu trữ)",legacy:true,tuLuan:["Hợp đồng","Thừa kế","Giao dịch dân sự","Năng lực hành vi","Giám hộ","Bồi thường thiệt hại ngoài hợp đồng"],ma:"DS"},
-  {id:"luat-dan-su-tu-luan",name:"Luật Dân sự – Đánh giá định kỳ (12 trắc nghiệm + 1 tự luận)",mode:"external",ma:"DSTL",thoiGian:40},
+  {id:"luat-dan-su-tu-luan",name:"Luật Dân sự – Kiểm tra định kỳ (12 trắc nghiệm + 1 tự luận)",mode:"external",ma:"DSTL",thoiGian:40},
   {id:"ky-nang-tu-van-phap-luat-dan-su",name:"Kỹ năng tư vấn pháp luật dân sự",mode:"tn",src:"../ky-nang-tu-van-phap-luat-dan-su/index.html",tnCases:3,thoiGian:40,ma:"TV"},
   /* 18/11/2026: đề rút từ Ngân hàng câu hỏi theo ma trận, ra đề ở trang Lớp học (lop/ › lớp › Ra đề từ ngân hàng).
      Đề nguồn không kèm đáp án: pnl_dg_de/{mã lớp} (ai biết mã đọc được); đáp án pnl_dg_dap/{mã lớp} (chỉ quản trị, dùng khi chấm). */
@@ -449,7 +449,7 @@ function ask(title,text,okLabel,danger){return new Promise(res=>{const m=modal('
 
 /* ====== ĐIỀU HƯỚNG ====== */
 function nav(){
-  const n=$("#nav");let h='<a href="../index.html">Trang chủ</a><a href="tu-luan-luat-dan-su.html">Đánh giá định kỳ Luật Dân sự</a>';
+  const n=$("#nav");let h='<a href="../index.html">Trang chủ</a><a href="tu-luan-luat-dan-su.html">Kiểm tra định kỳ Luật Dân sự</a>';
   if(ADMIN)h+=location.hash.startsWith("#quan-tri")?'<a href="#">Giao diện sinh viên</a><button id="n-out">Đăng xuất quản trị</button>':'<a href="#quan-tri">Quản trị</a>';
   n.innerHTML=h;if($("#n-out"))$("#n-out").onclick=async()=>{await auth.signOut();USER=(await auth.signInAnonymously()).user;ADMIN=false;location.hash="";route()};
 }
@@ -465,11 +465,11 @@ function lopTrangThai(l){const now=new Date(),a=toDate(l.openAt),b=toDate(l.clos
    quy tắc máy chủ kiểm tra lại: chỉ tạo bài cho đúng mã SV của phiên đăng nhập. */
 function svAcc(){try{const x=JSON.parse(localStorage.getItem("pnl-lop-sv")||"null");return x&&x.mssv&&x.uid&&Array.isArray(x.lop)?x:null}catch(e){return null}}
 async function studentEntry(msg){
-  $("#app").innerHTML=`<section class="card narrow"><h1>Đánh giá định kỳ</h1><p class="lead">Đang kiểm tra tài khoản…</p></section>`;
+  $("#app").innerHTML=`<section class="card narrow"><h1>Kiểm tra định kỳ</h1><p class="lead">Đang kiểm tra tài khoản…</p></section>`;
   /* chờ Firebase khôi phục phiên đăng nhập trên máy (dùng chung với trang Lớp học) trước khi tạo phiên ẩn danh mới */
   try{await new Promise(r=>{const off=auth.onAuthStateChanged(u=>{off();r(u)})});await ensureUser()}catch(e){}
   const acc=svAcc();const back="../lop/?ve=dg";
-  if(!acc||!USER||acc.uid!==USER.uid){$("#app").innerHTML=`<section class="card narrow"><h1>Đánh giá định kỳ</h1>
+  if(!acc||!USER||acc.uid!==USER.uid){$("#app").innerHTML=`<section class="card narrow"><h1>Kiểm tra định kỳ</h1>
     <p class="lead">Bài kiểm tra định kỳ chỉ làm bằng <b>tài khoản lớp</b>: ID = mã sinh viên, mật khẩu = mật khẩu chung của lớp (hoặc mật khẩu bạn đã đổi).</p>
     ${msg?`<div class="err" role="alert">${esc(msg)}</div>`:""}<div class="row"><a class="btn primary" href="${back}">Đăng nhập tài khoản lớp</a><a class="btn" href="../index.html">Về trang chủ</a></div>
     <p class="msg" style="margin-top:14px">Chưa có tài khoản thì không có quyền đăng nhập: báo giảng viên của lớp để được cấp.</p></section>`;return}
@@ -489,7 +489,7 @@ async function studentEntry(msg){
   const want=(new URLSearchParams(location.search).get("ma")||"").toUpperCase();const auto=store.get("pndg-go")==="1";store.del("pndg-go");
   const doable=rows.filter(r=>act(r)==="lam"||act(r)==="tiep");const pick=want?rows.find(r=>r.ma===want&&act(r)):(auto&&doable.length===1?doable[0]:null);
   if(pick&&!msg)return go(pick.ma);
-  $("#app").innerHTML=`<section class="card narrow"><h1>Đánh giá định kỳ</h1>
+  $("#app").innerHTML=`<section class="card narrow"><h1>Kiểm tra định kỳ</h1>
     <p class="lead">Xin chào <b>${esc(acc.hoTen||acc.mssv)}</b> (${esc(acc.mssv)}). Chọn bài kiểm tra định kỳ (mọi học phần của các lớp bạn đang học).</p>${msg?`<div class="err" role="alert">${esc(msg)}</div>`:""}
     ${rows.length?rows.map(r=>{const a=act(r);return `<div class="row" style="align-items:center;justify-content:space-between;border:1px solid var(--line,#dfe6ee);border-radius:12px;padding:12px 14px;margin:0 0 10px">
       <div><b>${esc((r.l.deNh&&r.l.deNh.hpTen)||r.l.hocPhanTen||r.l.ten||r.ma)}</b><br><span class="msg">Lớp ${esc(r.cha)}${r.cha!==r.ma?" · đợt "+esc(r.ma):""} · ${a==="xong"?"đã nộp bài":a==="tiep"?"đang làm dở":a==="cu"?"chờ giảng viên cập nhật đề":esc(r.st.t)}</span></div>
@@ -526,8 +526,10 @@ async function checkIn(ma,sv){
   confirmView({ma,sv,id,lop,svd});
 }
 function confirmView(c){
-  const hp=HOCPHAN.find(h=>h.id===c.lop.hocPhan);
+  const hp=HOCPHAN.find(h=>h.id===c.lop.hocPhan);const han=fmtDT(toDate(c.lop.closeAt));
+  /* 30/11/2026: tầng xác nhận bắt buộc — nhiều SV tưởng là bài ôn tập, bấm làm nhầm */
   $("#app").innerHTML=`<section class="card narrow"><h1>Xác nhận thông tin</h1>
+    <div role="alert" style="border:2px solid #b42318;background:#fef3f2;color:#b42318;border-radius:8px;padding:12px 14px;margin:0 0 14px;font-weight:800;text-transform:uppercase;line-height:1.55;font-size:15px">Đây là bài kiểm tra định kỳ, chỉ làm một lần${han?", hạn đến "+esc(han):""}.<br>Không phải bài ôn tập hay thi thử. Bấm “Bắt đầu làm bài” là đã dùng lượt làm bài duy nhất.</div>
     <dl class="info"><dt>Họ và tên</dt><dd>${esc(c.svd.hoTen)}</dd><dt>Mã sinh viên</dt><dd>${esc(c.sv)}</dd><dt>Lớp</dt><dd>${esc(c.lop.ten||c.ma)} (${esc(c.ma)})</dd><dt>Học phần</dt><dd>${esc(hp?hp.name:c.lop.hocPhanTen||c.lop.hocPhan)}</dd><dt>Thời gian</dt><dd>${tgOf(c.lop)} phút</dd></dl>
     <div class="rules"><b>Quy định làm bài</b><ul>
       <li>${c.lop.hocPhan==="nh"?"Đề gồm "+((c.lop.deNh&&c.lop.deNh.n)||"")+" câu trắc nghiệm ABCD"+(c.lop.deNh&&c.lop.deNh.thSo?", trong đó có "+c.lop.deNh.thSo+" tình huống":"")+"; mỗi lần hiện một câu, chọn một phương án đúng nhất, đã chuyển câu thì không quay lại.":isTN(c.lop.hocPhan)?"Đề gồm "+(hpOf(c.lop.hocPhan).tnCases||3)+" tình huống tư vấn, mỗi tình huống có nhiều câu hỏi trắc nghiệm nối tiếp theo các bước tư vấn (tiếp xúc khách hàng → vấn đề pháp lý → luật áp dụng → phương án giải quyết → trả lời tư vấn). Mỗi câu chọn một phương án đúng nhất.":isTL(c.lop.hocPhan)?"Đề gồm 01 tình huống tư vấn (rút ngẫu nhiên). Bạn điền phiếu tư vấn theo các bước: tiếp xúc khách hàng, xác định vấn đề pháp lý, xác định luật áp dụng, phương án giải quyết, trả lời tư vấn.":"Đề gồm 30 câu lý thuyết, 10 câu tình huống trắc nghiệm và 1 câu tự luận giải quyết tình huống."}</li>
@@ -535,10 +537,11 @@ function confirmView(c){
       <li>Bài được lưu liên tục; hết giờ bài tự nộp. Không tải lại trang trên máy khác.</li>
       ${!(isTL(c.lop.hocPhan)||c.lop.hocPhan==="luat-dan-su")?"":"<li>Bài tự luận làm theo phiếu điền thông tin; phải tự gõ, không dán được nội dung sao chép.</li>"}<li>Mỗi lần rời khỏi trang làm bài (chuyển thẻ, chuyển ứng dụng) đều bị ghi lại. <b>Rời trang quá 10 lần, bài bị khóa và tự động nộp.</b></li>
     </ul></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="cf-kt" style="margin-top:5px"><span><b>Tôi hiểu đây là BÀI KIỂM TRA ĐỊNH KỲ, chỉ làm một lần, tính điểm vào học phần.</b></span></label>
     <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 14px"><input type="checkbox" id="cf-ok" style="margin-top:5px"><span>Tôi xác nhận đúng là <b>${esc(c.svd.hoTen)}</b>, mã sinh viên ${esc(c.sv)}.</span></label>
     <div class="err" id="cf-err" role="alert"></div>
     <div class="row"><button class="btn" id="cf-back">Không phải tôi</button><button class="btn primary" id="cf-go" disabled>Bắt đầu làm bài</button></div></section>`;
-  $("#cf-ok").onchange=e=>$("#cf-go").disabled=!e.target.checked;
+  const cfChk=()=>$("#cf-go").disabled=!($("#cf-ok").checked&&$("#cf-kt").checked);$("#cf-ok").onchange=cfChk;$("#cf-kt").onchange=cfChk;
   $("#cf-back").onclick=()=>studentEntry();
   $("#cf-go").onclick=async()=>{$("#cf-go").disabled=true;$("#cf-go").textContent="Đang tạo đề…";
     try{await ensureUser();const B=await loadBank(c.lop.hocPhan);const de=buildDe(B,c.lop.hocPhan);
@@ -664,7 +667,7 @@ async function submit(auto,why){const E=EXAM;if(!E||!E.active)return;E.active=fa
 }
 function doneView(lop,svd,bai,why){EXAM=null;if(!why&&(bai.roiTrang|0)>MAX_ROI)why="roi";
   $("#app").innerHTML=`<section class="card narrow"><h1>Đã nộp bài</h1><p class="ok">Bài làm của ${esc(svd.hoTen)} (${esc(bai.mssv)}) đã được ghi nhận${bai.submittedAt?" lúc "+esc(fmtDT(toDate(bai.submittedAt))):""}.</p>
-  ${why==="roi"?`<p class="err">Bài bị khóa và tự động nộp vì rời khỏi trang làm bài quá ${MAX_ROI} lần.</p>`:""}<p class="msg">Kết quả sẽ do giảng viên thông báo. Bạn có thể đóng trang này.</p><div class="row"><a class="btn primary" href="../lop/#sv/kiemtra" style="display:inline-block;text-decoration:none">Về Kiểm tra, thi của tôi</a><a class="btn" href="../index.html" style="display:inline-block;text-decoration:none">Về trang chủ</a></div></section>`}
+  ${why==="roi"?`<p class="err">Bài bị khóa và tự động nộp vì rời khỏi trang làm bài quá ${MAX_ROI} lần.</p>`:""}<p class="msg">Kết quả sẽ do giảng viên thông báo. Bạn có thể đóng trang này.</p><div class="row"><a class="btn primary" href="../lop/#sv/kiemtra" style="display:inline-block;text-decoration:none">Về Kiểm tra định kỳ của tôi</a><a class="btn" href="../index.html" style="display:inline-block;text-decoration:none">Về trang chủ</a></div></section>`}
 document.addEventListener("visibilitychange",()=>{if(!EXAM||!EXAM.active)return;
   if(document.hidden){EXAM.roi++;PNK.log("roi-trang",{dot:EXAM.id.split("__")[0],nd:"Lần "+EXAM.roi+"/"+MAX_ROI});EXAM.dirty=true;store.set("pndg-"+EXAM.id,JSON.stringify({stamp:EXAM.stamp,answers:EXAM.answers,essay:EXAM.essay}));
     if(EXAM.roi>MAX_ROI)submit(true,"roi");else save(true)}
@@ -686,7 +689,7 @@ function adminLogin(){
 }
 /* ==== QUẢN TRỊ – giao diện kiểu APAG (qt-apag.js, 08/11/2026) ==== */
 function sideItems(ma,view){
-  const it=[{grp:"Không gian quản trị"},{label:"Trang chủ quản trị",icon:"home",href:"../lop/#home"},{label:"Lớp",icon:"users",href:"../lop/#lop"},{label:"Học phần",icon:"book",href:"../lop/#hocphan"},...(GV?[]:[{label:"Sinh viên & tài khoản",icon:"user",href:"../lop/#sinhvien"}]),{grp:"Đánh giá định kỳ"},{label:"Danh sách lớp",icon:"list",href:"#quan-tri",on:!ma},
+  const it=[{grp:"Không gian quản trị"},{label:"Trang chủ quản trị",icon:"home",href:"../lop/#home"},{label:"Lớp",icon:"users",href:"../lop/#lop"},{label:"Học phần",icon:"book",href:"../lop/#hocphan"},...(GV?[]:[{label:"Sinh viên & tài khoản",icon:"user",href:"../lop/#sinhvien"}]),{grp:"Kiểm tra định kỳ"},{label:"Danh sách lớp",icon:"list",href:"#quan-tri",on:!ma},
     {label:"Đề kiểm tra (Ngân hàng câu hỏi)",icon:"plus",href:"../lop/#nganhang"}];
   if(ma&&AD.cu)it.push({grp:"Lớp "+ma},{label:"Bài đề cũ 30+10+1",icon:"sheet",href:"#quan-tri/"+encodeURIComponent(ma)+"/de-cu",on:true,sub:true},{label:"Về lớp (đề 12+1)",icon:"book",href:"tu-luan-luat-dan-su.html#quan-tri/"+encodeURIComponent(ma),sub:true});
   else if(ma)it.push({grp:"Lớp "+ma},{label:"Danh sách & điểm",icon:"sheet",href:"#quan-tri/"+encodeURIComponent(ma),on:view==="ds",sub:true},
@@ -700,7 +703,7 @@ async function adminView(){
   if(!ADMIN){QTA.unmount();return adminLogin()}
   const parts=location.hash.split("/");
   if(parts[1]){const ma=decodeURIComponent(parts[1]),v=parts[2]==="thong-ke"?"tk":parts[2]==="cai-dat"?"cai":"ds";const cu=parts[2]==="de-cu";if(cu!==!!AD.cuReq){AD.cuReq=cu;AD.loaded=0}return showClass(ma,v)}
-  const body=shell({side:sideItems(null),crumbs:[{t:"Quản trị",href:"#quan-tri"},{t:"Đánh giá định kỳ"},{t:"Danh sách lớp"}],
+  const body=shell({side:sideItems(null),crumbs:[{t:"Quản trị",href:"#quan-tri"},{t:"Kiểm tra định kỳ"},{t:"Danh sách lớp"}],
     actions:[{id:"nh",label:"Tạo / giao đề ở Ngân hàng câu hỏi",icon:"plus",kind:"blue",onClick:()=>{(window.top||window).location.href=new URL("../lop/#nganhang",location.href).href}}],
     body:'<p class="qta-msg">Các đợt kiểm tra định kỳ của mọi lớp. Đề mới tạo ở <b>Ngân hàng câu hỏi › Đề kiểm tra</b> rồi giao cho lớp; đề Luật Dân sự, Kỹ năng tư vấn cũ chỉ còn để xem, chấm bài đã làm.</p><p class="qta-msg">Đang tải danh sách lớp…</p>'});
   try{const xs=(GV?await PNGV.classes(db,GV):(await db.collection("pnl_dg_lop").get()).docs.map(d=>({id:d.id,...d.data()}))).sort((a,b)=>(toDate(b.created)||0)-(toDate(a.created)||0)).map(l=>({...l,st:lopTrangThai(l).k,khung:fmtDT(toDate(l.openAt))+" → "+fmtDT(toDate(l.closeAt))}));

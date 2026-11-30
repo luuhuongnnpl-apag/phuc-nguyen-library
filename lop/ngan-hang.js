@@ -3,7 +3,7 @@
    Dữ liệu Firestore (quy tắc: firebase/firestore-pnl.rules, khối 18/11):
      pnl_nh/{id}      kho kín, chỉ quản trị đọc/ghi
         câu hỏi     {kieu:"cau", hp, ch, lv NB|TH|VD, q, o[4], a 0–3, b căn cứ, e giải thích, th (id tình huống | ""),
-                     st nhap|duyet, kin (dành cho đánh giá định kỳ), nguon tay|dan|file|ai, ord, created, updated}
+                     st nhap|duyet, kin (dành cho kiểm tra định kỳ), nguon tay|dan|file|ai, ord, created, updated}
         tình huống  {kieu:"th", hp, ch, title, text, ask[], guide[], st, kin, nguon, ord, created, updated}
      pnl_nh_pub/{hp}  bản xuất bản cho web ôn tập {data: chuỗi JSON {q[], th[{n, items[]}]}, soCau, soTH, at}
    Chỉ câu "Đã duyệt", không "kín", đủ 4 phương án + đáp án và đã xếp chương mới được xuất bản.
@@ -193,7 +193,7 @@ async function viewNganHang(hp){if(hp)return viewNganHangHp(hp);const tok=locati
   const q=strip(S.q);const cs=S.courses.filter(c=>gvHp(c.id)&&(!q||strip(c.name).includes(q)));
   const card=c=>{const st=nhStats(NH.byHp[c.id]);const ps=nhPubState(c.id);return `<a class="card" href="#nganhang/${encodeURIComponent(c.id)}"><b class="nm" title="${esc(c.name)}">${esc(c.name)}</b>
     <span class="meta"><span>Câu hỏi: <strong>${st.tong}</strong></span><span>Đã duyệt: <strong>${st.duyet}</strong></span><span>Tình huống: <strong>${st.th}</strong></span></span>
-    <span class="meta" style="margin-top:8px">${st.kin?`<span class="pill gray">${st.kin} câu kín (ĐGĐK)</span>`:""}${st.nhap?`<span class="pill warn">${st.nhap} nháp</span>`:""}<span class="pill ${ps.cls}">${ps.cho?"có thay đổi chưa xuất bản":"web khớp ngân hàng"}</span></span></a>`};
+    <span class="meta" style="margin-top:8px">${st.kin?`<span class="pill gray">${st.kin} câu kín (KTĐK)</span>`:""}${st.nhap?`<span class="pill warn">${st.nhap} nháp</span>`:""}<span class="pill ${ps.cls}">${ps.cho?"có thay đổi chưa xuất bản":"web khớp ngân hàng"}</span></span></a>`};
   const sr=NH.syncRes||[];const srAdd=sr.reduce((a,r)=>a+(r.add||0),0),srUpd=sr.reduce((a,r)=>a+(r.upd||0),0),srErr=sr.filter(r=>r.err);
   const tot=Object.values(NH.byHp).reduce((a,l)=>a+l.filter(nhIsQ).length,0),tth=Object.values(NH.byHp).reduce((a,l)=>a+l.filter(x=>x.kieu==="th").length,0);
   const body=`<div class="page"><div class="bar"><div><h1 class="t">Ngân hàng câu hỏi</h1><span class="t-sub">${tot} câu hỏi · ${tth} tình huống · ${Object.keys(NH.pub).length} học phần đã xuất bản lên web ôn tập</span></div>
@@ -202,7 +202,7 @@ async function viewNganHang(hp){if(hp)return viewNganHangHp(hp);const tok=locati
     ${sr.length&&(srAdd||srUpd||srErr.length)?`<div class="scard" style="border-color:${srErr.length?"var(--warn)":"#bfe3cb"};background:${srErr.length?"var(--warn-soft)":"var(--ok-soft)"}"><b>Đồng bộ câu sẵn có trên web học phần:</b> ${srAdd?"đưa thêm "+srAdd+" câu/tình huống vào ngân hàng":""}${srAdd&&srUpd?"; ":""}${srUpd?"cập nhật "+srUpd+" câu theo bản GitHub mới":""}.${srErr.length?" Chưa xong: "+srErr.map(r=>esc(r.c.name)+" ("+esc(r.err)+")").join("; "):""}<br><span class="t-sub">${sr.filter(r=>!r.err).map(r=>esc(r.c.name)+": "+nhStats(NH.byHp[r.c.id]).tong+" câu").join(" · ")}</span></div>`:""}
     ${nhChoHTML()}
     <div class="grid4">${cs.map(card).join("")||'<div class="empty">Không có học phần khớp.</div>'}</div>
-    <p class="note">Mỗi học phần một ngân hàng. Câu mới nhập để <b>Nháp</b>; sếp duyệt rồi bấm <b>Xuất bản lên web ôn tập</b> thì sinh viên thấy trong Câu hỏi lý thuyết, Tình huống, Thi thử. Câu sẵn có trên web các học phần đã nằm trong ngân hàng (nhãn <b>Từ web</b>): sửa, ẩn, xóa ngay tại đây rồi xuất bản; câu mới thêm trên GitHub tự vào ngân hàng ở lần mở sau. Câu đánh dấu <b>Kín</b> chỉ dành cho đánh giá định kỳ, không bao giờ xuất bản.</p></div>`;
+    <p class="note">Mỗi học phần một ngân hàng. Câu mới nhập để <b>Nháp</b>; sếp duyệt rồi bấm <b>Xuất bản lên web ôn tập</b> thì sinh viên thấy trong Câu hỏi lý thuyết, Tình huống, Thi thử. Câu sẵn có trên web các học phần đã nằm trong ngân hàng (nhãn <b>Từ web</b>): sửa, ẩn, xóa ngay tại đây rồi xuất bản; câu mới thêm trên GitHub tự vào ngân hàng ở lần mở sau. Câu đánh dấu <b>Kín</b> chỉ dành cho kiểm tra định kỳ, không bao giờ xuất bản.</p></div>`;
   $("#app").innerHTML=shell("nganhang",body);bindOut();nhBindRules();
   $("#q").oninput=e=>{S.q=e.target.value;viewNganHang().then(()=>keepFocus("#q"))};
   $("[data-imp]").onclick=()=>dlgNhImport(null,"dan");$("[data-ai]").onclick=()=>dlgNhImport(null,"ai")}
@@ -235,11 +235,11 @@ async function viewNganHangHp(hp){const c=courseOf(hp);if(!c){location.hash="#ng
       <div class="tools"><a class="btn" href="#nganhang/${encodeURIComponent(hp)}/de">${I.exam}Đề kiểm tra</a><button type="button" class="btn pri" data-imp>${I.up}Nhập câu hỏi</button><button type="button" class="btn" data-addq>${I.plus}Thêm câu</button><button type="button" class="btn" data-addth>${I.plus}Thêm tình huống</button>
         <button type="button" class="btn" data-pub>${I.go}Xuất bản lên web ôn tập</button><button type="button" class="btn" data-more aria-label="Thao tác khác">···</button></div></div>
     ${NH.denied?nhRulesBox():err?`<div class="empty">Chưa tải được: ${esc(err)}</div>`:""}
-    <div class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><b>${st.tong}</b><span>câu hỏi</span></div><div><b>${st.duyet}</b><span>đã duyệt</span></div><div><b>${st.nhap}</b><span>nháp chờ duyệt</span></div><div><b>${st.kin}</b><span>câu kín cho ĐGĐK</span></div><div><b>${st.th}</b><span>tình huống</span></div></div>
+    <div class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><b>${st.tong}</b><span>câu hỏi</span></div><div><b>${st.duyet}</b><span>đã duyệt</span></div><div><b>${st.nhap}</b><span>nháp chờ duyệt</span></div><div><b>${st.kin}</b><span>câu kín cho KTĐK</span></div><div><b>${st.th}</b><span>tình huống</span></div></div>
     ${nhChoHTML(hp)}${nhCoverHTML(hp)}
     <div class="tools nhf"><select id="f-ch" aria-label="Lọc theo chương">${opt("","Tất cả chương",f.ch)}${chs.map(x=>opt(x.n,"Chương "+x.n+". "+x.t,f.ch)).join("")}${opt("0","Chưa xếp chương",f.ch)}</select>
       <select id="f-lv" aria-label="Lọc theo mức độ">${opt("","Mọi mức độ",f.lv)}${LVK.map(k=>opt(k,LVN[k],f.lv)).join("")}</select>
-      <select id="f-st" aria-label="Lọc theo trạng thái">${opt("","Mọi trạng thái",f.st)}${opt("nhap","Nháp",f.st)}${opt("duyet","Đã duyệt (ôn tập)",f.st)}${opt("kin","Kín (ĐGĐK)",f.st)}${opt("loi","Có lỗi / thiếu căn cứ, giải thích",f.st)}${opt("gy","Có góp ý soát chéo",f.st)}${opt("het","Dẫn văn bản hết hiệu lực",f.st)}${opt("ngoai","Căn cứ ngoài danh mục",f.st)}${opt("thieu","Thiếu căn cứ",f.st)}${opt("thieuGt","Thiếu giải thích",f.st)}</select>
+      <select id="f-st" aria-label="Lọc theo trạng thái">${opt("","Mọi trạng thái",f.st)}${opt("nhap","Nháp",f.st)}${opt("duyet","Đã duyệt (ôn tập)",f.st)}${opt("kin","Kín (KTĐK)",f.st)}${opt("loi","Có lỗi / thiếu căn cứ, giải thích",f.st)}${opt("gy","Có góp ý soát chéo",f.st)}${opt("het","Dẫn văn bản hết hiệu lực",f.st)}${opt("ngoai","Căn cứ ngoài danh mục",f.st)}${opt("thieu","Thiếu căn cứ",f.st)}${opt("thieuGt","Thiếu giải thích",f.st)}</select>
       <select id="f-ng" aria-label="Lọc theo nguồn soạn">${opt("","Mọi nguồn",f.ng||"")}${["Thủ công","Từ web"].concat(NH_NGUON.slice(1)).map(n=>opt(n,n,f.ng||"")).join("")}</select>
       <select id="f-loai" aria-label="Lọc theo loại">${opt("","Lý thuyết và tình huống",f.loai)}${opt("lt","Câu lý thuyết",f.loai)}${opt("th","Câu thuộc tình huống",f.loai)}</select>
       <label class="search" style="flex:1 1 240px"><span class="sr">Tìm câu hỏi</span><input type="search" id="q" value="${esc(f.q)}" placeholder="Tìm trong câu hỏi, phương án, căn cứ…"></label></div>
@@ -301,7 +301,7 @@ function dlgNhQ(hp,x,thId){const dlg=$("#dlg");const all=NH.byHp[hp]||[];const t
     <div class="fld"><label>Phương án * <span class="hint" style="font-weight:400">(chọn nút tròn ở phương án đúng)</span></label>${[0,1,2,3].map(i=>`<div class="nhopt"><label class="nhr"><input type="radio" name="q-a" value="${i}" ${v.a===i?"checked":""} aria-label="Phương án ${ABCD[i]} đúng"><b>${ABCD[i]}</b></label><input id="q-o${i}" value="${esc((v.o||[])[i]||"")}" aria-label="Phương án ${ABCD[i]}" required></div>`).join("")}</div>
     <div class="fld"><label for="q-b">Căn cứ pháp lý</label><input id="q-b" value="${esc(v.b||"")}" placeholder="VD: khoản 2 Điều 5 BLDS 2015"></div>
     <div class="fld"><label for="q-e">Giải thích (vì sao đúng, vì sao sai)</label><textarea id="q-e" rows="3">${esc(v.e||"")}</textarea></div>
-    <label style="font-weight:500"><input type="checkbox" id="q-kin" ${v.kin?"checked":""}> Câu <b>kín</b> — chỉ dùng cho đánh giá định kỳ, không xuất bản ôn tập</label>
+    <label style="font-weight:500"><input type="checkbox" id="q-kin" ${v.kin?"checked":""}> Câu <b>kín</b> — chỉ dùng cho kiểm tra định kỳ, không xuất bản ôn tập</label>
     <p class="err" id="q-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${x?"Lưu thay đổi":"Thêm vào ngân hàng"}</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
   $("#q-th").onchange=e=>{const t=ths.find(z=>z.id===e.target.value);if(t){$("#q-ch").value=String(t.ch|0);$("#q-lv").value="VD"}};
@@ -323,7 +323,7 @@ function dlgNhTh(hp,t){const dlg=$("#dlg");const v=t||{title:"",text:"",ask:[],g
     <div class="fld"><label for="t-tx">Nội dung tình huống *</label><textarea id="t-tx" rows="7" required>${esc(v.text)}</textarea></div>
     <div class="fld"><label for="t-yc">Yêu cầu (mỗi dòng một yêu cầu)</label><textarea id="t-yc" rows="3">${esc((v.ask||[]).join("\n"))}</textarea></div>
     <div class="fld"><label for="t-gy">Gợi ý giải / ý chính (mỗi dòng một ý, có căn cứ)</label><textarea id="t-gy" rows="4">${esc((v.guide||[]).join("\n"))}</textarea></div>
-    <label style="font-weight:500"><input type="checkbox" id="t-kin" ${v.kin?"checked":""}> Tình huống <b>kín</b> — chỉ dùng cho đánh giá định kỳ</label>
+    <label style="font-weight:500"><input type="checkbox" id="t-kin" ${v.kin?"checked":""}> Tình huống <b>kín</b> — chỉ dùng cho kiểm tra định kỳ</label>
     <p class="note" style="margin:0">Câu ABCD của tình huống thêm bằng nút <b>+ Câu hỏi</b> trên thẻ tình huống, hoặc nhập cả khối theo mẫu (dòng <i>Tình huống 1: …</i> rồi các dòng <i>Câu…</i>).</p>
     <p class="err" id="t-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${t?"Lưu thay đổi":"Thêm tình huống"}</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
@@ -534,7 +534,7 @@ function dlgNhImport(hp0,tab){const dlg=$("#dlg");let hp=hp0||NH.cur||(S.courses
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-copyai>Sao chép lệnh</button><button type="button" class="btn sm" data-toDan>Đã có kết quả → dán vào đây</button></div>
       <p class="note" style="margin:6px 0 0">Lệnh đã kèm sẵn dàn ý chương, danh mục văn bản còn hiệu lực, câu mẫu đã duyệt và phần còn thiếu của chương — mọi AI nhận cùng một đầu vào. Chép lệnh → dán vào AI → chép câu trả lời → <b>Dán nội dung</b>, chọn đúng <b>Nguồn soạn</b>. Câu AI soạn vào <b>Nháp</b>.</p></div>
     <div id="i-prev"></div>
-    <div class="row2" style="grid-template-columns:1fr 1fr;align-items:end"><div style="display:flex;flex-direction:column;gap:6px"><div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="i-ng" style="white-space:nowrap">Nguồn soạn</label><select id="i-ng" style="padding:7px 10px">${NH_NGUON.map(n=>`<option>${n}</option>`).join("")}</select></div><label style="font-weight:500"><input type="checkbox" id="i-kin"> Câu <b>kín</b> — chỉ cho đánh giá định kỳ</label></div>
+    <div class="row2" style="grid-template-columns:1fr 1fr;align-items:end"><div style="display:flex;flex-direction:column;gap:6px"><div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="i-ng" style="white-space:nowrap">Nguồn soạn</label><select id="i-ng" style="padding:7px 10px">${NH_NGUON.map(n=>`<option>${n}</option>`).join("")}</select></div><label style="font-weight:500"><input type="checkbox" id="i-kin"> Câu <b>kín</b> — chỉ cho kiểm tra định kỳ</label></div>
       <div class="fld"><label for="i-st">Trạng thái khi lưu</label><select id="i-st"><option value="nhap">Nháp — duyệt sau</option><option value="duyet">Đã duyệt</option></select></div></div>
     <p class="err" id="i-err"></p><div class="df"><button type="button" class="btn" data-x>Đóng</button><button type="submit" class="btn pri" disabled>Lưu vào ngân hàng</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
