@@ -756,7 +756,7 @@ function ketQua(sv){
   const tong=r2(tn.lt+tn.th+tl);return {sv,b,lt:tn.lt,th:tn.th,sai:tn.sai,tl,xn,tong,t10:t10Of(B,tong)};
 }
 function classHead(extra){const l=AD.l,st=lopTrangThai(l);
-  return `<div class="qta-meta"><span>Lớp: <b>${esc(l.cha||l.id)}</b>${l.ten&&l.ten!==(l.cha||l.id)?" · "+esc(l.ten):""}${l.cha?" · Đợt kiểm tra: <b>"+esc(l.id)+"</b>":""}</span><span>Học phần: <b>${esc(l.hocPhanTen||l.hocPhan)}</b></span>${l.apag&&l.apag.tenLopTc?`<span>Lớp tín chỉ APAG: <b>${esc(l.apag.tenLopTc)}</b></span>`:""}<span>Năm học: <b>${esc(l.namHoc||"")}</b></span><span>${THOI_GIAN_CHUNG} phút · mở ${esc(fmtDT(toDate(l.openAt)))} → đóng ${esc(fmtDT(toDate(l.closeAt)))}</span><span><span class="tag ${st.k==="open"?"nop":st.k==="wait"?"dang":"lock"}">${esc(st.t)}</span></span>${extra||""}</div>`}
+  return `<div class="qta-meta"><span>Lớp: <b>${esc(l.cha||l.id)}</b>${l.ten&&l.ten!==(l.cha||l.id)?" · "+esc(l.ten):""}${l.cha?" · Đợt kiểm tra: <b>"+esc(l.id)+"</b>":""}</span><span>Học phần: <b>${esc(l.hocPhanTen||l.hocPhan)}</b></span>${l.apag&&l.apag.tenLopTc?`<span>Lớp tín chỉ APAG: <b>${esc(l.apag.tenLopTc)}</b></span>`:""}<span>Năm học: <b>${esc(l.namHoc||"")}</b></span><span>${THOI_GIAN_CHUNG} phút · mở ${esc(fmtDT(toDate(l.openAt)))} → đóng ${esc(fmtDT(toDate(l.closeAt)))}</span><span><span class="tag ${st.k==="open"?"nop":st.k==="wait"?"dang":"lock"}">${esc(st.t)}</span> <button type="button" class="btn" style="padding:2px 10px;font-size:12.5px" onclick="moDongDlg()">${st.k==="open"?"Đóng / gia hạn":"Mở lại / gia hạn"}</button></span>${extra||""}</div>`}
 function rowsDS(){return AD.ds.map(sv=>{const r=ketQua(sv),b=r.b,nop=b&&b.status==="da-nop",c=AD.cham[sv.mssv];
   const bai=[];if(b)bai.push({a:"xem",t:"Xem bài"});if(nop&&!r.tn)bai.push({a:"cham",t:r.xn?"Sửa điểm TL":"Chấm tự luận",kind:r.xn?"link":"blue"});
   const ghi=AD.l.cha?[]:[{a:"sua",t:"Sửa"},{a:"xoa",t:"Xóa",kind:"link red"}];if(b)ghi.push({a:"mo",t:"Mở lại lượt",kind:"link red"});
@@ -766,7 +766,7 @@ function viewDS(){
   const body=shell({side:sideItems(AD.ma,"ds"),crumbs:[{t:"Quản trị",href:"#quan-tri"},{t:"Danh sách lớp",href:"#quan-tri"},{t:"Lớp "+AD.ma,href:"#quan-tri/"+encodeURIComponent(AD.ma)},{t:l.hocPhanTen||l.hocPhan}],
     actions:[l.cha?null:{id:"add",label:"Thêm sinh viên",icon:"plus",kind:"blue",onClick:()=>editSV()},l.cha?null:{id:"imp",label:"Import excel",icon:"up",kind:"imp",onClick:importDS},
       {id:"exp",label:"Export excel",icon:"down",kind:"exp",onClick:()=>QTA.exportDialog({lop:AD.l,rows,tamNote:"Bấm “Chấm tự luận” ở cột Bài làm để xác nhận trước khi nhập điểm chính thức."})},
-      {id:"lock",label:l.open?"Khóa":"Mở lớp",icon:l.open?"lock":"unlock",kind:l.open?"lock":"unlock",onClick:toggleOpen},
+      moDongBtn(l),
       nop.some(x=>x.tam)?{id:"xn",label:"Xác nhận điểm máy ("+nop.filter(x=>x.tam).length+")",kind:"save",onClick:()=>xacNhanTatCa(rows)}:null,
       coTLcu&&!AD.cu?{id:"cl",label:"Chấm lại tự luận",kind:"ghost",onClick:()=>chamLai(nop)}:null,{id:"re",label:"Tải lại",icon:"refresh",kind:"ghost",onClick:()=>classView(AD.ma)}],
     body:(AD.cu?`<div class="qta-card" style="border-color:#e0b252"><b>Bài làm theo đề cũ 30+10+1</b> — các sinh viên dưới đây làm bài trước khi lớp chuyển sang đề 12 trắc nghiệm + 1 tự luận. Chấm ở đây (máy gợi ý tự luận rộng tay, giảng viên xác nhận); điểm thang 10 hiện sang bảng điểm lớp ở <a href="tu-luan-luat-dan-su.html#quan-tri/${encodeURIComponent(AD.ma)}">trang Luật Dân sự</a>.</div>`:"")+classHead(`<span>Sĩ số: <b>${AD.ds.length}</b> · đã nộp <b>${nop.length}</b></span>`)+'<div id="qg"></div>'});
@@ -774,6 +774,25 @@ function viewDS(){
     note:(AD.B.tn?"Điểm = số câu đúng / tổng số câu × 10, máy chấm ngay khi sinh viên nộp.":"Điểm thang 10 của bài đã nộp.")+" Ô viền vàng “tạm” là bài tự luận chưa xác nhận. Sửa, xóa sinh viên ở cột Ghi chú.",
     onAction:(a,ms)=>{if(a==="xem")paperView(ms);else if(a==="cham")gradeView(ms);else if(a==="sua")editSV(ms);else if(a==="xoa")delSV(ms);else if(a==="mo")resetSV(ms)}});
 }
+/* 30/11/2026: mở/đóng giờ làm bài gọn một chỗ — một nút, một hộp: chọn nhanh hạn đóng (23:59 hôm nay, +2 giờ…) rồi bấm Mở; hoặc Đóng ngay.
+   Trước đây "Mở lớp" chỉ bật cờ open, hết giờ đóng vẫn không vào được, phải sang Cài đặt sửa giờ. */
+function moDongBtn(l){const k=lopTrangThai(l).k;return {id:"lock",label:k==="open"?"Đóng / gia hạn":"Mở lại / gia hạn",icon:k==="open"?"lock":"unlock",kind:k==="open"?"lock":"unlock",onClick:moDongDlg}}
+function moDongDlg(){const l=AD.l,st=lopTrangThai(l),now=new Date(),b0=toDate(l.closeAt);
+  const h2359=d=>{const x=new Date(d);x.setHours(23,59,0,0);return x};
+  const nhanh=[["23:59 hôm nay",h2359(now)],["Thêm 2 giờ",new Date(now.getTime()+2*36e5)],["23:59 ngày mai",h2359(new Date(now.getTime()+864e5))],["Thêm 7 ngày",h2359(new Date(now.getTime()+7*864e5))]];
+  const goiY=st.k==="open"&&b0&&b0>now?b0:h2359(now);
+  const m=modal(`<h2>Giờ làm bài · ${esc(l.id)}</h2>
+    <p style="margin:0 0 12px">Hiện tại: <span class="tag ${st.k==="open"?"nop":st.k==="wait"?"dang":"lock"}">${esc(st.t)}</span>${b0?` · hạn đóng đang đặt: <b>${esc(fmtDT(b0))}</b>`:""}</p>
+    <label class="lab">Chọn nhanh hạn đóng</label><div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px">${nhanh.map(([t,d],i)=>`<button type="button" class="btn" data-nh="${i}">${t}<br><small style="color:#64748b">${esc(fmtDT(d))}</small></button>`).join("")}</div>
+    <label class="lab" for="md-b">Mở cho sinh viên làm bài đến</label><input type="datetime-local" id="md-b" value="${dtLocal(goiY)}" style="max-width:260px">
+    <p class="qta-msg" style="margin:8px 0 0">Bấm <b>Mở</b>: sinh viên vào làm ngay từ bây giờ đến hạn trên. Sinh viên đã nộp không làm lại được (muốn cho làm lại: “Mở lại lượt” ở từng bạn).</p>
+    <div class="err" id="md-err"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="md-x">Hủy</button>${st.k==="closed"&&!l.open?"":'<button class="btn" type="button" id="md-dong" style="color:#b42318;border-color:#f1b5ad">Đóng ngay</button>'}<button class="btn primary" type="button" id="md-mo">Mở đến giờ đã chọn</button></div>`);
+  const inp=m.querySelector("#md-b");m.querySelector("#md-x").onclick=closeModal;
+  m.querySelectorAll("[data-nh]").forEach(b=>b.onclick=()=>{inp.value=dtLocal(nhanh[+b.dataset.nh][1])});
+  const luu=async(data,msg)=>{try{await db.doc("pnl_dg_lop/"+l.id).set(data,{merge:true});closeModal();classView(l.id)}catch(x){m.querySelector("#md-err").textContent="Không lưu được ("+(x.code||x.message)+")."}};
+  m.querySelector("#md-mo").onclick=()=>{const B=new Date(inp.value),n=new Date();if(isNaN(B)||B<=n){m.querySelector("#md-err").textContent="Hạn đóng phải sau thời điểm hiện tại.";return}
+    const a=toDate(l.openAt);luu({open:true,openAt:TS.fromDate(a&&a<=n?a:n),closeAt:TS.fromDate(B)})};
+  const d=m.querySelector("#md-dong");if(d)d.onclick=()=>luu({open:false})}
 async function toggleOpen(){const l=AD.l;if(!await QTA.ask(l.open?"Khóa lớp":"Mở lớp",l.open?"Sinh viên sẽ không vào làm bài được cho đến khi mở lại.":"Cho phép sinh viên làm bài trong khung giờ đã đặt.",l.open?"Khóa":"Mở lớp",l.open))return;
   try{await db.doc("pnl_dg_lop/"+l.id).set({open:!l.open},{merge:true});classView(l.id)}catch(x){QTA.info("Không lưu được: "+esc(x.code||x.message))}}
 function importDS(){QTA.rosterDialog({count:AD.ds.length,replaceNote:"bài làm đã có vẫn được giữ",onSave:async(rows,info,mode)=>{
@@ -815,7 +834,7 @@ function viewTK(){
 function viewCai(){
   const l=AD.l;
   const body=shell({side:sideItems(AD.ma,"cai"),crumbs:[{t:"Quản trị",href:"#quan-tri"},{t:"Danh sách lớp",href:"#quan-tri"},{t:"Lớp "+AD.ma,href:"#quan-tri/"+encodeURIComponent(AD.ma)},{t:"Cài đặt lớp"}],
-    actions:[{id:"edit",label:"Sửa thông tin, giờ mở/đóng",icon:"cog",kind:"blue",onClick:()=>classForm(l)},{id:"lock",label:l.open?"Khóa":"Mở lớp",icon:l.open?"lock":"unlock",kind:l.open?"lock":"unlock",onClick:toggleOpen}],
+    actions:[{id:"edit",label:"Sửa thông tin, giờ mở/đóng",icon:"cog",kind:"blue",onClick:()=>classForm(l)},moDongBtn(l)],
     body:classHead()+`<div class="qta-card"><h3>Cấu trúc đề</h3><p style="margin:0">${l.hocPhan==="nh"?`Đề từ Ngân hàng câu hỏi (${esc((l.deNh&&l.deNh.hpTen)||"")}): ${(l.deNh&&l.deNh.mota)||""} Điểm thang 10 = số câu đúng / tổng số câu × 10, máy chấm ngay. Đề tạo và sửa ở Quản trị › Ngân hàng câu hỏi › Đề kiểm tra; sửa đề thì đợt chưa có bài làm nhận bản mới.`:isTN(l.hocPhan)?`Đề mỗi sinh viên: ${hpOf(l.hocPhan).tnCases||3} tình huống tư vấn khác chương, rút ngẫu nhiên trong ${Object.keys(AD.B.cases).length} tình huống của ngân hàng ôn tập (Chương 2–6); lấy đủ các câu ABCD của mỗi tình huống theo 5 bước tư vấn (khoảng ${(hpOf(l.hocPhan).tnCases||3)*8} câu), đảo thứ tự phương án. Điểm thang 10 = số câu đúng / tổng số câu × 10, máy chấm ngay. Bài tự luận đã nộp theo đề cũ vẫn giữ cách chấm cũ.`:isTL(l.hocPhan)?`Đề mỗi sinh viên: 01 tình huống tư vấn rút ngẫu nhiên trong ${Object.keys(AD.B.cases).length} tình huống; sinh viên điền phiếu tư vấn 5 bước. Chấm: làm đủ 5 bước = 5 điểm; nội dung theo 5 ý chính = 5 điểm; máy gợi ý, giảng viên xác nhận.`:`Đề mỗi sinh viên: 30 câu lý thuyết (Nhận biết ${CT.lv.NB}, Thông hiểu ${CT.lv.TH}, Vận dụng ${CT.lv.VD}), 10 câu tình huống từ 3 tình huống (4 + 3 + 3) — mỗi câu ${fz(CT.dLT)} điểm, tổng 90 — và 1 tình huống tự luận khác chương (10 điểm), rút ngẫu nhiên từ ngân hàng ôn tập ${esc(l.hocPhanTen||"")}. Thứ tự phương án được đảo.`}</p></div>
     <div class="qta-card"><h3>Thông tin lớp tín chỉ APAG (tiêu đề bảng điểm)</h3><p class="qta-msg" style="margin-top:0">Tự điền khi Import excel bằng file Export excel của APAG. Có thể sửa tay.</p>
       <div class="qta-filters"><div><label for="ap-mon">Tên môn</label><input type="text" id="ap-mon" value="${esc((l.apag||{}).tenMon||"")}"></div><div><label for="ap-lop">Tên lớp tín chỉ</label><input type="text" id="ap-lop" value="${esc((l.apag||{}).tenLopTc||"")}"></div>
