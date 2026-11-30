@@ -246,6 +246,19 @@ async function dtCongNhan(){if(DT.cn)return 0;DT.cn=true;let n=0;
    3) xóa toàn bộ điểm danh của lớp (buổi, lượt có mặt, điểm chuyên cần/tích phát biểu/vắng);
    4) phát hành đề mới thành đợt mới cho lớp, giữ khung giờ mở/đóng của đợt cũ nếu chưa hết hạn. */
 const DAT_LAI=[{id:"dat-lai-20261127",lop:"2405LHOA",hp:"luat-dat-dai",ten:"Kiểm tra định kỳ Luật Đất đai — lớp 2405LHOA (đề ôn tập trộn)",tong:30,tl:[50,50,0],thSo:2,thCau:4,tg:40,diemDanh:true}];
+/* 30/11/2026 (sếp yêu cầu): lớp đã đặt lại đề — điểm đề cũ không cần, nhưng thưởng NỘP SỚM tính theo lần nộp sớm nhất của cả hai đề.
+   Đề cũ đã xóa nên lấy mốc nộp từ nhật ký pnl_nk (loại nop/tu-nop, đợt không còn tồn tại; nhật ký có từ 26/11/2026),
+   ghi vào pnl_cc/{đợt mới}.nopCu; trang điểm (qt-apag.js kttxLoad) gộp vào thứ tự nộp sớm. Chạy một lần mỗi đợt. */
+async function gopNopCu(){for(const R of DAT_LAI){const l=S.lop.find(x=>x.id===R.lop);if(!l||!(l.datLai&&l.datLai[R.id]))continue;
+  const dots=(S.dg||[]).filter(e=>e.cha===l.id&&e.deNh&&e.deNh.hp===R.hp).map(e=>e.id);if(!dots.length)continue;
+  try{const con=new Set([l.id,...(S.dg||[]).filter(e=>e.cha===l.id).map(e=>e.id)]);const cu={};
+    (await S.fs.collection("pnl_nk").where("lop","array-contains",l.id).get()).docs.forEach(d=>{const x=d.data();
+      if(!(x.loai==="nop"||x.loai==="tu-nop")||!x.mssv||!x.dot||con.has(x.dot)||!x.luc)return;const t=x.luc.toMillis?x.luc.toMillis():0;const k=String(x.mssv).toUpperCase();
+      if(t&&t<(cu[k]||Infinity))cu[k]=t});
+    for(const dot of dots){const c=await S.fs.doc("pnl_cc/"+dot).get();if(c.exists&&c.data().nopCuAt)continue;
+      await S.fs.doc("pnl_cc/"+dot).set({nopCu:cu,nopCuAt:FV().serverTimestamp()},{merge:true})}
+    if(Object.keys(cu).length)toast("Lớp "+l.id+": đã gộp mốc nộp đề cũ của "+Object.keys(cu).length+" sinh viên vào thưởng nộp sớm.",8000)}
+  catch(x){console.warn("gopNopCu",l.id,x)}}}
 /* soát đề đã biên dịch: mỗi câu 4 phương án khác nhau, đáp án 0–3, không trùng câu; rút thử 300 đề như trang làm bài */
 function dtSoatDe(C){const P=C.P,K=C.K,loi=[];const nk=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");const seen={};
   Object.entries(P.q).forEach(([id,x])=>{if(!nk(x.q))loi.push(id+": thiếu nội dung câu");if(!Array.isArray(x.o)||x.o.length!==4||x.o.some(o=>!nk(o))||new Set(x.o.map(nk)).size!==4)loi.push(id+": phương án thiếu/trùng");

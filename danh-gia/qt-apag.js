@@ -243,7 +243,11 @@ async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]
   let cha=ma;try{const l=await fs.doc("pnl_dg_lop/"+ma).get();if(l.exists&&l.data().cha)cha=l.data().cha}catch(e){}
   const [b,c,cc,bl]=await Promise.all([fs.collection("pnl_dd").where("maLop","==",cha).get(),fs.collection("pnl_dd_sv").where("maLop","==",cha).get(),fs.doc("pnl_cc/"+ma).get(),fs.collection("pnl_dg_bai").where("maLop","==",ma).get()]);
   const ms=t=>t&&t.toMillis?t.toMillis():t&&t.seconds?t.seconds*1000:Infinity;
-  const nop=bl.docs.map(d=>d.data()).filter(x=>x.status==="da-nop"&&x.mssv).sort((x,y)=>ms(x.submittedAt)-ms(y.submittedAt));const som={};nop.slice(0,KT_SOM).forEach((x,i)=>som[String(x.mssv).toUpperCase()]=i+1);
+  /* 30/11/2026: nộp sớm tính theo lần nộp SỚM NHẤT của mỗi sinh viên, gộp cả đề cũ đã xóa (pnl_cc/{đợt}.nopCu = {MSSV: mốc ms}, lấy từ nhật ký nộp bài) */
+  const tNop={};const gan=(k,t)=>{k=String(k).toUpperCase();if(t<(tNop[k]??Infinity))tNop[k]=t};
+  bl.docs.map(d=>d.data()).filter(x=>x.status==="da-nop"&&x.mssv).forEach(x=>gan(x.mssv,ms(x.submittedAt)));
+  Object.entries((cc.exists&&cc.data().nopCu)||{}).forEach(([k,v])=>{if(+v>0)gan(k,+v)});
+  const som={};Object.entries(tNop).sort((x,y)=>x[1]-y[1]).slice(0,KT_SOM).forEach(([k],i)=>som[k]=i+1);
   const buoi=new Set(b.docs.filter(d=>d.data().trangThai!=="huy").map(d=>d.id));const co={};
   c.docs.forEach(d=>{const x=d.data();if(!buoi.has(x.buoi))return;const k=String(x.mssv).toUpperCase();(co[k]=co[k]||new Set()).add(x.buoi)});
   /* dấu tích trên ảnh/file điểm danh (24/11/2026): lưu ở pnl_cc/{lớp}.tichDot, mỗi tích +0,5 */

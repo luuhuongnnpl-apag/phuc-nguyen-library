@@ -554,9 +554,10 @@ async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const
 /* Dọn điểm mồ côi (30/11/2026): điểm đã công bố (pnl_kq) của đợt đã xóa hoặc của lớp gốc không còn là đề kiểm tra
    → gỡ khi quản trị đăng nhập, để sinh viên chỉ thấy điểm của đợt đang có. Không đụng bài làm (pnl_dg_bai). */
 async function donKqMoCoi(){if(!S.admin)return 0;const db=S.fs;const by={};
-  (await db.collection("pnl_kq").get()).docs.forEach(d=>{const t=String(d.data().dot||d.id.split("__")[0]);(by[t]=by[t]||[]).push(d.ref)});
-  const del=[];for(const [dot,refs] of Object.entries(by)){const s=await db.doc("pnl_dg_lop/"+dot).get();if(!s.exists||!dgLaDe(s.data()))del.push(...refs)}
-  for(let i=0;i<del.length;i+=400){const b=db.batch();del.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+  (await db.collection("pnl_kq").get()).docs.forEach(d=>{const x=d.data();if(x.an)return;const t=String(x.dot||d.id.split("__")[0]);(by[t]=by[t]||[]).push(d)});
+  /* dòng chưa có điểm: xóa; dòng ĐÃ CÓ điểm (dấu vết duy nhất của điểm đợt cũ): giữ lại, chỉ ẩn với sinh viên (an:true) để còn khôi phục */
+  const del=[];for(const [dot,ds] of Object.entries(by)){const s=await db.doc("pnl_dg_lop/"+dot).get();if(!s.exists||!dgLaDe(s.data()))del.push(...ds)}
+  for(let i=0;i<del.length;i+=400){const b=db.batch();del.slice(i,i+400).forEach(d=>d.data().ktdk!=null?b.set(d.ref,{an:true},{merge:true}):b.delete(d.ref));await b.commit()}
   if(del.length)console.info("Đã gỡ "+del.length+" dòng điểm của đợt không còn tồn tại");return del.length}
 /* 30/11/2026: thống nhất thuật ngữ "Kiểm tra định kỳ" — đổi tên lưu cũ "Đánh giá định kỳ" trong pnl_dg_lop */
 async function doiTenKtdk(){if(!S.admin)return;const cu=[...S.lop,...(S.dg||[])].filter(l=>/Đánh giá định kỳ/.test(l.hocPhanTen||""));
@@ -564,7 +565,7 @@ async function doiTenKtdk(){if(!S.admin)return;const cu=[...S.lop,...(S.dg||[])]
 /* Điểm các học phần (24/11/2026): đọc pnl_kq — quy tắc máy chủ chỉ trả điểm của chính sinh viên đang đăng nhập.
    Điểm được ghi khi giảng viên mở Bảng điểm của lớp; đã làm tròn (dưới 0,5 bỏ, từ 0,5 lấy 0,5). */
 async function viewSvDiem(){const me=svMe();let xs=[],err="";
-  if(S.sv){try{xs=(await S.fs.collection("pnl_kq").where("mssv","==",me.mssv).get()).docs.map(d=>d.data())}catch(x){err=x&&x.code==="permission-denied"?"Máy chủ dữ liệu chưa mở quyền xem điểm (giảng viên cần cập nhật quy tắc) hoặc phiên đăng nhập đã hết hạn — đăng xuất rồi đăng nhập lại.":errMsg(x)}}
+  if(S.sv){try{xs=(await S.fs.collection("pnl_kq").where("mssv","==",me.mssv).get()).docs.map(d=>d.data()).filter(x=>!x.an)}catch(x){err=x&&x.code==="permission-denied"?"Máy chủ dữ liệu chưa mở quyền xem điểm (giảng viên cần cập nhật quy tắc) hoặc phiên đăng nhập đã hết hạn — đăng xuất rồi đăng nhập lại.":errMsg(x)}}
   const f=v=>v==null?"—":String(v).replace(".",",");const by={};xs.forEach(x=>(by[x.hp||x.hpTen||"khac"]=by[x.hp||x.hpTen||"khac"]||[]).push(x));
   const sec=Object.entries(by).map(([h,rs])=>{const c=courseOf(h)||{name:rs[0].hpTen||h};rs.sort((a,b)=>String(a.dot).localeCompare(String(b.dot)));
     return `<section class="scard"><h2 class="sec" style="margin-top:0">${esc(c.name||rs[0].hpTen||h)}</h2><div class="tbl"><table><thead><tr><th>Lớp</th><th>Đợt kiểm tra</th><th style="text-align:center">Có mặt</th><th style="text-align:center">Dấu tích</th><th style="text-align:center">Kiểm tra thường xuyên</th><th style="text-align:center">Kiểm tra định kỳ</th><th style="text-align:center">Bài làm</th></tr></thead><tbody>
@@ -623,7 +624,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.inc
   S.sv=store.get(SV_KEY,null);S.gv=S.sv?null:store.get(GV_KEY,null);await loadCourses();
   let first=true;
   S.auth.onAuthStateChanged(async u=>{S.user=u;const adm=fbIsAdmin(u);
-    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e)).then(doiTenKtdk).catch(e=>console.warn("doiTenKtdk",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
+    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(()=>typeof gopNopCu==="function"&&gopNopCu()).catch(e=>console.warn("gopNopCu",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e)).then(doiTenKtdk).catch(e=>console.warn("doiTenKtdk",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));return}
     if(!adm&&S.admin){S.admin=false;S.loaded=false;if(typeof rsBar==="function")rsBar()}
     S.admin=adm;
     if(first){first=false;if(!adm&&!u){try{await S.auth.signInAnonymously()}catch(e){}return}}
