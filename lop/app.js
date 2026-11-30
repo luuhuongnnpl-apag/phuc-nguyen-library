@@ -182,7 +182,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-chkall],[d
 window.addEventListener("message",e=>{const d=e.data;if(!d||!d.pnlEmbed)return;const f=$("#dgf");if(f&&d.h)f.style.height=Math.max(520,d.h+24)+"px"});
 
 /* ============ khung trang ============ */
-const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#dg","de","Kiểm tra định kỳ","dg"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
+const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#mo","exam","Mở, đóng, gia hạn bài kiểm tra","mo"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
 /* thanh trái theo vai: giảng viên không có Đồng bộ quy tắc, Sinh viên toàn hệ, Góp ý, Giảng viên & phân quyền */
 const GV_AN=["hethong","sinhvien","gopy","giangvien"];
 const railOf=()=>S.admin?RAIL.concat([["#giangvien","key","Giảng viên & phân quyền","giangvien"]]):RAIL.filter(r=>!GV_AN.includes(r[3])).concat([["#taikhoan","user","Tài khoản của tôi","taikhoan"]]);
@@ -265,8 +265,8 @@ function viewHome(){const nOpen=S.lop.filter(l=>!l.luuTru).length,nSv=S.lop.redu
       ${tile("#lop","lop","Quản lý lớp")}
       ${tile("#lop","qr","Điểm danh QR")}
       ${tile("#lop","task","Bài tập")}
-      ${tile("#dg","exam","Kiểm tra định kỳ")}
-      ${tile("#dg","grade","Bảng điểm")}
+      ${tile("#mo","exam","Mở, đóng, gia hạn bài kiểm tra")}
+      ${tile("#lop","grade","Bảng điểm (trong từng lớp)")}
       ${S.admin?tile("#giangvien","key","Giảng viên &amp; phân quyền"):tile("#taikhoan","key","Tài khoản của tôi")}
       ${S.admin?tile("#sinhvien","user","Sinh viên &amp; tài khoản"):""}
     </div></section>
@@ -405,7 +405,7 @@ async function viewLopDetail(ma,tab,dgId){const l=S.lop.find(x=>x.id===ma);if(!l
   $("#app").innerHTML=shell("lop",`<div class="page"><div class="empty">Đang tải danh sách lớp…</div></div>`,crumb);bindOut();
   const rows=await loadDs(ma);await loadAcc(rows.map(r=>r.mssv));const pw=S.pwLop[ma]||"";
   const q=strip(S.q);const list=rows.filter(r=>!q||strip(r.mssv+" "+r.hoTen+" "+(r.lopNienChe||"")).includes(q));
-  const sub=[["sv","user","Danh sách sinh viên"],["dd","qr","Điểm danh &amp; chuyên cần"],["btap","task","Bài tập"],["de","de","Giao đề kiểm tra định kỳ"],["bt","exam","Mở/đóng đợt kiểm tra định kỳ"],["bd","grade","Bảng điểm"],["tk","chart","Thống kê"],["hp","hp","Học phần &amp; tài liệu của lớp"],["bt2","news","Bảng tin"],["ls","hist","Lịch sử hoạt động"]];
+  const sub=[["sv","user","Danh sách sinh viên"],["dd","qr","Điểm danh &amp; chuyên cần"],["btap","task","Bài tập"],["de","de","Giao đề kiểm tra định kỳ"],["bt","exam","Mở, đóng, gia hạn &amp; bài làm"],["bd","grade","Bảng điểm"],["tk","chart","Thống kê"],["hp","hp","Học phần &amp; tài liệu của lớp"],["bt2","news","Bảng tin"],["ls","hist","Lịch sử hoạt động"]];
   const subnav=`<aside class="subnav">${sub.map(([k,ic,t,soon])=>`<a href="#lop/${encodeURIComponent(ma)}/${k}" class="${tab===k?"on":""}">${I[ic]}${t}${soon?'<span class="soon">sắp có</span>':""}</a>`).join("")}</aside>`;
   const head=`<div class="bar"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 class="t">${esc(l.ten||l.id)}</h1><span class="pill gray">${esc(grpOf(l))}</span><span class="pill ${l.diemKhoa?"gray":""}">${l.diemKhoa?"Điểm đã khóa":"Điểm đang mở"}</span>${(l.dgs||[]).some(id=>dgMo((S.dg||[]).find(x=>x.id===id)))||dgMo(l)?'<span class="pill live">KTĐK đang mở</span>':""}</div>
     <div class="tools"><button type="button" class="btn sm" data-export>${I.down}Xuất danh sách</button><a class="btn sm" href="#lop/${encodeURIComponent(ma)}/bd">${I.chart}Bảng điểm</a><button type="button" class="btn sm" data-import>${I.up}Nhập Excel</button><button type="button" class="btn sm pri" data-add>${I.plus}Thêm</button></div></div>`;
@@ -422,14 +422,14 @@ async function viewLopDetail(ma,tab,dgId){const l=S.lop.find(x=>x.id===ma);if(!l
   else if(tab==="de"){content=await tabDeThi(l,head,ma)}
   else if(tab==="bt"||tab==="bd"||tab==="tk"){const dgs=await lopDgs(l);const cur=dgs.find(e=>e.id===dgId)||dgs[0]||null;
     const chips=dgs.length>1||(dgs.length&&tab!=="bt")?`<div class="tools" style="align-items:center"><span class="t-sub">Đợt kiểm tra:</span>${dgs.map(e=>`<a class="btn sm${cur&&e.id===cur.id?" pri":""}" href="#lop/${encodeURIComponent(ma)}/${tab}/${encodeURIComponent(e.id)}">${esc(dgTen(e))} · ${esc(e.id)}${dgMo(e)?" ●":""}</a>`).join("")}</div>`:"";
-    content=`${head}${chips}<p class="note">${tab==="bt"?(cur?`Mở/đóng đợt <b>${esc(cur.id)}</b> (${esc(dgTen(cur))}), thời gian và bài làm — quản trị ngay tại đây. Đề: <b>${esc(cur.deNh?cur.deNh.mota:(cur.hocPhanTen||cur.hocPhan))}</b> · <a href="#lop/${encodeURIComponent(ma)}/de">Giao thêm đề từ ngân hàng</a>`:`Lớp chưa có đợt kiểm tra định kỳ nào. <a href="#lop/${encodeURIComponent(ma)}/de">Giao đề từ ngân hàng</a> — mỗi đề giao là một đợt riêng của lớp.`)
-      :tab==="bd"?`Danh sách và điểm theo mẫu APAG, xuất Excel${cur?" — điểm kiểm tra định kỳ lấy từ đợt <b>"+esc(cur.id)+"</b>":""}; điểm kiểm tra thường xuyên tính từ điểm danh của lớp.`:"Phổ điểm và thống kê câu hỏi của đợt kiểm tra."}</p>${tab==="bt"&&!cur?"":dgEmbed(cur?cur.id:ma,tab==="bt"?"cai-dat":tab==="tk"?"thong-ke":"")}`}
+    content=`${head}${chips}<p class="note">${tab==="bt"?(cur?`Bấm một nút ở dòng của đợt để mở, gia hạn hoặc đóng — lưu ngay. · <a href="#lop/${encodeURIComponent(ma)}/de">Giao thêm đề từ ngân hàng</a>`:`Lớp chưa có đợt kiểm tra định kỳ nào. <a href="#lop/${encodeURIComponent(ma)}/de">Giao đề từ ngân hàng</a> — mỗi đề giao là một đợt riêng của lớp.`)
+      :tab==="bd"?`Danh sách và điểm theo mẫu APAG, xuất Excel${cur?" — điểm kiểm tra định kỳ lấy từ đợt <b>"+esc(cur.id)+"</b>":""}; điểm kiểm tra thường xuyên tính từ điểm danh của lớp.`:"Phổ điểm và thống kê câu hỏi của đợt kiểm tra."}</p>${tab==="bt"?(dgs.length?moTable(dgs.map(e=>({e,l}))):"")+(cur?`<h2 class="sec" style="margin-top:18px">Bài làm của đợt ${esc(cur.id)}</h2>`+dgEmbed(cur.id,""):""):dgEmbed(cur?cur.id:ma,tab==="tk"?"thong-ke":"")}`}
   else if(tab==="hp"){const cs=lopHps(l).map(courseOf).filter(Boolean);content=`${head}<section><h2 class="sec">Học phần của lớp <button type="button" class="btn sm" data-editlop style="margin-left:8px">${I.edit}Gán học phần</button></h2>${cs.length?`<div class="grid4">${cs.map(hp=>`<article class="hp"><div class="cover" style="background:${esc(hp.c||"#1d5677")}">${esc(hp.name)}</div><div class="body"><div class="tags">${["Tóm tắt","Mind map","Câu hỏi","Tình huống","Thi thử","Văn bản"].map(t=>`<span class="tag">${t}</span>`).join("")}</div><div class="act"><a href="#hocphan/${encodeURIComponent(hp.id)}">Quản trị học phần</a><a href="${courseHref(hp)}" class="pri" target="_blank" rel="noopener">Mở nội dung</a></div></div></article>`).join("")}</div><p class="note">Sinh viên của lớp đăng nhập là vào học được các học phần này, không cần mã lớp ôn tập.</p>`:`<div class="empty">Lớp chưa gắn học phần — bấm <b>Gán học phần</b>.</div>`}</section>
     <section><h2 class="sec">Tài liệu riêng của lớp</h2><div class="empty">Tài liệu gắn theo lớp (đề cương, lịch học, bài đọc) — sắp có. Hiện tài liệu, giáo trình quản lý trong từng học phần trên <a href="${HOME}">trang thư viện</a>.</div></section>`}
   else if(tab==="ls"){content=await tabLichSu(l,rows,head,ma)}else if(tab==="dd"){content=await tabDiemDanh(l,rows,head,ma)}else if(tab==="bt2"){content=await tabBangTin(l,rows,head,ma)}else if(tab==="btap"){content=await tabBaiTap(l,rows,head,ma)}
   else{content=`${head}<div class="empty">Mục này sắp có.</div>`}
   $("#app").innerHTML=shell("lop",`<div class="page"><div class="split">${subnav}<section class="panel">${content}</section></div></div>`,crumb);bindOut();
-  if(tab==="ls")bindLichSu(ma);if(tab==="dd")bindDiemDanh(l,rows,ma);if(tab==="de")bindDeThi(l,ma);if(tab==="bt2")bindBangTin(l,ma);if(tab==="btap")bindBaiTap(l,rows,ma);
+  if(tab==="bt")bindMo(()=>viewLopDetail(ma,tab,dgId));if(tab==="ls")bindLichSu(ma);if(tab==="dd")bindDiemDanh(l,rows,ma);if(tab==="de")bindDeThi(l,ma);if(tab==="bt2")bindBangTin(l,ma);if(tab==="btap")bindBaiTap(l,rows,ma);
   const qi=$("#q");if(qi&&tab==="sv")qi.oninput=e=>{S.q=e.target.value;viewLopDetail(ma,tab).then(()=>keepFocus("#q"))};
   $("[data-add]").onclick=()=>dlgSv(l,null);$("[data-import]").onclick=()=>dlgImport(l);$("[data-export]").onclick=()=>exportCsv(l,rows);
   const el=$("[data-editlop]");if(el)el.onclick=()=>dlgLop(l);const sp=$("[data-showpw]");if(sp)sp.onclick=()=>{const b=$("[data-pw]");const on=b.textContent!=="••••••";b.textContent=on?"••••••":pw;sp.innerHTML=I.eye+(on?"Hiện":"Ẩn")};
@@ -491,8 +491,31 @@ async function viewHocPhanDetail(id){const c=courseOf(id);if(!c||!gvHp(id)){loca
   $("#app").innerHTML=shell("hocphan",body,crumb);bindOut();const al=$("[data-addlop]");if(al)al.onclick=()=>dlgLop(null,false,{hocPhan:id})}
 
 /* ============ QUẢN TRỊ: kiểm tra định kỳ (nhúng) ============ */
-function viewDg(){const body=`<div class="page" style="max-width:none"><div class="bar"><div><h1 class="t">Kiểm tra định kỳ</h1><span class="t-sub">Tất cả lớp đang có đợt kiểm tra định kỳ — mở/đóng đợt, danh sách, điểm, thống kê. Mỗi lớp cũng có các tab này trong mục Lớp.</span></div></div>${dgEmbed()}</div>`;
-  $("#app").innerHTML=shell("dg",body);bindOut()}
+/* 30/11/2026: bỏ mục "Kiểm tra định kỳ" (trùng các mục khác). Thay bằng một bảng duy nhất: mọi đợt kiểm tra của mọi lớp,
+   mỗi dòng có nút bấm là lưu ngay — Mở đến 23:59 hôm nay · Thêm 2 giờ · 23:59 ngày mai · Chọn giờ… · Đóng ngay. */
+const moFmt=t=>{const d=dgMs(t);if(!d)return "—";const x=new Date(d);return x.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" "+x.toLocaleDateString("vi-VN")};
+const moH2359=n=>{const x=new Date();x.setDate(x.getDate()+n);x.setHours(23,59,0,0);return x};
+function moSt(e){const n=Date.now(),a=dgMs(e.openAt),b=dgMs(e.closeAt);if(!e.open)return ['<span class="pill gray">đang đóng</span>',0];if(a&&n<a)return ['<span class="pill warn">chưa đến giờ mở</span>',0];if(b&&n>b)return ['<span class="pill gray">hết giờ</span>',0];return ['<span class="pill live">đang mở</span>',1]}
+function moTable(xs){return `<div class="scard" style="padding:0"><div class="tbl"><table><thead><tr><th>Lớp</th><th>Bài kiểm tra</th><th>Trạng thái</th><th>Hạn đóng</th><th class="acts" style="text-align:left">Bấm là lưu ngay</th></tr></thead><tbody>${xs.map(({e,l})=>{const [st,mo]=moSt(e);const id=esc(e.id);
+  return `<tr><td><b>${esc(l.id)}</b>${l.ten&&l.ten!==l.id?`<br><span style="font-size:12px;color:var(--muted)">${esc(l.ten)}</span>`:""}</td><td>${esc(dgTen(e))}<br><span style="font-size:12px;color:var(--muted)">đợt ${id} · ${+e.thoiGian||40} phút</span></td><td>${st}</td><td style="white-space:nowrap">${moFmt(e.closeAt)}</td>
+    <td class="acts" style="text-align:left;white-space:normal"><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn sm pri" data-mo="${id}" data-h="0">${mo?"Gia hạn":"Mở"} đến 23:59 hôm nay</button><button type="button" class="btn sm" data-mo="${id}" data-h="2h">Thêm 2 giờ</button><button type="button" class="btn sm" data-mo="${id}" data-h="1">23:59 ngày mai</button><button type="button" class="btn sm" data-mo="${id}" data-h="chon">Chọn giờ…</button>${e.open?`<button type="button" class="btn sm" data-dong="${id}" style="color:var(--bad,#b42318)">Đóng ngay</button>`:""}</div></td></tr>`}).join("")||'<tr><td colspan="5" class="empty" style="border:0">Chưa có bài kiểm tra nào.</td></tr>'}</tbody></table></div></div>`}
+function moChonGio(id,d0){const p=n=>String(n).padStart(2,"0");const v=d0.getFullYear()+"-"+p(d0.getMonth()+1)+"-"+p(d0.getDate())+"T"+p(d0.getHours())+":"+p(d0.getMinutes());
+  return new Promise(res=>{const dlg=$("#dlg");dlg.className="";dlg.innerHTML=`<div class="dh"><h3>Mở đợt ${esc(id)} đến</h3><button type="button" class="x" data-x aria-label="Đóng">×</button></div><form method="dialog"><div class="fld"><label for="mo-t">Ngày giờ đóng</label><input id="mo-t" type="datetime-local" value="${v}"></div><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="button" class="btn pri" data-ok>Mở đến giờ này</button></div></form>`;
+    dlg.showModal();const done=x=>{dlg.close();res(x)};$$("[data-x]",dlg).forEach(b=>b.onclick=()=>done(null));$("[data-ok]",dlg).onclick=()=>{const d=new Date($("#mo-t",dlg).value);done(isNaN(d)?null:d)}})}
+async function moLuu(id,data){const e=S.dg&&S.dg.find(x=>x.id===id)||S.lop.find(x=>x.id===id);await S.fs.doc("pnl_dg_lop/"+id).set(data,{merge:true});if(e)Object.assign(e,data)}
+function bindMo(re){const TS=firebase.firestore.Timestamp;
+  $$("[data-mo]").forEach(b=>b.onclick=async()=>{const id=b.dataset.mo,h=b.dataset.h,now=new Date();const e=(S.dg||[]).find(x=>x.id===id)||S.lop.find(x=>x.id===id)||{};
+    let B;if(h==="2h"){const cu=dgMs(e.closeAt);B=new Date(Math.max(now.getTime(),cu||0)+2*36e5)}else if(h==="chon"){B=await moChonGio(id,dgMs(e.closeAt)>now.getTime()?new Date(dgMs(e.closeAt)):moH2359(0));if(!B)return}else B=moH2359(+h);
+    if(!(B>now)){toast("Hạn đóng phải sau bây giờ.");return}const a=dgMs(e.openAt);b.disabled=true;
+    try{await moLuu(id,{open:true,openAt:TS.fromDate(a&&a<=now.getTime()?new Date(a):now),closeAt:TS.fromDate(B)});toast("Đã mở đợt "+id+" đến "+moFmt(TS.fromDate(B))+".",6000);re()}catch(x){b.disabled=false;toast("Chưa lưu được: "+errMsg(x),8000)}});
+  $$("[data-dong]").forEach(b=>b.onclick=async()=>{const id=b.dataset.dong;if(!await confirmDlg("Đóng bài kiểm tra "+id+"?","Sinh viên chưa nộp sẽ không vào làm được nữa (bài đang làm dở vẫn nộp được khi hết giờ).","Đóng ngay"))return;b.disabled=true;
+    try{await moLuu(id,{open:false});toast("Đã đóng đợt "+id+".");re()}catch(x){b.disabled=false;toast("Chưa lưu được: "+errMsg(x),8000)}})}
+async function viewMo(){$("#app").innerHTML=shell("mo",`<div class="page"><div class="empty">Đang tải các bài kiểm tra…</div></div>`);bindOut();
+  const xs=[];for(const l of S.lop.filter(l=>!l.luuTru)){for(const e of await lopDgs(l))xs.push({e,l})}
+  xs.sort((a,b)=>moSt(b.e)[1]-moSt(a.e)[1]||(dgMs(b.e.created)||0)-(dgMs(a.e.created)||0));
+  $("#app").innerHTML=shell("mo",`<div class="page" style="max-width:none"><div class="bar"><div><h1 class="t">Mở, đóng, gia hạn bài kiểm tra</h1><span class="t-sub">Mọi bài kiểm tra định kỳ của các lớp. Bấm một nút ở dòng của lớp là lưu ngay; xem bài làm, điểm: vào Lớp › tên lớp.</span></div></div>
+    <label class="search" style="max-width:360px;margin-bottom:12px"><span class="sr">Tìm lớp</span><input type="search" id="mo-q" placeholder="Tìm mã lớp, ví dụ 2505LHOA"></label>${moTable(xs)}</div>`);bindOut();bindMo(viewMo);
+  const q=$("#mo-q");q.oninput=()=>{const v=strip(q.value);$$("tbody tr").forEach(tr=>tr.hidden=!!v&&!strip(tr.textContent).includes(v))}}
 
 /* ============ QUẢN TRỊ: góp ý, báo lỗi ============ */
 async function viewGopY(){$("#app").innerHTML=shell("gopy",`<div class="page"><div class="empty">Đang tải góp ý…</div></div>`);bindOut();
@@ -620,7 +643,7 @@ function render(){closeMenu();const h=decodeURIComponent((location.hash||"").sli
     if(p[0]==="lop"&&p[1]&&p[1]!=="luu-tru"&&!gvLop(p[1]))return viewLop();
     if((p[0]==="hocphan"||p[0]==="nganhang")&&p[1]&&!gvHp(p[1])){location.hash="#"+p[0];return}
     if(p[0]==="lop"&&p[1]&&p[1]!=="luu-tru")return viewLopDetail(p[1],p[2],p[3]);if(p[0]==="lop")return viewLop();
-    if(p[0]==="hocphan")return viewHocPhan(p[1]);if(p[0]==="nganhang"&&p[1]&&p[2]==="de")return viewDeNh(p[1],p[3]);if(p[0]==="nganhang")return viewNganHang(p[1]);if(p[0]==="hethong")return viewHeThong();if(p[0]==="dg")return viewDg();if(p[0]==="sinhvien")return viewSinhVien();if(p[0]==="gopy")return viewGopY();return viewHome()}
+    if(p[0]==="hocphan")return viewHocPhan(p[1]);if(p[0]==="nganhang"&&p[1]&&p[2]==="de")return viewDeNh(p[1],p[3]);if(p[0]==="nganhang")return viewNganHang(p[1]);if(p[0]==="hethong")return viewHeThong();if(p[0]==="dg"||p[0]==="mo")return viewMo();if(p[0]==="sinhvien")return viewSinhVien();if(p[0]==="gopy")return viewGopY();return viewHome()}
   if(S.sv){try{sessionStorage.removeItem("pnl-dn")}catch(e){}if(new URLSearchParams(location.search).get("ve")==="dg"){location.href=DG;return}if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);return svRoute(p)}
   if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);
   viewLogin()}
