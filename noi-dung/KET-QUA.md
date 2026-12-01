@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 18:45 01/12/2026
+# Kết quả dựng nội dung — 18:47 01/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,8 +9,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - data/quy-tac-lop.json
-      - lop/app.js
-      - lop/index.html
+      - data/diem-danh-giay.json
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46639491430 · commit 329190c
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46639838624 · commit f8f2fec
