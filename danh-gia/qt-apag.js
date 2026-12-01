@@ -258,17 +258,22 @@ async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]
   const ccd=ccCha&&ccCha.exists?ccCha.data():{};const tich=tichTong(ccd);
   /* 25/11/2026: vắng ghi ngoài web (file/danh sách giấy) −0,5/buổi vào KTTX; Top 5 cộng điểm Kiểm tra định kỳ (tối đa 10) */
   const up=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[String(k).toUpperCase(),+v||0]));const vangThem=up(ccd.vangThem),vangPhep=up(ccd.vangPhep),congDK=up(ccd.congDK);
-  const sua=(cc.exists&&cc.data().kttx)||{};return KT[ma]={el,tong:buoi.size,co:Object.fromEntries(Object.entries(co).map(([k,v])=>[k,v.size])),sua,som,tich,cha,vangThem,vangPhep,congDK}}
+  const sua=(cc.exists&&cc.data().kttx)||{};return KT[ma]={qt:qtLop(ccd),el,tong:buoi.size,co:Object.fromEntries(Object.entries(co).map(([k,v])=>[k,v.size])),sua,som,tich,cha,vangThem,vangPhep,congDK}}
+/* 01/12/2026: quy tắc điểm riêng của lớp (pnl_cc/{lớp}.quyTac, đặt ở Lớp › Điểm danh › Quy tắc điểm riêng):
+   tich = điểm mỗi lần phát biểu/tích, vang = điểm trừ mỗi buổi vắng, dkSan = KTĐK dưới mức này nâng lên bằng, dkCong = cộng thêm cho bài từ mức sàn trở lên. Mặc định như chung. */
+function qtLop(d){const q=(d&&d.quyTac)||{};const n=(v,m)=>v===undefined||v===null||v===""||isNaN(+v)?m:+v;return {tich:n(q.tich,0.5),vang:n(q.vang,0.5),dkSan:n(q.dkSan,0),dkCong:n(q.dkCong,0)}}
 function tichTong(d){const t={};((d&&d.tichDot)||[]).forEach(x=>Object.entries(x.ds||{}).forEach(([k,n])=>{k=String(k).toUpperCase();t[k]=(t[k]||0)+(+n||0)}));return t}
 const ktThuong=dk=>dk==null||dk===""?0:+dk>=9.5?1:+dk>=9?0.5:0;
 /* điểm Kiểm tra định kỳ cộng thêm (Top 5…): r.diem0 = điểm bài làm đã làm tròn, r.diem = điểm sau cộng (tối đa 10). Gọi lại được nhiều lần. */
-function apDK(ma,rows){const K=KT[ma];rows.forEach(r=>{if(r.diem0===undefined)r.diem0=r.diem==null||r.diem===""?null:lam05(r.diem);const c=K&&K.congDK?(K.congDK[String(r.mssv).toUpperCase()]||0):0;r.congDK=r.diem0!=null&&c?c:0;r.diem=r.diem0==null?r.diem0:Math.min(10,r.diem0+r.congDK)})}
+function apDK(ma,rows){const K=KT[ma];rows.forEach(r=>{if(r.diem0===undefined)r.diem0=r.diem==null||r.diem===""?null:lam05(r.diem);const q=K&&K.qt||{};let c=K&&K.congDK?(K.congDK[String(r.mssv).toUpperCase()]||0):0;
+  if(r.diem0!=null&&(q.dkSan||q.dkCong)){const d=r.diem0;c+=q.dkSan&&d<q.dkSan?q.dkSan-d:(q.dkCong||0)}
+  r.congDK=r.diem0!=null&&c?c:0;r.diem=r.diem0==null?r.diem0:Math.min(10,r.diem0+r.congDK)})}
 const dkGoc=r=>r.diem0!==undefined?r.diem0:r.diem;
 function kttxOf(ma,mssv,dk){const K=KT[ma];if(!K)return null;const k=String(mssv).toUpperCase();const co=K.co[k]||0,vt=(K.vangThem||{})[k]||0,vp=(K.vangPhep||{})[k]||0,vang=Math.max(0,K.tong-co)+vt;
   /* vắng không phép −0,5/buổi; vắng có phép −0,25/buổi (sếp chốt 25/11/2026) */
-  const base=K.tong||vt||vp?Math.max(0,8-0.5*vang-0.25*vp):8,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=0.5*nTich,el=(K.el||{})[k]||0;const auto=base==null?null:lam05(Math.min(10,base+bonus+som+tich+el));
+  const q=K.qt||{tich:0.5,vang:0.5};const base=K.tong||vt||vp?Math.max(0,8-q.vang*vang-Math.min(0.25,q.vang)*vp):8,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=q.tich*nTich,el=(K.el||{})[k]||0;const auto=base==null?null:lam05(Math.min(10,base+bonus+som+tich+el));
   const o={auto,base,vang,vp,bonus,som,thuTu,tong:K.tong,nTich,tich,el};if(K.sua[k]!=null&&K.sua[k]!=="")return Object.assign(o,{v:+K.sua[k],sua:true});return Object.assign(o,{v:auto,sua:false})}
-const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 8"})${x.bonus?" + thưởng KTĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × 0,5 = "+fnum(x.tich):""}${x.el?" + bài giảng e-learning "+fnum(x.el):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
+const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 8"})${x.bonus?" + thưởng KTĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × "+fnum(x.tich/x.nTich)+" = "+fnum(x.tich):""}${x.el?" + bài giảng e-learning "+fnum(x.el):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
 function kttxDialog(ma,r,after){const x=kttxOf(ma,r.mssv,dkGoc(r))||{};const d=modal(`<h2>Kiểm tra thường xuyên — ${esc(r.hoTen)}</h2>
   <p class="qta-msg" style="margin-top:0">${esc(r.mssv)} · ${`Tự tính: điểm danh <b>${fnum(x.base)}</b> (${x.tong?"vắng "+x.vang+"/"+x.tong+" buổi":"lớp chưa điểm danh — mặc định 8"}) + thưởng Kiểm tra định kỳ <b>${fnum(x.bonus)}</b> (KTĐK ${r.diem==null?"chưa có":fnum(r.diem)}) + nộp sớm <b>${fnum(x.som)}</b>${x.thuTu?" (nộp thứ "+x.thuTu+"/"+KT_SOM+")":""} + dấu tích <b>${fnum(x.tich||0)}</b>${x.nTich?" ("+x.nTich+" tích × 0,5)":""}${x.el?" + bài giảng e-learning <b>"+fnum(x.el)+"</b>":""} = <b>${fnum(x.auto)}</b> (tối đa 10).`}</p>
   <div class="fr"><div><label for="kt-v">Điểm Kiểm tra thường xuyên (để trống = dùng điểm tự tính)</label><input type="text" inputmode="decimal" id="kt-v" value="${x.sua?fnum(x.v):""}" placeholder="${x.auto==null?"":fnum(x.auto)}"></div></div>
