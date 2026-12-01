@@ -19,7 +19,7 @@ const SH_STATUS={an:["Ẩn","Chỉ quản trị thấy"],sap:["Sắp có","Hiệ
 /* 30/11/2026: thêm "Bài giảng" (e-learning: slide, video, câu hỏi nhanh — assets/pnl-bg.js) đứng đầu */
 const SH_TASKS=[["baigiang","Bài giảng","Slide, video, câu hỏi nhanh",["#8e2c3f","#c4566a"],"play"],["tomtat","Tóm tắt lý thuyết","Cây kiến thức có cơ sở pháp lý",["#6a3fa0","#9a73c9"],"tree"],["mindmap","Mind map","Sơ đồ tư duy từng chương",["#a5402d","#d36d52"],"map"],
   ["luyentap","Câu hỏi lý thuyết","Theo chương, mức độ",["#1f527d","#5c8fbf"],"q"],["tinhhuong","Câu hỏi tình huống","Vận dụng giải quyết vụ việc",["#2f6f4f","#58a37a"],"case"],
-  ["thithu","Thi thử","Đề trộn ngẫu nhiên, chấm điểm",["#173f66","#3c6ea3"],"exam"],["vanban","Văn bản, án lệ","Văn bản hiện hành, án lệ",["#8a5a1e","#c08a45"],"law"]];
+  ["thithu","Thi thử","Đề trộn ngẫu nhiên, chấm điểm",["#173f66","#3c6ea3"],"exam"],["vandap","Vấn đáp","Vòng quay câu hỏi, gợi ý trả lời",["#7a3b6e","#a8679b"],"wheel"],["vanban","Văn bản, án lệ","Văn bản hiện hành, án lệ",["#8a5a1e","#c08a45"],"law"]];
 const SH_ICON={play:'<rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.7"/>',exam:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 11l2 2 4-4M9 17h7" stroke="currentColor" stroke-width="1.7" fill="none"/>',
   q:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.6-2.5 2-2.5 3.5M12 17h.01" stroke="currentColor" stroke-width="1.8" fill="none"/>',
   case:'<path d="M4 7h16v12H4zM9 7V5h6v2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.7"/>',
@@ -27,6 +27,10 @@ const SH_ICON={play:'<rect x="3" y="5" width="18" height="13" rx="2" fill="none"
   tree:'<path d="M5 4h6v5H5zM13 10h6v5h-6zM13 17h6v4h-6zM8 9v10h5M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   map:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.5" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="19.5" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="19.5" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.6 10.2L6 6.4M14.4 10.2L18 6.4M9.6 13.8L6 17.6M14.4 13.8L18 17.6" stroke="currentColor" stroke-width="1.4"/>',
   folder:'<path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="currentColor" stroke-width="1.7"/>'};
+/* 01/12/2026: mục Vấn đáp chỉ hiện ở học phần đã có bộ câu hỏi vấn đáp (data/van-dap/<id>.json, meta.vandap trong hp/<id>.html) */
+const SH_VD=new Set(["luat-dan-su"]);
+const shTasks=cid=>SH_TASKS.filter(t=>t[0]!=="vandap"||SH_VD.has(cid));
+SH_ICON.wheel='<circle cx="12" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13V4.5M12 13l7.4 4.2M12 13l-7.4 4.2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13" r="1.8" fill="currentColor"/><path d="M10 1.5h4L12 4z" fill="currentColor"/>';
 const shSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SH_ICON[k]||""}</svg>`;
 const SH_HOME_IC='<span class="ic-home" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.6L12 3l9 7.6V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1z" fill="currentColor"/></svg></span>';
 const shAdmin=()=>typeof isOwner!=="undefined"&&isOwner&&typeof FBW!=="undefined"&&FBW;
@@ -56,6 +60,7 @@ function shApplyOrder(){const L=SH.layout||{};
   const byList=(arr,list,key)=>{if(!Array.isArray(list)||!list.length)return;const idx=new Map(list.map((x,i)=>[x,i]));const orig=new Map(arr.map((x,i)=>[x,i]));
     arr.sort((a,b)=>{const ia=idx.has(key(a))?idx.get(key(a)):1e4+orig.get(a),ib=idx.has(key(b))?idx.get(key(b)):1e4+orig.get(b);return ia-ib})};
   byList(COURSES,L.courses,c=>c.id);byList(SH_TASKS,L.tasks,t=>t[0]);
+  if(Array.isArray(L.tasks)&&!L.tasks.includes("vandap")){const i=SH_TASKS.findIndex(t=>t[0]==="vandap"),v=SH_TASKS.splice(i,1)[0];SH_TASKS.splice(SH_TASKS.findIndex(t=>t[0]==="thithu")+1,0,v)}
   if(Array.isArray(L.tasks)&&!L.tasks.includes("baigiang")){const i=SH_TASKS.findIndex(t=>t[0]==="baigiang");if(i>0)SH_TASKS.unshift(SH_TASKS.splice(i,1)[0])}}
 async function shSaveLayout(part){if(!shAdmin())return;Object.assign(SH.layout,part);
   try{await SH.fs.doc("pnl_meta/layout").set(part,{merge:true});shToast("Đã lưu vị trí mới.")}catch(ex){shToast("Chưa lưu được vị trí: "+shErrMsg(ex))}}
@@ -247,7 +252,7 @@ function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:k==="baigiang"?"bg:"+c
 function shCourseHead(cid,active,sub){const c=course(cid)||{id:cid,name:(TL[cid]||{}).name||cid};const has=shHasMaps(cid);
   if(sub===" "){const pp=typeof cur!=="undefined"&&tlParse(cur);sub=pp&&pp.ch?"Chương "+pp.ch:""}
   const crumbs=[[c.name,active==="home"?"":cid]];if(active==="mindmap")crumbs.push(["Mind map",sub?"tl-"+cid:""]);if(active==="baigiang")crumbs.push(["Bài giảng",sub?"bg:"+cid:""]);if(sub)crumbs.push([sub,""]);
-  return `<section class="box chead"><h2 class="box-title">${esc(c.name)}</h2>${shCrumbs(crumbs)}<nav class="ctabs" aria-label="Nội dung học phần">${SH_TASKS.map(([k,t,,col,ic],i)=>{const off=k==="mindmap"&&!has;
+  return `<section class="box chead"><h2 class="box-title">${esc(c.name)}</h2>${shCrumbs(crumbs)}<nav class="ctabs" aria-label="Nội dung học phần">${shTasks(cid).map(([k,t,,col,ic],i)=>{const off=k==="mindmap"&&!has;
     return `<button type="button" class="${active===k?"on":""}${off?" off":""}" ${off?"disabled":`data-go="${shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><b>${i+1}</b>${shSvg(ic)}${t}</button>`}).join("")}</nav>${shAdminBar(cid,active,sub)}</section>`}
 /* 30/11/2026: thanh quản trị ngay trong học phần — quản trị, giảng viên học phần sửa tại chỗ, không phải sang trang quản trị riêng */
 function shAdminBar(cid,active,sub){if(!shEdit(cid))return "";const c=course(cid)||{};const pp=typeof cur!=="undefined"&&tlParse(cur);const chN=active==="mindmap"&&pp&&pp.ch?pp.ch:0;
@@ -257,7 +262,7 @@ function shAdminBar(cid,active,sub){if(!shEdit(cid))return "";const c=course(cid
 const SH_CBLK=["tasks","mindmap","chapters","docs"];
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
   const st=c.dyn?(c.hidden?"Ẩn":SH_STATUS[c.status||"mo"][0]):c.src||has?"":"Sắp có";
-  const tasks=SH_TASKS.map(([k,t,sub,col,ic],i)=>{const off=k==="mindmap"&&!has;
+  const tasks=shTasks(c.id).map(([k,t,sub,col,ic],i)=>{const off=k==="mindmap"&&!has;
     return `<button type="button" class="card${off?" off":""}" data-task="${k}" ${off?"":`data-go="${shTaskHref(c.id,k)}"`} style="--c1:${col[0]};--c2:${col[1]}"><span class="cv">${shSvg(ic)}</span><span class="badge">${i+1}</span><span class="nm">${t}<small>${off?"Đang biên soạn":sub}</small></span></button>`}).join("");
   const T=TL[c.id],chs=T?T.chapters:[];
   const parts={
