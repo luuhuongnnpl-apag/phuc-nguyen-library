@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 10:02 01/12/2026
+# Kết quả dựng nội dung — 12:49 01/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,7 +9,9 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-bg.js
-      - index.html
+      - danh-gia/index.html
+      - danh-gia/qt-apag.js
+      - lop/index.html
+      - lop/lop-hoc.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46565506985 · commit 272f1e8
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46585796020 · commit 04514e3
