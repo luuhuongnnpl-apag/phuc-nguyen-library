@@ -267,3 +267,35 @@ html.pn-embed body::before,html.pn-embed .pn-band,html.pn-embed .pn-homebar,html
 html.pn-embed .pn-wrap{max-width:none;padding:0}
 html.pn-embed .pn-layout{padding:0 0 24px;gap:16px}
 html.pn-embed .pn-top{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- Vấn đáp: vòng quay câu hỏi (01/12/2026) ---------- */
+.vd-grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:18px;align-items:start}
+.vd-left{display:grid;gap:14px;justify-items:center;position:sticky;top:12px}
+.vd-left .field{justify-self:stretch}
+.vd-bo{justify-self:stretch;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.vd-wheelbox{position:relative;width:min(300px,100%);aspect-ratio:1}
+.vd-wheel{width:100%;height:100%;display:block;will-change:transform}
+.vd-wheel .rim{fill:var(--paper);stroke:var(--head);stroke-width:2}
+.vd-wheel path{stroke:#fff;stroke-width:1.5}
+.vd-wheel text{fill:#fff;font:800 13px var(--f-body);text-anchor:middle;dominant-baseline:middle}
+.vd-wheel .hub{fill:var(--head);stroke:#fff;stroke-width:3}
+.vd-pin{position:absolute;left:50%;top:-6px;width:30px;transform:translateX(-50%);z-index:2;fill:var(--seal);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.vd-go{min-width:160px;justify-content:center;font-size:16px;padding:10px 22px}
+.vd-stats{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--muted)}
+.vd-stats .ok b{color:var(--ok)}.vd-stats .on b{color:var(--seal)}
+.vd-legend{display:grid;gap:4px;justify-self:stretch;font-size:12.5px;color:var(--muted)}
+.vd-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.vd-card{display:grid;gap:14px}
+.vd-ask ol{margin:6px 0 0;padding-left:22px;display:grid;gap:6px;font-size:16px;line-height:1.55}
+.vd-timer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;background:var(--tint);border-radius:8px;font-size:14px}
+.vd-timer b{font:800 20px var(--f-body);min-width:64px;text-align:center}
+.vd-timer b.run{color:var(--acc)}.vd-timer b.out{color:var(--seal)}
+.vd-ans{border-top:2px solid var(--line);padding-top:12px;display:grid;gap:12px}
+.vd-ans h3{margin:0;font-size:16px;color:var(--head)}
+.vd-y{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:6px;padding:10px 14px}
+.vd-yh{font-weight:700;margin-bottom:4px}
+.vd-y ul{margin:0;padding-left:20px;display:grid;gap:5px;line-height:1.55}
+.vd-self{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.tag.vd-st.ok{background:var(--ok-soft);color:var(--ok)}.tag.vd-st.on{background:var(--seal-soft);color:var(--seal)}
+.vd-note{margin:0 0 8px}
+@media (max-width:820px){.vd-grid{grid-template-columns:1fr}.vd-left{position:static}}

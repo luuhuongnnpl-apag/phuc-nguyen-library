@@ -112,3 +112,10 @@ Chỉ giữ bản đang chạy; bản cũ xem ở nhánh `backup-truoc-don-dep-2
 - Sinh viên: học đủ thời gian tối thiểu mới mở câu hỏi nhanh; đạt ngưỡng = hoàn thành bài, làm lại không giới hạn. Mặc định 5 câu, đạt 80%, 5 phút, +0,25/bài, tối đa +1.
 - Điểm cộng vào **Kiểm tra thường xuyên** (`danh-gia/qt-apag.js kttxLoad/kttxOf`, học phần lấy từ `hps[0]`/`hocPhan` của đợt).
 - Firestore: `pnl_bg`, `pnl_bg_cfg`, `pnl_bg_kq`; quy tắc bản `20261130a` (bấm **Cập nhật ngay** ở trang Quản trị một lần).
+
+## Vấn đáp — vòng quay câu hỏi tự ôn (01/12/2026)
+
+- Mục **Vấn đáp** trong học phần (sau Thi thử) hiện khi `meta.vandap` của `hp/<id>.html` trỏ tới file dữ liệu. Hiện có: Luật Dân sự — `data/van-dap/luat-dan-su.json`.
+- Một bộ chung toàn học phần, 10 câu/chương (6 lý thuyết + 4 tình huống), bỏ Chương 7 (yếu tố nước ngoài): 60 câu. Mỗi câu nhiều ý (tương đương 5 điểm), gợi ý trả lời xếp theo từng ý, kèm căn cứ BLDS 2015 / Luật HNGĐ 2014 có link.
+- Sinh viên: chọn loại câu (tất cả / lý thuyết / tình huống), bấm Quay, bấm giờ chuẩn bị 1–5 phút, xem gợi ý, tự đánh dấu Đã thuộc / Cần ôn lại (lưu trên thiết bị; câu cần ôn được ưu tiên, không lặp câu cho tới khi quay hết bộ). Truy cập theo quyền vào học phần như các mục khác (tài khoản sinh viên đã gán lớp).
+- Định dạng câu: `{"id","ch","loai":"LT"|"TH","tinh"(chỉ tình huống),"hoi":[các ý hỏi],"goi":[[gợi ý cho ý 1],[...]]}`; ghi căn cứ trong ngoặc, ví dụ `(khoản 3 Điều 21 BLDS 2015)`, để web tự gắn link.

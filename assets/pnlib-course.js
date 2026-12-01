@@ -116,8 +116,9 @@ const ICON={
  tinhhuong:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="15" r="7" fill="#f2c9a0"/><path d="M9 14c0-6 14-7 14 0" fill="#3b2a20"/><path d="M4 42c1-10 6-15 12-15s11 5 12 15z" fill="#d9534f"/><circle cx="33" cy="16" r="6.5" fill="#f2c9a0"/><path d="M26 15c0-7 14-7 14 0l1 7c-4-3-11-3-15 0z" fill="#5a3a26"/><path d="M21 42c1-9 6-14 12-14s11 5 12 14z" fill="#3f6fb5"/></svg>',
  vanban:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h22a5 5 0 0 1 0 10H12z" fill="#e8d3a0"/><path d="M12 8c-3 0-5 2-5 5s2 5 5 5h3V8z" fill="#c9a96a"/><path d="M15 18h19v18a5 5 0 0 1-5 5H15z" fill="#f3e4bd"/><path d="M15 36a5 5 0 1 0 10 0" fill="#c9a96a"/><path d="M19 24h11M19 29h11M19 34h7" stroke="#8a6a2a" stroke-width="2" stroke-linecap="round"/><path d="M38 30l3 10-4-2-3 3-1-10z" fill="#c0392b"/></svg>',
  tomtat:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="7" width="30" height="36" rx="3" fill="#e9824a"/><rect x="13" y="12" width="22" height="28" rx="1.5" fill="#fff"/><rect x="18" y="4" width="12" height="7" rx="2" fill="#7a8794"/><path d="M17 19h14M17 25h14M17 31h10" stroke="#e9824a" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ vandap:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#fff" stroke="#1f3a5a" stroke-width="2.5"/><path d="M24 26V9a17 17 0 0 1 14.7 8.5z" fill="#e3a23b"/><path d="M24 26l14.7-8.5a17 17 0 0 1 0 17z" fill="#2f6db0"/><path d="M24 26l14.7 8.5A17 17 0 0 1 24 43z" fill="#2e7d4f"/><path d="M24 26v17a17 17 0 0 1-14.7-8.5z" fill="#c0392b"/><path d="M24 26 9.3 34.5a17 17 0 0 1 0-17z" fill="#7a3b6e"/><path d="M24 26 9.3 17.5A17 17 0 0 1 24 9z" fill="#3d6b1f"/><circle cx="24" cy="26" r="4" fill="#1f3a5a"/><path d="M19 3h10l-5 7z" fill="#b3261e"/></svg>',
  lichsu:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="25" cy="25" r="16" fill="#dbe7f3" stroke="#2f6db0" stroke-width="2.5"/><path d="M25 16v10l7 4" stroke="#1f3a5a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M6 22l4 5 5-5" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'};
-const VIEWS=[["thithu","Thi thử"],["luyentap","Lý thuyết"],["tinhhuong","Tình huống"],["vanban","Văn bản, án lệ"],["tomtat",M.mindmapTitle||"Tóm tắt lý thuyết"],["lichsu","Lịch sử làm bài"]]
+const VIEWS=[["thithu","Thi thử"],...(M.vandap?[["vandap","Vấn đáp"]]:[]),["luyentap","Lý thuyết"],["tinhhuong","Tình huống"],["vanban","Văn bản, án lệ"],["tomtat",M.mindmapTitle||"Tóm tắt lý thuyết"],["lichsu","Lịch sử làm bài"]]
   .filter(([v])=>v!=="tinhhuong"||(D.th&&D.th.length)).filter(([v])=>v!=="luyentap"||QT.length).filter(([v])=>v!=="tomtat"||D.ly);
 document.title=(M.title||("Tài liệu "+M.name))+" · Phúc Nguyên Library";
 const app=document.getElementById("pn-app");
@@ -376,6 +377,95 @@ R.tomtat=function(){
   $("#k-jump").onchange=e=>showN(e.target.value,true);
   $("#kn-open").onclick=()=>$$(".kn.par",BODY).forEach(b=>setOpen(b,true));$("#kn-close").onclick=()=>$$(".kn.par",BODY).forEach(b=>setOpen(b,false));
   const last=store.get("ly-last","root");showN(last in ix?last:"root",false)};
+
+/* ---------- Vấn đáp (01/12/2026): vòng quay bốc ngẫu nhiên câu hỏi vấn đáp để sinh viên tự ôn ----------
+   Dữ liệu: file JSON tại M.vandap ({meta:{chuong:{số:tên}}, items:[{id,ch,loai:"LT"|"TH",tinh?,hoi:[],goi:[[]]}]}).
+   Mỗi câu nhiều ý; gợi ý trả lời xếp theo từng ý. Trạng thái tự đánh giá lưu trên thiết bị. */
+let VD=null,vdErr="",vdCur=null,vdRot=0,vdSpin=false,vdTick=null,vdOpen=false;
+const vdS=Object.assign({loai:"all",bo:false,seen:[],st:{}},store.get("vd",{}));
+const vdSave=()=>store.set("vd",vdS);
+const VDL={LT:"Lý thuyết",TH:"Tình huống"};
+const VDC=["#1d5a4f","#2f5d8a","#8a5a00","#7a3b6e","#b3261e","#3d6b1f","#4b4f9c","#5a6b7a","#9c5a1f","#1f6b6b"];
+async function vdLoad(){if(VD||vdErr)return;
+  try{const r=await fetch(M.vandap,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);VD=await r.json();
+    VD.items=(VD.items||[]).filter(x=>x&&x.id&&Array.isArray(x.hoi)&&x.hoi.length);
+    const ch=(VD.meta&&VD.meta.chuong)||{};VD.chs=Object.keys(ch).map(Number).sort((a,b)=>a-b);
+    if(!VD.chs.length)VD.chs=[...new Set(VD.items.map(x=>+x.ch))].sort((a,b)=>a-b);VD.cn=ch}
+  catch(e){vdErr="Chưa tải được bộ câu hỏi vấn đáp. Kiểm tra kết nối mạng rồi bấm lại mục Vấn đáp."}}
+const vdPool=()=>VD.items.filter(x=>(vdS.loai==="all"||x.loai===vdS.loai)&&!(vdS.bo&&vdS.st[x.id]==="ok"));
+/* Vấn đáp: lý do có dấu ngoặc chứa tên văn bản → gắn link điều luật như các mục khác */
+function vdText(t){return String(t).split(/(\([^()]*(?:BLDS|HNGĐ|Bộ luật|Luật)[^()]*\))/).map((p,i)=>i%2?"("+lawHTML(p.slice(1,-1))+")":esc(p)).join("")}
+function vdStopTick(){clearInterval(vdTick);vdTick=null}
+R.vandap=async function(){vdStopTick();
+  CTRL.innerHTML=head("vandap","Bấm <b>Quay</b> để bốc ngẫu nhiên một câu hỏi vấn đáp trong toàn bộ học phần (lý thuyết hoặc tình huống, mỗi câu nhiều ý — tương đương 5 điểm). Hãy <b>tự trả lời</b> (nói thành tiếng hoặc ghi ý ra giấy, nên bấm giờ) rồi mới mở <b>Gợi ý trả lời</b> để đối chiếu. Đánh dấu <b>Đã thuộc</b> hoặc <b>Cần ôn lại</b>: lượt quay sau ưu tiên câu cần ôn và không lặp lại câu đã quay cho đến khi hết bộ.");
+  BODY.innerHTML='<div class="card empty">Đang tải bộ câu hỏi vấn đáp…</div>';
+  await vdLoad();if(view!=="vandap")return;
+  if(vdErr){BODY.innerHTML=`<div class="card empty">${esc(vdErr)}</div>`;vdErr="";return}
+  vdRender()};
+function vdStats(){const all=VD.items,ok=all.filter(x=>vdS.st[x.id]==="ok").length,on=all.filter(x=>vdS.st[x.id]==="on").length;
+  const p=vdPool(),left=p.filter(x=>!vdS.seen.includes(x.id)).length;
+  return `<div class="vd-stats"><span><b>${all.length}</b> câu trong bộ</span><span><b>${p.length-left}/${p.length}</b> đã quay ở lượt này</span><span class="ok"><b>${ok}</b> đã thuộc</span><span class="on"><b>${on}</b> cần ôn lại</span></div>`}
+function vdWheel(){const n=VD.chs.length,a=360/n,R0=96,C=100;
+  const pt=(deg,r)=>{const t=(deg-90)*Math.PI/180;return [C+r*Math.cos(t),C+r*Math.sin(t)]};
+  const seg=VD.chs.map((c,i)=>{const [x1,y1]=pt(i*a,R0),[x2,y2]=pt((i+1)*a,R0),[tx,ty]=pt(i*a+a/2,R0*0.64);
+    return `<path d="M${C},${C}L${x1.toFixed(2)},${y1.toFixed(2)}A${R0},${R0} 0 ${a>180?1:0} 1 ${x2.toFixed(2)},${y2.toFixed(2)}Z" fill="${VDC[i%VDC.length]}"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(i*a+a/2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">C${c}</text>`}).join("");
+  return `<div class="vd-wheelbox"><svg class="vd-pin" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 2h26L15 24z"/></svg>
+    <svg class="vd-wheel" id="vd-wheel" viewBox="0 0 200 200" role="img" aria-label="Vòng quay câu hỏi theo chương" style="transform:rotate(${vdRot}deg)"><circle cx="100" cy="100" r="99" class="rim"/>${seg}<circle cx="100" cy="100" r="15" class="hub"/></svg></div>`}
+function vdRender(){
+  const chips=[["all","Tất cả"],["LT","Lý thuyết"],["TH","Tình huống"]];
+  BODY.innerHTML=`<div class="vd-grid"><div class="card vd-left">
+      <div class="field"><span class="lab">Loại câu hỏi</span><div class="chips" id="vd-loai">${chips.map(([v,t])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${vdS.loai===v}">${t} <small>(${v==="all"?VD.items.length:VD.items.filter(x=>x.loai===v).length})</small></button>`).join("")}</div></div>
+      <label class="vd-bo"><input type="checkbox" id="vd-bo" ${vdS.bo?"checked":""}><span>Bỏ qua câu đã thuộc</span></label>
+      ${vdWheel()}
+      <button type="button" class="btn primary vd-go" id="vd-go">Quay</button>
+      <div id="vd-stats">${vdStats()}</div>
+      <div class="vd-legend">${VD.chs.map((c,i)=>`<span><i style="background:${VDC[i%VDC.length]}"></i>Chương ${c}${VD.cn[c]?". "+esc(VD.cn[c]):""}</span>`).join("")}</div>
+      <button type="button" class="linkbtn" id="vd-reset">Bắt đầu lượt quay mới</button>
+    </div><div class="vd-right" id="vd-q">${vdCur?vdCard(vdCur):'<div class="card empty">Bấm <b>Quay</b> để nhận câu hỏi đầu tiên.</div>'}</div></div>`;
+  $$("#vd-loai .chip").forEach(b=>b.onclick=()=>{vdS.loai=b.dataset.v;vdSave();$$("#vd-loai .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("#vd-stats").innerHTML=vdStats()});
+  $("#vd-bo").onchange=e=>{vdS.bo=e.target.checked;vdSave();$("#vd-stats").innerHTML=vdStats()};
+  $("#vd-go").onclick=vdGo;
+  $("#vd-reset").onclick=()=>{vdS.seen=[];vdSave();$("#vd-stats").innerHTML=vdStats()};
+  if(vdCur)vdBind()}
+function vdPick(){const p=vdPool();if(!p.length)return null;
+  let c=p.filter(x=>!vdS.seen.includes(x.id)),fresh=false;
+  if(!c.length){const ids=new Set(p.map(x=>x.id));vdS.seen=vdS.seen.filter(id=>!ids.has(id));c=p;fresh=true}
+  if(vdCur&&c.length>1)c=c.filter(x=>x.id!==vdCur.id);
+  const w=c.map(x=>vdS.st[x.id]==="on"?3:1),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t,i=0;while(r>=w[i]){r-=w[i];i++}
+  return {q:c[Math.min(i,c.length-1)],fresh}}
+function vdGo(){if(vdSpin)return;const pk=vdPick();
+  if(!pk){$("#vd-q").innerHTML='<div class="card empty">Không còn câu nào phù hợp (có thể bạn đã đánh dấu thuộc hết). Bỏ chọn <b>Bỏ qua câu đã thuộc</b> hoặc đổi loại câu hỏi.</div>';return}
+  const q=pk.q,k=Math.max(0,VD.chs.indexOf(+q.ch)),a=360/VD.chs.length;
+  const target=((360-(k*a+a/2)+(Math.random()-.5)*a*0.6)%360+360)%360;
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,ms=reduce?300:2600;
+  vdRot=vdRot+(reduce?0:360*5)+((target-vdRot)%360+360)%360;
+  vdSpin=true;vdStopTick();const go=$("#vd-go");go.disabled=true;go.textContent="Đang quay…";
+  const wh=$("#vd-wheel");wh.style.transition=`transform ${ms}ms cubic-bezier(.17,.67,.2,1)`;wh.style.transform=`rotate(${vdRot}deg)`;
+  $("#vd-q").innerHTML='<div class="card empty">Vòng quay đang chọn câu hỏi…</div>';
+  setTimeout(()=>{vdSpin=false;if(view!=="vandap")return;vdCur=q;vdOpen=false;if(!vdS.seen.includes(q.id))vdS.seen.push(q.id);vdSave();
+    go.disabled=false;go.textContent="Quay câu khác";$("#vd-stats").innerHTML=vdStats();
+    $("#vd-q").innerHTML=(pk.fresh?'<p class="intro vd-note">Bạn đã quay hết các câu của lựa chọn này — bắt đầu lượt mới.</p>':"")+vdCard(q);vdBind();
+    $("#vd-q").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"})},ms+60)}
+function vdCard(q){const st=vdS.st[q.id];
+  return `<article class="card vd-card" data-id="${esc(q.id)}">
+    <div class="qmeta"><span class="qnum">Câu ${esc(q.id)}</span><span class="tag">Chương ${esc(q.ch)}${VD.cn[q.ch]?". "+esc(VD.cn[q.ch]):""}</span><span class="tag lv">${VDL[q.loai]||""}</span>${st?`<span class="tag vd-st ${st}">${st==="ok"?"Đã thuộc":"Cần ôn lại"}</span>`:""}<span class="sp"></span><button type="button" class="linkbtn report-btn" id="vd-rp">Báo lỗi câu này</button></div>
+    ${q.tinh?`<div class="qctx"><b>Tình huống</b><p>${esc(q.tinh)}</p></div>`:""}
+    <div class="vd-ask"><b>${q.tinh?"Yêu cầu":"Câu hỏi"}</b><ol>${q.hoi.map(h=>`<li>${esc(h)}</li>`).join("")}</ol></div>
+    <div class="vd-timer"><span>Thời gian chuẩn bị</span><div class="chips" id="vd-min">${[1,2,3,5].map(m=>`<button type="button" class="chip" data-v="${m}" aria-pressed="${(vdS.min||2)===m}">${m} phút</button>`).join("")}</div><b id="vd-clock">${fmtTime((vdS.min||2)*60000)}</b><button type="button" class="btn sm" id="vd-run">Bắt đầu tính giờ</button></div>
+    <div class="nav-row"><span></span><button type="button" class="btn primary" id="vd-show" aria-expanded="${vdOpen}">${vdOpen?"Ẩn gợi ý":"Xem gợi ý trả lời"}</button></div>
+    <section class="vd-ans" id="vd-ans" ${vdOpen?"":"hidden"}><h3>Gợi ý trả lời</h3>${q.goi.map((g,i)=>`<div class="vd-y"><div class="vd-yh">Ý ${i+1}. ${esc(q.hoi[i]||"")}</div><ul>${(g||[]).map(b=>`<li>${vdText(b)}</li>`).join("")}</ul></div>`).join("")}
+      <div class="vd-self"><span>Bạn tự đánh giá:</span><button type="button" class="btn sm ${st==="ok"?"primary":""}" data-st="ok">Đã thuộc</button><button type="button" class="btn sm ${st==="on"?"danger":""}" data-st="on">Cần ôn lại</button></div></section>
+  </article>`}
+function vdBind(){const q=vdCur;if(!q)return;
+  $("#vd-show").onclick=()=>{vdOpen=!vdOpen;$("#vd-ans").hidden=!vdOpen;$("#vd-show").textContent=vdOpen?"Ẩn gợi ý":"Xem gợi ý trả lời";$("#vd-show").setAttribute("aria-expanded",String(vdOpen));if(vdOpen){vdStopTick();$("#vd-ans").scrollIntoView({behavior:"smooth",block:"nearest"})}};
+  $$("#vd-min .chip").forEach(b=>b.onclick=()=>{vdStopTick();vdS.min=+b.dataset.v;vdSave();$$("#vd-min .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("#vd-clock").textContent=fmtTime(vdS.min*60000);$("#vd-clock").className="";$("#vd-run").textContent="Bắt đầu tính giờ"});
+  $("#vd-run").onclick=()=>{if(vdTick){vdStopTick();$("#vd-run").textContent="Tính giờ lại";return}
+    const end=Date.now()+(vdS.min||2)*60000,clk=$("#vd-clock");clk.className="run";$("#vd-run").textContent="Dừng";
+    const f=()=>{const left=end-Date.now();if(!document.body.contains(clk)){vdStopTick();return}clk.textContent=fmtTime(left);
+      if(left<=0){vdStopTick();clk.textContent="Hết giờ";clk.className="out";$("#vd-run").textContent="Tính giờ lại"}};f();vdTick=setInterval(f,500)};
+  $$(".vd-self [data-st]").forEach(b=>b.onclick=()=>{const v=b.dataset.st;if(vdS.st[q.id]===v)delete vdS.st[q.id];else vdS.st[q.id]=v;vdSave();
+    $("#vd-q").innerHTML=vdCard(q);vdBind();$("#vd-stats").innerHTML=vdStats()});
+  $("#vd-rp").onclick=()=>report({kind:"Câu vấn đáp",ref:q.id,text:(q.tinh?q.tinh+"\n":"")+q.hoi.map((h,i)=>(i+1)+". "+h).join("\n")})}
 
 /* ---------- Lịch sử làm bài ---------- */
 R.lichsu=function(){

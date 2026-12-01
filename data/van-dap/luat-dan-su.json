@@ -1,0 +1,528 @@
+{
+"meta": {
+  "hp": "luat-dan-su",
+  "ten": "Luật Dân sự",
+  "asof": "01/12/2026",
+  "ghichu": "Bộ câu hỏi vấn đáp tự ôn: mỗi câu tương đương 5 điểm, gồm nhiều ý. Căn cứ: BLDS 2015; Luật HNGĐ 2014 (hợp nhất 121/VBHN-VPQH năm 2025). Không gồm Chương 7 (quan hệ dân sự có yếu tố nước ngoài).",
+  "chuong": {
+    "1": "Khái quát chung về Luật Dân sự",
+    "2": "Chủ thể của quan hệ pháp luật dân sự",
+    "3": "Giao dịch dân sự, đại diện, thời hạn và thời hiệu",
+    "4": "Tài sản, quyền đối với tài sản và thừa kế",
+    "5": "Nghĩa vụ, hợp đồng, bồi thường thiệt hại ngoài hợp đồng",
+    "6": "Hôn nhân và gia đình"
+  }
+},
+"items": [
+
+{"id":"VD1.01","ch":1,"loai":"LT",
+ "hoi":["Đối tượng điều chỉnh của Luật Dân sự là gì?","Phân tích đặc điểm của quan hệ tài sản và quan hệ nhân thân thuộc đối tượng điều chỉnh của Luật Dân sự. Cho ví dụ mỗi loại."],
+ "goi":[
+  ["Đối tượng điều chỉnh là các quan hệ nhân thân và quan hệ tài sản giữa cá nhân, pháp nhân, được hình thành trên cơ sở bình đẳng, tự do ý chí, độc lập về tài sản và tự chịu trách nhiệm (Điều 1 BLDS 2015).","Không phải mọi quan hệ tài sản, nhân thân đều do Luật Dân sự điều chỉnh: quan hệ có yếu tố quyền lực – phục tùng (thuế, xử phạt) thuộc ngành luật khác."],
+  ["Quan hệ tài sản: gắn với tài sản (vật, tiền, giấy tờ có giá, quyền tài sản) (Điều 105 BLDS 2015); mang tính ý chí; phần lớn mang tính đền bù tương đương (mua bán, thuê), một số không đền bù (tặng cho, thừa kế). Ví dụ: hợp đồng mua bán xe.","Quan hệ nhân thân: phát sinh từ giá trị nhân thân (họ tên, danh dự, hình ảnh…), không xác định được bằng tiền, gắn liền với chủ thể và không chuyển giao cho người khác, trừ trường hợp luật khác quy định (Điều 25 BLDS 2015).","Quan hệ nhân thân gồm hai nhóm: không gắn với tài sản (quyền đối với họ tên, hình ảnh) và có gắn với tài sản (quyền tác giả: quyền nhân thân làm phát sinh quyền tài sản)."]
+ ]},
+
+{"id":"VD1.02","ch":1,"loai":"LT",
+ "hoi":["Phương pháp điều chỉnh của Luật Dân sự là gì?","Nêu và phân tích các đặc điểm của phương pháp điều chỉnh đó.","So sánh ngắn với phương pháp điều chỉnh của Luật Hành chính."],
+ "goi":[
+  ["Là cách thức, biện pháp mà Nhà nước dùng để tác động lên các quan hệ dân sự, làm cho chúng phát sinh, thay đổi, chấm dứt theo ý chí của Nhà nước: phương pháp bình đẳng, thỏa thuận."],
+  ["Các chủ thể độc lập về tổ chức và tài sản, bình đẳng về địa vị pháp lý, không bên nào được lấy lý do khác biệt để đối xử bất bình đẳng (khoản 1 Điều 3 BLDS 2015).","Tôn trọng tự do ý chí, tự định đoạt: các bên tự do cam kết, thỏa thuận; cam kết, thỏa thuận hợp pháp có hiệu lực bắt buộc (khoản 2 Điều 3 BLDS 2015).","Các bên tự lựa chọn cách thức giải quyết tranh chấp: thương lượng, hòa giải, trọng tài, Tòa án.","Trách nhiệm dân sự chủ yếu mang tính tài sản, hướng tới khôi phục quyền lợi của bên bị vi phạm; bên vi phạm tự chịu trách nhiệm (khoản 5 Điều 3 BLDS 2015)."],
+  ["Luật Hành chính dùng phương pháp mệnh lệnh – phục tùng: một bên nhân danh quyền lực nhà nước ra quyết định đơn phương, bên kia phải chấp hành.","Luật Dân sự dùng phương pháp bình đẳng – thỏa thuận: quan hệ chỉ phát sinh, thay đổi theo ý chí thống nhất của các bên (trừ hành vi pháp lý đơn phương)."]
+ ]},
+
+{"id":"VD1.03","ch":1,"loai":"LT",
+ "hoi":["Nêu các nguyên tắc cơ bản của pháp luật dân sự.","Phân tích nguyên tắc thiện chí, trung thực và cho một ví dụ vi phạm.","Ý nghĩa của các nguyên tắc cơ bản trong việc áp dụng pháp luật dân sự?"],
+ "goi":[
+  ["Năm nguyên tắc (Điều 3 BLDS 2015): bình đẳng; tự do, tự nguyện cam kết, thỏa thuận; thiện chí, trung thực; việc xác lập, thực hiện quyền, nghĩa vụ không được xâm phạm lợi ích quốc gia, dân tộc, lợi ích công cộng, quyền và lợi ích hợp pháp của người khác; tự chịu trách nhiệm về việc không thực hiện hoặc thực hiện không đúng nghĩa vụ."],
+  ["Các chủ thể phải xác lập, thực hiện, chấm dứt quyền, nghĩa vụ của mình một cách thiện chí, trung thực (khoản 3 Điều 3 BLDS 2015): cung cấp thông tin đúng, hợp tác, không lợi dụng sự yếu thế của bên kia.","Nguyên tắc chi phối nhiều quy định cụ thể: nghĩa vụ cung cấp thông tin khi giao kết hợp đồng (Điều 387 BLDS 2015), giao dịch vô hiệu do lừa dối (Điều 127 BLDS 2015), người thứ ba ngay tình (Điều 133 BLDS 2015).","Ví dụ: bán xe đã từng ngập nước nhưng giấu thông tin này để bán giá cao."],
+  ["Là định hướng xuyên suốt khi xây dựng, giải thích và áp dụng pháp luật dân sự.","Là căn cứ để giải quyết vụ việc khi không có quy định, tập quán và không áp dụng được tương tự pháp luật (khoản 2 Điều 6 BLDS 2015); là giới hạn cho việc áp dụng tập quán (khoản 2 Điều 5 BLDS 2015)."]
+ ]},
+
+{"id":"VD1.04","ch":1,"loai":"LT",
+ "hoi":["Nguồn của Luật Dân sự gồm những loại nào?","Điều kiện áp dụng tập quán và áp dụng tương tự pháp luật trong quan hệ dân sự là gì?","Án lệ và lẽ công bằng được áp dụng khi nào?"],
+ "goi":[
+  ["Văn bản quy phạm pháp luật: Hiến pháp, BLDS 2015, các luật chuyên ngành (Luật HNGĐ, Luật Đất đai, Luật Kinh doanh bất động sản…) và văn bản dưới luật hướng dẫn.","Nguồn bổ trợ: tập quán, tương tự pháp luật, các nguyên tắc cơ bản, án lệ, lẽ công bằng (Điều 5, Điều 6 BLDS 2015).","Luật khác có liên quan không được trái với các nguyên tắc cơ bản của pháp luật dân sự (khoản 2 Điều 4 BLDS 2015)."],
+  ["Tập quán là quy tắc xử sự có nội dung rõ ràng, được hình thành và lặp đi lặp lại nhiều lần trong thời gian dài, được thừa nhận rộng rãi trong một vùng, miền, dân tộc… (khoản 1 Điều 5 BLDS 2015).","Chỉ áp dụng tập quán khi các bên không có thỏa thuận và pháp luật không quy định; tập quán không được trái các nguyên tắc cơ bản tại Điều 3 (khoản 2 Điều 5 BLDS 2015).","Áp dụng tương tự pháp luật: khi phát sinh quan hệ thuộc phạm vi điều chỉnh của pháp luật dân sự mà các bên không có thỏa thuận, pháp luật không quy định và không có tập quán thì áp dụng quy định điều chỉnh quan hệ tương tự (khoản 1 Điều 6 BLDS 2015)."],
+  ["Khi không thể áp dụng tương tự pháp luật thì áp dụng các nguyên tắc cơ bản (Điều 3), án lệ, lẽ công bằng (khoản 2 Điều 6 BLDS 2015).","Tòa án không được từ chối giải quyết vụ việc dân sự vì lý do chưa có điều luật để áp dụng (khoản 2 Điều 14 BLDS 2015)."]
+ ]},
+
+{"id":"VD1.05","ch":1,"loai":"LT",
+ "hoi":["Quan hệ pháp luật dân sự là gì? Nêu đặc điểm.","Phân tích các thành phần của quan hệ pháp luật dân sự.","Phân loại quan hệ pháp luật dân sự theo những tiêu chí nào?"],
+ "goi":[
+  ["Là quan hệ xã hội phát sinh trong lĩnh vực tài sản, nhân thân được các quy phạm pháp luật dân sự điều chỉnh, trong đó các bên có quyền và nghĩa vụ được Nhà nước bảo đảm thực hiện.","Đặc điểm: chủ thể bình đẳng; ý chí của chủ thể giữ vai trò quyết định trong việc phát sinh, thực hiện; biện pháp cưỡng chế đa dạng, chủ yếu mang tính tài sản."],
+  ["Chủ thể: cá nhân, pháp nhân; Nhà nước, cơ quan nhà nước khi tham gia quan hệ dân sự; hộ gia đình, tổ hợp tác, tổ chức không có tư cách pháp nhân tham gia thông qua thành viên (Điều 1, Điều 97, Điều 101 BLDS 2015).","Khách thể: cái mà các bên hướng tới, tác động vào — tài sản, hành vi (công việc), giá trị nhân thân.","Nội dung: tổng hợp quyền và nghĩa vụ dân sự của các bên."],
+  ["Theo đối tượng: quan hệ tài sản – quan hệ nhân thân.","Theo cách xác định chủ thể quyền: quan hệ tuyệt đối (quyền sở hữu, nhân thân — mọi người có nghĩa vụ tôn trọng) và quan hệ tương đối (hợp đồng — chủ thể xác định).","Theo cách thực hiện quyền: quan hệ vật quyền và quan hệ trái quyền."]
+ ]},
+
+{"id":"VD1.06","ch":1,"loai":"LT",
+ "hoi":["Sự kiện pháp lý là gì?","Phân loại sự kiện pháp lý và cho ví dụ.","Nêu các căn cứ xác lập quyền dân sự theo BLDS 2015."],
+ "goi":[
+  ["Là sự kiện xảy ra trong thực tế mà pháp luật dự liệu, gắn với việc phát sinh, thay đổi hoặc chấm dứt quan hệ pháp luật dân sự."],
+  ["Sự biến: sự kiện xảy ra không phụ thuộc ý chí con người (cái chết, thiên tai, sự kiện bất khả kháng) — ví dụ: một người chết làm phát sinh quan hệ thừa kế.","Hành vi: hành vi hợp pháp (giao dịch dân sự — hợp đồng, hành vi pháp lý đơn phương như lập di chúc, hứa thưởng) và hành vi bất hợp pháp (gây thiệt hại trái pháp luật làm phát sinh trách nhiệm bồi thường).","Theo hậu quả: sự kiện làm phát sinh, làm thay đổi, làm chấm dứt quan hệ."],
+  ["Hợp đồng; hành vi pháp lý đơn phương; quyết định của Tòa án, cơ quan có thẩm quyền; kết quả lao động, sản xuất, kinh doanh, sáng tạo; chiếm hữu tài sản; sử dụng tài sản, được lợi về tài sản không có căn cứ pháp luật; bị thiệt hại do hành vi trái pháp luật; thực hiện công việc không có ủy quyền; căn cứ khác (Điều 8 BLDS 2015)."]
+ ]},
+
+{"id":"VD1.07","ch":1,"loai":"TH",
+ "tinh":"Ông Hùng và bà Lan cùng thôn thỏa thuận miệng: ông Hùng cho bà Lan dùng lối đi qua vườn nhà mình để chở nông sản; mỗi vụ bà Lan trả ông Hùng 2 tạ thóc. Trong thôn có tập quán lâu đời: người cho mượn lối đi mùa vụ được lấy rơm rơi trên lối đi. Vụ này ông Hùng gom hết rơm rơi trên lối đi; bà Lan cho rằng rơm là của mình nên không trả thóc.",
+ "hoi":["Xác định quan hệ pháp luật dân sự phát sinh giữa ông Hùng và bà Lan (chủ thể, khách thể, nội dung) và sự kiện pháp lý làm phát sinh quan hệ đó.","Tập quán về rơm có được áp dụng không? Điều kiện?","Bà Lan có được tự ý không trả thóc không? Hướng giải quyết."],
+ "goi":[
+  ["Quan hệ hợp đồng (thuê/ cho sử dụng lối đi có đền bù): chủ thể là ông Hùng và bà Lan (cá nhân có năng lực); khách thể là việc sử dụng lối đi và khoản thóc; nội dung: ông Hùng có nghĩa vụ để bà Lan đi qua, có quyền nhận thóc; bà Lan có quyền đi qua, nghĩa vụ trả 2 tạ thóc/vụ.","Sự kiện pháp lý: thỏa thuận (hợp đồng miệng) — hình thức lời nói vẫn có hiệu lực vì luật không bắt buộc hình thức khác (Điều 119 BLDS 2015)."],
+  ["Tập quán chỉ được áp dụng khi các bên không có thỏa thuận và pháp luật không quy định; tập quán không được trái các nguyên tắc tại Điều 3 (khoản 2 Điều 5 BLDS 2015).","Về rơm, các bên không thỏa thuận; tập quán rõ ràng, được thừa nhận lâu đời trong thôn, không trái nguyên tắc cơ bản ⇒ có thể áp dụng: ông Hùng được lấy rơm."],
+  ["Không. Nghĩa vụ trả thóc phát sinh từ thỏa thuận có hiệu lực bắt buộc (khoản 2 Điều 3 BLDS 2015); bà Lan không thực hiện là vi phạm nghĩa vụ và phải chịu trách nhiệm (Điều 351 BLDS 2015).","Thóc và rơm không phải là nghĩa vụ cùng loại nên không đương nhiên bù trừ (Điều 378 BLDS 2015), trừ khi hai bên thỏa thuận.","Hướng giải quyết: thương lượng, hòa giải ở cơ sở; không thành thì ông Hùng có quyền khởi kiện yêu cầu bà Lan trả thóc."]
+ ]},
+
+{"id":"VD1.08","ch":1,"loai":"TH",
+ "tinh":"Ông Yên cho Công ty TNHH Bình An thuê nhà mặt phố làm cửa hàng; hợp đồng ghi \"bên thuê chịu mọi trách nhiệm về vệ sinh trước cửa\". Nhân viên công ty để rác lấn chiếm vỉa hè. Chủ tịch UBND phường ra quyết định xử phạt ông Yên (chủ nhà). Ông Yên cho rằng công ty phải nộp phạt vì đã thỏa thuận trong hợp đồng.",
+ "hoi":["Trong vụ việc có những quan hệ pháp luật nào? Quan hệ nào là quan hệ dân sự? Căn cứ phân biệt.","Thỏa thuận trong hợp đồng thuê có làm chuyển trách nhiệm nộp phạt sang công ty không?","Ông Yên có thể bảo vệ quyền lợi của mình bằng cách nào?"],
+ "goi":[
+  ["Quan hệ thuê nhà giữa ông Yên và Công ty Bình An: quan hệ dân sự — các bên bình đẳng, tự thỏa thuận, độc lập tài sản (Điều 1, Điều 472 BLDS 2015).","Quan hệ xử phạt giữa UBND phường và người vi phạm: quan hệ hành chính — một bên nhân danh quyền lực nhà nước, phương pháp mệnh lệnh – phục tùng.","Căn cứ phân biệt: đối tượng điều chỉnh, địa vị chủ thể và phương pháp điều chỉnh."],
+  ["Không. Thỏa thuận dân sự chỉ ràng buộc các bên trong hợp đồng, không làm thay đổi chủ thể của trách nhiệm hành chính do cơ quan nhà nước xác định.","Việc xác định ai là người vi phạm hành chính (chủ nhà hay đơn vị đang sử dụng nhà) do pháp luật xử lý vi phạm hành chính quy định; nếu thấy không đúng, ông Yên khiếu nại, khởi kiện quyết định hành chính theo thủ tục hành chính."],
+  ["Nội bộ hợp đồng: thỏa thuận về vệ sinh là hợp pháp; công ty vi phạm nghĩa vụ ⇒ ông Yên có quyền yêu cầu công ty bồi thường thiệt hại (khoản tiền đã nộp phạt) (Điều 351, Điều 360 BLDS 2015).","Có thể thương lượng; không thành thì khởi kiện tại Tòa án theo thủ tục dân sự."]
+ ]},
+
+{"id":"VD1.09","ch":1,"loai":"TH",
+ "tinh":"Bà Kim bán xe máy cũ cho anh Tú với giá 25 triệu đồng. Bà Kim biết xe đã bị ngập nước và động cơ đã đại tu nhưng khi anh Tú hỏi thì khẳng định \"xe chưa sửa chữa gì\". Hai tuần sau xe hỏng nặng, anh Tú mang đi kiểm tra mới biết sự thật.",
+ "hoi":["Bà Kim vi phạm nguyên tắc cơ bản nào của pháp luật dân sự? Phân tích.","Hợp đồng mua bán xe có hiệu lực không? Anh Tú có quyền gì, trong thời hạn nào?","Nếu hợp đồng bị tuyên vô hiệu, hậu quả pháp lý ra sao?"],
+ "goi":[
+  ["Vi phạm nguyên tắc thiện chí, trung thực (khoản 3 Điều 3 BLDS 2015): bà Kim cố ý đưa thông tin sai về tình trạng xe.","Đồng thời vi phạm nghĩa vụ cung cấp thông tin ảnh hưởng đến việc chấp nhận giao kết (khoản 1 Điều 387 BLDS 2015) và nghĩa vụ bảo đảm chất lượng vật mua bán (Điều 445 BLDS 2015)."],
+  ["Đây là hành vi lừa dối: cố ý làm cho bên kia hiểu sai lệch về đối tượng, tính chất của đối tượng nên xác lập giao dịch (Điều 127 BLDS 2015) ⇒ hợp đồng vô hiệu tương đối.","Anh Tú có quyền yêu cầu Tòa án tuyên bố hợp đồng vô hiệu trong thời hiệu 02 năm kể từ ngày biết hoặc phải biết giao dịch được xác lập do bị lừa dối (điểm b khoản 1 Điều 132 BLDS 2015).","Hoặc anh Tú có thể chọn giữ hợp đồng và yêu cầu sửa chữa, đổi, giảm giá, bồi thường theo quy định về bảo đảm chất lượng."],
+  ["Giao dịch vô hiệu không làm phát sinh, thay đổi, chấm dứt quyền, nghĩa vụ từ thời điểm xác lập; các bên khôi phục tình trạng ban đầu, hoàn trả cho nhau những gì đã nhận (khoản 1, 2 Điều 131 BLDS 2015): anh Tú trả xe, bà Kim trả 25 triệu đồng.","Bên có lỗi gây thiệt hại phải bồi thường (khoản 4 Điều 131 BLDS 2015): bà Kim bồi thường chi phí kiểm tra, sửa chữa hợp lý anh Tú đã bỏ ra — thể hiện nguyên tắc tự chịu trách nhiệm (khoản 5 Điều 3 BLDS 2015)."]
+ ]},
+
+{"id":"VD1.10","ch":1,"loai":"TH",
+ "tinh":"Tháng 3/2025, ông Phát lập di chúc để lại ngôi nhà cho con gái là chị Quyên. Tháng 9/2025, bão lớn làm sập một phần ngôi nhà. Tháng 12/2025, ông Phát chết. Tháng 01/2026, chị Quyên ký hợp đồng thuê thợ sửa nhà.",
+ "hoi":["Xác định các sự kiện pháp lý trong vụ việc và phân loại từng sự kiện.","Mỗi sự kiện làm phát sinh, thay đổi hay chấm dứt quan hệ pháp luật nào?","Di chúc lập tháng 3/2025 có hiệu lực từ thời điểm nào? Vì sao?"],
+ "goi":[
+  ["Lập di chúc: hành vi pháp lý đơn phương (hành vi hợp pháp) (Điều 116, Điều 624 BLDS 2015).","Bão làm sập nhà: sự biến (không phụ thuộc ý chí con người).","Cái chết của ông Phát: sự biến.","Ký hợp đồng thuê sửa nhà: hành vi pháp lý song phương (hợp đồng dịch vụ/ gia công)."],
+  ["Lập di chúc: chưa làm phát sinh quyền của chị Quyên ngay, vì di chúc chỉ có hiệu lực khi người lập chết.","Bão: làm thay đổi đối tượng tài sản (giá trị di sản giảm), có thể làm phát sinh quan hệ bảo hiểm nếu nhà có bảo hiểm.","Cái chết: làm phát sinh quan hệ thừa kế, chấm dứt quyền sở hữu của ông Phát; chị Quyên có quyền hưởng di sản.","Hợp đồng sửa nhà: phát sinh quan hệ hợp đồng giữa chị Quyên và thợ."],
+  ["Di chúc có hiệu lực từ thời điểm mở thừa kế (Điều 643 BLDS 2015), tức thời điểm ông Phát chết (khoản 1 Điều 611 BLDS 2015) — tháng 12/2025.","Trước thời điểm đó ông Phát có thể sửa đổi, bổ sung, thay thế, hủy bỏ di chúc bất cứ lúc nào (Điều 640 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.01","ch":2,"loai":"LT",
+ "hoi":["Năng lực pháp luật dân sự của cá nhân là gì?","Nêu các đặc điểm và nội dung của năng lực pháp luật dân sự của cá nhân.","Năng lực pháp luật dân sự phát sinh, chấm dứt khi nào? Có ngoại lệ nào?"],
+ "goi":[
+  ["Là khả năng của cá nhân có quyền dân sự và nghĩa vụ dân sự (khoản 1 Điều 16 BLDS 2015)."],
+  ["Mọi cá nhân đều có năng lực pháp luật dân sự như nhau (khoản 2 Điều 16 BLDS 2015).","Không bị hạn chế, trừ trường hợp BLDS, luật khác có liên quan quy định (Điều 18 BLDS 2015) — ví dụ: bị cấm đảm nhiệm chức vụ, hành nghề theo bản án.","Nội dung (Điều 17 BLDS 2015): quyền nhân thân không gắn với tài sản và quyền nhân thân gắn với tài sản; quyền sở hữu, quyền thừa kế và quyền khác đối với tài sản; quyền tham gia quan hệ dân sự và có nghĩa vụ phát sinh từ quan hệ đó."],
+  ["Có từ khi người đó sinh ra và chấm dứt khi người đó chết (khoản 3 Điều 16 BLDS 2015).","Ngoại lệ: người đã thành thai trước khi người để lại di sản chết, sinh ra và còn sống sau thời điểm mở thừa kế vẫn được hưởng thừa kế (Điều 613 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.02","ch":2,"loai":"LT",
+ "hoi":["Năng lực hành vi dân sự của cá nhân là gì?","Có các mức năng lực hành vi dân sự nào của cá nhân? Nêu nội dung từng mức."],
+ "goi":[
+  ["Là khả năng của cá nhân bằng hành vi của mình xác lập, thực hiện quyền, nghĩa vụ dân sự (Điều 19 BLDS 2015)."],
+  ["Đầy đủ: người thành niên (từ đủ 18 tuổi) tự mình xác lập, thực hiện mọi giao dịch, trừ các trường hợp tại Điều 22, 23, 24 (Điều 20 BLDS 2015).","Người chưa thành niên (Điều 21 BLDS 2015): chưa đủ 6 tuổi — giao dịch do người đại diện xác lập, thực hiện; từ đủ 6 đến chưa đủ 15 tuổi — giao dịch phải được người đại diện đồng ý, trừ giao dịch phục vụ sinh hoạt hằng ngày phù hợp lứa tuổi; từ đủ 15 đến chưa đủ 18 tuổi — tự xác lập, trừ giao dịch liên quan bất động sản, động sản phải đăng ký và giao dịch khác theo luật phải được người đại diện đồng ý.","Mất năng lực hành vi dân sự: do bệnh tâm thần hoặc bệnh khác không thể nhận thức, làm chủ hành vi; Tòa án tuyên bố trên cơ sở kết luận giám định; giao dịch do người đại diện theo pháp luật xác lập (Điều 22 BLDS 2015).","Có khó khăn trong nhận thức, làm chủ hành vi: người thành niên do tình trạng thể chất, tinh thần mà không đủ khả năng nhận thức, làm chủ hành vi nhưng chưa đến mức mất; Tòa án chỉ định người giám hộ, xác định quyền, nghĩa vụ của người giám hộ (Điều 23 BLDS 2015).","Bị hạn chế năng lực hành vi dân sự: người nghiện ma túy, nghiện chất kích thích khác dẫn đến phá tán tài sản gia đình; Tòa án chỉ định người đại diện, xác định phạm vi đại diện; giao dịch liên quan đến tài sản phải có sự đồng ý của người đại diện, trừ giao dịch phục vụ sinh hoạt hằng ngày (Điều 24 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.03","ch":2,"loai":"LT",
+ "hoi":["Phân biệt người mất năng lực hành vi dân sự, người có khó khăn trong nhận thức, làm chủ hành vi và người bị hạn chế năng lực hành vi dân sự theo các tiêu chí: nguyên nhân, người yêu cầu, chủ thể xác lập giao dịch thay/ cùng.","Khi nào Tòa án hủy bỏ các quyết định tuyên bố này?"],
+ "goi":[
+  ["Nguyên nhân: mất NLHVDS — bệnh tâm thần/ bệnh khác không nhận thức được; khó khăn nhận thức — tình trạng thể chất, tinh thần, chưa đến mức mất; hạn chế — nghiện ma túy, chất kích thích dẫn đến phá tán tài sản (Điều 22, 23, 24 BLDS 2015).","Người yêu cầu: mất NLHVDS — người có quyền, lợi ích liên quan hoặc cơ quan, tổ chức hữu quan, có kết luận giám định pháp y tâm thần; khó khăn nhận thức — chính người đó, người có quyền, lợi ích liên quan, cơ quan tổ chức hữu quan, có kết luận giám định; hạn chế — người có quyền, lợi ích liên quan, cơ quan, tổ chức hữu quan.","Chủ thể liên quan đến giao dịch: mất NLHVDS — người đại diện theo pháp luật (người giám hộ) xác lập thay; khó khăn nhận thức — người giám hộ do Tòa chỉ định, theo phạm vi Tòa xác định; hạn chế — người đại diện theo pháp luật do Tòa chỉ định đồng ý các giao dịch liên quan đến tài sản (trừ sinh hoạt hằng ngày)."],
+  ["Khi căn cứ tuyên bố không còn (người đó đã khỏi bệnh, không còn nghiện…), theo yêu cầu của chính người đó hoặc người có quyền, lợi ích liên quan, cơ quan, tổ chức hữu quan (Điều 22, 23, 24 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.04","ch":2,"loai":"LT",
+ "hoi":["Giám hộ là gì? Những ai cần được giám hộ?","Điều kiện của cá nhân làm người giám hộ.","Thế nào là giám hộ đương nhiên? Ai giám sát việc giám hộ?"],
+ "goi":[
+  ["Giám hộ là việc cá nhân, pháp nhân được luật quy định, được UBND cấp xã cử, được Tòa án chỉ định hoặc theo khoản 2 Điều 48 (người có NLHVDS đầy đủ tự lựa chọn trước) để thực hiện việc chăm sóc, bảo vệ quyền, lợi ích hợp pháp của người được giám hộ (Điều 46 BLDS 2015).","Người được giám hộ (Điều 47 BLDS 2015): người chưa thành niên không còn cha, mẹ, không xác định được cha, mẹ; người chưa thành niên có cha, mẹ nhưng cha, mẹ đều mất NLHVDS, đều có khó khăn nhận thức, đều bị hạn chế NLHVDS, đều bị Tòa án tuyên bố hạn chế quyền đối với con hoặc đều không có điều kiện chăm sóc và có yêu cầu; người mất NLHVDS; người có khó khăn trong nhận thức, làm chủ hành vi."],
+  ["Có NLHVDS đầy đủ; có tư cách đạo đức tốt và điều kiện cần thiết để thực hiện quyền, nghĩa vụ của người giám hộ; không phải là người đang bị truy cứu trách nhiệm hình sự hoặc bị kết án nhưng chưa được xóa án tích về một trong các tội cố ý xâm phạm tính mạng, sức khỏe, danh dự, nhân phẩm, tài sản của người khác; không phải là người bị Tòa án tuyên bố hạn chế quyền đối với con chưa thành niên (Điều 49 BLDS 2015)."],
+  ["Giám hộ đương nhiên là người được luật xác định sẵn làm giám hộ mà không cần cử, chỉ định: với người chưa thành niên — anh ruột là anh cả hoặc chị ruột là chị cả (hoặc người tiếp theo nếu người trước không đủ điều kiện); không có thì ông bà nội, ông bà ngoại thỏa thuận cử; không có thì bác, chú, cậu, cô, dì (Điều 52 BLDS 2015). Với người mất NLHVDS — vợ/ chồng, con cả, cha mẹ theo thứ tự (Điều 53 BLDS 2015).","Giám sát việc giám hộ: người thân thích của người được giám hộ thỏa thuận cử; không có thì UBND cấp xã cử hoặc Tòa án chỉ định (Điều 51 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.05","ch":2,"loai":"LT",
+ "hoi":["Nêu các điều kiện để một tổ chức được công nhận là pháp nhân.","Phân biệt pháp nhân thương mại và pháp nhân phi thương mại.","Chi nhánh, văn phòng đại diện có phải là pháp nhân không? Ai chịu trách nhiệm về giao dịch do chi nhánh xác lập?"],
+ "goi":[
+  ["Được thành lập theo quy định của BLDS, luật khác có liên quan; có cơ cấu tổ chức theo Điều 83; có tài sản độc lập với cá nhân, pháp nhân khác và tự chịu trách nhiệm bằng tài sản của mình; nhân danh mình tham gia quan hệ pháp luật một cách độc lập (khoản 1 Điều 74 BLDS 2015)."],
+  ["Pháp nhân thương mại: mục tiêu chính là tìm kiếm lợi nhuận và lợi nhuận được chia cho các thành viên — doanh nghiệp và tổ chức kinh tế khác (Điều 75 BLDS 2015).","Pháp nhân phi thương mại: không có mục tiêu chính là tìm kiếm lợi nhuận; nếu có lợi nhuận thì không phân chia cho thành viên — cơ quan nhà nước, đơn vị vũ trang, tổ chức chính trị, chính trị – xã hội, quỹ xã hội, quỹ từ thiện… (Điều 76 BLDS 2015)."],
+  ["Không. Chi nhánh, văn phòng đại diện là đơn vị phụ thuộc của pháp nhân, không phải là pháp nhân (khoản 1 Điều 84 BLDS 2015).","Pháp nhân có quyền, nghĩa vụ dân sự phát sinh từ giao dịch do chi nhánh, văn phòng đại diện xác lập, thực hiện (khoản 6 Điều 84 BLDS 2015); pháp nhân chịu trách nhiệm bằng tài sản của mình (Điều 87 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.06","ch":2,"loai":"LT",
+ "hoi":["Điều kiện và hậu quả pháp lý của việc tuyên bố một người mất tích.","Các trường hợp Tòa án tuyên bố một người là đã chết.","Hậu quả khi người bị tuyên bố đã chết trở về."],
+ "goi":[
+  ["Điều kiện: biệt tích 02 năm liền trở lên, mặc dù đã áp dụng đầy đủ biện pháp thông báo, tìm kiếm theo pháp luật tố tụng dân sự nhưng vẫn không có tin tức xác thực về việc người đó còn sống hay đã chết; theo yêu cầu của người có quyền, lợi ích liên quan (khoản 1 Điều 68 BLDS 2015).","Hậu quả: tài sản được quản lý theo Điều 65, 69 BLDS 2015; vợ/ chồng của người bị tuyên bố mất tích yêu cầu ly hôn thì Tòa án giải quyết cho ly hôn (khoản 2 Điều 68 BLDS 2015)."],
+  ["Sau 03 năm kể từ ngày quyết định tuyên bố mất tích có hiệu lực mà vẫn không có tin tức xác thực là còn sống; biệt tích trong chiến tranh sau 05 năm kể từ ngày chiến tranh kết thúc; bị tai nạn, thảm họa, thiên tai mà sau 02 năm kể từ ngày sự kiện đó chấm dứt vẫn không có tin tức; biệt tích 05 năm liền trở lên (khoản 1 Điều 71 BLDS 2015).","Tòa án xác định ngày chết của người đó căn cứ vào các trường hợp trên (khoản 2 Điều 71 BLDS 2015)."],
+  ["Tòa án hủy bỏ quyết định tuyên bố đã chết (khoản 1 Điều 73 BLDS 2015).","Quan hệ nhân thân được khôi phục, trừ trường hợp vợ/ chồng đã được Tòa cho ly hôn thì quyết định ly hôn vẫn có hiệu lực; vợ/ chồng đã kết hôn với người khác thì việc kết hôn đó vẫn có hiệu lực (khoản 2 Điều 73 BLDS 2015).","Có quyền yêu cầu người đã nhận di sản trả lại tài sản, giá trị tài sản hiện còn; người thừa kế biết người đó còn sống mà cố tình giấu giếm thì phải hoàn trả toàn bộ, kể cả hoa lợi, lợi tức, gây thiệt hại thì bồi thường (khoản 3 Điều 73 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.07","ch":2,"loai":"TH",
+ "tinh":"Em Hà (14 tuổi) tự lấy 15 triệu đồng tiền mừng tuổi tiết kiệm mua một chiếc điện thoại tại cửa hàng của anh Bình, bố mẹ không biết. Anh trai Hà là Khánh (16 tuổi) có thu nhập từ bán hàng online, tự bán chiếc xe máy đứng tên mình (do ông nội tặng) cho chị Mai với giá 20 triệu đồng mà không hỏi ý kiến bố mẹ.",
+ "hoi":["Xác định mức năng lực hành vi dân sự của Hà và Khánh.","Giao dịch mua điện thoại của Hà có hiệu lực không? Ai có quyền yêu cầu tuyên bố vô hiệu?","Giao dịch bán xe máy của Khánh có hiệu lực không? Vì sao?","Hậu quả pháp lý nếu các giao dịch trên bị tuyên bố vô hiệu."],
+ "goi":[
+  ["Hà (14 tuổi) thuộc nhóm từ đủ 6 tuổi đến chưa đủ 15 tuổi; Khánh (16 tuổi) thuộc nhóm từ đủ 15 tuổi đến chưa đủ 18 tuổi — đều là người chưa thành niên, NLHVDS một phần (Điều 21 BLDS 2015)."],
+  ["Giao dịch của người từ đủ 6 đến chưa đủ 15 tuổi phải được người đại diện đồng ý, trừ giao dịch phục vụ sinh hoạt hằng ngày phù hợp lứa tuổi (khoản 3 Điều 21 BLDS 2015). Điện thoại 15 triệu đồng không phải giao dịch sinh hoạt hằng ngày ⇒ thiếu điều kiện về chủ thể (điểm a khoản 1 Điều 117 BLDS 2015).","Theo yêu cầu của người đại diện (bố mẹ Hà), Tòa án tuyên bố vô hiệu (khoản 1 Điều 125 BLDS 2015); thời hiệu yêu cầu 02 năm (Điều 132 BLDS 2015)."],
+  ["Người từ đủ 15 đến chưa đủ 18 tuổi tự xác lập giao dịch, trừ giao dịch liên quan đến bất động sản, động sản phải đăng ký và giao dịch khác theo luật phải được người đại diện đồng ý (khoản 4 Điều 21 BLDS 2015).","Xe máy là động sản phải đăng ký ⇒ Khánh tự bán mà không có sự đồng ý của bố mẹ là vi phạm; bố mẹ Khánh có quyền yêu cầu Tòa án tuyên bố vô hiệu (Điều 125 BLDS 2015). Có thu nhập riêng không làm thay đổi kết luận này."],
+  ["Các bên khôi phục tình trạng ban đầu, hoàn trả cho nhau những gì đã nhận: cửa hàng trả 15 triệu, Hà trả điện thoại; chị Mai trả xe, Khánh trả 20 triệu (khoản 2 Điều 131 BLDS 2015).","Bên có lỗi gây thiệt hại phải bồi thường (khoản 4 Điều 131 BLDS 2015); bên ngay tình trong việc thu hoa lợi, lợi tức không phải hoàn trả hoa lợi, lợi tức đó (khoản 3 Điều 131 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.08","ch":2,"loai":"TH",
+ "tinh":"Tháng 8/2019, anh An đi đánh cá, tàu bị chìm trong cơn bão; cơn bão kết thúc ngày 20/8/2019. Đến năm 2022 vẫn không có tin tức. Vợ anh An là chị Bích yêu cầu Tòa án tuyên bố anh An đã chết; năm 2023 chị Bích kết hôn với anh Dũng; di sản của anh An được chia cho chị Bích, con chung là cháu Cường và mẹ anh An. Tháng 6/2026, anh An trở về.",
+ "hoi":["Chị Bích có đủ điều kiện yêu cầu tuyên bố anh An đã chết không? Từ thời điểm nào?","Ngày chết của anh An được xác định thế nào? Hậu quả pháp lý của quyết định tuyên bố chết?","Khi anh An trở về, quan hệ hôn nhân với chị Bích và phần di sản đã chia được giải quyết thế nào?"],
+ "goi":[
+  ["Có. Người bị tai nạn, thảm họa, thiên tai mà sau 02 năm kể từ ngày sự kiện đó chấm dứt vẫn không có tin tức xác thực là còn sống thì người có quyền, lợi ích liên quan được yêu cầu tuyên bố người đó đã chết (điểm c khoản 1 Điều 71 BLDS 2015).","Bão chấm dứt ngày 20/8/2019 ⇒ từ sau ngày 20/8/2021 chị Bích có quyền yêu cầu; không cần qua thủ tục tuyên bố mất tích."],
+  ["Tòa án căn cứ vào trường hợp tại khoản 1 để xác định ngày chết (khoản 2 Điều 71 BLDS 2015) — thường xác định gắn với thời điểm xảy ra thiên tai.","Quan hệ hôn nhân, gia đình và các quan hệ nhân thân khác được giải quyết như đối với người đã chết; quan hệ tài sản được giải quyết theo pháp luật về thừa kế (Điều 72 BLDS 2015)."],
+  ["Tòa án hủy bỏ quyết định tuyên bố anh An đã chết theo yêu cầu (khoản 1 Điều 73 BLDS 2015).","Chị Bích đã kết hôn với anh Dũng ⇒ việc kết hôn đó vẫn có hiệu lực; quan hệ hôn nhân với anh An không được khôi phục (điểm b khoản 2 Điều 73 BLDS 2015).","Anh An có quyền yêu cầu chị Bích, cháu Cường, mẹ mình trả lại tài sản, giá trị tài sản hiện còn; nếu ai biết anh còn sống mà cố tình giấu để hưởng thừa kế thì phải hoàn trả toàn bộ kể cả hoa lợi, lợi tức (khoản 3 Điều 73 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.09","ch":2,"loai":"TH",
+ "tinh":"Cha mẹ cháu Minh (8 tuổi) cùng chết trong một tai nạn giao thông năm 2026, để lại cho Minh phần di sản là một căn hộ trị giá 3 tỷ đồng. Họ hàng của Minh gồm: anh ruột Nam (19 tuổi, công nhân, có nhân thân tốt), ông bà nội (72 và 70 tuổi) và bà ngoại. Năm 2027 anh Nam muốn bán căn hộ để mua nhà nhỏ hơn và gửi tiết kiệm phần chênh lệch cho Minh.",
+ "hoi":["Minh có thuộc trường hợp phải có người giám hộ không? Ai là người giám hộ đương nhiên của Minh?","Ai giám sát việc giám hộ?","Anh Nam có quyền bán căn hộ không? Điều kiện?"],
+ "goi":[
+  ["Có. Minh là người chưa thành niên không còn cha, mẹ (điểm a khoản 1 Điều 47 BLDS 2015).","Người giám hộ đương nhiên của người chưa thành niên là anh ruột là anh cả nếu có đủ điều kiện (Điều 52 BLDS 2015). Anh Nam 19 tuổi, có NLHVDS đầy đủ, nhân thân tốt, có điều kiện cần thiết ⇒ đáp ứng Điều 49 BLDS 2015 ⇒ là người giám hộ đương nhiên; ông bà chỉ là người giám hộ khi không có anh, chị đủ điều kiện (Điều 52 BLDS 2015).","Người giám hộ phải đăng ký việc giám hộ tại cơ quan có thẩm quyền theo pháp luật về hộ tịch (Điều 46 BLDS 2015)."],
+  ["Người thân thích của người được giám hộ (ông bà nội, bà ngoại…) thỏa thuận cử người giám sát; không có thì UBND cấp xã cử hoặc Tòa án chỉ định (khoản 1, 2 Điều 51 BLDS 2015)."],
+  ["Người giám hộ được thực hiện giao dịch liên quan đến tài sản của người được giám hộ vì lợi ích của người được giám hộ (khoản 2 Điều 59 BLDS 2015).","Việc bán tài sản có giá trị lớn (căn hộ 3 tỷ) phải được sự đồng ý của người giám sát việc giám hộ (khoản 2 Điều 59 BLDS 2015); không được đem tài sản của Minh tặng cho người khác (khoản 3 Điều 59 BLDS 2015).","Đồng thời phải bảo đảm mục đích vì lợi ích của Minh; người giám hộ phải quản lý tài sản như tài sản của chính mình (Điều 59 BLDS 2015)."]
+ ]},
+
+{"id":"VD2.10","ch":2,"loai":"TH",
+ "tinh":"Ba người bạn lập \"Nhóm thiện nguyện Ánh Dương\" (không đăng ký), góp chung 60 triệu đồng; trưởng nhóm là anh Phong nhân danh nhóm ký hợp đồng thuê xe 80 triệu đồng chở hàng cứu trợ. Cùng thời gian, Chi nhánh Hải Phòng của Công ty TNHH Thành Công ký hợp đồng vay 2 tỷ đồng của ông Quang; đến hạn chi nhánh không trả.",
+ "hoi":["\"Nhóm thiện nguyện Ánh Dương\" có tư cách pháp nhân không? Ai là chủ thể của hợp đồng thuê xe?","Nghĩa vụ trả 80 triệu đồng tiền thuê xe được thực hiện bằng tài sản nào?","Ông Quang phải yêu cầu ai trả nợ? Vì sao?"],
+ "goi":[
+  ["Không. Nhóm không được thành lập theo quy định của pháp luật, không có cơ cấu tổ chức và tài sản độc lập theo luật ⇒ không đáp ứng Điều 74 BLDS 2015.","Đây là tổ chức không có tư cách pháp nhân: các thành viên là chủ thể tham gia xác lập, thực hiện giao dịch hoặc ủy quyền cho người đại diện (Điều 101 BLDS 2015) ⇒ chủ thể là ba thành viên, anh Phong ký với tư cách đại diện."],
+  ["Bằng tài sản chung của các thành viên (60 triệu đồng góp chung) (Điều 103 BLDS 2015).","Tài sản chung không đủ thì người có quyền được yêu cầu các thành viên thực hiện phần còn lại theo quy định về nghĩa vụ liên đới (Điều 103, Điều 288 BLDS 2015)."],
+  ["Yêu cầu Công ty TNHH Thành Công trả nợ. Chi nhánh là đơn vị phụ thuộc, không phải pháp nhân (khoản 1 Điều 84 BLDS 2015).","Pháp nhân có quyền, nghĩa vụ dân sự phát sinh từ giao dịch do chi nhánh xác lập, thực hiện (khoản 6 Điều 84 BLDS 2015) và chịu trách nhiệm bằng tài sản của mình (khoản 2 Điều 87 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.01","ch":3,"loai":"LT",
+ "hoi":["Giao dịch dân sự là gì? Có những loại giao dịch dân sự nào?","Nêu các điều kiện có hiệu lực của giao dịch dân sự.","Giao dịch dân sự có điều kiện là gì? Cho ví dụ."],
+ "goi":[
+  ["Là hợp đồng hoặc hành vi pháp lý đơn phương làm phát sinh, thay đổi hoặc chấm dứt quyền, nghĩa vụ dân sự (Điều 116 BLDS 2015).","Hợp đồng: sự thỏa thuận giữa các bên (Điều 385 BLDS 2015); hành vi pháp lý đơn phương: ý chí của một bên (lập di chúc, hứa thưởng, từ chối nhận di sản)."],
+  ["Chủ thể có năng lực pháp luật, năng lực hành vi dân sự phù hợp với giao dịch được xác lập (điểm a khoản 1 Điều 117 BLDS 2015).","Chủ thể tham gia hoàn toàn tự nguyện (điểm b).","Mục đích và nội dung không vi phạm điều cấm của luật, không trái đạo đức xã hội (điểm c).","Hình thức là điều kiện có hiệu lực trong trường hợp luật có quy định (khoản 2 Điều 117, Điều 119 BLDS 2015) — ví dụ hợp đồng chuyển nhượng quyền sử dụng đất phải công chứng, chứng thực."],
+  ["Là giao dịch mà các bên thỏa thuận về điều kiện phát sinh hoặc hủy bỏ: khi điều kiện xảy ra thì giao dịch phát sinh hoặc bị hủy bỏ (khoản 1 Điều 120 BLDS 2015).","Điều kiện không xảy ra được do một bên cố ý cản trở thì coi như điều kiện đã xảy ra; một bên cố ý thúc đẩy cho điều kiện xảy ra thì coi như điều kiện không xảy ra (khoản 2 Điều 120 BLDS 2015).","Ví dụ: \"bố tặng con xe máy nếu con đỗ đại học\"."]
+ ]},
+
+{"id":"VD3.02","ch":3,"loai":"LT",
+ "hoi":["Nêu các trường hợp giao dịch dân sự vô hiệu theo BLDS 2015.","Phân biệt vô hiệu tuyệt đối và vô hiệu tương đối; thời hiệu yêu cầu tuyên bố vô hiệu.","Hậu quả pháp lý của giao dịch dân sự vô hiệu."],
+ "goi":[
+  ["Vi phạm điều cấm, trái đạo đức xã hội (Điều 123); giả tạo (Điều 124); do người chưa thành niên, mất NLHVDS, khó khăn nhận thức, hạn chế NLHVDS xác lập, thực hiện (Điều 125); bị nhầm lẫn (Điều 126); bị lừa dối, đe dọa, cưỡng ép (Điều 127); người xác lập không nhận thức, làm chủ được hành vi (Điều 128); không tuân thủ quy định về hình thức (Điều 129); vô hiệu từng phần (Điều 130 BLDS 2015)."],
+  ["Vô hiệu tuyệt đối (Điều 123, 124): đương nhiên vô hiệu, bảo vệ lợi ích chung; thời hiệu yêu cầu không bị hạn chế (khoản 3 Điều 132 BLDS 2015).","Vô hiệu tương đối (Điều 125–129): chỉ vô hiệu khi người có quyền yêu cầu và Tòa án tuyên bố; thời hiệu yêu cầu 02 năm (khoản 1 Điều 132 BLDS 2015); hết thời hiệu mà không yêu cầu thì giao dịch có hiệu lực (khoản 2 Điều 132 BLDS 2015)."],
+  ["Không làm phát sinh, thay đổi, chấm dứt quyền, nghĩa vụ từ thời điểm xác lập (khoản 1 Điều 131 BLDS 2015).","Khôi phục tình trạng ban đầu, hoàn trả những gì đã nhận; không hoàn trả bằng hiện vật thì trả bằng tiền (khoản 2).","Bên ngay tình trong việc thu hoa lợi, lợi tức không phải hoàn trả (khoản 3); bên có lỗi gây thiệt hại phải bồi thường (khoản 4).","Bảo vệ người thứ ba ngay tình theo Điều 133 BLDS 2015."]
+ ]},
+
+{"id":"VD3.03","ch":3,"loai":"LT",
+ "hoi":["Phân biệt giao dịch dân sự vô hiệu do giả tạo với giao dịch vô hiệu do nhầm lẫn.","Phân biệt lừa dối với đe dọa, cưỡng ép trong giao dịch dân sự.","Cho ví dụ minh họa mỗi trường hợp."],
+ "goi":[
+  ["Giả tạo: các bên cố ý thể hiện ý chí không đúng ý chí thực — giả tạo nhằm che giấu giao dịch khác (giao dịch giả tạo vô hiệu, giao dịch bị che giấu vẫn có hiệu lực trừ trường hợp cũng vô hiệu) hoặc nhằm trốn tránh nghĩa vụ với người thứ ba (vô hiệu) (Điều 124 BLDS 2015). Vô hiệu tuyệt đối.","Nhầm lẫn: một hoặc các bên hiểu sai về nội dung giao dịch nhưng không cố ý; bên bị nhầm lẫn có quyền yêu cầu tuyên bố vô hiệu nếu mục đích xác lập không đạt được, trừ trường hợp mục đích đã đạt được hoặc các bên có thể khắc phục ngay (Điều 126 BLDS 2015). Vô hiệu tương đối."],
+  ["Lừa dối: hành vi cố ý của một bên hoặc người thứ ba làm bên kia hiểu sai lệch về chủ thể, tính chất của đối tượng hoặc nội dung giao dịch nên đã xác lập (khoản 2 Điều 127 BLDS 2015).","Đe dọa, cưỡng ép: hành vi cố ý của một bên hoặc người thứ ba làm bên kia buộc phải thực hiện giao dịch nhằm tránh thiệt hại về tính mạng, sức khỏe, danh dự, uy tín, nhân phẩm, tài sản của mình hoặc người thân thích (khoản 3 Điều 127 BLDS 2015).","Điểm chung: ý chí không tự nguyện; vô hiệu tương đối, thời hiệu 02 năm kể từ ngày biết bị lừa dối hoặc từ ngày chấm dứt hành vi đe dọa, cưỡng ép (Điều 132 BLDS 2015)."],
+  ["Giả tạo: lập hợp đồng tặng cho nhà để che giấu việc mua bán, trốn thuế.","Nhầm lẫn: mua nhầm thửa đất bên cạnh do hai bên cùng hiểu sai ranh giới.","Lừa dối: khai xe chưa sửa chữa trong khi đã đại tu máy; đe dọa: buộc ký hợp đồng bằng cách dọa tung ảnh riêng tư."]
+ ]},
+
+{"id":"VD3.04","ch":3,"loai":"LT",
+ "hoi":["Đại diện là gì? Căn cứ xác lập quyền đại diện.","Phân biệt đại diện theo pháp luật và đại diện theo ủy quyền.","Hậu quả pháp lý của giao dịch do người không có quyền đại diện và người vượt quá phạm vi đại diện xác lập."],
+ "goi":[
+  ["Đại diện là việc cá nhân, pháp nhân (người đại diện) nhân danh và vì lợi ích của cá nhân, pháp nhân khác (người được đại diện) xác lập, thực hiện giao dịch dân sự (khoản 1 Điều 134 BLDS 2015).","Căn cứ: theo ủy quyền; theo quyết định của cơ quan nhà nước có thẩm quyền, theo điều lệ của pháp nhân hoặc theo quy định của pháp luật (Điều 135 BLDS 2015)."],
+  ["Đại diện theo pháp luật: phát sinh do luật quy định hoặc cơ quan có thẩm quyền quyết định — cha mẹ đối với con chưa thành niên, người giám hộ, người được Tòa chỉ định (Điều 136, 137 BLDS 2015); phạm vi theo luật.","Đại diện theo ủy quyền: phát sinh từ ý chí của người được đại diện (hợp đồng ủy quyền, giấy ủy quyền) (Điều 138 BLDS 2015); phạm vi theo ủy quyền (Điều 141 BLDS 2015). Người từ đủ 15 đến chưa đủ 18 tuổi có thể là người đại diện theo ủy quyền, trừ trường hợp luật quy định phải từ đủ 18 tuổi (khoản 3 Điều 138 BLDS 2015)."],
+  ["Không có quyền đại diện: không làm phát sinh quyền, nghĩa vụ với người được đại diện, trừ khi người được đại diện công nhận, biết mà không phản đối trong thời hạn hợp lý hoặc có lỗi làm người giao dịch không biết (khoản 1 Điều 142 BLDS 2015); nếu không phát sinh thì người không có quyền đại diện phải thực hiện nghĩa vụ với người đã giao dịch, trừ khi người đó biết hoặc phải biết (khoản 2).","Vượt quá phạm vi: không làm phát sinh quyền, nghĩa vụ với người được đại diện đối với phần vượt quá, trừ các trường hợp tương tự (khoản 1 Điều 143 BLDS 2015); người đã giao dịch có quyền đơn phương chấm dứt, hủy bỏ phần vượt quá hoặc toàn bộ giao dịch và yêu cầu bồi thường, trừ khi biết hoặc phải biết (khoản 3 Điều 143 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.05","ch":3,"loai":"LT",
+ "hoi":["Thời hạn là gì? Thời hạn được xác định bằng những cách nào?","Trình bày cách tính thời điểm bắt đầu và kết thúc thời hạn.","Thế nào là \"đầu tháng\", \"giữa tháng\", \"cuối tháng\", \"giữa năm\" theo BLDS 2015?"],
+ "goi":[
+  ["Thời hạn là một khoảng thời gian được xác định từ thời điểm này đến thời điểm khác (khoản 1 Điều 144 BLDS 2015).","Xác định bằng phút, giờ, ngày, tuần, tháng, năm hoặc bằng một sự kiện có thể sẽ xảy ra (khoản 2 Điều 144 BLDS 2015); cách tính theo BLDS, trừ khi có thỏa thuận khác hoặc luật khác quy định (Điều 145 BLDS 2015)."],
+  ["Thời hạn xác định bằng ngày, tuần, tháng, năm thì ngày đầu tiên không tính mà tính từ ngày tiếp theo của ngày được xác định (Điều 147 BLDS 2015).","Kết thúc: tính bằng ngày — kết thúc ngày cuối cùng; bằng tháng — ngày tương ứng của tháng cuối, nếu tháng đó không có ngày tương ứng thì kết thúc vào ngày cuối cùng của tháng; bằng năm — ngày, tháng tương ứng của năm cuối; ngày cuối cùng là ngày nghỉ cuối tuần hoặc nghỉ lễ thì kết thúc vào ngày làm việc tiếp theo; thời điểm kết thúc là 24 giờ của ngày đó (Điều 148 BLDS 2015)."],
+  ["Đầu tháng là ngày đầu tiên của tháng; giữa tháng là ngày thứ 15; cuối tháng là ngày cuối cùng của tháng (khoản 2 Điều 146 BLDS 2015).","Đầu năm là ngày đầu tiên của năm; giữa năm là ngày cuối cùng của tháng 6; cuối năm là ngày cuối cùng của năm (khoản 3 Điều 146 BLDS 2015).","Khi thời hạn không liền nhau: một năm là 365 ngày, một tháng là 30 ngày, nửa tháng 15 ngày… (khoản 1 Điều 146 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.06","ch":3,"loai":"LT",
+ "hoi":["Thời hiệu là gì? Có những loại thời hiệu nào?","Tòa án áp dụng thời hiệu như thế nào?","Những trường hợp nào không áp dụng thời hiệu khởi kiện? Khi nào thời hiệu được bắt đầu lại?"],
+ "goi":[
+  ["Thời hiệu là thời hạn do luật quy định mà khi kết thúc thời hạn đó thì phát sinh hậu quả pháp lý đối với chủ thể theo điều kiện do luật quy định (khoản 1 Điều 149 BLDS 2015).","Bốn loại (Điều 150 BLDS 2015): thời hiệu hưởng quyền dân sự; thời hiệu miễn trừ nghĩa vụ dân sự; thời hiệu khởi kiện; thời hiệu yêu cầu giải quyết việc dân sự."],
+  ["Tòa án chỉ áp dụng quy định về thời hiệu theo yêu cầu áp dụng thời hiệu của một bên hoặc các bên với điều kiện yêu cầu này phải được đưa ra trước khi Tòa án cấp sơ thẩm ra bản án, quyết định giải quyết vụ việc (khoản 2 Điều 149 BLDS 2015).","Người được hưởng lợi từ việc áp dụng thời hiệu có quyền từ chối áp dụng thời hiệu, trừ trường hợp việc từ chối nhằm trốn tránh nghĩa vụ (khoản 3 Điều 149 BLDS 2015)."],
+  ["Không áp dụng thời hiệu khởi kiện: yêu cầu bảo vệ quyền nhân thân không gắn với tài sản; yêu cầu bảo vệ quyền sở hữu (trừ trường hợp BLDS, luật khác quy định); tranh chấp về quyền sử dụng đất theo Luật Đất đai; trường hợp khác do luật quy định (Điều 155 BLDS 2015).","Bắt đầu lại từ ngày tiếp theo sau ngày xảy ra một trong các sự kiện: bên có nghĩa vụ thừa nhận một phần hoặc toàn bộ nghĩa vụ; bên có nghĩa vụ thừa nhận hoặc thực hiện xong một phần nghĩa vụ; các bên tự hòa giải với nhau (Điều 157 BLDS 2015).","Phân biệt với thời gian không tính vào thời hiệu (sự kiện bất khả kháng, trở ngại khách quan, chưa có người đại diện…) (Điều 156 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.07","ch":3,"loai":"TH",
+ "tinh":"Ông Tâm vay của ông Bảo 1 tỷ đồng, thời hạn 1 năm. Để bảo đảm, hai bên lập hợp đồng mua bán nhà của ông Tâm cho ông Bảo với giá 1 tỷ đồng, có công chứng, và đã sang tên ông Bảo. Đến hạn, ông Tâm mang tiền đến trả nhưng ông Bảo không nhận, nói nhà đã là của mình; sau đó ông Bảo bán nhà cho anh Chiến (anh Chiến kiểm tra giấy chứng nhận đứng tên ông Bảo, trả đủ tiền và đã đăng ký sang tên).",
+ "hoi":["Xác định bản chất pháp lý của hợp đồng mua bán nhà giữa ông Tâm và ông Bảo. Hiệu lực của hợp đồng này và hợp đồng vay?","Ông Tâm có đòi lại được nhà từ anh Chiến không? Vì sao?","Quyền lợi của ông Tâm được bảo vệ bằng cách nào?"],
+ "goi":[
+  ["Đây là giao dịch giả tạo nhằm che giấu hợp đồng vay có bảo đảm: các bên không có ý chí mua bán thực sự (khoản 1 Điều 124 BLDS 2015).","Hợp đồng mua bán vô hiệu (vô hiệu tuyệt đối, thời hiệu yêu cầu không hạn chế — khoản 3 Điều 132 BLDS 2015); hợp đồng vay bị che giấu vẫn có hiệu lực ⇒ quan hệ thực chất là ông Tâm nợ ông Bảo 1 tỷ đồng (Điều 463 BLDS 2015)."],
+  ["Không đòi được nhà. Tài sản đã được đăng ký đứng tên ông Bảo, sau đó chuyển giao bằng một giao dịch khác cho người thứ ba ngay tình là anh Chiến, người này căn cứ vào việc đăng ký đó mà xác lập giao dịch ⇒ giao dịch với anh Chiến không bị vô hiệu (khoản 2 Điều 133 BLDS 2015).","Anh Chiến ngay tình vì không biết và không thể biết việc giả tạo (Điều 180 BLDS 2015)."],
+  ["Ông Tâm không được đòi tài sản từ anh Chiến nhưng có quyền khởi kiện yêu cầu ông Bảo — chủ thể có lỗi — hoàn trả chi phí hợp lý và bồi thường thiệt hại (khoản 3 Điều 133 BLDS 2015): giá trị nhà trừ đi khoản nợ 1 tỷ đồng (và lãi hợp pháp nếu có).","Nếu nhà còn đứng tên ông Bảo (chưa bán) thì ông Tâm yêu cầu tuyên bố hợp đồng mua bán vô hiệu, khôi phục tình trạng ban đầu, đồng thời trả nợ vay (Điều 131 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.08","ch":3,"loai":"TH",
+ "tinh":"Ngày 01/3/2026, ông Hòa lập văn bản ủy quyền cho con trai là anh Khoa bán chiếc ô tô của ông với giá không thấp hơn 600 triệu đồng, thời hạn ủy quyền 03 tháng. Ngày 15/3/2026, anh Khoa ký bán ô tô cho anh Lực với giá 500 triệu đồng. Ngày 20/3/2026, anh Khoa nhân danh ông Hòa ký hợp đồng cho chị Mơ thuê căn nhà của ông trong 1 năm. Ngày 10/4/2026, ông Hòa chết; ngày 20/4/2026 anh Khoa tiếp tục nhân danh ông Hòa ký bán một xe máy của ông.",
+ "hoi":["Hợp đồng bán ô tô giá 500 triệu đồng có ràng buộc ông Hòa không? Quyền của anh Lực?","Hợp đồng cho thuê nhà ngày 20/3/2026 có hiệu lực đối với ông Hòa không?","Giao dịch bán xe máy ngày 20/4/2026 được giải quyết thế nào?"],
+ "goi":[
+  ["Anh Khoa có quyền đại diện bán xe nhưng giá 500 triệu đồng vượt quá phạm vi ủy quyền (Điều 141 BLDS 2015).","Giao dịch vượt quá phạm vi không làm phát sinh quyền, nghĩa vụ của ông Hòa đối với phần vượt quá, trừ khi ông Hòa đồng ý, biết mà không phản đối trong thời hạn hợp lý hoặc có lỗi (khoản 1 Điều 143 BLDS 2015); anh Khoa phải thực hiện nghĩa vụ với anh Lực đối với phần vượt quá, trừ khi anh Lực biết hoặc phải biết (khoản 2).","Anh Lực có quyền đơn phương chấm dứt, hủy bỏ phần vượt quá hoặc toàn bộ giao dịch và yêu cầu bồi thường nếu không biết về giới hạn ủy quyền (khoản 3 Điều 143 BLDS 2015)."],
+  ["Văn bản ủy quyền chỉ cho phép bán ô tô ⇒ cho thuê nhà là giao dịch do người không có quyền đại diện xác lập.","Không làm phát sinh quyền, nghĩa vụ với ông Hòa, trừ khi ông công nhận, biết mà không phản đối hoặc có lỗi (khoản 1 Điều 142 BLDS 2015); chị Mơ có quyền đơn phương chấm dứt, hủy bỏ và yêu cầu bồi thường nếu không biết (khoản 3 Điều 142 BLDS 2015)."],
+  ["Đại diện theo ủy quyền chấm dứt khi người được đại diện là cá nhân chết (Điều 140 BLDS 2015) ⇒ từ 10/4/2026 anh Khoa không còn quyền đại diện (đồng thời xe máy cũng không thuộc phạm vi ủy quyền).","Xe máy đã là di sản của ông Hòa; giao dịch chỉ phát sinh hiệu lực nếu những người thừa kế công nhận (Điều 142 BLDS 2015); nếu không, người mua có quyền hủy bỏ, yêu cầu anh Khoa hoàn trả và bồi thường."]
+ ]},
+
+{"id":"VD3.09","ch":3,"loai":"TH",
+ "tinh":"Thứ Bảy, ngày 31/01/2026, chị Lan cho anh Toàn vay 100 triệu đồng, thỏa thuận thời hạn vay \"1 tháng\"; tiền lãi của khoản vay trả \"vào giữa năm 2026\". Cùng ngày, chị Lan cho anh Toàn thuê kho với thời hạn \"1 năm\" kể từ ngày ký. Anh Toàn cho rằng hạn trả nợ gốc là ngày 01/3/2026.",
+ "hoi":["Xác định thời điểm bắt đầu và kết thúc thời hạn vay 1 tháng. Ý kiến của anh Toàn có đúng không?","Hạn trả lãi \"giữa năm 2026\" là ngày nào?","Thời hạn thuê kho kết thúc khi nào?"],
+ "goi":[
+  ["Ngày đầu tiên không tính, thời hạn bắt đầu từ ngày 01/02/2026 (Điều 147 BLDS 2015).","Thời hạn tính bằng tháng kết thúc vào ngày tương ứng của tháng cuối; tháng 2/2026 không có ngày 31 nên kết thúc vào ngày cuối cùng của tháng 2 là 28/02/2026 (Điều 148 BLDS 2015).","Ngày 28/02/2026 là thứ Bảy (ngày nghỉ cuối tuần) ⇒ thời hạn kết thúc vào cuối ngày làm việc tiếp theo là thứ Hai, 02/3/2026, lúc 24 giờ (Điều 148 BLDS 2015).","Anh Toàn cho rằng hạn là 01/3/2026 là không đúng: hạn đúng là hết ngày 02/3/2026 (01/3 là Chủ nhật)."],
+  ["\"Giữa năm\" là ngày cuối cùng của tháng 6 (khoản 3 Điều 146 BLDS 2015) ⇒ ngày 30/6/2026 (thứ Ba, ngày làm việc)."],
+  ["Thời hạn tính bằng năm kết thúc vào ngày, tháng tương ứng của năm cuối cùng (Điều 148 BLDS 2015) ⇒ hết ngày 31/01/2027 (nếu là ngày nghỉ thì lùi sang ngày làm việc tiếp theo).","Các bên có thể thỏa thuận cách tính khác (Điều 145 BLDS 2015)."]
+ ]},
+
+{"id":"VD3.10","ch":3,"loai":"TH",
+ "tinh":"Ngày 01/3/2020, Công ty Minh Phát bán vật liệu xây dựng cho ông Bình, hạn thanh toán 200 triệu đồng chậm nhất ngày 01/6/2020. Ông Bình không trả. Ngày 10/4/2022, ông Bình gửi văn bản cho công ty thừa nhận khoản nợ và xin khất. Ngày 15/9/2025, công ty khởi kiện. Tại phiên tòa sơ thẩm, ông Bình yêu cầu áp dụng thời hiệu.",
+ "hoi":["Thời hiệu khởi kiện tranh chấp hợp đồng là bao lâu, tính từ khi nào?","Văn bản thừa nhận nợ ngày 10/4/2022 ảnh hưởng thế nào đến thời hiệu? Công ty còn thời hiệu khởi kiện không?","Yêu cầu áp dụng thời hiệu của ông Bình có hợp lệ không? Hậu quả?","Nếu vụ việc là yêu cầu đòi lại tài sản thuộc sở hữu của công ty đang bị ông Bình chiếm giữ thì có áp dụng thời hiệu khởi kiện không?"],
+ "goi":[
+  ["03 năm kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyền, lợi ích hợp pháp của mình bị xâm phạm (Điều 429 BLDS 2015) ⇒ tính từ ngày 02/6/2020 (sau hạn thanh toán)."],
+  ["Bên có nghĩa vụ thừa nhận nghĩa vụ ⇒ thời hiệu khởi kiện bắt đầu lại kể từ ngày tiếp theo sau ngày xảy ra sự kiện (Điều 157 BLDS 2015) ⇒ tính lại từ ngày 11/4/2022, kết thúc vào cuối ngày 10/4/2025.","Ngày 15/9/2025 công ty mới khởi kiện ⇒ đã hết thời hiệu khởi kiện."],
+  ["Hợp lệ, vì yêu cầu được đưa ra trước khi Tòa án cấp sơ thẩm ra bản án (khoản 2 Điều 149 BLDS 2015).","Hết thời hiệu khởi kiện thì chủ thể mất quyền khởi kiện (khoản 3 Điều 150 BLDS 2015); Tòa án đình chỉ giải quyết vụ án theo pháp luật tố tụng dân sự."],
+  ["Không. Yêu cầu bảo vệ quyền sở hữu không áp dụng thời hiệu khởi kiện, trừ trường hợp BLDS, luật khác có liên quan quy định khác (khoản 2 Điều 155 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.01","ch":4,"loai":"LT",
+ "hoi":["Tài sản là gì theo BLDS 2015?","Phân loại bất động sản và động sản. Ý nghĩa của sự phân loại này.","Phân biệt tài sản hiện có và tài sản hình thành trong tương lai."],
+ "goi":[
+  ["Tài sản là vật, tiền, giấy tờ có giá và quyền tài sản (khoản 1 Điều 105 BLDS 2015); quyền tài sản là quyền trị giá được bằng tiền, gồm quyền tài sản đối với đối tượng quyền sở hữu trí tuệ, quyền sử dụng đất và các quyền tài sản khác (Điều 115 BLDS 2015)."],
+  ["Bất động sản: đất đai; nhà, công trình xây dựng gắn liền với đất đai; tài sản khác gắn liền với đất đai, nhà, công trình; tài sản khác theo pháp luật quy định. Động sản là những tài sản không phải bất động sản (Điều 107 BLDS 2015).","Ý nghĩa: xác định thời điểm chuyển quyền sở hữu, việc đăng ký; thời hiệu xác lập quyền sở hữu (10 năm/ 30 năm — Điều 236 BLDS 2015); địa điểm thực hiện nghĩa vụ (Điều 277 BLDS 2015); quyền đòi tài sản từ người chiếm hữu ngay tình (Điều 167, 168 BLDS 2015); thẩm quyền Tòa án nơi có bất động sản…"],
+  ["Tài sản hiện có: tài sản đã hình thành và chủ thể đã xác lập quyền sở hữu, quyền khác trước hoặc tại thời điểm xác lập giao dịch (khoản 1 Điều 108 BLDS 2015).","Tài sản hình thành trong tương lai: tài sản chưa hình thành, hoặc đã hình thành nhưng chủ thể xác lập quyền sau thời điểm xác lập giao dịch (khoản 2 Điều 108 BLDS 2015) — ví dụ căn hộ chung cư đang xây."]
+ ]},
+
+{"id":"VD4.02","ch":4,"loai":"LT",
+ "hoi":["Quyền sở hữu gồm những quyền năng nào? Phân tích nội dung từng quyền.","Phân biệt chiếm hữu có căn cứ pháp luật, chiếm hữu ngay tình và chiếm hữu không ngay tình.","Ý nghĩa của việc xác định người chiếm hữu ngay tình?"],
+ "goi":[
+  ["Quyền sở hữu bao gồm quyền chiếm hữu, quyền sử dụng và quyền định đoạt tài sản của chủ sở hữu (Điều 158 BLDS 2015).","Chiếm hữu: nắm giữ, chi phối tài sản trực tiếp hoặc gián tiếp như chủ thể có quyền (Điều 179, 186 BLDS 2015).","Sử dụng: khai thác công dụng, hưởng hoa lợi, lợi tức (Điều 189 BLDS 2015).","Định đoạt: chuyển giao quyền sở hữu, từ bỏ, tiêu dùng, tiêu hủy tài sản (Điều 192 BLDS 2015); phải do người có NLHVDS thực hiện và theo trình tự luật định (Điều 193, 194 BLDS 2015)."],
+  ["Có căn cứ pháp luật: chủ sở hữu; người được ủy quyền; người được chuyển giao qua giao dịch; người phát hiện tài sản vô chủ, đánh rơi… theo luật; trường hợp khác (Điều 165 BLDS 2015).","Ngay tình: người chiếm hữu có căn cứ để tin rằng mình có quyền đối với tài sản đang chiếm hữu (Điều 180 BLDS 2015).","Không ngay tình: người chiếm hữu biết hoặc phải biết mình không có quyền (Điều 181 BLDS 2015)."],
+  ["Xác định có được xác lập quyền sở hữu theo thời hiệu (chỉ người chiếm hữu không có căn cứ nhưng ngay tình, liên tục, công khai — Điều 236 BLDS 2015).","Xác định chủ sở hữu có đòi lại được tài sản không (Điều 167, 168 BLDS 2015) và nghĩa vụ hoàn trả hoa lợi, lợi tức (Điều 581 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.03","ch":4,"loai":"LT",
+ "hoi":["Nêu các hình thức sở hữu theo BLDS 2015.","Phân biệt sở hữu chung theo phần và sở hữu chung hợp nhất.","Đặc điểm của sở hữu chung của vợ chồng."],
+ "goi":[
+  ["Ba hình thức: sở hữu toàn dân (Điều 197 BLDS 2015), sở hữu riêng (Điều 205 BLDS 2015) và sở hữu chung (Điều 207 BLDS 2015)."],
+  ["Sở hữu chung theo phần: phần quyền sở hữu của mỗi chủ sở hữu được xác định đối với tài sản chung; mỗi người có quyền, nghĩa vụ tương ứng phần của mình (Điều 209 BLDS 2015).","Sở hữu chung hợp nhất: phần quyền của mỗi chủ sở hữu không được xác định; các chủ sở hữu có quyền, nghĩa vụ ngang nhau; gồm loại phân chia được và loại không phân chia được (Điều 210 BLDS 2015).","Hệ quả: định đoạt phần quyền (Điều 218 BLDS 2015), chia tài sản chung (Điều 219 BLDS 2015) khác nhau."],
+  ["Là sở hữu chung hợp nhất có thể phân chia (khoản 1 Điều 213 BLDS 2015).","Vợ chồng cùng nhau tạo lập, phát triển; có quyền ngang nhau trong chiếm hữu, sử dụng, định đoạt; có thể thỏa thuận hoặc ủy quyền cho nhau (khoản 2, 3 Điều 213 BLDS 2015).","Có thể bị phân chia theo thỏa thuận hoặc theo quyết định của Tòa án (khoản 4 Điều 213 BLDS 2015); áp dụng cùng Luật HNGĐ 2014 (Điều 33, Điều 35, Điều 38)."]
+ ]},
+
+{"id":"VD4.04","ch":4,"loai":"LT",
+ "hoi":["Nêu các căn cứ xác lập quyền sở hữu.","Phân tích điều kiện xác lập quyền sở hữu theo thời hiệu do chiếm hữu, được lợi về tài sản không có căn cứ pháp luật.","Nêu các căn cứ chấm dứt quyền sở hữu."],
+ "goi":[
+  ["Do lao động, hoạt động sản xuất, kinh doanh hợp pháp, hoạt động sáng tạo; được chuyển quyền theo thỏa thuận hoặc theo bản án, quyết định; thu hoa lợi, lợi tức; tạo thành vật mới do sáp nhập, trộn lẫn, chế biến; được thừa kế; chiếm hữu trong các điều kiện luật định đối với tài sản vô chủ, bị chôn giấu, đánh rơi, gia súc, gia cầm thất lạc…; chiếm hữu, được lợi không có căn cứ theo thời hiệu (Điều 236); trường hợp khác (Điều 221 BLDS 2015)."],
+  ["Người chiếm hữu, người được lợi không có căn cứ pháp luật nhưng ngay tình, liên tục, công khai trong 10 năm đối với động sản, 30 năm đối với bất động sản thì trở thành chủ sở hữu kể từ thời điểm bắt đầu chiếm hữu, trừ trường hợp BLDS, luật khác quy định khác (Điều 236 BLDS 2015).","Ngay tình (Điều 180), liên tục — không có tranh chấp hoặc có tranh chấp nhưng chưa được giải quyết bằng bản án (Điều 182), công khai — không giấu giếm, tài sản được sử dụng theo tính năng (Điều 183 BLDS 2015)."],
+  ["Chủ sở hữu chuyển quyền cho người khác; từ bỏ quyền sở hữu; tài sản đã được tiêu dùng hoặc bị tiêu hủy; tài sản bị xử lý để thực hiện nghĩa vụ; tài sản bị trưng mua, tịch thu; người khác được xác lập quyền sở hữu theo luật; trường hợp khác (Điều 237 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.05","ch":4,"loai":"LT",
+ "hoi":["Thừa kế theo di chúc là gì? Điều kiện để di chúc hợp pháp.","Các hình thức di chúc và điều kiện của từng hình thức.","Những ai được hưởng thừa kế không phụ thuộc vào nội dung di chúc? Mức hưởng?"],
+ "goi":[
+  ["Di chúc là sự thể hiện ý chí của cá nhân nhằm chuyển tài sản của mình cho người khác sau khi chết (Điều 624 BLDS 2015).","Di chúc hợp pháp khi: người lập minh mẫn, sáng suốt, không bị lừa dối, đe dọa, cưỡng ép; nội dung không vi phạm điều cấm, không trái đạo đức xã hội; hình thức không trái quy định của luật (khoản 1 Điều 630 BLDS 2015). Người từ đủ 15 đến chưa đủ 18 tuổi lập di chúc phải bằng văn bản và được cha, mẹ hoặc người giám hộ đồng ý (khoản 2 Điều 630, Điều 625 BLDS 2015)."],
+  ["Di chúc bằng văn bản: không có người làm chứng (người lập tự viết, ký); có người làm chứng; có công chứng; có chứng thực (Điều 628, 633–636 BLDS 2015).","Di chúc miệng: chỉ khi tính mạng bị cái chết đe dọa và không thể lập văn bản; phải thể hiện ý chí cuối cùng trước mặt ít nhất hai người làm chứng, người làm chứng ghi chép, ký tên, trong 05 ngày làm việc phải được công chứng, chứng thực; sau 03 tháng người lập còn sống, minh mẫn thì di chúc miệng mặc nhiên bị hủy bỏ (Điều 629, khoản 5 Điều 630 BLDS 2015)."],
+  ["Con chưa thành niên, cha, mẹ, vợ, chồng; con thành niên mà không có khả năng lao động (khoản 1 Điều 644 BLDS 2015).","Hưởng phần di sản bằng 2/3 suất của một người thừa kế theo pháp luật, trừ khi họ từ chối nhận di sản hoặc không có quyền hưởng di sản (khoản 2 Điều 644, Điều 620, khoản 1 Điều 621 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.06","ch":4,"loai":"LT",
+ "hoi":["Những trường hợp nào thừa kế theo pháp luật được áp dụng?","Trình bày các hàng thừa kế theo pháp luật và nguyên tắc chia.","Thừa kế thế vị là gì? Điều kiện?"],
+ "goi":[
+  ["Không có di chúc; di chúc không hợp pháp; những người thừa kế theo di chúc chết trước hoặc chết cùng thời điểm với người lập di chúc, cơ quan, tổ chức được hưởng không còn tồn tại vào thời điểm mở thừa kế; người được chỉ định trong di chúc không có quyền hưởng hoặc từ chối nhận (khoản 1 Điều 650 BLDS 2015).","Phần di sản không được định đoạt trong di chúc; phần liên quan đến phần di chúc không có hiệu lực; phần liên quan đến người thừa kế từ chối, không có quyền hưởng, chết trước (khoản 2 Điều 650 BLDS 2015)."],
+  ["Hàng thứ nhất: vợ, chồng, cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi, con đẻ, con nuôi của người chết; hàng thứ hai: ông bà nội, ông bà ngoại, anh chị em ruột, cháu ruột mà người chết là ông bà; hàng thứ ba: cụ nội, cụ ngoại, bác, chú, cậu, cô, dì ruột, cháu ruột mà người chết là bác, chú, cậu, cô, dì ruột, chắt ruột mà người chết là cụ (khoản 1 Điều 651 BLDS 2015).","Những người cùng hàng hưởng phần bằng nhau; hàng sau chỉ được hưởng nếu không còn ai ở hàng trước do đã chết, không có quyền hưởng, bị truất quyền hoặc từ chối nhận (khoản 2, 3 Điều 651 BLDS 2015)."],
+  ["Trường hợp con của người để lại di sản chết trước hoặc cùng một thời điểm với người để lại di sản thì cháu được hưởng phần di sản mà cha hoặc mẹ của cháu được hưởng nếu còn sống; nếu cháu cũng chết trước hoặc cùng thời điểm thì chắt được hưởng (Điều 652 BLDS 2015).","Điều kiện: người được thế vị phải còn sống vào thời điểm mở thừa kế hoặc sinh ra và còn sống sau thời điểm đó nhưng đã thành thai trước khi người để lại di sản chết; chỉ áp dụng trong thừa kế theo pháp luật."]
+ ]},
+
+{"id":"VD4.07","ch":4,"loai":"TH",
+ "tinh":"Tháng 02/2026, anh Ân bị kẻ gian lấy trộm chiếc xe máy (đã đăng ký đứng tên anh) và chiếc điện thoại. Kẻ trộm làm giấy tờ xe giả rồi bán xe cho chị Bé tại một cửa hàng xe cũ với giá hợp lý; chị Bé bán lại xe cho anh Cảnh. Điện thoại được bán cho chị Dung tại chợ đồ cũ. Tháng 9/2026, anh Ân phát hiện anh Cảnh và chị Dung đang sử dụng tài sản của mình.",
+ "hoi":["Chị Bé, anh Cảnh, chị Dung là người chiếm hữu ngay tình hay không ngay tình? Vì sao?","Anh Ân có đòi lại được chiếc xe máy từ anh Cảnh không?","Anh Ân có đòi lại được chiếc điện thoại từ chị Dung không?","Quyền lợi của anh Cảnh, chị Dung được giải quyết thế nào?"],
+ "goi":[
+  ["Họ mua tài sản qua giao dịch có đền bù, giá hợp lý, không biết và không thể biết tài sản do trộm cắp mà có ⇒ có căn cứ tin rằng mình có quyền ⇒ chiếm hữu ngay tình (Điều 180 BLDS 2015), nhưng là chiếm hữu không có căn cứ pháp luật vì người bán không có quyền định đoạt (Điều 165 BLDS 2015)."],
+  ["Có. Chủ sở hữu được đòi lại động sản phải đăng ký quyền sở hữu từ người chiếm hữu ngay tình, trừ trường hợp tại khoản 2 Điều 133 (Điều 168 BLDS 2015).","Ngoại lệ khoản 2 Điều 133 không áp dụng vì giao dịch dựa trên giấy tờ giả, không dựa trên việc đăng ký hợp pháp đứng tên người bán.","Yêu cầu đòi lại tài sản không áp dụng thời hiệu khởi kiện (khoản 2 Điều 155 BLDS 2015)."],
+  ["Có. Điện thoại là động sản không phải đăng ký; chị Dung có được qua hợp đồng có đền bù, nhưng tài sản bị lấy cắp (chiếm hữu ngoài ý chí chủ sở hữu) ⇒ chủ sở hữu có quyền đòi lại (Điều 167 BLDS 2015)."],
+  ["Anh Cảnh, chị Dung phải trả lại tài sản; có quyền yêu cầu người đã bán tài sản cho mình (chị Bé, người bán ở chợ) hoàn trả tiền và bồi thường thiệt hại; chị Bé tiếp tục yêu cầu người bán trước đó.","Người chiếm hữu ngay tình chỉ phải hoàn trả hoa lợi, lợi tức kể từ thời điểm biết hoặc phải biết việc chiếm hữu là không có căn cứ pháp luật (Điều 581 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.08","ch":4,"loai":"TH",
+ "tinh":"Ba anh em Xuân, Yến, Giang được thừa kế chung một ngôi nhà và một chiếc ô tô, mỗi người được xác định 1/3. Tháng 5/2026, anh Xuân bán phần quyền sở hữu nhà của mình cho ông Tín (người ngoài) mà không thông báo cho Yến và Giang. Tháng 8/2026, chị Yến phát hiện. Chị Giang thì muốn chia ngay ngôi nhà để lấy phần của mình.",
+ "hoi":["Xác định hình thức sở hữu đối với ngôi nhà và chiếc ô tô.","Việc anh Xuân bán phần quyền cho ông Tín có đúng pháp luật không? Yến và Giang có quyền gì, trong thời hạn nào?","Chị Giang có quyền yêu cầu chia ngôi nhà không? Cách chia?"],
+ "goi":[
+  ["Sở hữu chung theo phần, vì phần quyền sở hữu của mỗi người được xác định (1/3) (Điều 209 BLDS 2015)."],
+  ["Mỗi chủ sở hữu chung theo phần có quyền định đoạt phần quyền của mình (khoản 1 Điều 218 BLDS 2015), nhưng khi bán thì các chủ sở hữu chung khác có quyền ưu tiên mua (khoản 3 Điều 218 BLDS 2015).","Phải thông báo bằng văn bản về việc bán và điều kiện bán; đối với bất động sản, trong 03 tháng kể từ ngày nhận thông báo mà không ai mua thì mới được bán cho người khác ⇒ anh Xuân vi phạm.","Trường hợp bán mà không thông báo, trong thời hạn 03 tháng kể từ ngày phát hiện, chủ sở hữu chung có quyền yêu cầu Tòa án chuyển sang cho mình quyền và nghĩa vụ của người mua; bên có lỗi phải bồi thường (khoản 3 Điều 218 BLDS 2015) ⇒ Yến (phát hiện tháng 8/2026) phải yêu cầu trước tháng 11/2026."],
+  ["Có. Mỗi chủ sở hữu chung có quyền yêu cầu chia tài sản chung, trừ trường hợp có thỏa thuận hoặc luật quy định tài sản chung không được chia (khoản 1 Điều 219 BLDS 2015).","Nếu tài sản chung không thể chia bằng hiện vật thì chị Giang có quyền bán phần quyền sở hữu của mình (vẫn phải tôn trọng quyền ưu tiên mua của các chủ sở hữu chung), trừ trường hợp các chủ sở hữu chung có thỏa thuận khác (khoản 1 Điều 219 BLDS 2015); các bên cũng có thể thỏa thuận một người nhận nhà và thanh toán giá trị cho người khác."]
+ ]},
+
+{"id":"VD4.09","ch":4,"loai":"TH",
+ "tinh":"Nhà ông Mạnh nằm sâu trong ngõ, lối đi duy nhất ra đường công cộng là con đường mòn qua đất nhà bà Nga mà gia đình ông vẫn dùng từ nhiều năm, không có thỏa thuận bằng văn bản. Năm 2026, bà Nga xây tường rào bịt lối đi. Bà Nga cũng phản đối vì mái nhà ông Mạnh dốc về phía đất bà, nước mưa chảy thẳng xuống sân nhà bà.",
+ "hoi":["Quyền đối với bất động sản liền kề là gì? Căn cứ xác lập?","Ông Mạnh có quyền yêu cầu bà Nga dành lối đi không? Điều kiện và nghĩa vụ kèm theo?","Ông Mạnh phải xử lý vấn đề nước mưa thế nào?","Quyền về lối đi qua chấm dứt khi nào?"],
+ "goi":[
+  ["Là quyền được thực hiện trên một bất động sản (bất động sản chịu hưởng quyền) nhằm phục vụ cho việc khai thác một bất động sản khác thuộc quyền sở hữu của người khác (bất động sản hưởng quyền) (Điều 245 BLDS 2015).","Xác lập do địa thế tự nhiên, theo quy định của luật, theo thỏa thuận hoặc theo di chúc (Điều 246 BLDS 2015)."],
+  ["Có. Chủ sở hữu có bất động sản bị vây bọc bởi các bất động sản khác mà không có hoặc không đủ lối đi ra đường công cộng có quyền yêu cầu chủ sở hữu bất động sản vây bọc dành cho mình một lối đi hợp lý trên phần đất của họ (khoản 1 Điều 254 BLDS 2015).","Lối đi mở trên bất động sản liền kề nào mà được coi là thuận tiện và hợp lý nhất, có tính đến đặc điểm cụ thể của địa điểm, lợi ích của bất động sản bị vây bọc và thiệt hại gây ra là ít nhất.","Người được dành lối đi phải đền bù cho chủ sở hữu bất động sản chịu hưởng quyền, trừ trường hợp có thỏa thuận khác; vị trí, giới hạn chiều dài, chiều rộng, chiều cao lối đi do các bên thỏa thuận, có tranh chấp thì yêu cầu Tòa án, cơ quan có thẩm quyền xác định (khoản 1, 2 Điều 254 BLDS 2015)."],
+  ["Chủ sở hữu nhà, công trình xây dựng phải lắp đặt đường dẫn nước sao cho nước mưa từ mái nhà, công trình của mình không chảy xuống bất động sản của chủ sở hữu bất động sản liền kề (Điều 250 BLDS 2015) ⇒ ông Mạnh phải làm máng, ống dẫn nước; gây thiệt hại thì bồi thường (Điều 584 BLDS 2015)."],
+  ["Khi bất động sản hưởng quyền và chịu hưởng quyền thuộc quyền sở hữu của một người; việc sử dụng, khai thác không còn làm phát sinh nhu cầu hưởng quyền; theo thỏa thuận của các bên; trường hợp khác theo luật (Điều 256 BLDS 2015)."]
+ ]},
+
+{"id":"VD4.10","ch":4,"loai":"TH",
+ "tinh":"Ông An và bà Bình (vợ chồng) có khối tài sản chung 1,2 tỷ đồng và ba người con: Chiến (30 tuổi, khỏe mạnh), Dũng (16 tuổi) và Én (chết năm 2019, có con là cháu Phúc 10 tuổi). Cha mẹ ông An đã chết. Năm 2026 ông An chết, để lại di chúc hợp pháp cho anh Chiến hưởng toàn bộ di sản của ông.",
+ "hoi":["Xác định di sản của ông An và thời điểm mở thừa kế.","Những ai được hưởng thừa kế không phụ thuộc vào nội dung di chúc? Tính phần của từng người.","Cháu Phúc có được hưởng di sản của ông An không? Vì sao?","Anh Chiến thực nhận bao nhiêu?"],
+ "goi":[
+  ["Di sản gồm tài sản riêng và phần tài sản của người chết trong tài sản chung với người khác (Điều 612 BLDS 2015) ⇒ 1/2 khối tài sản chung = 600 triệu đồng (giả định không có nghĩa vụ tài sản phải thanh toán).","Thời điểm mở thừa kế là thời điểm ông An chết (khoản 1 Điều 611 BLDS 2015)."],
+  ["Theo khoản 1 Điều 644 BLDS 2015: bà Bình (vợ) và anh Dũng (con chưa thành niên) được hưởng 2/3 suất thừa kế theo pháp luật; anh Chiến là con thành niên có khả năng lao động nên không thuộc diện này.","Một suất thừa kế theo pháp luật: hàng thứ nhất gồm bà Bình, Chiến, Dũng và Én (đã chết trước, cháu Phúc thế vị) (Điều 651, 652 BLDS 2015) ⇒ 600 : 4 = 150 triệu đồng.","2/3 suất = 100 triệu đồng ⇒ bà Bình 100 triệu, anh Dũng 100 triệu."],
+  ["Không. Thừa kế thế vị chỉ áp dụng trong thừa kế theo pháp luật (Điều 652 BLDS 2015); ông An đã định đoạt toàn bộ di sản bằng di chúc hợp pháp, cháu Phúc không thuộc diện người thừa kế không phụ thuộc nội dung di chúc (Điều 644 BLDS 2015). Cháu Phúc chỉ được tính vào để xác định giá trị một suất."],
+  ["600 – 100 – 100 = 400 triệu đồng (phần di sản theo di chúc bị giảm tương ứng để bảo đảm phần của người thừa kế theo Điều 644 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.01","ch":5,"loai":"LT",
+ "hoi":["Nghĩa vụ dân sự là gì? Đối tượng của nghĩa vụ phải đáp ứng điều kiện gì?","Nêu các căn cứ phát sinh nghĩa vụ dân sự.","Phân loại nghĩa vụ dân sự (nêu ít nhất 4 loại)."],
+ "goi":[
+  ["Là việc mà theo đó một hoặc nhiều chủ thể (bên có nghĩa vụ) phải chuyển giao vật, chuyển giao quyền, trả tiền hoặc giấy tờ có giá, thực hiện công việc hoặc không được thực hiện công việc nhất định vì lợi ích của một hoặc nhiều chủ thể khác (bên có quyền) (Điều 274 BLDS 2015).","Đối tượng là tài sản, công việc phải thực hiện hoặc không được thực hiện; phải được xác định (Điều 276 BLDS 2015)."],
+  ["Hợp đồng; hành vi pháp lý đơn phương; thực hiện công việc không có ủy quyền; chiếm hữu, sử dụng tài sản hoặc được lợi về tài sản không có căn cứ pháp luật; gây thiệt hại do hành vi trái pháp luật; căn cứ khác do pháp luật quy định (Điều 275 BLDS 2015)."],
+  ["Nghĩa vụ có đối tượng tùy ý lựa chọn (Điều 285); nghĩa vụ thay thế được (Điều 286); nghĩa vụ riêng rẽ (Điều 287); nghĩa vụ liên đới (Điều 288); nghĩa vụ đối với nhiều người có quyền liên đới (Điều 289); nghĩa vụ phân chia được và không phân chia được theo phần (Điều 290, 291 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.02","ch":5,"loai":"LT",
+ "hoi":["Nêu các biện pháp bảo đảm thực hiện nghĩa vụ theo BLDS 2015.","Phân biệt cầm cố tài sản và thế chấp tài sản.","Đặt cọc là gì? Xử lý tài sản đặt cọc như thế nào?"],
+ "goi":[
+  ["Chín biện pháp: cầm cố tài sản, thế chấp tài sản, đặt cọc, ký cược, ký quỹ, bảo lưu quyền sở hữu, bảo lãnh, tín chấp, cầm giữ tài sản (Điều 292 BLDS 2015)."],
+  ["Cầm cố: bên cầm cố giao tài sản thuộc quyền sở hữu của mình cho bên nhận cầm cố (Điều 309 BLDS 2015); hiệu lực đối kháng với người thứ ba từ khi bên nhận cầm cố nắm giữ tài sản (Điều 310 BLDS 2015).","Thế chấp: bên thế chấp dùng tài sản để bảo đảm nhưng không giao tài sản cho bên nhận thế chấp (Điều 317 BLDS 2015); bên thế chấp vẫn giữ, khai thác tài sản; đối kháng với người thứ ba từ khi đăng ký (Điều 319 BLDS 2015).","Đối tượng: cầm cố thường là động sản; thế chấp có thể là bất động sản, động sản, tài sản hình thành trong tương lai."],
+  ["Đặt cọc là việc một bên giao cho bên kia một khoản tiền, kim khí quý, đá quý hoặc vật có giá trị khác trong một thời hạn để bảo đảm giao kết hoặc thực hiện hợp đồng (khoản 1 Điều 328 BLDS 2015).","Hợp đồng được giao kết, thực hiện: tài sản đặt cọc được trả lại hoặc trừ để thực hiện nghĩa vụ trả tiền; bên đặt cọc từ chối giao kết, thực hiện: mất tài sản đặt cọc; bên nhận đặt cọc từ chối: trả lại tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác (khoản 2 Điều 328 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.03","ch":5,"loai":"LT",
+ "hoi":["Hợp đồng là gì? Nêu các loại hợp đồng chủ yếu.","Trình bày trình tự giao kết hợp đồng: đề nghị và chấp nhận đề nghị.","Thời điểm giao kết hợp đồng và thời điểm hợp đồng có hiệu lực."],
+ "goi":[
+  ["Hợp đồng là sự thỏa thuận giữa các bên về việc xác lập, thay đổi hoặc chấm dứt quyền, nghĩa vụ dân sự (Điều 385 BLDS 2015).","Các loại: song vụ – đơn vụ; chính – phụ; vì lợi ích người thứ ba; có điều kiện (Điều 402 BLDS 2015)."],
+  ["Đề nghị giao kết là việc thể hiện rõ ý định giao kết và chịu sự ràng buộc về đề nghị này của bên đề nghị đối với bên đã được xác định hoặc tới công chúng (Điều 386 BLDS 2015); có hiệu lực theo thời điểm bên đề nghị ấn định hoặc khi bên được đề nghị nhận được (Điều 388 BLDS 2015).","Bên được đề nghị đề xuất sửa đổi nội dung thì coi như họ đưa ra đề nghị mới (Điều 392 BLDS 2015).","Chấp nhận là sự trả lời của bên được đề nghị về việc chấp nhận toàn bộ nội dung đề nghị; im lặng không được coi là chấp nhận, trừ trường hợp có thỏa thuận hoặc theo thói quen đã được xác lập (Điều 393 BLDS 2015); trả lời sau thời hạn được coi là đề nghị mới của bên chậm trả lời (khoản 1 Điều 394 BLDS 2015)."],
+  ["Thời điểm giao kết: khi bên đề nghị nhận được chấp nhận; im lặng (nếu có thỏa thuận) — thời điểm cuối cùng của thời hạn trả lời; hợp đồng bằng lời nói — khi các bên thỏa thuận xong nội dung; bằng văn bản — khi bên sau cùng ký (Điều 400 BLDS 2015).","Hợp đồng có hiệu lực từ thời điểm giao kết, trừ trường hợp có thỏa thuận khác hoặc luật liên quan có quy định khác (Điều 401 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.04","ch":5,"loai":"LT",
+ "hoi":["Phân biệt hủy bỏ hợp đồng và đơn phương chấm dứt thực hiện hợp đồng về: căn cứ, thời điểm hợp đồng hết hiệu lực, hậu quả.","Hoàn cảnh thay đổi cơ bản là gì? Các bên được làm gì khi hoàn cảnh thay đổi cơ bản?"],
+ "goi":[
+  ["Căn cứ: cả hai đều có thể dựa trên vi phạm là điều kiện mà các bên đã thỏa thuận, vi phạm nghiêm trọng nghĩa vụ hoặc trường hợp luật quy định (Điều 423, Điều 428 BLDS 2015). Hủy bỏ còn có các trường hợp chậm thực hiện (Điều 424), không có khả năng thực hiện (Điều 425), tài sản bị mất, hư hỏng (Điều 426 BLDS 2015).","Thời điểm: hủy bỏ — hợp đồng không có hiệu lực từ thời điểm giao kết (khoản 1 Điều 427 BLDS 2015); đơn phương chấm dứt — hợp đồng chấm dứt kể từ thời điểm bên kia nhận được thông báo chấm dứt (khoản 3 Điều 428 BLDS 2015).","Hậu quả: hủy bỏ — các bên hoàn trả cho nhau những gì đã nhận, bên bị thiệt hại được bồi thường (Điều 427 BLDS 2015); đơn phương chấm dứt — các bên không phải tiếp tục thực hiện, bên đã thực hiện được yêu cầu thanh toán phần đã thực hiện, bên bị thiệt hại được bồi thường (khoản 3, 4 Điều 428 BLDS 2015).","Bên hủy bỏ/ chấm dứt phải thông báo ngay cho bên kia; không thông báo mà gây thiệt hại thì phải bồi thường; nếu hủy bỏ/ chấm dứt không có căn cứ thì bị coi là bên vi phạm."],
+  ["Hoàn cảnh thay đổi cơ bản khi đáp ứng đủ: sự thay đổi do nguyên nhân khách quan xảy ra sau khi giao kết; tại thời điểm giao kết không thể lường trước; thay đổi lớn đến mức nếu biết trước thì hợp đồng đã không được giao kết hoặc với nội dung khác; tiếp tục thực hiện sẽ gây thiệt hại nghiêm trọng cho một bên; bên có lợi ích bị ảnh hưởng đã áp dụng mọi biện pháp cần thiết mà không thể ngăn chặn (khoản 1 Điều 420 BLDS 2015).","Bên có lợi ích bị ảnh hưởng có quyền yêu cầu bên kia đàm phán lại trong thời hạn hợp lý; không thỏa thuận được thì yêu cầu Tòa án chấm dứt hợp đồng hoặc sửa đổi để cân bằng quyền lợi (khoản 2, 3 Điều 420 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.05","ch":5,"loai":"LT",
+ "hoi":["Phạt vi phạm hợp đồng là gì? Mức phạt theo BLDS 2015?","Phân biệt phạt vi phạm và bồi thường thiệt hại do vi phạm hợp đồng.","Mối quan hệ giữa phạt vi phạm và bồi thường thiệt hại khi các bên có/ không có thỏa thuận."],
+ "goi":[
+  ["Phạt vi phạm là sự thỏa thuận giữa các bên trong hợp đồng, theo đó bên vi phạm nghĩa vụ phải nộp một khoản tiền cho bên bị vi phạm (khoản 1 Điều 418 BLDS 2015).","Mức phạt do các bên thỏa thuận, trừ trường hợp luật liên quan có quy định khác (khoản 2 Điều 418 BLDS 2015) — khác với Luật Thương mại (không quá 8% giá trị phần nghĩa vụ bị vi phạm)."],
+  ["Căn cứ: phạt vi phạm chỉ cần có vi phạm và có thỏa thuận phạt; bồi thường cần có vi phạm, có thiệt hại thực tế, có mối quan hệ nhân quả (Điều 360 BLDS 2015).","Mục đích: phạt vi phạm mang tính răn đe, phòng ngừa; bồi thường nhằm bù đắp tổn thất (Điều 419 BLDS 2015: lợi ích mà lẽ ra được hưởng do hợp đồng mang lại, chi phí phát sinh, tổn thất tinh thần).","Mức: phạt vi phạm theo thỏa thuận; bồi thường theo thiệt hại thực tế (có thể thỏa thuận mức bồi thường)."],
+  ["Các bên có thể thỏa thuận bên vi phạm chỉ phải chịu phạt mà không bồi thường, hoặc vừa phạt vừa bồi thường (khoản 3 Điều 418 BLDS 2015).","Có thỏa thuận về phạt vi phạm nhưng không thỏa thuận về việc vừa chịu phạt vừa bồi thường thì bên vi phạm chỉ phải chịu phạt vi phạm (khoản 3 Điều 418 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.06","ch":5,"loai":"LT",
+ "hoi":["Căn cứ phát sinh trách nhiệm bồi thường thiệt hại ngoài hợp đồng.","Nêu các nguyên tắc bồi thường thiệt hại.","Năng lực chịu trách nhiệm bồi thường thiệt hại của cá nhân được xác định như thế nào?"],
+ "goi":[
+  ["Người nào có hành vi xâm phạm tính mạng, sức khỏe, danh dự, nhân phẩm, uy tín, tài sản, quyền, lợi ích hợp pháp khác của người khác mà gây thiệt hại thì phải bồi thường (khoản 1 Điều 584 BLDS 2015).","Các yếu tố: có thiệt hại xảy ra; có hành vi xâm phạm (trái pháp luật); có mối quan hệ nhân quả giữa hành vi và thiệt hại.","Không phải bồi thường nếu thiệt hại do sự kiện bất khả kháng hoặc hoàn toàn do lỗi của bên bị thiệt hại, trừ trường hợp có thỏa thuận hoặc luật quy định khác (khoản 2 Điều 584 BLDS 2015); tài sản gây thiệt hại thì chủ sở hữu, người chiếm hữu phải bồi thường (khoản 3 Điều 584 BLDS 2015)."],
+  ["Thiệt hại thực tế phải được bồi thường toàn bộ và kịp thời; các bên có thể thỏa thuận về mức, hình thức, phương thức bồi thường (khoản 1 Điều 585 BLDS 2015).","Người chịu trách nhiệm có thể được giảm mức bồi thường nếu không có lỗi hoặc có lỗi vô ý và thiệt hại quá lớn so với khả năng kinh tế (khoản 2); mức bồi thường không còn phù hợp thực tế thì được yêu cầu thay đổi (khoản 3).","Bên bị thiệt hại có lỗi thì không được bồi thường phần thiệt hại do lỗi của mình gây ra (khoản 4); bên có quyền không áp dụng biện pháp cần thiết, hợp lý để ngăn chặn, hạn chế thiệt hại thì không được bồi thường phần thiệt hại xảy ra do đó (khoản 5 Điều 585 BLDS 2015)."],
+  ["Người từ đủ 18 tuổi gây thiệt hại thì tự bồi thường (khoản 1 Điều 586 BLDS 2015).","Người chưa đủ 15 tuổi gây thiệt hại mà còn cha, mẹ thì cha, mẹ bồi thường toàn bộ; tài sản cha mẹ không đủ mà con có tài sản riêng thì lấy tài sản đó bồi thường phần còn thiếu, trừ trường hợp Điều 599; người từ đủ 15 đến chưa đủ 18 tuổi bồi thường bằng tài sản của mình, không đủ thì cha mẹ bồi thường phần còn thiếu (khoản 2 Điều 586 BLDS 2015).","Người chưa thành niên, người mất NLHVDS, người có khó khăn nhận thức có người giám hộ: người giám hộ được dùng tài sản của người được giám hộ để bồi thường; không có hoặc không đủ thì người giám hộ bồi thường bằng tài sản của mình, nếu chứng minh mình không có lỗi thì không phải lấy tài sản của mình (khoản 3 Điều 586 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.07","ch":5,"loai":"TH",
+ "tinh":"Ngày 01/10/2026, anh Phương giao cho bà Quế 50 triệu đồng tiền đặt cọc để mua căn nhà của bà giá 2 tỷ đồng, hai bên hẹn trong 30 ngày sẽ ký hợp đồng mua bán có công chứng. Ngày 20/10/2026, bà Quế bán căn nhà cho người khác với giá 2,3 tỷ đồng và trả lại anh Phương 50 triệu đồng.",
+ "hoi":["Xác định mục đích, hiệu lực của thỏa thuận đặt cọc giữa anh Phương và bà Quế.","Bà Quế chỉ trả lại 50 triệu đồng là đúng hay sai? Anh Phương có quyền gì?","Nếu hai bên thỏa thuận \"bên nào vi phạm phải chịu phạt gấp ba lần tiền cọc\" thì giải quyết thế nào?","Nếu anh Phương là người từ chối mua thì sao?"],
+ "goi":[
+  ["Đặt cọc nhằm bảo đảm việc giao kết hợp đồng mua bán nhà (khoản 1 Điều 328 BLDS 2015). Thỏa thuận đặt cọc là giao dịch độc lập, có hiệu lực khi đáp ứng điều kiện tại Điều 117 BLDS 2015; không bắt buộc công chứng."],
+  ["Sai. Bên nhận đặt cọc từ chối việc giao kết hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác (khoản 2 Điều 328 BLDS 2015) ⇒ bà Quế phải trả tổng cộng 100 triệu đồng.","Anh Phương có quyền yêu cầu trả thêm 50 triệu đồng; có thể thương lượng hoặc khởi kiện."],
+  ["Đây là \"thỏa thuận khác\" theo khoản 2 Điều 328 BLDS 2015, được tôn trọng (nguyên tắc tự do thỏa thuận — khoản 2 Điều 3 BLDS 2015) ⇒ bà Quế trả lại 50 triệu đồng tiền cọc và khoản phạt 150 triệu đồng (200 triệu đồng) — mức cụ thể theo đúng câu chữ thỏa thuận."],
+  ["Bên đặt cọc từ chối việc giao kết hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc (khoản 2 Điều 328 BLDS 2015) ⇒ anh Phương mất 50 triệu đồng."]
+ ]},
+
+{"id":"VD5.08","ch":5,"loai":"TH",
+ "tinh":"Ngày 01/6/2026, Công ty Xuân Hòa gửi email cho ông Yên chào bán 10 tấn gạo giá 15.000 đồng/kg, giao tại kho của ông Yên, \"đề nghị trả lời trước ngày 06/6/2026\". Ngày 04/6, ông Yên trả lời đồng ý mua nhưng đề nghị giảm giá còn 14.000 đồng/kg. Công ty không trả lời. Ngày 08/6, ông Yên gửi email chấp nhận giá 15.000 đồng/kg; công ty không phản hồi. Ngày 15/6, ông Yên yêu cầu công ty giao gạo.",
+ "hoi":["Email ngày 01/6 của công ty có phải là đề nghị giao kết hợp đồng không? Vì sao?","Trả lời ngày 04/6 của ông Yên có giá trị pháp lý gì?","Email ngày 08/6 có làm hợp đồng được giao kết không?","Việc công ty không trả lời có được coi là chấp nhận không? Kết luận về yêu cầu của ông Yên."],
+ "goi":[
+  ["Có. Email thể hiện rõ ý định giao kết, có nội dung chủ yếu (hàng, số lượng, giá, địa điểm giao) và gửi tới chủ thể xác định (khoản 1 Điều 386 BLDS 2015); có thời hạn trả lời đến trước ngày 06/6/2026 (khoản 1 Điều 394 BLDS 2015). Phương tiện điện tử được coi là văn bản (khoản 1 Điều 119 BLDS 2015)."],
+  ["Là đề nghị mới, không phải chấp nhận: bên được đề nghị chấp nhận nhưng có nêu điều kiện hoặc sửa đổi đề nghị thì coi như đưa ra đề nghị mới (Điều 392, Điều 393 BLDS 2015).","Đề nghị ban đầu của công ty chấm dứt khi bên được đề nghị không chấp nhận (khoản 1 Điều 391 BLDS 2015)."],
+  ["Không. Đề nghị ban đầu đã chấm dứt và hết thời hạn trả lời; chấp nhận gửi sau thời hạn được coi là đề nghị mới của bên chậm trả lời (khoản 1 Điều 394 BLDS 2015) ⇒ email 08/6 là đề nghị mới của ông Yên."],
+  ["Không. Sự im lặng của bên được đề nghị không được coi là chấp nhận, trừ trường hợp có thỏa thuận hoặc theo thói quen đã được xác lập giữa các bên (khoản 2 Điều 393 BLDS 2015).","Hợp đồng chưa được giao kết (Điều 400 BLDS 2015) ⇒ ông Yên không có quyền yêu cầu công ty giao gạo."]
+ ]},
+
+{"id":"VD5.09","ch":5,"loai":"TH",
+ "tinh":"Chiều Chủ nhật, em Phú (14 tuổi) đi xe đạp tốc độ cao trên vỉa hè, đâm vào bà Quyên khiến bà gãy chân. Chi phí điều trị hợp lý 30 triệu đồng; bà Quyên mất thu nhập 10 triệu đồng trong thời gian điều trị; người nhà chăm sóc mất thu nhập 6 triệu đồng. Bố mẹ Phú chỉ có khả năng trả 40 triệu đồng; Phú có tài sản riêng là sổ tiết kiệm 20 triệu đồng.",
+ "hoi":["Xác định căn cứ phát sinh trách nhiệm bồi thường thiệt hại.","Xác định các khoản thiệt hại bà Quyên được bồi thường.","Ai phải bồi thường? Bằng tài sản nào?","Nếu sự việc xảy ra trong giờ học, tại sân trường nơi Phú đang học thì ai phải bồi thường?"],
+ "goi":[
+  ["Có thiệt hại về sức khỏe của bà Quyên; có hành vi xâm phạm (đi xe tốc độ cao trên vỉa hè); có mối quan hệ nhân quả giữa hành vi và thiệt hại ⇒ phát sinh trách nhiệm bồi thường (khoản 1 Điều 584 BLDS 2015)."],
+  ["Thiệt hại do sức khỏe bị xâm phạm (khoản 1 Điều 590 BLDS 2015): chi phí hợp lý cho việc cứu chữa, bồi dưỡng, phục hồi sức khỏe 30 triệu; thu nhập thực tế bị mất của bà Quyên 10 triệu; chi phí hợp lý và phần thu nhập thực tế bị mất của người chăm sóc 6 triệu.","Một khoản tiền bù đắp tổn thất về tinh thần do các bên thỏa thuận; không thỏa thuận được thì mức tối đa không quá 50 lần mức lương cơ sở do Nhà nước quy định (khoản 2 Điều 590 BLDS 2015)."],
+  ["Phú dưới 15 tuổi, còn cha mẹ ⇒ cha mẹ phải bồi thường toàn bộ thiệt hại; nếu tài sản của cha mẹ không đủ mà Phú có tài sản riêng thì lấy tài sản đó bồi thường phần còn thiếu (khoản 2 Điều 586 BLDS 2015).","Tổng thiệt hại vật chất 46 triệu (chưa kể bù đắp tinh thần) ⇒ cha mẹ trả 40 triệu, phần thiếu (ít nhất 6 triệu) lấy từ sổ tiết kiệm của Phú."],
+  ["Người chưa đủ 15 tuổi gây thiệt hại trong thời gian trường học trực tiếp quản lý thì trường học phải bồi thường; nếu trường chứng minh mình không có lỗi trong quản lý thì cha mẹ phải bồi thường (khoản 1, khoản 3 Điều 599 BLDS 2015)."]
+ ]},
+
+{"id":"VD5.10","ch":5,"loai":"TH",
+ "tinh":"Ngày 01/01/2026, bà An cho ông Bảo vay 200 triệu đồng, thời hạn 12 tháng, lãi suất 3%/tháng, trả lãi hằng tháng. Ông Bảo trả lãi đủ 6 tháng (36 triệu đồng) rồi ngừng trả. Đến hạn trả nợ, ông Bảo không trả gốc. Bà An khởi kiện yêu cầu ông Bảo trả gốc và toàn bộ lãi theo thỏa thuận.",
+ "hoi":["Thỏa thuận lãi suất 3%/tháng có hợp pháp không? Giới hạn lãi suất theo BLDS 2015?","Số lãi ông Bảo đã trả vượt mức được xử lý thế nào? Tính số nợ gốc còn lại.","Khi ông Bảo chậm trả, bà An được yêu cầu những khoản lãi nào?"],
+ "goi":[
+  ["Lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác; vượt thì mức vượt quá không có hiệu lực (khoản 1 Điều 468 BLDS 2015).","3%/tháng = 36%/năm > 20%/năm ⇒ phần vượt (16%/năm) không có hiệu lực; khoản vay vẫn có hiệu lực, chỉ áp dụng 20%/năm."],
+  ["Lãi hợp pháp cho 6 tháng: 200 triệu × 20% : 12 × 6 = 20 triệu đồng; ông Bảo đã trả 36 triệu ⇒ vượt 16 triệu.","Theo hướng dẫn tại Nghị quyết 01/2019/NQ-HĐTP, số tiền lãi đã trả vượt mức được trừ vào nợ gốc ⇒ nợ gốc còn 184 triệu đồng (thời điểm tính trừ theo hướng dẫn)."],
+  ["Lãi trong hạn chưa trả (6 tháng còn lại) theo mức 20%/năm; chậm trả khoản lãi này thì còn phải trả lãi trên lãi chậm trả theo mức 10%/năm (điểm a khoản 5 Điều 466, khoản 2 Điều 468 BLDS 2015).","Lãi trên nợ gốc quá hạn chưa trả bằng 150% lãi suất vay theo hợp đồng (tức 150% × 20% = 30%/năm) tương ứng với thời gian chậm trả, trừ trường hợp có thỏa thuận khác (điểm b khoản 5 Điều 466 BLDS 2015)."]
+ ]},
+
+{"id":"VD6.01","ch":6,"loai":"LT",
+ "hoi":["Nêu các điều kiện kết hôn theo Luật HNGĐ 2014.","Những trường hợp nào bị cấm kết hôn?","Việc kết hôn có giá trị pháp lý khi nào?"],
+ "goi":[
+  ["Nam từ đủ 20 tuổi trở lên, nữ từ đủ 18 tuổi trở lên; việc kết hôn do nam và nữ tự nguyện quyết định; không bị mất năng lực hành vi dân sự; không thuộc trường hợp cấm kết hôn tại điểm a, b, c, d khoản 2 Điều 5 (khoản 1 Điều 8 Luật HNGĐ 2014).","Nhà nước không thừa nhận hôn nhân giữa những người cùng giới tính (khoản 2 Điều 8 Luật HNGĐ 2014)."],
+  ["Kết hôn giả tạo; tảo hôn, cưỡng ép kết hôn, lừa dối kết hôn, cản trở kết hôn; người đang có vợ, có chồng mà kết hôn hoặc chung sống như vợ chồng với người khác hoặc chưa có vợ, chưa có chồng mà kết hôn, chung sống như vợ chồng với người đang có chồng, có vợ; kết hôn giữa những người cùng dòng máu về trực hệ, có họ trong phạm vi ba đời; giữa cha mẹ nuôi với con nuôi, người đã từng là cha mẹ nuôi với con nuôi, cha chồng với con dâu, mẹ vợ với con rể, cha dượng với con riêng của vợ, mẹ kế với con riêng của chồng (điểm a–d khoản 2 Điều 5 Luật HNGĐ 2014)."],
+  ["Việc kết hôn phải được đăng ký và do cơ quan nhà nước có thẩm quyền thực hiện theo Luật HNGĐ và pháp luật về hộ tịch; việc kết hôn không đăng ký thì không có giá trị pháp lý (khoản 1 Điều 9 Luật HNGĐ 2014).","Quan hệ hôn nhân được xác lập từ ngày đăng ký kết hôn; thời kỳ hôn nhân tính từ ngày đăng ký kết hôn (khoản 13 Điều 3 Luật HNGĐ 2014)."]
+ ]},
+
+{"id":"VD6.02","ch":6,"loai":"LT",
+ "hoi":["Kết hôn trái pháp luật là gì? Ai có quyền yêu cầu hủy việc kết hôn trái pháp luật?","Tòa án xử lý việc kết hôn trái pháp luật như thế nào?","Hậu quả pháp lý của việc hủy kết hôn trái pháp luật."],
+ "goi":[
+  ["Là việc nam, nữ đã đăng ký kết hôn tại cơ quan nhà nước có thẩm quyền nhưng một bên hoặc cả hai bên vi phạm điều kiện kết hôn tại Điều 8 (khoản 6 Điều 3 Luật HNGĐ 2014).","Vi phạm sự tự nguyện (điểm b khoản 1 Điều 8): người bị cưỡng ép, bị lừa dối kết hôn tự mình yêu cầu hoặc đề nghị cá nhân, tổ chức có thẩm quyền yêu cầu (khoản 1 Điều 10 Luật HNGĐ 2014).","Vi phạm điểm a, c, d khoản 1 Điều 8: vợ, chồng của người đang có vợ, có chồng mà kết hôn với người khác; cha, mẹ, con, người giám hộ hoặc người đại diện theo pháp luật khác của người kết hôn trái pháp luật; cơ quan quản lý nhà nước về gia đình; cơ quan quản lý nhà nước về trẻ em; Hội liên hiệp phụ nữ (khoản 2 Điều 10). Cá nhân, cơ quan, tổ chức khác phát hiện thì đề nghị các cơ quan, tổ chức nêu trên yêu cầu Tòa án hủy (khoản 3 Điều 10 Luật HNGĐ 2014)."],
+  ["Tòa án hủy việc kết hôn trái pháp luật (khoản 1 Điều 11 Luật HNGĐ 2014).","Trường hợp tại thời điểm Tòa án giải quyết mà cả hai bên đã có đủ điều kiện kết hôn theo Điều 8 và hai bên yêu cầu công nhận quan hệ hôn nhân thì Tòa án công nhận; quan hệ hôn nhân được xác lập từ thời điểm các bên đủ điều kiện kết hôn (khoản 2 Điều 11 Luật HNGĐ 2014)."],
+  ["Hai bên kết hôn phải chấm dứt quan hệ như vợ chồng (khoản 1 Điều 12 Luật HNGĐ 2014).","Quyền, nghĩa vụ của cha, mẹ, con được giải quyết theo quy định về quyền, nghĩa vụ của cha, mẹ, con khi ly hôn (khoản 2 Điều 12).","Quan hệ tài sản, nghĩa vụ và hợp đồng giải quyết theo Điều 16 Luật HNGĐ 2014: theo thỏa thuận; không thỏa thuận được thì theo BLDS và luật khác, bảo đảm quyền lợi chính đáng của phụ nữ và con (khoản 3 Điều 12)."]
+ ]},
+
+{"id":"VD6.03","ch":6,"loai":"LT",
+ "hoi":["Nêu các chế độ tài sản của vợ chồng theo Luật HNGĐ 2014.","Tài sản chung và tài sản riêng của vợ chồng gồm những gì?","Nguyên tắc chia tài sản chung khi ly hôn."],
+ "goi":[
+  ["Vợ chồng có quyền lựa chọn áp dụng chế độ tài sản theo luật định hoặc theo thỏa thuận (khoản 1 Điều 28 Luật HNGĐ 2014).","Thỏa thuận phải được lập trước khi kết hôn, bằng văn bản có công chứng hoặc chứng thực, có hiệu lực từ ngày đăng ký kết hôn (Điều 47 Luật HNGĐ 2014)."],
+  ["Tài sản chung: tài sản do vợ, chồng tạo ra, thu nhập do lao động, hoạt động sản xuất, kinh doanh, hoa lợi, lợi tức phát sinh từ tài sản riêng và thu nhập hợp pháp khác trong thời kỳ hôn nhân; tài sản được thừa kế chung, tặng cho chung; tài sản thỏa thuận là tài sản chung; quyền sử dụng đất có sau khi kết hôn (trừ trường hợp được thừa kế riêng, tặng cho riêng hoặc có qua giao dịch bằng tài sản riêng). Tài sản không có căn cứ chứng minh là riêng thì coi là tài sản chung (Điều 33 Luật HNGĐ 2014).","Tài sản riêng: tài sản mỗi người có trước khi kết hôn; được thừa kế riêng, tặng cho riêng trong thời kỳ hôn nhân; được chia riêng theo Điều 38, 39, 40; tài sản phục vụ nhu cầu thiết yếu; tài sản hình thành từ tài sản riêng (Điều 43 Luật HNGĐ 2014)."],
+  ["Theo thỏa thuận; không thỏa thuận được thì Tòa án giải quyết (khoản 1 Điều 59 Luật HNGĐ 2014).","Chế độ luật định: tài sản chung được chia đôi nhưng có tính đến hoàn cảnh của gia đình và của vợ, chồng; công sức đóng góp (lao động của vợ, chồng trong gia đình được coi như lao động có thu nhập); bảo vệ lợi ích chính đáng của mỗi bên trong sản xuất, kinh doanh, nghề nghiệp; lỗi của mỗi bên vi phạm quyền, nghĩa vụ vợ chồng (khoản 2 Điều 59).","Chia bằng hiện vật, không chia được thì chia theo giá trị (khoản 3); bảo vệ quyền, lợi ích hợp pháp của vợ, con chưa thành niên, con thành niên mất NLHVDS hoặc không có khả năng lao động (khoản 5 Điều 59 Luật HNGĐ 2014)."]
+ ]},
+
+{"id":"VD6.04","ch":6,"loai":"LT",
+ "hoi":["Nêu quyền và nghĩa vụ cơ bản của cha mẹ đối với con.","Việc xác định cha, mẹ cho con được thực hiện như thế nào?","Khi nào cha, mẹ bị hạn chế quyền đối với con chưa thành niên? Hậu quả?"],
+ "goi":[
+  ["Thương yêu con, tôn trọng ý kiến của con; chăm lo việc học tập, giáo dục; nuôi dưỡng, chăm sóc; giám hộ hoặc đại diện theo pháp luật cho con chưa thành niên, con thành niên mất NLHVDS; bồi thường thiệt hại do con gây ra theo BLDS (Điều 69 – Điều 74 Luật HNGĐ 2014).","Không được phân biệt đối xử với con, lạm dụng sức lao động của con, xúi giục con làm việc trái pháp luật (Điều 69)."],
+  ["Con sinh ra trong thời kỳ hôn nhân hoặc do người vợ có thai trong thời kỳ hôn nhân là con chung của vợ chồng; con sinh ra trong thời hạn 300 ngày kể từ thời điểm chấm dứt hôn nhân được coi là con do người vợ có thai trong thời kỳ hôn nhân; con sinh ra trước ngày đăng ký kết hôn và được cha mẹ thừa nhận là con chung (khoản 1 Điều 88 Luật HNGĐ 2014).","Trường hợp cha, mẹ không thừa nhận con thì phải có chứng cứ và phải được Tòa án xác định (khoản 2 Điều 88); xác định cha, mẹ, con theo Điều 89–102 (yêu cầu tại cơ quan đăng ký hộ tịch hoặc Tòa án)."],
+  ["Khi cha, mẹ bị kết án về tội cố ý xâm phạm tính mạng, sức khỏe, danh dự, nhân phẩm của con hoặc có hành vi vi phạm nghiêm trọng nghĩa vụ trông nom, chăm sóc, nuôi dưỡng, giáo dục con; phá tán tài sản của con; có lối sống đồi trụy; xúi giục, ép buộc con làm việc trái pháp luật, trái đạo đức xã hội (khoản 1 Điều 85 Luật HNGĐ 2014).","Tòa án có thể quyết định không cho cha, mẹ trông nom, chăm sóc, giáo dục con, quản lý tài sản riêng của con hoặc đại diện cho con trong thời hạn từ 01 năm đến 05 năm (Điều 85, Điều 87 Luật HNGĐ 2014); cha, mẹ vẫn phải thực hiện nghĩa vụ nuôi dưỡng con."]
+ ]},
+
+{"id":"VD6.05","ch":6,"loai":"LT",
+ "hoi":["Cấp dưỡng là gì? Đặc điểm của nghĩa vụ cấp dưỡng.","Nêu các trường hợp phát sinh nghĩa vụ cấp dưỡng.","Mức, phương thức cấp dưỡng và các trường hợp chấm dứt nghĩa vụ cấp dưỡng."],
+ "goi":[
+  ["Cấp dưỡng là việc một người có nghĩa vụ đóng góp tiền hoặc tài sản khác để đáp ứng nhu cầu thiết yếu của người không sống chung với mình mà có quan hệ hôn nhân, huyết thống hoặc nuôi dưỡng trong trường hợp người đó là người chưa thành niên, người đã thành niên mà không có khả năng lao động và không có tài sản để tự nuôi mình hoặc người gặp khó khăn, túng thiếu (khoản 24 Điều 3 Luật HNGĐ 2014).","Đặc điểm: gắn với nhân thân, không thể thay thế bằng nghĩa vụ khác, không chuyển giao cho người khác (khoản 2 Điều 107 Luật HNGĐ 2014); chỉ đặt ra khi người cấp dưỡng có khả năng và người được cấp dưỡng có nhu cầu theo luật."],
+  ["Giữa cha, mẹ và con (Điều 110, 111); giữa anh, chị, em (Điều 112); giữa ông bà nội, ông bà ngoại và cháu (Điều 113); giữa cô, dì, chú, cậu, bác ruột và cháu ruột (Điều 114); giữa vợ và chồng khi ly hôn (Điều 115 Luật HNGĐ 2014)."],
+  ["Mức do người có nghĩa vụ và người được cấp dưỡng thỏa thuận căn cứ vào thu nhập, khả năng thực tế của người cấp dưỡng và nhu cầu thiết yếu của người được cấp dưỡng; không thỏa thuận được thì yêu cầu Tòa án (khoản 1 Điều 116 Luật HNGĐ 2014).","Phương thức: định kỳ hằng tháng, hằng quý, nửa năm, hằng năm hoặc một lần (Điều 117 Luật HNGĐ 2014).","Chấm dứt khi: người được cấp dưỡng đã thành niên và có khả năng lao động hoặc có tài sản để tự nuôi mình; được người khác nhận làm con nuôi; người cấp dưỡng đã trực tiếp nuôi dưỡng; người cấp dưỡng hoặc người được cấp dưỡng chết; bên được cấp dưỡng sau khi ly hôn đã kết hôn; trường hợp khác (Điều 118 Luật HNGĐ 2014)."]
+ ]},
+
+{"id":"VD6.06","ch":6,"loai":"LT",
+ "hoi":["Ly hôn là gì? Những ai có quyền yêu cầu Tòa án giải quyết ly hôn?","Phân biệt thuận tình ly hôn và ly hôn theo yêu cầu của một bên.","Việc trông nom, nuôi dưỡng con sau khi ly hôn được giải quyết thế nào?"],
+ "goi":[
+  ["Ly hôn là việc chấm dứt quan hệ vợ chồng theo bản án, quyết định có hiệu lực pháp luật của Tòa án (khoản 14 Điều 3 Luật HNGĐ 2014).","Vợ, chồng hoặc cả hai người có quyền yêu cầu (khoản 1 Điều 51); cha, mẹ, người thân thích khác có quyền yêu cầu khi một bên vợ, chồng bị bệnh tâm thần hoặc bệnh khác mà không nhận thức, làm chủ được hành vi, đồng thời là nạn nhân của bạo lực gia đình do chồng, vợ gây ra làm ảnh hưởng nghiêm trọng đến tính mạng, sức khỏe, tinh thần (khoản 2 Điều 51).","Chồng không có quyền yêu cầu ly hôn khi vợ đang có thai, sinh con hoặc đang nuôi con dưới 12 tháng tuổi (khoản 3 Điều 51 Luật HNGĐ 2014)."],
+  ["Thuận tình: hai bên cùng yêu cầu; Tòa công nhận khi xét thấy hai bên thật sự tự nguyện ly hôn và đã thỏa thuận về chia tài sản, việc trông nom, nuôi dưỡng, chăm sóc, giáo dục con trên cơ sở bảo đảm quyền lợi chính đáng của vợ và con; không thỏa thuận được thì Tòa giải quyết (Điều 55 Luật HNGĐ 2014).","Theo yêu cầu một bên: hòa giải không thành, Tòa giải quyết cho ly hôn nếu có căn cứ về việc vợ, chồng có hành vi bạo lực gia đình hoặc vi phạm nghiêm trọng quyền, nghĩa vụ làm cho hôn nhân lâm vào tình trạng trầm trọng, đời sống chung không thể kéo dài, mục đích hôn nhân không đạt được; hoặc vợ/ chồng bị tuyên bố mất tích (Điều 56 Luật HNGĐ 2014)."],
+  ["Vợ chồng thỏa thuận người trực tiếp nuôi con, nghĩa vụ, quyền của mỗi bên; không thỏa thuận được thì Tòa án quyết định giao con cho một bên trực tiếp nuôi căn cứ vào quyền lợi về mọi mặt của con; con từ đủ 07 tuổi trở lên thì phải xem xét nguyện vọng của con (khoản 2 Điều 81 Luật HNGĐ 2014).","Con dưới 36 tháng tuổi được giao cho mẹ trực tiếp nuôi, trừ trường hợp người mẹ không đủ điều kiện hoặc cha mẹ có thỏa thuận khác phù hợp với lợi ích của con (khoản 3 Điều 81).","Người không trực tiếp nuôi con có nghĩa vụ cấp dưỡng và có quyền thăm nom con, không ai được cản trở (Điều 82 Luật HNGĐ 2014)."]
+ ]},
+
+{"id":"VD6.07","ch":6,"loai":"TH",
+ "tinh":"Năm 2024, anh Lâm (19 tuổi 11 tháng) và chị Mai (18 tuổi) tổ chức đám cưới theo phong tục rồi chung sống, không đăng ký kết hôn. Chị Mai là con riêng của mẹ kế anh Lâm (không có quan hệ huyết thống với anh). Trong thời gian chung sống, hai người cùng góp tiền mua một xe ô tô đứng tên anh Lâm. Năm 2026, hai người đi đăng ký kết hôn.",
+ "hoi":["Việc tổ chức cưới và chung sống năm 2024 có vi phạm pháp luật không? Quan hệ năm 2024–2026 có được công nhận là vợ chồng không?","Chị Mai là con riêng của mẹ kế anh Lâm thì hai người có thuộc trường hợp cấm kết hôn không?","Việc đăng ký kết hôn năm 2026 có hợp pháp không? Thời kỳ hôn nhân tính từ khi nào?","Chiếc ô tô mua năm 2025 là tài sản chung của vợ chồng hay không?"],
+ "goi":[
+  ["Năm 2024 anh Lâm chưa đủ 20 tuổi ⇒ lấy vợ khi chưa đủ tuổi kết hôn là tảo hôn, bị cấm (khoản 8 Điều 3, điểm b khoản 2 Điều 5 Luật HNGĐ 2014).","Nam nữ chung sống như vợ chồng mà không đăng ký kết hôn thì không làm phát sinh quyền, nghĩa vụ giữa vợ và chồng (khoản 1 Điều 14 Luật HNGĐ 2014); việc kết hôn không đăng ký không có giá trị pháp lý (khoản 1 Điều 9)."],
+  ["Không. Luật chỉ cấm kết hôn giữa mẹ kế với con riêng của chồng, cha dượng với con riêng của vợ (điểm d khoản 2 Điều 5 Luật HNGĐ 2014); hai người con riêng của hai bên không cùng dòng máu, không có họ trong phạm vi ba đời ⇒ không bị cấm."],
+  ["Hợp pháp, vì năm 2026 cả hai đã đủ điều kiện tại Điều 8 Luật HNGĐ 2014 (anh Lâm đủ 20 tuổi, tự nguyện, không thuộc trường hợp cấm).","Khi đăng ký kết hôn, quan hệ hôn nhân được xác lập từ thời điểm đăng ký (khoản 2 Điều 14 Luật HNGĐ 2014); thời kỳ hôn nhân tính từ ngày đăng ký kết hôn (khoản 13 Điều 3)."],
+  ["Không phải tài sản chung của vợ chồng theo Điều 33 vì được mua trước thời kỳ hôn nhân; quan hệ tài sản trong thời gian chung sống được giải quyết theo thỏa thuận, không thỏa thuận thì theo BLDS (Điều 16 Luật HNGĐ 2014) ⇒ là tài sản thuộc sở hữu chung theo phần của hai người tương ứng phần đóng góp (Điều 209 BLDS 2015).","Sau khi kết hôn, hai người có thể thỏa thuận nhập ô tô vào tài sản chung của vợ chồng (khoản 1 Điều 33 Luật HNGĐ 2014)."]
+ ]},
+
+{"id":"VD6.08","ch":6,"loai":"TH",
+ "tinh":"Anh Cường và chị Dịu kết hôn năm 2015. Trước khi kết hôn, anh Cường có một căn hộ đứng tên mình; từ năm 2016 căn hộ được cho thuê, thu được 300 triệu đồng. Năm 2018, bố mẹ chị Dịu lập hợp đồng tặng riêng cho chị một mảnh đất. Năm 2020, hai vợ chồng mua xe ô tô 800 triệu đồng đứng tên anh Cường. Năm 2026, chị Dịu xin ly hôn; con chung là cháu Duy 4 tuổi; anh Cường có thu nhập cao hơn, chị Dịu chủ yếu chăm con và lo việc nhà.",
+ "hoi":["Xác định tài sản chung, tài sản riêng của vợ chồng.","Tài sản chung được chia theo nguyên tắc nào? Công việc nội trợ của chị Dịu được tính ra sao?","Ai được trực tiếp nuôi cháu Duy? Nghĩa vụ của người không trực tiếp nuôi con?"],
+ "goi":[
+  ["Căn hộ có trước khi kết hôn ⇒ tài sản riêng của anh Cường (khoản 1 Điều 43 Luật HNGĐ 2014).","300 triệu tiền cho thuê là hoa lợi, lợi tức phát sinh từ tài sản riêng trong thời kỳ hôn nhân ⇒ tài sản chung (khoản 1 Điều 33 Luật HNGĐ 2014).","Mảnh đất được tặng cho riêng chị Dịu ⇒ tài sản riêng của chị (khoản 1 Điều 43).","Ô tô mua trong thời kỳ hôn nhân bằng tiền chung ⇒ tài sản chung dù chỉ đứng tên anh Cường (Điều 33, khoản 1 Điều 34 Luật HNGĐ 2014)."],
+  ["Theo thỏa thuận; không thỏa thuận được thì Tòa án chia đôi nhưng có tính đến hoàn cảnh gia đình và của mỗi bên, công sức đóng góp, bảo vệ lợi ích chính đáng trong sản xuất, kinh doanh, nghề nghiệp, lỗi của mỗi bên (khoản 1, 2 Điều 59 Luật HNGĐ 2014).","Lao động của vợ, chồng trong gia đình được coi như lao động có thu nhập (điểm b khoản 2 Điều 59) ⇒ công chăm con, nội trợ của chị Dịu được tính ngang công sức tạo ra thu nhập; ngoài ra bảo vệ quyền lợi của vợ và con chưa thành niên (khoản 5 Điều 59)."],
+  ["Vợ chồng thỏa thuận; không thỏa thuận được thì Tòa án quyết định căn cứ quyền lợi về mọi mặt của con (khoản 2 Điều 81 Luật HNGĐ 2014). Cháu Duy 4 tuổi (trên 36 tháng) nên không đương nhiên giao cho mẹ theo khoản 3 Điều 81; chưa đủ 7 tuổi nên Tòa không bắt buộc hỏi nguyện vọng.","Người không trực tiếp nuôi con có nghĩa vụ cấp dưỡng cho con, quyền thăm nom con mà không ai được cản trở, nhưng không được lạm dụng việc thăm nom để cản trở hoặc gây ảnh hưởng xấu (Điều 82 Luật HNGĐ 2014); mức cấp dưỡng theo Điều 116."]
+ ]},
+
+{"id":"VD6.09","ch":6,"loai":"TH",
+ "tinh":"Anh Đông đã đăng ký kết hôn với chị Hương năm 2010 và chưa ly hôn. Năm 2022, anh Đông dùng giấy xác nhận tình trạng hôn nhân giả để đăng ký kết hôn với chị Giang ở tỉnh khác; chị Giang không biết anh đã có vợ. Hai người có một con chung sinh năm 2023 và cùng mua một căn hộ. Năm 2025, chị Hương phát hiện sự việc.",
+ "hoi":["Việc kết hôn giữa anh Đông và chị Giang vi phạm quy định nào? Bản chất pháp lý?","Ai có quyền yêu cầu Tòa án hủy việc kết hôn này?","Hậu quả pháp lý khi Tòa án hủy việc kết hôn trái pháp luật đối với quan hệ nhân thân, con chung và căn hộ."],
+ "goi":[
+  ["Vi phạm điều kiện kết hôn: người đang có vợ mà kết hôn với người khác bị cấm (điểm c khoản 2 Điều 5, điểm d khoản 1 Điều 8 Luật HNGĐ 2014) ⇒ kết hôn trái pháp luật (khoản 6 Điều 3).","Đồng thời vi phạm nguyên tắc hôn nhân một vợ một chồng (khoản 1 Điều 2 Luật HNGĐ 2014)."],
+  ["Chị Hương — vợ của người đang có vợ mà kết hôn với người khác (điểm a khoản 2 Điều 10 Luật HNGĐ 2014).","Chị Giang bị lừa dối về tình trạng hôn nhân của anh Đông nên có thể tự mình yêu cầu với tư cách người bị lừa dối kết hôn (khoản 1 Điều 10 Luật HNGĐ 2014).","Cha, mẹ, con, người giám hộ hoặc người đại diện theo pháp luật khác của người kết hôn trái pháp luật; cơ quan quản lý nhà nước về gia đình, về trẻ em; Hội liên hiệp phụ nữ (khoản 2 Điều 10 Luật HNGĐ 2014)."],
+  ["Anh Đông và chị Giang phải chấm dứt quan hệ như vợ chồng (khoản 1 Điều 12 Luật HNGĐ 2014).","Con chung: quyền, nghĩa vụ của cha mẹ đối với con như khi ly hôn (khoản 2 Điều 12) — xác định người trực tiếp nuôi, cấp dưỡng.","Căn hộ: giải quyết theo Điều 16 Luật HNGĐ 2014 — tài sản riêng của ai thuộc về người đó, tài sản chung chia theo thỏa thuận, không thỏa thuận được thì theo BLDS, có tính công sức đóng góp, bảo đảm quyền lợi chính đáng của phụ nữ và con; đồng thời bảo vệ quyền lợi của chị Hương nếu anh Đông dùng tài sản chung với chị Hương để mua."]
+ ]},
+
+{"id":"VD6.10","ch":6,"loai":"TH",
+ "tinh":"Chị Hạnh đang mang thai tháng thứ 5 thì chồng là anh Khải nộp đơn xin ly hôn vì mâu thuẫn. Sau khi sinh con được 8 tháng, chị Hạnh bị anh Khải thường xuyên đánh đập dẫn đến suy sụp, mắc bệnh tâm thần, không nhận thức, làm chủ được hành vi (có kết luận giám định). Mẹ chị Hạnh muốn yêu cầu Tòa án giải quyết cho chị Hạnh ly hôn.",
+ "hoi":["Tòa án có thụ lý đơn ly hôn của anh Khải khi chị Hạnh đang mang thai không? Vì sao?","Mẹ chị Hạnh có quyền yêu cầu Tòa án giải quyết ly hôn không? Điều kiện?","Nếu chị Hạnh (khi còn khỏe mạnh) tự yêu cầu ly hôn trong thời gian mang thai thì có được không?","Căn cứ để Tòa án giải quyết ly hôn theo yêu cầu của một bên trong vụ việc này?"],
+ "goi":[
+  ["Không. Chồng không có quyền yêu cầu ly hôn trong trường hợp vợ đang có thai, sinh con hoặc đang nuôi con dưới 12 tháng tuổi (khoản 3 Điều 51 Luật HNGĐ 2014) ⇒ Tòa án trả lại đơn khởi kiện theo pháp luật tố tụng dân sự."],
+  ["Có. Cha, mẹ, người thân thích khác có quyền yêu cầu Tòa án giải quyết ly hôn khi một bên vợ, chồng do bị bệnh tâm thần hoặc mắc bệnh khác mà không thể nhận thức, làm chủ được hành vi của mình, đồng thời là nạn nhân của bạo lực gia đình do chồng, vợ của họ gây ra làm ảnh hưởng nghiêm trọng đến tính mạng, sức khỏe, tinh thần của họ (khoản 2 Điều 51 Luật HNGĐ 2014).","Cả hai điều kiện (bệnh tâm thần có giám định + là nạn nhân bạo lực gia đình do chồng gây ra) đều có ⇒ mẹ chị Hạnh có quyền yêu cầu."],
+  ["Được. Hạn chế tại khoản 3 Điều 51 chỉ áp dụng đối với người chồng, nhằm bảo vệ phụ nữ và trẻ em; người vợ vẫn có quyền yêu cầu ly hôn (khoản 1 Điều 51 Luật HNGĐ 2014)."],
+  ["Theo khoản 1 Điều 56 Luật HNGĐ 2014: hòa giải không thành, có căn cứ về việc vợ, chồng có hành vi bạo lực gia đình hoặc vi phạm nghiêm trọng quyền, nghĩa vụ của vợ, chồng làm cho hôn nhân lâm vào tình trạng trầm trọng, đời sống chung không thể kéo dài, mục đích hôn nhân không đạt được.","Trường hợp do người thân yêu cầu theo khoản 2 Điều 51 thì Tòa giải quyết cho ly hôn nếu có căn cứ chồng có hành vi bạo lực gia đình làm ảnh hưởng nghiêm trọng đến tính mạng, sức khỏe, tinh thần của vợ (khoản 3 Điều 56 Luật HNGĐ 2014)."]
+ ]}
+
+]}
