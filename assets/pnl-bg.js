@@ -25,7 +25,9 @@ function bgEmbed(raw){let u=String(raw||"").trim();if(!u)return "";const m0=u.ma
   m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i);if(m)return "https://drive.google.com/file/d/"+m[1]+"/preview";
   m=u.match(/docs\.google\.com\/presentation\/d\/([A-Za-z0-9_-]+)/i);if(m)return "https://docs.google.com/presentation/d/"+m[1]+"/embed?start=false&loop=false";
   return u}
-const bgFrame=(src,title)=>src?`<div class="bg-media"><iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:"";
+/* 01/12/2026: canva.link (link rút gọn) bị Canva chặn nhúng -> hiện nút mở thẻ mới thay khung trống */
+const bgShort=u=>/^https:\/\/(www\.)?canva\.link\//i.test(u||"");
+const bgFrame=(src,title)=>bgShort(src)?`<div class="bg-media bg-open"><a class="b2 pri" href="${esc(src)}" target="_blank" rel="noopener">▶ Mở ${esc(title)} (thẻ mới)</a></div>`:src?`<div class="bg-media"><iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:"";
 
 /* ---------- Nạp dữ liệu ---------- */
 async function bgLoad(cid,force){if(BG.les[cid]&&!force)return;const fs=SH.fs;if(!fs){BG.les[cid]=BG.les[cid]||{};return}
@@ -106,7 +108,8 @@ function bgEditDlg(cid,n){const c=course(cid);if(!c||!shEdit(cid))return;const c
   q("[data-save]").onclick=async()=>{const nn=+q("[data-f=n]").value,t=q("[data-f=t]").value.trim(),sr=q("[data-f=slide]").value.trim(),vr=q("[data-f=video]").value.trim();
     if(!(nn>=1&&nn<=60))return err("Nhập số chương (1–60).");if(!t)return err("Nhập tên bài.");
     const slide=bgEmbed(sr),video=bgEmbed(vr);if(sr&&!slide)return err("Liên kết slide chưa đúng (phải bắt đầu bằng https://).");if(vr&&!video)return err("Liên kết video chưa đúng (phải bắt đầu bằng https://).");
-    if(!slide&&!video)return err("Cần ít nhất slide hoặc video.");if(/canva\.com\/design\/[^/]+\/[^/]+\/edit/i.test(sr))return err("Đây là liên kết CHỈNH SỬA của Canva. Lấy liên kết Xem công khai (Chia sẻ → Xem công khai) để sinh viên xem được.");
+    if(!slide&&!video)return err("Cần ít nhất slide hoặc video.");
+    if(bgShort(slide)||bgShort(video))return err("Link rút gọn canva.link không nhúng được vào trang. Mở link đó trong trình duyệt, sao chép địa chỉ đầy đủ trên thanh địa chỉ (bắt đầu bằng https://www.canva.com/design/…/view) rồi dán vào đây.");if(/canva\.com\/design\/[^/]+\/[^/]+\/edit/i.test(sr))return err("Đây là liên kết CHỈNH SỬA của Canva. Lấy liên kết Xem công khai (Chia sẻ → Xem công khai) để sinh viên xem được.");
     if(!n&&(BG.les[cid]||{})[nn]&&!confirm("Chương "+nn+" đã có bài giảng — thay bằng bài này?"))return;
     const o={hp:cid,n:nn,t,slide,video,slideRaw:sr,videoRaw:vr,note:q("[data-f=note]").value.trim(),pub:q("[data-f=pub]").checked,at:shNow()};
     q("[data-save]").disabled=true;try{await SH.fs.doc("pnl_bg/"+shChId(cid,nn)).set(o);(BG.les[cid]=BG.les[cid]||{})[nn]=o;d.close();shToast("Đã lưu bài giảng Chương "+nn+".");shRerender()}
@@ -119,7 +122,7 @@ function bgLessonHTML(c,n){const l=(BG.les[c.id]||{})[n],adm=shEdit(c.id),sv=bgS
   if(!bgHas(l)||(!l.pub&&!adm))return `<section class="box"><p class="empty">Chương ${n} chưa có bài giảng.</p><div class="page-tools"><button type="button" data-go="bg:${esc(c.id)}">← Danh sách bài giảng</button></div></section>`;
   const vis=bgChapters(c).filter(x=>bgHas(x.l)&&(x.l.pub||adm)),i=vis.findIndex(x=>x.n===n),pv=vis[i-1],nx=vis[i+1];const done=bgDone(c.id,n);
   return `<section class="box"><h2 class="box-title">Chương ${n}. ${esc(l.t)}${done?'<small style="color:#1b6e3a">· ✓ Đã hoàn thành</small>':""}${l.pub?"":"<small>· Nháp</small>"}<span class="sp"></span>${adm?`<button type="button" class="b2 sm" data-bged="${esc(c.id)}|${n}">✎ Sửa bài</button>`:""}</h2>
-    ${l.note?`<p class="note2" style="margin-bottom:12px">${esc(l.note).replace(/\n/g,"<br>")}</p>`:""}
+    ${adm&&(bgShort(l.slide)||bgShort(l.video))?`<p class="err2" style="margin:0 0 10px">Link canva.link là link rút gọn, không nhúng được — sinh viên chỉ mở được ở thẻ mới. Bấm Sửa bài, dán link đầy đủ https://www.canva.com/design/…/view.</p>`:""}${l.note?`<p class="note2" style="margin-bottom:12px">${esc(l.note).replace(/\n/g,"<br>")}</p>`:""}
     ${l.slide&&l.video?`<div class="seg2 bg-seg"><button type="button" class="on" data-bgv="slide">Slide bài giảng</button><button type="button" data-bgv="video">Video bài giảng</button></div>`:""}
     <div data-bgpane="slide"${l.slide?"":" hidden"}>${bgFrame(l.slide,"Slide Chương "+n)}</div><div data-bgpane="video"${l.slide?" hidden":""}>${bgFrame(l.video,"Video Chương "+n)}</div>
     <p class="muted" style="margin:6px 0 0">Slide không hiện? <a href="${esc(l.slide||l.video)}" target="_blank" rel="noopener">Mở trong thẻ mới ↗</a></p></section>

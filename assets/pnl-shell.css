@@ -381,3 +381,5 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .bg-res.ok{background:#e8f5ec;border:1px solid #9fd3b1}.bg-res.bad{background:#fdf1ef;border:1px solid #f0c4bf}
 .bg-qs li.ok,.bg-qs li.bad,.bg-qs li .bg-o{color:var(--p-ink);font-weight:400}
 .bg-o.right{background:#dff2e5;font-weight:600}.bg-o.wrong{background:#fbe3e0;text-decoration:line-through}
+.bg-media.bg-open{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d5677,#2b6f96)}
+.bg-media.bg-open a{font-size:16px;padding:12px 22px;text-decoration:none}
