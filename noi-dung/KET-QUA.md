@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 18:43 01/12/2026
+# Kết quả dựng nội dung — 18:45 01/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,9 +9,8 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - danh-gia/index.html
-      - danh-gia/qt-apag.js
+      - data/quy-tac-lop.json
+      - lop/app.js
       - lop/index.html
-      - lop/lop-hoc.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46585796020 · commit 04514e3
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46639491430 · commit 329190c
