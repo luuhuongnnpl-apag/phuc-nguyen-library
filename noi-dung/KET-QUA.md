@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:02 01/12/2026
+# Kết quả dựng nội dung — 21:10 01/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,10 +9,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - README.md
-      - assets/pnlib-course.css
-      - assets/pnlib-course.js
-      - data/van-dap/luat-dan-su.json
-      - hp/luat-dan-su.html
+      - assets/pnl-shell.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46662912582 · commit 2ce3bfd
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46664327741 · commit 138efe3
