@@ -130,6 +130,11 @@ async function moLaiTheoLenh(){let ds=[];try{ds=await (await fetch("../data/lenh
     const upd={open:true,openAt:TS.fromDate(a&&a<=now.getTime()?new Date(a):now),closeAt:TS.fromDate(den),lenhMo:g.id};await S.fs.doc("pnl_dg_lop/"+e.id).set(upd,{merge:true});Object.assign(e,upd);
     toast("Đã mở lại Kiểm tra định kỳ lớp "+g.lop+" (đợt "+e.id+") đến "+den.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"})+".",12000)}
   catch(x){console.warn("moLaiTheoLenh",x);toast("Chưa mở lại được lớp "+g.lop+": "+errMsg(x),8000)}}}
+/* 01/12/2026: quy tắc điểm riêng của lớp do sếp giao qua Claude (data/quy-tac-lop.json) — tự ghi vào pnl_cc/{lớp}.quyTac khi quản trị đăng nhập, một lần mỗi lệnh. */
+async function apQuyTacLenh(){let ds=[];try{ds=await (await fetch("../data/quy-tac-lop.json?t="+Date.now(),{cache:"no-store"})).json()}catch(e){return}
+  for(const g of ds){try{const ref=S.fs.doc("pnl_cc/"+g.lop);const cc=(await ref.get()).data()||{};if(cc.quyTacLenh===g.id)continue;
+    await ref.set({quyTac:g.quyTac,quyTacLenh:g.id,updated:FV().serverTimestamp()},{merge:true});if(window.DD&&DD.cc&&DD.cc[g.lop])Object.assign(DD.cc[g.lop],{quyTac:g.quyTac,quyTacLenh:g.id});
+    toast("Đã áp quy tắc điểm riêng cho lớp "+g.lop+". Mở Bảng điểm của lớp để điểm tính lại.",10000)}catch(x){console.warn("apQuyTacLenh",x);toast("Chưa áp được quy tắc lớp "+g.lop+": "+errMsg(x),8000)}}}
 /* 24/11/2026: nhập điểm danh từ danh sách giấy (data/diem-danh-giay.json, Claude chép từ ảnh sếp gửi) — tự chạy MỘT lần khi quản trị đăng nhập.
    Mỗi buổi: tạo pnl_dd (đã đóng) nếu lớp chưa có buổi cùng ngày; mọi SV trong danh sách lớp trên web có mặt, trừ SV có dấu X (vắng, −0,5/buổi).
    Đánh dấu đã nhập ở pnl_cc/{lớp}.giay[id] để không chạy lại. */
@@ -656,7 +661,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.inc
   S.sv=store.get(SV_KEY,null);S.gv=S.sv?null:store.get(GV_KEY,null);await loadCourses();
   let first=true;
   S.auth.onAuthStateChanged(async u=>{S.user=u;const adm=fbIsAdmin(u);
-    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(()=>typeof gopNopCu==="function"&&gopNopCu()).catch(e=>console.warn("gopNopCu",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e)).then(doiTenKtdk).catch(e=>console.warn("doiTenKtdk",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));moLaiTheoLenh().catch(e=>console.warn("moLaiTheoLenh",e));return}
+    if(adm&&!S.admin){S.admin=true;S.loaded=false;render();await Promise.all([loadHp(),loadLop()]);S.loaded=true;if(!location.hash||location.hash==="#")location.hash="#home";render();if(typeof rsCheck==="function")rsCheck().then(ok=>{if(ok!==false&&typeof nhAutoSync==="function")nhAutoSync();if(ok!==false&&typeof dtCongNhan==="function")dtCongNhan().catch(()=>{}).then(()=>S.suaP).then(()=>{if(typeof datLaiDe==="function")return datLaiDe()}).catch(e=>console.warn("datLaiDe",e)).then(()=>typeof gopNopCu==="function"&&gopNopCu()).catch(e=>console.warn("gopNopCu",e)).then(donKqMoCoi).catch(e=>console.warn("donKqMoCoi",e)).then(doiTenKtdk).catch(e=>console.warn("doiTenKtdk",e))});S.suaP=suaLopDeCu().catch(e=>console.warn("suaLopDeCu",e));nhapDiemDanhGiay().catch(e=>console.warn("diem danh giay",e));moLaiTheoLenh().catch(e=>console.warn("moLaiTheoLenh",e));apQuyTacLenh().catch(e=>console.warn("apQuyTacLenh",e));return}
     if(!adm&&S.admin){S.admin=false;S.loaded=false;if(typeof rsBar==="function")rsBar()}
     S.admin=adm;
     if(first){first=false;if(!adm&&!u){try{await S.auth.signInAnonymously()}catch(e){}return}}
