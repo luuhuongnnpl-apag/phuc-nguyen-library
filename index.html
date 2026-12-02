@@ -686,7 +686,7 @@ async function dynChapter(k,c){const s=await DYN_FS.doc("pnl_hp_ch/"+k+"__"+Stri
   if(!s.exists)throw new Error("missing");const x=s.data()||{};c.maps=Array.isArray(x.maps)?x.maps:[];c.ly=x.ly||null;if(x.t)c.t=x.t;c.loaded=true}
 async function loadDyn(fs){DYN_FS=fs;let docs;
   try{docs=(await fs.collection("pnl_hp").where("pub","==",true).get()).docs}catch(e){console.warn("Quản trị:",e&&e.code);return false}
-  const items=docs.map(d=>Object.assign({id:d.id},d.data()||{}));
+  const items=docs.map(d=>{const h=Object.assign({id:d.id},d.data()||{});if(h.kind==="moi"&&COURSES.some(c=>c.id===h.id&&c.src))h.kind="bo-sung";return h});
   items.filter(h=>h.kind==="moi").sort((a,b)=>String(a.created||"").localeCompare(String(b.created||""))).forEach(h=>{
     if(COURSES.some(c=>c.id===h.id))return;
     const entry={id:h.id,name:h.name,c:h.c||"#1d5677",dyn:true};

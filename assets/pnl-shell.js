@@ -82,7 +82,7 @@ function shSortable(conts,sel,onDone,opt){opt=opt||{};conts=conts.filter(Boolean
       else if(!over&&cfg.conts.length>1&&d.el.parentElement!==cont){const tail=cfg.opt.before?cont.querySelector(cfg.opt.before):null;cont.insertBefore(d.el,tail);d.moved=true}});
     cont.addEventListener("drop",e=>{if(SH_DRAG&&SH_DRAG.sel===sel)e.preventDefault()})})}
 async function shLoadAdmin(){if(!shAdmin()||!SH.fs)return;
-  try{(await SH.fs.collection("pnl_hp").get()).docs.forEach(d=>{SH.hp[d.id]=Object.assign({id:d.id},d.data()||{})})}catch(e){}
+  try{(await SH.fs.collection("pnl_hp").get()).docs.forEach(d=>{SH.hp[d.id]=shNormHp(Object.assign({id:d.id},d.data()||{}))})}catch(e){}
   Object.values(SH.hp).forEach(h=>{shApplyHp(h,true);shGhApply(h)});if(SH.loaded)shApplyOrder()}
 /* Vẽ lại trang hiện tại, không đổi lịch sử duyệt; trang chủ mà đường dẫn đang trỏ tới trang khác (mở thẳng link) thì đi tới trang đó */
 function shRerender(){if(typeof cur==="undefined")return;const h=decodeURIComponent((location.hash||"").slice(1));let t=cur;
@@ -91,6 +91,8 @@ function shRerender(){if(typeof cur==="undefined")return;const h=decodeURICompon
 function shRefresh(){shNav();shSide();if(typeof cur==="undefined")return;
   if(cur==="home"||course(cur)||/^tm:|^qt-|^tim:|^bg:/.test(cur))shRerender()}
 /* Ghép một học phần (Firestore) vào danh mục đang chạy */
+/* 02/12/2026: học phần tạo trên Quản trị (kind "moi") nay đã có trang GitHub (có src) → coi là phần bổ sung, nội dung GitHub là gốc */
+function shNormHp(h){if(h&&h.kind==="moi"&&COURSES.some(c=>c.id===h.id&&c.src))h.kind="bo-sung";return h}
 function shApplyHp(h,adminView){if(!h||h.kind!=="moi")return;
   let e=COURSES.find(c=>c.id===h.id);
   if(!e){if(!h.pub&&!adminView)return;e={id:h.id,name:h.name,c:h.c||"#1d5677",dyn:true};const i=h.after?COURSES.findIndex(c=>c.id===h.after):-1;if(i>=0)COURSES.splice(i+1,0,e);else COURSES.push(e);if(!ALL.some(c=>c.id===h.id))ALL.push(e)}
