@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 16:18 02/12/2026
+# Kết quả dựng nội dung — 18:21 02/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -10,5 +10,6 @@
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - hp/phap-luat-dai-cuong.html
+      - index.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46849659112 · commit a0a3562
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46870280654 · commit 5697c11
