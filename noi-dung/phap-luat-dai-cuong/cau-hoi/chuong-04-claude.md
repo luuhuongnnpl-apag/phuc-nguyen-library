@@ -124,7 +124,7 @@ B. Quyền bầu cử đại biểu Quốc hội
 C. Quyền ứng cử đại biểu Hội đồng nhân dân
 D. Quyền biểu quyết khi trưng cầu ý dân
 Căn cứ: Điều 48 Hiến pháp 2013
-Giải thích: Người nước ngoài cư trú ở Việt Nam được bảo hộ tính mạng, tài sản và các quyền, lợi ích chính đáng theo pháp luật Việt Nam, đồng thời phải tuân theo Hiến pháp, pháp luật Việt Nam. Các quyền chính trị B, C, D chỉ dành cho công dân.
+Giải thích: Người nước ngoài cư trú ở Việt Nam được bảo hộ tính mạng, tài sản và các quyền, lợi ích chính đáng theo pháp luật Việt Nam, đồng thời phải tuân theo Hiến pháp, pháp luật Việt Nam. Các quyền chính trị (bầu cử, ứng cử, biểu quyết khi trưng cầu ý dân) chỉ dành cho công dân.
 
 Câu 15. Trách nhiệm "tôn trọng" quyền con người của Nhà nước đòi hỏi
 Mức độ: Thông hiểu

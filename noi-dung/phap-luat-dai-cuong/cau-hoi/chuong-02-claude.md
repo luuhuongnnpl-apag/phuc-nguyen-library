@@ -16,7 +16,7 @@ B. Tính xác định chặt chẽ về hình thức
 *C. Tính tự nguyện tuyệt đối, không có cưỡng chế
 D. Tính được bảo đảm thực hiện bằng Nhà nước
 Căn cứ: Giáo trình Lý luận chung về nhà nước và pháp luật
-Giải thích: Pháp luật có ba thuộc tính A, B, C. Pháp luật được bảo đảm bằng cả giáo dục, thuyết phục và cưỡng chế nhà nước nên không thể là "tự nguyện tuyệt đối".
+Giải thích: Ba phương án còn lại đúng là ba thuộc tính của pháp luật. Pháp luật được bảo đảm bằng cả giáo dục, thuyết phục và cưỡng chế nhà nước nên không thể là "tự nguyện tuyệt đối".
 
 Câu 3. Văn bản có chứa quy phạm pháp luật, được ban hành đúng thẩm quyền, hình thức, trình tự, thủ tục quy định trong Luật Ban hành văn bản quy phạm pháp luật được gọi là
 Mức độ: Nhận biết

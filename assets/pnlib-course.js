@@ -72,7 +72,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const P="pn:"+M.id+":v2:";
 const store={get(k,d){try{const v=localStorage.getItem(P+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(P+k)}catch(e){}}};
 const L="ABCD";
-const LV={NB:"Nhận biết",TH:"Thông hiểu",VD:"Vận dụng"}, LVK=["NB","TH","VD"];
+const LV={NB:"Nhận biết",TH:"Thông hiểu",VD:"Vận dụng",VDC:"Vận dụng cao"}, LVK=["NB","TH","VD"];
 function fnv(s){let h=0x811c9dc5;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const pad2=n=>String(n).padStart(2,"0");
@@ -89,6 +89,8 @@ const byId={};Q.forEach(q=>byId[q.id]=q);
 /* Câu hỏi gắn với tình huống: q.cid trỏ tới tình huống (th[].items[].cid) */
 const CTX={};(D.th||[]).forEach(t=>t.items.forEach(c=>{if(c.cid)CTX[c.cid]={title:c.title,text:c.text}}));
 const QT=Q.filter(q=>!q.cid), HASCASEQ=Q.some(q=>q.cid);
+/* 02/12/2026: mức "Vận dụng cao" (câu khó) chỉ hiện ở học phần có loại câu này; Thi thử luôn trộn 20% câu khó */
+if(QT.some(q=>q.lv==="VDC"))LVK.push("VDC");
 /* Tình huống có câu ABCD: dùng để bốc nguyên tình huống vào đề thi thử */
 const CASEQ=[];(D.th||[]).forEach(t=>t.items.forEach(c=>{const qs=(c.mcq||[]).map(id=>Q.find(q=>q.id===id)).filter(Boolean);if(qs.length)CASEQ.push({cid:c.cid,g:qs[0].g,keys:qs.map(q=>q.key)})}));
 
@@ -171,11 +173,12 @@ function casePool(groups){return CASEQ.filter(c=>groups.includes(c.g))}
 function pickCases(groups,k){const by={};shuffle(casePool(groups)).forEach(c=>(by[c.g]=by[c.g]||[]).push(c));
   const gs=shuffle(Object.keys(by)),out=[];let j=0;while(out.length<k&&gs.some(g=>by[g].length)){const g=gs[j%gs.length];if(by[g].length)out.push(by[g].shift());j++}return out}
 function buildExam(){
-  const p=pool(cfg.groups,cfg.lv),n=Math.min(cfg.n,p.length);
-  /* Rải đều theo chương và mức độ đã chọn */
-  const buckets={};p.forEach(q=>{const k=q.g+"|"+(q.lv||"");(buckets[k]=buckets[k]||[]).push(q)});
-  const keys=shuffle(Object.keys(buckets));keys.forEach(k=>buckets[k]=shuffle(buckets[k]));
-  const pick=[];let j=0;while(pick.length<n){const k=keys[j%keys.length];const q=buckets[k].shift();if(q)pick.push(q.key);j++;if(j>keys.length*400)break}
+  const p=pool(cfg.groups,cfg.lv.filter(l=>l!=="VDC")),HH=QT.filter(q=>q.lv==="VDC"&&cfg.groups.includes(q.g)),n=Math.min(cfg.n,p.length+HH.length);
+  /* Câu khó (Vận dụng cao): chiếm 1/5 đề (50 câu → 10 câu), rải đều theo chương */
+  const spread=(arr,m)=>{const b={};arr.forEach(q=>{const k=q.g+"|"+(q.lv||"");(b[k]=b[k]||[]).push(q)});const ks=shuffle(Object.keys(b));ks.forEach(k=>b[k]=shuffle(b[k]));const out=[];let j=0;while(out.length<m&&ks.length){const q=b[ks[j%ks.length]].shift();if(q)out.push(q.key);j++;if(j>ks.length*400)break}return out};
+  const H=HH,E=p;
+  let nh=H.length?Math.min(H.length,Math.round(n/5)):0;if(n-nh>E.length)nh=Math.min(H.length,n-E.length);
+  const pick=spread(H,nh).concat(spread(E,n-nh));
   const cs=pickCases(cfg.groups,cfg.nc||0);
   return {ids:shuffle(pick).concat(cs.flatMap(c=>c.keys)),nt:pick.length,c:{},start:Date.now(),end:Date.now()+cfg.min*60000,min:cfg.min,cfg:JSON.parse(JSON.stringify(cfg)),done:false}
 }
@@ -193,7 +196,7 @@ function examSetup(){
     ${QT.length?`<div class="field"><span class="lab">Số câu lý thuyết</span><div class="row"><div class="chips" id="c-n">${((M.exam&&M.exam.sizes)||[10,20,30,40,50]).map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${cfg.n===v}">${v} câu</button>`).join("")}</div><label class="lab" for="c-n-in">hoặc nhập</label><input type="number" id="c-n-in" min="0" max="${QT.length}" value="${cfg.n}"></div></div>`:""}
     ${CASEQ.length?`<div class="field"><span class="lab">Số tình huống</span><div class="row"><div class="chips" id="c-nc">${[0,1,2,3].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${cfg.nc===v}">${v?v+" tình huống":"Không có"}</button>`).join("")}</div></div></div>`:""}
     <div class="field"><span class="lab">Thời gian làm bài</span><div class="row"><div class="chips" id="c-min">${((M.exam&&M.exam.times)||[15,30,45,60]).map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${cfg.min===v}">${v} phút</button>`).join("")}</div><label class="lab" for="c-min-in">hoặc nhập</label><input type="number" id="c-min-in" min="5" max="180" value="${cfg.min}"></div></div>
-    ${QT.length?`<div class="field"><span class="lab">Mức độ câu hỏi</span><div class="picks" id="c-lv">${LVK.map(l=>`<label><input type="checkbox" value="${l}" ${cfg.lv.includes(l)?"checked":""}><span>${LV[l]} <small>(${cnt(null,l)} câu)</small></span></label>`).join("")}</div></div>`:""}
+    ${QT.length?`<div class="field"><span class="lab">Mức độ câu hỏi</span><div class="picks" id="c-lv">${LVK.filter(l=>l!=="VDC").map(l=>`<label><input type="checkbox" value="${l}" ${cfg.lv.includes(l)?"checked":""}><span>${LV[l]} <small>(${cnt(null,l)} câu)</small></span></label>`).join("")}</div>${LVK.includes("VDC")?`<small class="muted">Mỗi đề tự động có 1/5 số câu ở mức Vận dụng cao (đề 50 câu có 10 câu).</small>`:""}</div>`:""}
     <div class="field"><span class="lab">Phạm vi nội dung</span><div class="chips"><button type="button" class="chip" id="g-all">Chọn tất cả</button><button type="button" class="chip" id="g-none">Bỏ chọn</button></div>
       <div class="picks" id="c-g">${GROUPS.map(g=>`<label><input type="checkbox" value="${g.n}" ${cfg.groups.includes(g.n)?"checked":""}><span>Chương ${g.n}. ${esc(g.name)} <small>(${cnt(g.n,null)} câu${ncnt(g.n)?", "+ncnt(g.n)+" tình huống":""})</small></span></label>`).join("")}</div></div>
     <div class="nav-row" style="margin-top:0"><span class="intro" id="cfg-note" style="margin:0"></span><button type="button" class="btn primary" id="go">Bắt đầu làm bài</button></div>
@@ -201,7 +204,7 @@ function examSetup(){
   const sync=()=>{if($("#c-lv"))cfg.lv=$$("#c-lv input").filter(x=>x.checked).map(x=>x.value);cfg.groups=$$("#c-g input").filter(x=>x.checked).map(x=>+x.value);
     const nv=$("#c-n-in")?parseInt($("#c-n-in").value,10):0;cfg.n=Math.max(0,Math.min(isNaN(nv)?20:nv,QT.length));cfg.min=Math.max(5,Math.min(+$("#c-min-in").value||30,180));store.set("cfg",cfg);
     $$("#c-n .chip").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===cfg.n)));$$("#c-min .chip").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===cfg.min)));$$("#c-nc .chip").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===cfg.nc)));
-    const have=Math.min(cfg.n,cfg.lv.length?pool(cfg.groups,cfg.lv).length:0),hc=Math.min(cfg.nc||0,casePool(cfg.groups).length),hq=pickCasesCount(hc);$("#go").disabled=!(have+hc);
+    const have=Math.min(cfg.n,cfg.lv.length?pool(cfg.groups,cfg.lv).length+QT.filter(q=>q.lv==="VDC"&&cfg.groups.includes(q.g)).length:0),hc=Math.min(cfg.nc||0,casePool(cfg.groups).length),hq=pickCasesCount(hc);$("#go").disabled=!(have+hc);
     $("#cfg-note").textContent=!cfg.groups.length?"Chọn ít nhất một chương.":!(have+hc)?"Chọn ít nhất một mức độ hoặc một tình huống.":`Đề gồm ${QT.length?have+" câu lý thuyết"+(hc?" và ":""):""}${hc?`${hc} tình huống (khoảng ${hq} câu)`:""}${have<cfg.n?` (phạm vi đã chọn chỉ có ${have} câu lý thuyết)`:""}${hc<(cfg.nc||0)?` (phạm vi đã chọn chỉ có ${hc} tình huống)`:""}, làm trong ${cfg.min} phút.`};
   const pickCasesCount=k=>{const p=casePool(cfg.groups);return p.length?Math.round(p.reduce((a,c)=>a+c.keys.length,0)/p.length*k):0};
   $$("#c-nc .chip").forEach(b=>b.onclick=()=>{cfg.nc=+b.dataset.v;sync()});
