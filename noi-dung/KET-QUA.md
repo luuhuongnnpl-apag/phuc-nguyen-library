@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 09:12 02/12/2026
+# Kết quả dựng nội dung — 09:42 02/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -6,4 +6,9 @@
 
 - Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46793220268 · commit 0e414e7
+## Cảnh báo về file bị sửa
+
+    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - index.html
+
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46797064805 · commit c1a758b
