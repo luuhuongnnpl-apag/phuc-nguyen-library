@@ -437,9 +437,11 @@ function fbApiBind(){
 
 /* Trang chủ mở tự do; lần đầu bấm vào nội dung (học phần, tài liệu, chương) mới hỏi mã */
 const FREE=["home","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
+/* 02/12/2026: học phần mở công khai, sinh viên ôn tập không cần tài khoản (Kiểm tra định kỳ vẫn cần tài khoản) */
+const FREE_HP=["phap-luat-dai-cuong"];
 let pending=null,gateReturn=null;
 function scopeForRoute(id){const z=shScope(id);if(z!==null)return z;const p=tlParse(id);if(p)return p.k;return course(id)?id:""}
-function needsCode(id){if(FREE.includes(id))return false;if(!okSession(session))return true;const xs=Array.isArray(session.courses)?session.courses:[];if(xs.includes("*"))return false;const target=scopeForRoute(id);return !!target&&!xs.includes(target)}
+function needsCode(id){if(FREE.includes(id))return false;if(FREE_HP.includes(scopeForRoute(id)))return false;if(!okSession(session))return true;const xs=Array.isArray(session.courses)?session.courses:[];if(xs.includes("*"))return false;const target=scopeForRoute(id);return !!target&&!xs.includes(target)}
 /* 27/11/2026: bỏ hẳn đăng nhập bằng mã lớp. Chỉ tài khoản (sinh viên, giảng viên, quản trị) mới vào học phần; học phần mở theo lớp được gắn. */
 function okSession(s){return !!s&&!!(s.admin||s.sv||s.gv)}
 function showGate(msg){gateReturn=document.activeElement;$("#gate").hidden=false;const logged=okSession(session);
