@@ -26,6 +26,7 @@ Chỉ chương có nội dung thay đổi mới được dựng lại; chương 
 | `so-huu-tri-tue` | Pháp luật về sở hữu trí tuệ |
 | `cong-chung-chung-thuc` | Công chứng, chứng thực (tạm chưa sửa — luật sắp thay đổi) |
 | `luat-dat-dai` | Luật Đất đai (tạm chưa sửa — luật sắp thay đổi) |
+| `phap-luat-dai-cuong` | Pháp luật đại cương |
 
 Học phần chưa có trong bảng (Luật Hiến pháp, Pháp luật lao động và an sinh xã hội, Lý luận Nhà nước và Pháp luật…) cần Claude mở trang khung trước; đẩy file vào thư mục chưa có trang sẽ báo LỖI.
 
