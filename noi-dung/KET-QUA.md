@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 10:32 02/12/2026
+# Kết quả dựng nội dung — 11:57 02/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -6,10 +6,4 @@
 
 - Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
-## Cảnh báo về file bị sửa
-
-    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-shell.js
-      - index.html
-
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46803330815 · commit 933b2e3
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46813530667 · commit 2360e15
