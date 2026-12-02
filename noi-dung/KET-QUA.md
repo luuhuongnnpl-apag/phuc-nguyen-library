@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 18:21 02/12/2026
+# Kết quả dựng nội dung — 22:17 02/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,7 +9,7 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnlib-course.js
       - hp/phap-luat-dai-cuong.html
-      - index.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46870280654 · commit 5697c11
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/46912799085 · commit 1748ed4
