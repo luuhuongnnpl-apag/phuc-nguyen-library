@@ -147,11 +147,11 @@ Giải thích: Phương án C là thu hồi do vi phạm. Đường cao tốc l�
 Câu 17. Trước khi có quyết định thu hồi đất nông nghiệp vì mục đích phát triển kinh tế – xã hội, cơ quan có thẩm quyền phải thông báo cho người có đất thu hồi chậm nhất
 Mức độ: Thông hiểu
 A. 30 ngày
-B. 60 ngày
-*C. 90 ngày
+*B. 60 ngày
+C. 90 ngày
 D. 180 ngày
-Căn cứ: khoản 1 Điều 85 Luật Đất đai 2024
-Giải thích: Thời hạn thông báo là chậm nhất 90 ngày đối với đất nông nghiệp và 180 ngày đối với đất phi nông nghiệp.
+Căn cứ: điểm a khoản 9 Điều 3 Nghị quyết 254/2025/QH15
+Giải thích: Theo quy định áp dụng từ 01/01/2026, phải gửi thông báo trước khi ban hành quyết định thu hồi ít nhất 60 ngày đối với đất nông nghiệp, 120 ngày đối với đất phi nông nghiệp.
 
 Câu 18. Hành vi nào sau đây là tham nhũng trong khu vực nhà nước?
 Mức độ: Thông hiểu
@@ -307,7 +307,7 @@ HẾT TÌNH HUỐNG
 Tình huống 2: Thu hồi đất làm khu công nghiệp
 Tháng 5/2026, Ủy ban nhân dân tỉnh X thông báo thu hồi 1.000 m² đất trồng lúa của hộ ông Y để xây dựng khu công nghiệp. Ông Y cho rằng đất là của gia đình nên Nhà nước không được lấy; đồng thời băn khoăn về giá bồi thường và việc tìm nghề mới.
 Yêu cầu: Giải thích cơ sở thu hồi đất và quyền lợi của hộ ông Y.
-Gợi ý: Đất đai thuộc sở hữu toàn dân, Nhà nước có quyền thu hồi để phát triển kinh tế – xã hội vì lợi ích quốc gia, công cộng trong trường hợp luật định (Điều 54 Hiến pháp; Điều 79 Luật Đất đai). Phải thông báo trước chậm nhất 90 ngày (Điều 85). Hộ ông Y được bồi thường bằng đất hoặc tiền theo giá đất cụ thể, hỗ trợ ổn định đời sống, đào tạo, chuyển đổi nghề (Điều 91, 96, 109). Có quyền khiếu nại, khởi kiện nếu không đồng ý.
+Gợi ý: Đất đai thuộc sở hữu toàn dân, Nhà nước có quyền thu hồi để phát triển kinh tế – xã hội vì lợi ích quốc gia, công cộng trong trường hợp luật định (Điều 54 Hiến pháp; Điều 79 Luật Đất đai). Đất trồng lúa là đất nông nghiệp, nên phải thông báo ít nhất 60 ngày trước khi ban hành quyết định thu hồi (điểm a khoản 9 Điều 3 Nghị quyết 254/2025/QH15). Hộ ông Y được bồi thường bằng đất hoặc tiền theo giá đất cụ thể, hỗ trợ ổn định đời sống, đào tạo, chuyển đổi nghề (Điều 91, 96, 109). Có quyền khiếu nại, khởi kiện nếu không đồng ý.
 Câu 35. Lập luận "đất của gia đình nên Nhà nước không được lấy" của ông Y
 A. đúng vì gia đình ông đã sử dụng lâu năm
 B. đúng nếu ông Y có Giấy chứng nhận quyền sử dụng đất
@@ -325,10 +325,10 @@ Giải thích: Xây dựng khu công nghiệp thuộc trường hợp thu hồi 
 Câu 37. Thời hạn tối thiểu cơ quan có thẩm quyền phải thông báo thu hồi đất trồng lúa cho hộ ông Y là
 A. 15 ngày
 B. 30 ngày
-*C. 90 ngày
+*C. 60 ngày
 D. 365 ngày
-Căn cứ: khoản 1 Điều 85 Luật Đất đai 2024
-Giải thích: Đất nông nghiệp phải được thông báo thu hồi chậm nhất 90 ngày trước khi có quyết định thu hồi; đất phi nông nghiệp là 180 ngày.
+Căn cứ: điểm a khoản 9 Điều 3 Nghị quyết 254/2025/QH15
+Giải thích: Đất trồng lúa là đất nông nghiệp, nên phải thông báo ít nhất 60 ngày trước khi ban hành quyết định thu hồi.
 Câu 38. Ngoài bồi thường về đất, hộ ông Y còn được hưởng chính sách nào?
 A. Không có chính sách nào khác
 *B. Hỗ trợ ổn định đời sống, sản xuất; hỗ trợ đào tạo, chuyển đổi nghề, tìm kiếm việc làm
