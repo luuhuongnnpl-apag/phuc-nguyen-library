@@ -21,11 +21,11 @@ Giải thích: Mỗi cá nhân chỉ được quyền thành lập một doanh n
 Câu 3. Ngày 01/3/2026, cơ quan có thẩm quyền thông báo thu hồi đất ở của hộ ông E. Ngày 01/6/2026, quyết định thu hồi đất được ban hành dù hộ ông E không có văn bản đồng ý thu hồi trước thời hạn. Nhận định nào đúng?
 Mức độ: Vận dụng
 A. Quyết định hợp pháp vì đã thông báo trước hơn 90 ngày
-*B. Quyết định chưa bảo đảm thời hạn thông báo 180 ngày đối với đất phi nông nghiệp
+*B. Quyết định chưa bảo đảm thời hạn thông báo 120 ngày đối với đất phi nông nghiệp
 C. Quyết định hợp pháp vì Nhà nước là đại diện chủ sở hữu
 D. Không cần thông báo khi thu hồi đất ở
-Căn cứ: khoản 1 Điều 85 Luật Đất đai 2024
-Giải thích: Đất ở là đất phi nông nghiệp nên phải thông báo chậm nhất 180 ngày trước khi ban hành quyết định thu hồi; mốc 90 ngày chỉ áp dụng cho đất nông nghiệp. Chỉ khi người có đất đồng ý thu hồi trước thời hạn mới không phải chờ hết thời hạn thông báo.
+Căn cứ: điểm a khoản 9 Điều 3 Nghị quyết 254/2025/QH15; khoản 2 Điều 85 Luật Đất đai 2024
+Giải thích: Đất ở là đất phi nông nghiệp, phải thông báo trước ít nhất 120 ngày. Từ 01/3/2026 đến 01/6/2026 chỉ có 92 ngày. Trong tình huống này không có sự đồng ý để thu hồi trước hạn theo khoản 2 Điều 85 Luật Đất đai 2024.
 
 Câu 4. Thủ quỹ trường học T rút 100 triệu đồng từ quỹ do mình trực tiếp quản lý để tiêu xài cá nhân. Cán bộ địa chính V dọa không ký hồ sơ nếu người dân không đưa 10 triệu đồng. Nhận định nào đúng?
 Mức độ: Vận dụng

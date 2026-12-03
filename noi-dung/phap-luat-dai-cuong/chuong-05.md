@@ -85,8 +85,8 @@
 - Chấm dứt sử dụng đất theo pháp luật, tự nguyện trả lại đất, có nguy cơ đe dọa tính mạng con người.
 
 #### Bảo đảm quyền của người có đất thu hồi
-> CS: Điều 85, Điều 91 Luật Đất đai 2024; Nghị quyết 254/2025/QH15
-- Thông báo trước: chậm nhất 90 ngày đối với đất nông nghiệp và 180 ngày đối với đất phi nông nghiệp trước khi có quyết định thu hồi.
+> CS: điểm a khoản 9 Điều 3 Nghị quyết 254/2025/QH15; Điều 85, Điều 91 Luật Đất đai 2024
+- Thông báo thu hồi đất từ 01/01/2026: ít nhất 60 ngày đối với đất nông nghiệp và 120 ngày đối với đất phi nông nghiệp trước khi ban hành quyết định thu hồi. Có thể quyết định sớm nếu đáp ứng điều kiện tại khoản 2 Điều 85 Luật Đất đai 2024.
 - Bồi thường: người có đủ điều kiện được bồi thường bằng đất có cùng mục đích sử dụng, nếu không có đất thì bồi thường bằng tiền hoặc nhà ở.
 - Hỗ trợ, tái định cư: Nhà nước hỗ trợ ổn định đời sống, sản xuất, đào tạo, chuyển đổi nghề; bảo đảm chỗ ở mới có điều kiện bằng hoặc tốt hơn nơi ở cũ.
 - Công khai, minh bạch: phương án bồi thường được lấy ý kiến người dân và công khai trước khi phê duyệt.
