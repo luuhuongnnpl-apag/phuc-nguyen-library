@@ -1,5 +1,7 @@
 # Phúc Nguyên Library – Tài liệu luật học
 
+Quy trình biên soạn và duyệt nguồn ở [Đối chiếu toàn văn](kiem-duyet/README.md).
+
 Trang ôn tập luật học theo học phần. © Bản quyền thuộc Phúc Nguyên. Dữ liệu dùng cho mục đích học thuật, không có yếu tố thương mại.
 
 - `index.html`: trang chính (thư viện, học phần, góp ý, quản lý mã lớp)

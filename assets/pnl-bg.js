@@ -101,11 +101,13 @@ function bgEditDlg(cid,n){const c=course(cid);if(!c||!shEdit(cid))return;const c
     <label class="fld2"><span>Slide — liên kết Canva (Chia sẻ → Xem công khai / Nhúng), Google Slides hoặc PDF trên Drive</span><input data-f="slide" value="${esc(l.slideRaw||l.slide||"")}" placeholder="https://www.canva.com/design/…/view"></label>
     <label class="fld2"><span>Video bài giảng — YouTube (Không công khai) hoặc video trên Drive (không bắt buộc)</span><input data-f="video" value="${esc(l.videoRaw||l.video||"")}" placeholder="https://youtu.be/…"></label>
     <label class="fld2"><span>Ghi chú cho sinh viên (không bắt buộc)</span><textarea data-f="note" rows="3" maxlength="1500">${esc(l.note||"")}</textarea></label>
-    <label class="chk2"><input type="checkbox" data-f="pub" ${l.pub!==false?"checked":""}> Công bố cho sinh viên</label>
+    ${PnlCanCu.form(l.review||{})}
+    <label class="chk2"><input type="checkbox" data-f="pub" ${l.pub===true?"checked":""}> Công bố cho sinh viên</label>
     <p class="note2">Canva: mở thiết kế → <b>Chia sẻ</b> → <b>Xem công khai</b> (hoặc <b>Nhúng</b>) → sao chép liên kết dán vào đây. Ai có liên kết này đều xem được slide; trên PNL chỉ tài khoản lớp mới thấy bài. Video trên Drive phải mở chế độ ai có liên kết được xem.</p>
     <p class="err2" data-err role="alert"></p><div data-prev></div>`,
     `${bgHas(l)?'<button type="button" class="b2 danger" data-del>Xóa bài</button>':""}<span class="sp"></span><button type="button" class="b2" data-prevbtn>Xem thử slide</button><button type="button" class="b2" data-x>Hủy</button><button type="button" class="b2 pri" data-save>Lưu</button>`,true);
   const q=s=>d.querySelector(s),err=t=>q("[data-err]").textContent=t||"";
+  PnlCanCu.bind(d);
   q("[data-prevbtn]").onclick=()=>{const s=bgEmbed(q("[data-f=slide]").value)||bgEmbed(q("[data-f=video]").value);err(s?"":"Chưa nhận ra liên kết (cần bắt đầu bằng https://).");q("[data-prev]").innerHTML=bgFrame(s,"Xem thử")};
   q("[data-save]").onclick=async()=>{const nn=+q("[data-f=n]").value,t=q("[data-f=t]").value.trim(),sr=q("[data-f=slide]").value.trim(),vr=q("[data-f=video]").value.trim();
     if(!(nn>=1&&nn<=60))return err("Nhập số chương (1–60).");if(!t)return err("Nhập tên bài.");
@@ -113,7 +115,9 @@ function bgEditDlg(cid,n){const c=course(cid);if(!c||!shEdit(cid))return;const c
     if(!slide&&!video)return err("Cần ít nhất slide hoặc video.");
     if(bgShort(slide)||bgShort(video))return err(bgShortMsg(bgShort(slide)?slide:video));if(/canva\.com\/design\/[^/]+\/[^/]+\/edit/i.test(sr))return err("Đây là liên kết CHỈNH SỬA của Canva. Lấy liên kết Xem công khai (Chia sẻ → Xem công khai) để sinh viên xem được.");
     if(!n&&(BG.les[cid]||{})[nn]&&!confirm("Chương "+nn+" đã có bài giảng — thay bằng bài này?"))return;
-    const o={hp:cid,n:nn,t,slide,video,slideRaw:sr,videoRaw:vr,note:q("[data-f=note]").value.trim(),pub:q("[data-f=pub]").checked,at:shNow()};
+    const review=PnlCanCu.read(d),pub=q("[data-f=pub]").checked;
+    if(pub&&!PnlCanCu.valid(review))return err(PnlCanCu.error(review));
+    const o={hp:cid,n:nn,t,slide,video,slideRaw:sr,videoRaw:vr,note:q("[data-f=note]").value.trim(),pub,review,at:shNow()};
     q("[data-save]").disabled=true;try{await SH.fs.doc("pnl_bg/"+shChId(cid,nn)).set(o);(BG.les[cid]=BG.les[cid]||{})[nn]=o;d.close();shToast("Đã lưu bài giảng Chương "+nn+".");shRerender()}
     catch(ex){err("Chưa lưu được: "+shErrMsg(ex)+(ex&&ex.code==="permission-denied"?" Nếu đã đăng nhập quản trị: vào Quản trị, bấm Cập nhật ngay (quy tắc máy chủ mới) rồi lưu lại.":""));q("[data-save]").disabled=false}};
   const del=q("[data-del]");if(del)shArm(del,"Bấm lần nữa để xóa",async()=>{await SH.fs.doc("pnl_bg/"+shChId(cid,n)).delete();delete (BG.les[cid]||{})[n];d.close();shToast("Đã xóa bài giảng Chương "+n+".");shRerender()})}

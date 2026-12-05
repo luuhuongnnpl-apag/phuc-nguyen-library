@@ -58,7 +58,7 @@ def main():
         else:
             # Github Ubuntu runner có Node; kiểm thử cú pháp, không đọc đáp án.
             for j, js in enumerate(scripts):
-                chk = subprocess.run(["node", "--check", "-"], input=js, text=True, capture_output=True)
+                chk = subprocess.run(["node", "--check", "-"], input=js, encoding="utf-8", capture_output=True)
                 if chk.returncode:
                     loi.append(f"danh-gia tự luận: lỗi JavaScript {j}: {chk.stderr[:300]}")
         data = json.loads(zlib.decompress(base64.b64decode(pub_path.read_text(encoding="utf-8"))))
@@ -80,7 +80,7 @@ def main():
             loi.append(f"Không chạy được trình duyệt kiểm thử: {e}")
 
     ok = not loi
-    out = ["", "## Bước 2/2 — Chạy thử hiển thị: " + ("ĐẠT, web đã được cập nhật" if ok else "KHÔNG ĐẠT — web giữ nguyên bản cũ"), ""]
+    out = ["", "## Bước 2/2 — Chạy thử hiển thị: " + ("ĐẠT" if ok else "KHÔNG ĐẠT"), ""]
     out += [f"- LỖI: {x}" for x in loi] + [f"- {x}" for x in ghi_chu]
     with open(BAO_CAO, "a", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")

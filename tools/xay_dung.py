@@ -402,7 +402,7 @@ def viet_bao_cao(ok, chi_kiem):
     now = datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y")
     out = [f"# Kết quả dựng nội dung — {now}", ""]
     if ok:
-        out.append("**Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này." if not chi_kiem else "**Soát định dạng: ĐẠT.**")
+        out.append("**Bước 1/2 (dựng và kiểm tra định dạng): ĐẠT.** Xem bước thử hiển thị ở cuối tệp." if not chi_kiem else "**Soát định dạng: ĐẠT.**")
     else:
         out.append("**KHÔNG ĐẠT — web giữ nguyên bản cũ.** Sửa các LỖI dưới đây trong file nội dung rồi đẩy lại.")
     if loi:

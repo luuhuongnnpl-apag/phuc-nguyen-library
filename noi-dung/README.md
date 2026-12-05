@@ -3,7 +3,7 @@
 > **Câu hỏi, tình huống:** soạn theo [MAU-CAU-HOI.md](MAU-CAU-HOI.md), đặt trong `noi-dung/<mã-học-phần>/cau-hoi/` — tự vào Ngân hàng câu hỏi (Nháp).
 
 Mỗi chương của mỗi học phần là một file: `noi-dung/<mã-học-phần>/chuong-NN.md` (NN có hai chữ số: `chuong-01.md`, `chuong-12.md`).
-Đẩy file lên nhánh `main`, GitHub tự làm tiếp, không cần làm gì thêm:
+Chuẩn bị [hồ sơ đối chiếu toàn văn](../kiem-duyet/README.md) trước khi đề nghị đưa nội dung mới hoặc đã sửa vào `main`. GitHub kiểm tra hồ sơ trước khi dựng:
 
 1. Dựng trang **Tóm tắt lý thuyết** và **mind map** của chương từ file này.
 2. Chạy thử toàn bộ web trên trình duyệt ảo.
@@ -62,7 +62,7 @@ Quy tắc để mind map đẹp và đủ sâu (theo mẫu Chương 2 Luật Dâ
 - Tên đề mục ngắn, tối đa khoảng 10 chữ, không chứa số điều luật, không cần đánh số (1., 1.1., a) — có đánh số cũng được, hệ thống tự bỏ).
 - Mỗi đề mục có ít nhất một ý. Nhánh cuối phải có ý cụ thể (điều kiện, các loại, chủ thể, quyền, nghĩa vụ, thời hạn, hậu quả…).
 - Các ý dạng `Nhãn: nội dung` (từ 2 ý trở lên, tất cả cùng dạng) sẽ tự tách thành nhánh con trên mind map, ví dụ `- Dưới 6 tuổi: giao dịch do người đại diện xác lập, thực hiện.`
-- Ý chưa chắc căn cứ thì thêm `[KIỂM TRA]` cuối dòng: nhãn được ẩn trên web và liệt kê trong KET-QUA.md để tra lại.
+- Nếu chưa thể kiểm chứng căn cứ, ghi `[KIỂM TRA]` hoặc `[CHỜ NGUỒN]` và giữ nội dung ở bản nháp.
 - Đề mục cùng cấp nên từ 2 đến 7; mục quá rộng hệ thống tự chia thành nhiều tờ mind map (1/2), (2/2).
 
 ## Không được sửa

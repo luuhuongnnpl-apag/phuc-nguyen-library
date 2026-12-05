@@ -281,7 +281,11 @@ async function viewNganHangHp(hp){const c=courseOf(hp);if(!c){location.hash="#ng
 
 /* ---------- ghi ---------- */
 async function nhCommit(ops){const db=S.fs;for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([k,ref,data])=>k==="del"?b.delete(ref):b.set(ref,data,{merge:k==="upd"}));await b.commit()}}
-async function nhUpdate(hp,ids,part){if(!ids.length)return;part=Object.assign({},part,{sua:true});try{const p=Object.assign({},part,{updated:FV().serverTimestamp()});await nhCommit(ids.map(id=>["upd",S.fs.doc("pnl_nh/"+id),p]));
+async function nhUpdate(hp,ids,part){if(!ids.length)return;
+  const selected=(NH.byHp[hp]||[]).filter(x=>ids.includes(x.id));
+  if(part.st==="duyet"&&selected.some(x=>!PnlCanCu.valid(x.review)||!x.b||!x.e)){toast("Mở từng câu để đối chiếu căn cứ, giải thích và xác nhận đã đọc toàn văn trước khi duyệt.");return}
+  if("ch" in part||"lv" in part)part=Object.assign({},part,{st:"nhap",review:null});
+  part=Object.assign({},part,{sua:true});try{const p=Object.assign({},part,{updated:FV().serverTimestamp()});await nhCommit(ids.map(id=>["upd",S.fs.doc("pnl_nh/"+id),p]));
   (NH.byHp[hp]||[]).forEach(x=>{if(ids.includes(x.id))Object.assign(x,part,{updated:new Date()})});toast("Đã cập nhật "+ids.length+" câu.");NH.sel.clear();render()}catch(x){nhDenied(x);toast("Chưa lưu được: "+errMsg(x))}}
 async function nhDelete(hp,ids){/* câu lấy từ web học phần: giữ dấu đã xóa để đồng bộ không nhập lại, trang ôn tập ẩn câu đó */
   try{const all=NH.byHp[hp]||[];const web=new Set(all.filter(x=>ids.includes(x.id)&&x.webId).map(x=>x.id));
@@ -301,15 +305,19 @@ function dlgNhQ(hp,x,thId){const dlg=$("#dlg");const all=NH.byHp[hp]||[];const t
     <div class="fld"><label>Phương án * <span class="hint" style="font-weight:400">(chọn nút tròn ở phương án đúng)</span></label>${[0,1,2,3].map(i=>`<div class="nhopt"><label class="nhr"><input type="radio" name="q-a" value="${i}" ${v.a===i?"checked":""} aria-label="Phương án ${ABCD[i]} đúng"><b>${ABCD[i]}</b></label><input id="q-o${i}" value="${esc((v.o||[])[i]||"")}" aria-label="Phương án ${ABCD[i]}" required></div>`).join("")}</div>
     <div class="fld"><label for="q-b">Căn cứ pháp lý</label><input id="q-b" value="${esc(v.b||"")}" placeholder="VD: khoản 2 Điều 5 BLDS 2015"></div>
     <div class="fld"><label for="q-e">Giải thích (vì sao đúng, vì sao sai)</label><textarea id="q-e" rows="3">${esc(v.e||"")}</textarea></div>
+    ${PnlCanCu.form(v.review||{})}
     <label style="font-weight:500"><input type="checkbox" id="q-kin" ${v.kin?"checked":""}> Câu <b>kín</b> — chỉ dùng cho kiểm tra định kỳ, không xuất bản ôn tập</label>
     <p class="err" id="q-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${x?"Lưu thay đổi":"Thêm vào ngân hàng"}</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
+  PnlCanCu.bind($("#f-q"));
   $("#q-th").onchange=e=>{const t=ths.find(z=>z.id===e.target.value);if(t){$("#q-ch").value=String(t.ch|0);$("#q-lv").value="VD"}};
   $("#f-q").onsubmit=async e=>{e.preventDefault();const err=m=>$("#q-err").textContent=m;const a=$("input[name=q-a]:checked",dlg);
     const d={kieu:"cau",hp,ch:+$("#q-ch").value||0,lv:$("#q-lv").value,th:$("#q-th").value,q:$("#q-q").value.trim(),o:[0,1,2,3].map(i=>$("#q-o"+i).value.trim()),a:a?+a.value:null,b:$("#q-b").value.trim(),e:$("#q-e").value.trim(),st:$("#q-st").value,kin:$("#q-kin").checked};
     if(!d.q)return err("Nhập nội dung câu hỏi.");if(d.o.some(o=>!o))return err("Nhập đủ 4 phương án.");if(new Set(d.o.map(nhKey)).size<4)return err("Có hai phương án trùng nhau.");if(d.a==null)return err("Chọn phương án đúng.");
     const k=nhKey(d.q);const dup=all.find(y=>nhIsQ(y)&&y.id!==(x&&x.id)&&nhKey(y.q)===k);if(dup&&!e.submitter?.dataset.force){err("Trùng nội dung với một câu đã có trong ngân hàng (Ch. "+(dup.ch||"—")+"). Bấm lưu lần nữa nếu vẫn muốn lưu.");$("button[type=submit]",dlg).dataset.force="1";return}
-    if(d.st==="duyet"&&(!d.b||!d.e)&&!$("button[type=submit]",dlg).dataset.warn){err("Câu chưa có căn cứ hoặc giải thích (chuẩn ôn tập yêu cầu đủ). Bấm lưu lần nữa nếu vẫn muốn duyệt.");$("button[type=submit]",dlg).dataset.warn="1";return}
+    d.review=PnlCanCu.read(dlg);
+    if(d.st==="duyet"&&!PnlCanCu.valid(d.review))return err(PnlCanCu.error(d.review));
+    if(d.st==="duyet"&&(!d.b||!d.e))return err("Nhập căn cứ pháp lý cụ thể và giải thích trước khi duyệt.");
     const btn=$("button[type=submit]",dlg);btn.disabled=true;
     try{const now=FV().serverTimestamp();if(x){if(x.webId)Object.assign(d,{sua:true,cidRaw:""});if(x.rs&&x.rs.kq==="gy")d.rs=Object.assign({},x.rs,{kq:"xl"});await S.fs.doc("pnl_nh/"+x.id).set(Object.assign({},d,{updated:now}),{merge:true});Object.assign(x,d,{updated:new Date()})}
       else{const ref=S.fs.collection("pnl_nh").doc();const full=Object.assign({},d,{nguon:"tay",ord:Date.now(),created:now,updated:now});await ref.set(full);all.push(Object.assign({id:ref.id},full,{updated:new Date()}))}
@@ -323,12 +331,16 @@ function dlgNhTh(hp,t){const dlg=$("#dlg");const v=t||{title:"",text:"",ask:[],g
     <div class="fld"><label for="t-tx">Nội dung tình huống *</label><textarea id="t-tx" rows="7" required>${esc(v.text)}</textarea></div>
     <div class="fld"><label for="t-yc">Yêu cầu (mỗi dòng một yêu cầu)</label><textarea id="t-yc" rows="3">${esc((v.ask||[]).join("\n"))}</textarea></div>
     <div class="fld"><label for="t-gy">Gợi ý giải / ý chính (mỗi dòng một ý, có căn cứ)</label><textarea id="t-gy" rows="4">${esc((v.guide||[]).join("\n"))}</textarea></div>
+    ${PnlCanCu.form(v.review||{})}
     <label style="font-weight:500"><input type="checkbox" id="t-kin" ${v.kin?"checked":""}> Tình huống <b>kín</b> — chỉ dùng cho kiểm tra định kỳ</label>
     <p class="note" style="margin:0">Câu ABCD của tình huống thêm bằng nút <b>+ Câu hỏi</b> trên thẻ tình huống, hoặc nhập cả khối theo mẫu (dòng <i>Tình huống 1: …</i> rồi các dòng <i>Câu…</i>).</p>
     <p class="err" id="t-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${t?"Lưu thay đổi":"Thêm tình huống"}</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
+  PnlCanCu.bind($("#f-th"));
   $("#f-th").onsubmit=async e=>{e.preventDefault();const lines=s=>s.split("\n").map(z=>z.replace(/^(?:[-–•+]|\d+[.)])\s+/,"").trim()).filter(Boolean);
     const d={kieu:"th",hp,ch:+$("#t-ch").value||0,title:$("#t-ti").value.trim(),text:$("#t-tx").value.trim(),ask:lines($("#t-yc").value),guide:lines($("#t-gy").value),st:$("#t-st").value,kin:$("#t-kin").checked};
+    d.review=PnlCanCu.read(dlg);
+    if(d.st==="duyet"&&!PnlCanCu.valid(d.review)){$("#t-err").textContent=PnlCanCu.error(d.review);return}
     if(!d.title||!d.text){$("#t-err").textContent="Nhập tiêu đề và nội dung tình huống.";return}const btn=$("button[type=submit]",dlg);btn.disabled=true;
     try{const now=FV().serverTimestamp();const all=NH.byHp[hp];if(t){if(t.webId)d.sua=true;await S.fs.doc("pnl_nh/"+t.id).set(Object.assign({},d,{updated:now}),{merge:true});Object.assign(t,d,{updated:new Date()});
         /* câu của tình huống đi theo chương và chế độ kín của tình huống */
@@ -363,25 +375,28 @@ HẾT TÌNH HUỐNG`;
 /* ---------- lệnh mẫu: mọi AI nhận cùng đầu vào chất lượng (dàn ý chương, văn bản còn hiệu lực, câu mẫu đã duyệt, phần còn thiếu) ---------- */
 function nhAiPrompt(o){const c=courseOf(o.hp);const chs=NH.chs[o.hp]||[];const chT=o.ch?chs.find(x=>x.n===+o.ch):null;
   const dy=o.ch?nhOutline(o.hp,+o.ch):"";const vb=nhVbList(o.hp).filter(v=>v.hl!=="het");
-  const mau=o.ch?(NH.byHp[o.hp]||[]).filter(x=>nhIsQ(x)&&x.st==="duyet"&&!x.kin&&+x.ch===+o.ch&&!x.th&&x.b&&x.e&&nhValid(x)).sort((a,b)=>(b.lv===o.lv)-(a.lv===o.lv)).slice(0,2):[];
+  const mau=o.ch?(NH.byHp[o.hp]||[]).filter(x=>nhIsQ(x)&&x.st==="duyet"&&!x.kin&&+x.ch===+o.ch&&!x.th&&x.b&&x.e&&nhValid(x)&&PnlCanCu.valid(x.review)).sort((a,b)=>(b.lv===o.lv)-(a.lv===o.lv)).slice(0,2):[];
   const gap=o.ch?nhGap(o.hp,+o.ch):"";
   const fmtQ=(x,i)=>`Câu ${i+1}. ${x.q}\n${x.o.map((t,j)=>(j===x.a?"*":"")+ABCD[j]+". "+t).join("\n")}\nCăn cứ: ${x.b}\nGiải thích: ${x.e}`;
   return `Bạn là giảng viên luật đại học ở Việt Nam, soạn câu hỏi ôn tập cho sinh viên chuyên ngành Luật năm 2–4 (đã học Lý luận nhà nước và pháp luật, Luật Hiến pháp, Luật Hành chính).
 Học phần: ${c?c.name:o.hp}${chT?"\nChương "+chT.n+": "+chT.t:""}${o.note?"\nTrọng tâm: "+o.note:""}${gap?"\nChương này đang thiếu: "+gap+" — ưu tiên bù phần thiếu.":""}
 Soạn ${o.n} câu trắc nghiệm ABCD, mức độ ${LVN[o.lv]} (${{NB:"nhận biết quy định, khái niệm",TH:"hiểu, phân biệt, giải thích được quy định",VD:"áp dụng quy định vào sự việc cụ thể"}[o.lv]})${o.th>0?`, và ${o.th} tình huống mức Vận dụng, mỗi tình huống 4 câu ABCD nối tiếp theo trình tự giải: xác định vấn đề → áp dụng quy định → kết luận → hướng xử lý`:""}.
 ${dy?`
-PHẠM VI NỘI DUNG (dàn ý chương đã duyệt — chỉ hỏi trong phạm vi này):
+PHẠM VI NỘI DUNG (dàn ý chỉ để xác định chủ đề):
 ${dy}
 `:""}${vb.length?`
-VĂN BẢN ĐƯỢC DÙNG LÀM CĂN CỨ (đang còn hiệu lực; ghi căn cứ theo cách viết tắt trong ngoặc):
-${vb.slice(0,40).map(v=>"- "+v.ten+(v.bd&&v.bd[0]?" ("+v.bd[0]+")":"")).join("\n")}
+DANH MỤC TRA CỨU (mở toàn văn và kiểm tra lại hiệu lực trước khi dùng):
+${vb.slice(0,40).map(v=>"- "+v.ten+(v.bd&&v.bd[0]?" ("+v.bd[0]+")":"")+(v.url?" · "+v.url:"")).join("\n")}
 `:""}
 CHUẨN CHẤT LƯỢNG:
+- Trước khi soạn, mở và đọc toàn văn chính thức của từng văn bản, kể cả phụ lục liên quan. Kiểm tra số hiệu, phiên bản, sửa đổi, hiệu lực và điều khoản chuyển tiếp tại thời điểm của câu hỏi.
+- Chỉ viết nội dung có thể đối chiếu trực tiếp với nguồn đã đọc. Dàn ý và câu mẫu chỉ dùng để xác định phạm vi và hình thức. Không tự tạo tình huống hoặc dữ kiện; sử dụng tình huống do giảng viên cung cấp hoặc sự việc có nguồn được phép dùng.
+- Nguồn lỗi, thiếu trang, thiếu quyền, hoặc chỉ có trích đoạn: dừng phần liên quan, báo “Chờ toàn văn” kèm văn bản, URL, lý do và phần bị ảnh hưởng. Không đoán căn cứ hoặc điền nội dung cho đủ số lượng. Ghi riêng bảng đối chiếu từng câu với URL toàn văn và điều khoản.
 - Mỗi câu đúng 4 phương án A, B, C, D, chỉ một phương án đúng; không dùng câu Đúng/Sai, không dùng "Tất cả đều đúng/sai".
 - Phương án sai là nhầm lẫn thường gặp của sinh viên (nhầm điều kiện, thời hạn, chủ thể, thẩm quyền), độ dài tương đương phương án đúng.
-- Căn cứ ghi cụ thể điểm, khoản, điều và văn bản; chỉ dùng văn bản trong danh sách trên; không chắc căn cứ thì bỏ câu đó.
+- Căn cứ ghi cụ thể điểm, khoản, điều và văn bản đã đọc toàn văn. Nếu thiếu căn cứ thì báo chờ nguồn và bỏ câu đó.
 - Giải thích 2–4 câu: vì sao phương án đúng là đúng, vì sao từng phương án còn lại sai.
-- Tình huống: người, sự việc, ngày tháng cụ thể, đủ dữ kiện để giải; không gộp nhiều nội dung độc lập vào một tình huống.
+- Tình huống: giữ các dữ kiện đã có trong nguồn. Nếu thiếu dữ kiện để áp dụng quy định, báo lại và bỏ tình huống đó.
 ${mau.length?`
 CÂU MẪU ĐÃ DUYỆT (theo đúng độ sâu, cách viết này):
 ${mau.map(fmtQ).join("\n\n")}
@@ -535,7 +550,7 @@ function dlgNhImport(hp0,tab){const dlg=$("#dlg");let hp=hp0||NH.cur||(S.courses
       <p class="note" style="margin:6px 0 0">Lệnh đã kèm sẵn dàn ý chương, danh mục văn bản còn hiệu lực, câu mẫu đã duyệt và phần còn thiếu của chương — mọi AI nhận cùng một đầu vào. Chép lệnh → dán vào AI → chép câu trả lời → <b>Dán nội dung</b>, chọn đúng <b>Nguồn soạn</b>. Câu AI soạn vào <b>Nháp</b>.</p></div>
     <div id="i-prev"></div>
     <div class="row2" style="grid-template-columns:1fr 1fr;align-items:end"><div style="display:flex;flex-direction:column;gap:6px"><div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="i-ng" style="white-space:nowrap">Nguồn soạn</label><select id="i-ng" style="padding:7px 10px">${NH_NGUON.map(n=>`<option>${n}</option>`).join("")}</select></div><label style="font-weight:500"><input type="checkbox" id="i-kin"> Câu <b>kín</b> — chỉ cho kiểm tra định kỳ</label></div>
-      <div class="fld"><label for="i-st">Trạng thái khi lưu</label><select id="i-st"><option value="nhap">Nháp — duyệt sau</option><option value="duyet">Đã duyệt</option></select></div></div>
+      <div class="fld"><p class="note">Câu nhập được lưu nháp để đối chiếu toàn văn trước khi duyệt.</p></div></div>
     <p class="err" id="i-err"></p><div class="df"><button type="button" class="btn" data-x>Đóng</button><button type="submit" class="btn pri" disabled>Lưu vào ngân hàng</button></div></form>`;
   dlg.showModal();$$("[data-x]",dlg).forEach(b=>b.onclick=()=>dlg.close());
   const def=()=>({ch:+(($("#i-ch")||{}).value||0),lv:$("#i-lv").value});
@@ -567,12 +582,11 @@ function dlgNhImport(hp0,tab){const dlg=$("#dlg");let hp=hp0||NH.cur||(S.courses
   ["#a-n","#a-th","#a-lv","#a-note"].forEach(s=>$(s).oninput=upAi);
   $("[data-copyai]").onclick=async()=>{upAi();try{await navigator.clipboard.writeText($("#a-out").value);toast("Đã chép lệnh. Dán vào ChatGPT hoặc Gemini.")}catch(e){$("#a-out").select();toast("Đã bôi đen — nhấn Ctrl + C để chép.")}};
   const isAi=()=>$("#i-ng").value!=="Thủ công";
-  $("[data-toDan]").onclick=()=>{if(!isAi())$("#i-ng").value="ChatGPT";$("#i-st").value="nhap";showTab("dan");$("#i-txt").focus()};
-  $("#i-ng").onchange=()=>{if(isAi())$("#i-st").value="nhap"};$("#i-st").onchange=e=>{if(e.target.value==="duyet"&&isAi()){e.target.value="nhap";toast("Câu do AI soạn để Nháp, sếp duyệt trên danh sách.")}};
+  $("[data-toDan]").onclick=()=>{if(!isAi())$("#i-ng").value="ChatGPT";showTab("dan");$("#i-txt").focus()};
   const onFile=async f=>{if(!f)return;setErr("");$("#i-fname").textContent="Đang đọc "+f.name+"…";try{fileRes=await nhReadFile(f,def());src="file";$("#i-fname").textContent="Đã đọc: "+f.name;reparse()}catch(x){fileRes=null;$("#i-fname").textContent="";setErr(x.message||String(x))}};
   $("#i-file").onchange=e=>onFile(e.target.files[0]);const dz=$("#drop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("on")};dz.ondragleave=()=>dz.classList.remove("on");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("on");onFile(e.dataTransfer.files[0])};
   $("#f-imp").onsubmit=async e=>{e.preventDefault();if(!res)return;const btn=$("button[type=submit]",dlg);btn.disabled=true;const t0=btn.textContent;btn.textContent="Đang lưu…";
-    try{const n=await nhSaveImport(hp,res,{st:isAi()?"nhap":$("#i-st").value,kin:$("#i-kin").checked,nguon:isAi()?"ai":(src==="file"?"file":"dan"),ai:isAi()?$("#i-ng").value:""});
+    try{const n=await nhSaveImport(hp,res,{st:"nhap",kin:$("#i-kin").checked,nguon:isAi()?"ai":(src==="file"?"file":"dan"),ai:isAi()?$("#i-ng").value:""});
       dlg.close();toast("Đã lưu "+n.q+" câu"+(n.t?" và "+n.t+" tình huống":"")+" vào ngân hàng "+(courseOf(hp)?.name||hp)+".");if(location.hash!=="#nganhang/"+encodeURIComponent(hp))location.hash="#nganhang/"+encodeURIComponent(hp);else render()}
     catch(x){nhDenied(x);setErr("Chưa lưu được: "+errMsg(x));btn.disabled=false;btn.textContent=t0}};
   showTab(tab||"dan");loadHp()}
@@ -641,6 +655,9 @@ function nhPubState(hp){const p=NH.pub[hp];if(!NH.byHp[hp])return {txt:"",cls:"g
   const at=nhTs(p.at);const t=at?" · xuất bản "+new Date(at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"";
   return p.h===h?{txt:"Web ôn tập đang khớp ngân hàng"+t,cls:"",p,cho:false}:{txt:"Có thay đổi chưa xuất bản"+t,cls:"warn",p,cho:true}}
 async function nhPublish(hp,quiet){try{await nhSync(hp)}catch(x){if(nhDenied(x)){toast("Chưa có quyền ghi: cần cập nhật quy tắc dữ liệu.");return render()}}
+  const pending=(NH.byHp[hp]||[]).filter(x=>x.st==="duyet"&&!x.kin&&(!x.webId||x.sua)
+    &&(nhIsQ(x)||x.kieu==="th")&&(!PnlCanCu.valid(x.review)||(nhIsQ(x)&&(!x.b||!x.e))));
+  if(pending.length){toast(pending.length+" mục đã duyệt đang thiếu đối chiếu toàn văn. Mở từng mục để bổ sung hoặc chuyển nháp trước khi xuất bản.",6000);return}
   const r=nhCompile(hp);const c=courseOf(hp);const s=r.skip;
   const extra=[s.nhap&&s.nhap+" câu mới còn nháp",s.kin&&s.kin+" câu kín",s.loi&&s.loi+" câu lỗi phương án/đáp án",s.ch&&s.ch+" câu chưa xếp chương",s.th&&s.th+" câu thuộc tình huống chưa duyệt"].filter(Boolean);
   const h=nhH(JSON.stringify(r.data));if(NH.pub[hp]&&NH.pub[hp].h===h&&!quiet){toast("Web ôn tập đã khớp ngân hàng, không có gì mới để xuất bản."+(extra.length?" Chưa đưa lên: "+extra.join(", ")+".":""),5000);return}

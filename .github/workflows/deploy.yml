@@ -9,6 +9,8 @@ name: Dựng, chạy thử và đăng Phúc Nguyên Library
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,11 +19,27 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'github-pages' }}
   cancel-in-progress: false
 
 jobs:
+  kiem-tra-can-cu:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kiểm tra căn cứ và tình trạng đọc toàn văn
+        run: |
+          python3 -m unittest discover -s tools -p 'test_kiem_tra_can_cu.py'
+          python3 tools/kiem_tra_can_cu.py
+
   dung-kiem-dang:
+    if: github.event_name != 'pull_request'
+    needs: kiem-tra-can-cu
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -75,21 +93,14 @@ jobs:
           fi
           git diff --cached --quiet && exit 0
           git commit -q -m "$MSG [skip ci]"
-          # Cất bản đã dựng ra ngoài để không bao giờ bị trộn lẫn khi kho vừa có thay đổi mới
-          # (03/11/2026: đẩy nhiều chương liền nhau làm lần ghi bị xung đột, bản hỏng bị đăng lên web).
-          rm -rf /tmp/ban-dung && mkdir -p /tmp/ban-dung
-          git ls-files -z hp index.html noi-dung/KET-QUA.md | xargs -0 -I{} cp --parents {} /tmp/ban-dung/
-          for i in 1 2 3 4 5; do
-            git rebase --abort 2>/dev/null || true
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            cp -r /tmp/ban-dung/. .
-            git add hp index.html noi-dung/KET-QUA.md
-            git diff --cached --quiet && break
-            git commit -q -m "$MSG [skip ci]"
-            git push -q origin HEAD:main && break
-            sleep 5
-          done
+          git push origin HEAD:main
+
+      - name: Xác nhận bản đã kiểm tra vẫn là bản mới nhất
+        run: |
+          git fetch -q origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Nhánh main đã thay đổi trong lúc kiểm tra. Bản cũ sẽ không được đăng."; exit 1
+          fi
 
       - name: Soát bản sắp đăng không lẫn ký hiệu xung đột
         run: |

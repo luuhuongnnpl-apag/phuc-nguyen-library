@@ -424,7 +424,18 @@ function shCourseDlg(h,cid){if(!shAdmin())return;const cc=cid&&course(cid);if(cc
     q("[data-save]").disabled=true;q("[data-msg]").textContent="Đang lưu…";
     try{await SH.fs.doc("pnl_hp/"+id).set(data,{merge:true});
       for(const g of gone)await SH.fs.doc("pnl_hp_ch/"+shChId(id,g.n)).delete().catch(()=>{});
-      for(const c of chapters.filter(x=>x.has))await SH.fs.doc("pnl_hp_ch/"+shChId(id,c.n)).set({pub:pub&&!c.draft,t:c.t},{merge:true}).catch(()=>{});
+      for(const c of chapters.filter(x=>x.has)){
+        const ref=SH.fs.doc("pnl_hp_ch/"+shChId(id,c.n));
+        await SH.fs.runTransaction(async tx=>{
+          const snap=await tx.get(ref);
+          if(!snap.exists)return;
+          const record=snap.data();
+          const alreadyPublic=record.pub===true&&record.t===c.t;
+          const verified=record.t===c.t&&PnlCanCu.valid(record.review);
+          tx.update(ref,{pub:pub&&!c.draft&&(alreadyPublic||verified),t:c.t,
+            review:record.t===c.t?(record.review||null):null});
+        });
+      }
       SH.hp[id]=Object.assign({id},SH.hp[id]||{},data);
       if(!isNew){const i=COURSES.findIndex(c=>c.id===id);if(i>=0){const e=COURSES.splice(i,1)[0];const j=data.after?COURSES.findIndex(c=>c.id===data.after):-1;if(j>=0)COURSES.splice(j+1,0,e);else COURSES.push(e)}}
       shApplyHp(SH.hp[id],true);d.close();shToast(isNew?"Đã tạo học phần "+name+" với đủ các mục mặc định":"Đã lưu học phần");shNav();route(id)}
@@ -527,10 +538,12 @@ function shDocDlg(doc,cid,fid,preFile){if(!shEdit(doc?doc.course:cid))return;con
     <div class="row2"><label class="fld2"><span>Học phần</span><select data-f="course">${own?'<option value="">— Chung (chỉ hiện ở trang chủ khi có ★) —</option>':""}${COURSES.filter(c=>own||shEdit(c.id)).map(c=>`<option value="${esc(c.id)}"${doc.course===c.id?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
       <label class="fld2"><span>Thư mục</span><select data-f="folder">${folderOpts(doc.course)}</select></label></div>
     <label class="fld2"><span>Ghi chú (không bắt buộc)</span><input data-f="note" maxlength="200" value="${esc(doc.note||"")}" placeholder="Ví dụ: Bản cập nhật 2026, dùng cho chương 3–5"></label>
+    ${PnlCanCu.form(doc.review||{})}
     ${own?`<label class="chk2"><input type="checkbox" data-f="star" ${doc.star?"checked":""}> ★ Tài liệu, giáo trình thông dụng — hiện ở trang chủ</label>`:""}
     <p class="err2" data-err role="alert"></p>`,
     `<span class="sp"></span><span class="muted" data-msg></span><button type="button" class="b2" data-x>Hủy</button><button type="button" class="b2 pri" data-save>${isNew?"Thêm tài liệu":"Lưu"}</button>`);
   const q=s=>d.querySelector(s);let mode=own?"file":"link",file=null,pndFiles=null,pndLoading=false;
+  PnlCanCu.bind(d);
   const renderPnd=()=>{
     const select=q("[data-pndselect]"), previous=select.value;
     const term=q("[data-pndsearch]").value.trim().toLocaleLowerCase("vi");
@@ -561,6 +574,10 @@ function shDocDlg(doc,cid,fid,preFile){if(!shEdit(doc?doc.course:cid))return;con
   q("[data-save]").onclick=async()=>{const err=t=>{q("[data-err]").textContent=t};const title=q("[data-f=title]").value.trim();
     if(title.length<2)return err("Nhập tên tài liệu.");if(!own&&!shEdit(q("[data-f=course]").value))return err("Chọn học phần được giao.");
     const data={title,course:q("[data-f=course]").value,folder:q("[data-f=folder]").value,note:q("[data-f=note]").value.trim(),star:own?q("[data-f=star]").checked:!!doc.star,updated:shNow()};
+    const review=PnlCanCu.read(d);
+    const sourceChanged=isNew||title!==doc.title||data.note!==(doc.note||"")||q("[data-f=url]").value.trim()!==doc.url;
+    if((sourceChanged||review.blocked)&&!PnlCanCu.valid(review))return err(PnlCanCu.error(review));
+    if(PnlCanCu.valid(review))data.review=review;
     q("[data-save]").disabled=true;
     try{if(isNew&&mode==="file"){if(!file)throw new Error("Chọn tệp cần tải lên.");q("[data-msg]").textContent="Đang kết nối Google Drive…";
         const parent=await shDriveFolder(data.course);q("[data-msg]").textContent="Đang tải lên "+file.name+"…";
@@ -686,9 +703,11 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
       <div style="display:flex;flex-direction:column;min-height:0">
         <div class="seg2" data-tabs style="margin:8px 12px;align-self:flex-start"><button type="button" data-v="mm" class="on">Mind map</button><button type="button" data-v="ly">Tóm tắt lý thuyết</button><button type="button" data-v="ck">Kiểm tra <span data-ck></span></button></div>
         <div data-pane style="flex:1;min-height:0;overflow:auto;padding:4px 16px 16px"></div></div></div>
-    <div class="dlg-foot"><span class="muted" data-msg>${ghost&&md?"Đang sửa từ bản gốc. Lưu xong, bản sửa thay bản gốc trên Tóm tắt và Mind map.":isOv?"Bản đã sửa (bản gốc vẫn giữ, có thể dùng lại).":""}</span><span class="sp"></span><label class="chk2"><input type="checkbox" data-draft ${ch.draft?"checked":""}> Lưu nháp (chưa hiện cho sinh viên)</label>
+    <details style="margin:0 12px;max-height:28vh;overflow:auto"><summary>Toàn văn và hồ sơ đối chiếu</summary>${PnlCanCu.form(rec?.review||{})}</details>
+    <div class="dlg-foot"><span class="muted" data-msg>${ghost&&md?"Đang sửa từ bản gốc.":isOv?"Bản đã sửa (bản gốc vẫn giữ, có thể dùng lại).":""}</span><span class="sp"></span><label class="chk2"><input type="checkbox" data-draft checked> Lưu nháp (chưa hiện cho sinh viên)</label>
       ${ch.has?`<button type="button" class="b2 danger" data-del>${isOv?"Bỏ bản sửa, dùng lại bản gốc":"Xóa nội dung chương"}</button>`:""}<button type="button" class="b2" data-close>Hủy</button><button type="button" class="b2 pri" data-save>Lưu</button></div></div>`;
   document.body.appendChild(ed);document.body.style.overflow="hidden";
+  PnlCanCu.bind(ed);
   if(innerWidth<860)ed.querySelector(".ed-grid").style.gridTemplateColumns="minmax(0,1fr)";
   const q=s=>ed.querySelector(s),src=q("[data-src]");
   const build=()=>{const r=shOutline(src.value,ch.n,title);let maps=[];if(!r.loi.length&&(r.root.c||r.root.b)){try{maps=shMaps(r.root,ch.n,title)}catch(e){r.loi.push("Chưa dựng được mind map: "+e.message)}}last={r,maps};return last};
@@ -697,7 +716,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
     else if(tab==="ly")p.innerHTML=`<section class="frame"><div class="ftitle">${esc(r.root.t)}</div>${lyHTML(r.root)}</section>`;
     else p.innerHTML=`${r.loi.length?`<h4 style="color:var(--p-err);margin:6px 0">Lỗi phải sửa</h4><ul>${r.loi.map(x=>`<li class="err2">${esc(x)}</li>`).join("")}</ul>`:'<p class="ok2" style="font-weight:700">Không có lỗi.</p>'}${r.cb.length?`<h4 style="color:#8a5a00;margin:12px 0 6px">Nên xem lại</h4><ul>${r.cb.map(x=>`<li style="color:#8a5a00;font-size:13px">${esc(x)}</li>`).join("")}</ul>`:""}<p class="muted">Chuẩn chung: mỗi đề mục có dòng CS và ít nhất một ý; nhánh cuối có ý cụ thể; đề mục cùng cấp nên từ 2 đến 7.</p>`;
     if(tab==="mm")requestAnimationFrame(()=>shFit(p))};
-  let tm=null;const later=()=>{dirty=true;clearTimeout(tm);tm=setTimeout(()=>{build();show()},600)};
+  let tm=null;const later=()=>{dirty=true;q("[data-pnl-read]").checked=false;clearTimeout(tm);tm=setTimeout(()=>{build();show()},600)};
   src.addEventListener("input",later);
   ed.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>{const v=src.value,p=src.selectionStart,ls=v.lastIndexOf("\n",p-1)+1;const ins=(v.slice(ls,p).trim()?"\n":"")+b.dataset.ins;src.focus();src.setSelectionRange(p,p);document.execCommand("insertText",false,ins);later()});
   q("[data-file]").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const t=await shReadText(f);if(src.value.trim()&&!confirm("Thay toàn bộ dàn ý đang soạn bằng nội dung tệp?"))return;src.value=t;later()}catch(ex){shToast(ex.message)}};
@@ -710,7 +729,11 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   q("[data-save]").onclick=async()=>{clearTimeout(tm);if(document.fonts&&document.fonts.ready)await document.fonts.ready;const {r,maps}=build();show();
     if(r.loi.length){tab="ck";ed.querySelectorAll("[data-tabs] button").forEach(x=>x.classList.toggle("on",x.dataset.v==="ck"));show();q("[data-msg]").innerHTML='<span class="err2">Còn lỗi, xem mục Kiểm tra.</span>';return}
     const draft=q("[data-draft]").checked,h=SH.hp[c.id],coursePub=c.dyn?!!(h&&h.pub):true;
-    const data={hp:c.id,n:ch.n,t:title,md:src.value,maps,ly:JSON.parse(JSON.stringify(r.root)),draft,pub:coursePub&&!draft,updated:shNow()};
+    const review=PnlCanCu.read(ed);
+    if(!draft&&(r.cb.some(s=>/KIỂM TRA|thiếu (?:dòng )?CS/i.test(s))||/\[(?:KIỂM TRA|KIEM TRA|CHỜ NGUỒN)\]/i.test(src.value)||!PnlCanCu.valid(review))){
+      q("[data-msg]").textContent=PnlCanCu.valid(review)?"Còn nội dung cần kiểm tra hoặc thiếu căn cứ.":PnlCanCu.error(review);return;
+    }
+    const data={hp:c.id,n:ch.n,t:title,md:src.value,maps,ly:JSON.parse(JSON.stringify(r.root)),draft,pub:coursePub&&!draft,review,updated:shNow()};
     if(new Blob([JSON.stringify(data)]).size>900000){q("[data-msg]").innerHTML='<span class="err2">Chương quá dài để lưu một lần (khoảng 900 KB). Hãy tách bớt.</span>';return}
     q("[data-save]").disabled=true;q("[data-msg]").textContent="Đang lưu…";
     try{await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).set(data);await shChMeta(c,ch.n,title,{has:true,nmaps:maps.length,draft});

@@ -23,10 +23,11 @@ async function dtLoadDes(hp,force){if(DT.des[hp]&&!force)return DT.des[hp];
   const q=await S.fs.collection("pnl_nh_de").where("hp","==",hp).get();
   DT.des[hp]=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));return DT.des[hp]}
 function dtDefault(hp){return {hp,ten:"",nguon:"all",kieu:"rieng",tronCau:true,tronDA:true,tg:40,mt:{},thSo:0,thCau:0,thChs:[],tong:30,tl:[30,40,30]}}
-/* câu, tình huống dùng được: đã duyệt, đủ 4 phương án + đáp án, đã xếp chương; lọc theo nguồn (kín / ôn tập) */
+/* câu, tình huống dùng được: đã đối chiếu toàn văn, đủ phương án + đáp án, đã xếp chương */
 function dtElig(hp,nguon){const all=NH.byHp[hp]||[];const ok=x=>nguon==="kin"?!!x.kin:nguon==="on"?!x.kin:true;
-  const cases={};all.filter(x=>x.kieu==="th"&&x.st==="duyet"&&(x.ch|0)>0&&x.text&&ok(x)).forEach(c=>cases[c.id]={c,q:[]});
-  const lt=[];all.filter(x=>nhIsQ(x)&&x.st==="duyet"&&nhValid(x)&&(x.ch|0)>0).forEach(x=>{if(x.th){if(cases[x.th])cases[x.th].q.push(x)}else if(ok(x))lt.push(x)});
+  const reviewed=x=>x.st==="duyet"&&PnlCanCu.valid(x.review)&&(x.ch|0)>0&&ok(x);
+  const cases={};all.filter(x=>x.kieu==="th"&&x.text&&reviewed(x)).forEach(c=>cases[c.id]={c,q:[]});
+  const lt=[];all.filter(x=>nhIsQ(x)&&nhValid(x)&&x.b&&x.e&&reviewed(x)).forEach(x=>{if(x.th){if(cases[x.th])cases[x.th].q.push(x)}else lt.push(x)});
   Object.values(cases).forEach(v=>v.q.sort(nhByOrd));return {lt,cs:Object.values(cases).filter(v=>v.q.length)}}
 const dtCnt=(E,ch,lv)=>E.lt.filter(x=>(x.ch|0)===ch&&x.lv===lv).length;
 function dtShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -71,6 +72,7 @@ function dtCompile(st,E){const tong=dtTong(st);if(!tong&&!st.thSo)throw new Erro
 const dtMeta=de=>({hp:de.hp,hpTen:de.hpTen,deId:de.id,ten:de.ten,n:de.n,thSo:de.thSo|0,kieu:de.kieu,mota:de.mota,at:de.at});
 /* phát hành bản đề cho một đợt (ghi đề nguồn, đáp án, thông tin đợt) */
 async function dtPublish(de,dot,extra){const fs=S.fs;
+  if(de.phienDoiChieu!==1)throw new Error("Đề cũ chưa có hồ sơ toàn văn. Hãy mở đề, chọn câu đã đối chiếu và lưu lại trước khi giao.");
   /* 27/11/2026: ghi thông tin đợt TRƯỚC (đợt con có cha = lớp) để quy tắc giảng viên nhận ra đợt thuộc lớp được giao khi ghi đề, đáp án */
   const part=Object.assign({deId:de.id,hps:[de.hp],hocPhan:"nh",hocPhanTen:de.hpTen,thoiGian:+de.tg||40,deNh:dtMeta(de)},extra||{});
   if(S.lop.some(l=>l.id===dot)&&!(extra&&extra.cha)){delete part.hps;delete part.hocPhanTen}/* đề cũ gắn thẳng vào lớp: không đụng danh sách học phần của lớp */
@@ -177,7 +179,7 @@ async function dtSaveDe(hp,old,st,key){const err=m=>{const e=$("#dt-err");if(e)e
   const lai=es.filter(e=>!(DT.bai[e.id]>0)),giu=es.filter(e=>DT.bai[e.id]>0);
   if(!await confirmDlg((old?"Lưu thay đổi đề ":"Lưu đề ")+st.ten+"?",`${esc(C.mota)} Đề nguồn gồm ${C.qi} câu${C.ti?", "+C.ti+" tình huống":""}. Đáp án lưu riêng, sinh viên không đọc được.${old&&dots.length?` Phát hành lại cho ${lai.length} đợt chưa có bài làm${giu.length?"; "+giu.length+" đợt đã có bài làm ("+giu.map(e=>e.id).join(", ")+") giữ bản cũ":""}.`:""}`,old?"Lưu thay đổi":"Lưu đề"))return;
   const cfg=JSON.parse(JSON.stringify({nguon:st.nguon,kieu:st.kieu,tronCau:st.tronCau,tronDA:st.tronDA,tg:st.tg,mt:st.mt,thSo:st.thSo,thCau:st.thCau,thChs:st.thChs,tong:st.tong,tl:st.tl}));
-  const de={id,hp,hpTen:C.P.hpTen,ten:st.ten,cfg,P:C.P,K:C.K,mota:C.mota,n:C.n,thSo:+st.thSo||0,kieu:st.kieu,tg:st.tg,dots,at:new Date().toISOString()};
+  const de={id,hp,hpTen:C.P.hpTen,ten:st.ten,cfg,P:C.P,K:C.K,phienDoiChieu:1,mota:C.mota,n:C.n,thSo:+st.thSo||0,kieu:st.kieu,tg:st.tg,dots,at:new Date().toISOString()};
   try{await S.fs.doc("pnl_nh_de/"+id).set(Object.assign({},de,{created:old&&old.created?old.created:FV().serverTimestamp()}));
     for(const e of lai)await dtPublish(de,e.id);
     delete DT.st[key];DT.deCur=null;DT.des[hp]=null;toast(old?"Đã lưu đề"+(lai.length?", phát hành lại cho "+lai.length+" đợt.":"."):"Đã lưu đề. Bấm Giao cho lớp để đưa vào kiểm tra định kỳ.",5000);location.hash="#nganhang/"+encodeURIComponent(hp)+"/de"}
