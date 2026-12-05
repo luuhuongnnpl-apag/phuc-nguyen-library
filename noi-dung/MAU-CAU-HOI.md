@@ -1,11 +1,11 @@
 # Mẫu PNL — soạn câu hỏi cho Ngân hàng câu hỏi (dùng chung cho mọi AI và soạn tay)
 
-**Lệnh soạn chuẩn:** lấy ở trang quản trị › Ngân hàng câu hỏi › Nhập câu hỏi › *Lệnh mẫu cho AI*. Lệnh đã kèm dàn ý chương, danh mục văn bản còn hiệu lực, câu mẫu đã duyệt và phần chương còn thiếu. Không tự viết lệnh khác.
+**Lệnh soạn chuẩn** nằm ở trang quản trị › Ngân hàng câu hỏi › Nhập câu hỏi › *Lệnh mẫu cho AI*. Dàn ý, danh mục tra cứu và câu mẫu giúp xác định phạm vi và hình thức. Trước khi viết, làm theo [quy trình đọc toàn văn và đối chiếu từng câu](../kiem-duyet/README.md).
 
 ## Hai đường đưa câu vào ngân hàng (đều vào trạng thái Nháp)
 1. **Dán trên web:** Ngân hàng câu hỏi › Nhập câu hỏi › Dán nội dung (hoặc tải file Word/Excel), chọn *Nguồn soạn*.
 2. **Đẩy lên GitHub (Claude, ChatGPT):** chỉ ghi file vào `noi-dung/<mã-học-phần>/cau-hoi/`, tên file `chuong-NN-<nguồn>.md`
-   (VD `noi-dung/luat-dan-su/cau-hoi/chuong-03-chatgpt.md`). Dòng đầu file: `Nguồn: ChatGPT`. Lần sau trang quản trị mở ra sẽ tự nhận.
+   (VD `noi-dung/luat-dan-su/cau-hoi/chuong-03-chatgpt.md`). Dòng đầu file: `Nguồn: ChatGPT`. Kèm hồ sơ đối chiếu để GitHub kiểm tra trước khi tệp được đưa vào cổng nhập. Trang quản trị nhận câu ở trạng thái Nháp.
    **Không sửa** `hp/*.html`, `index.html` hay file nào khác.
 
 ## Mẫu
@@ -22,7 +22,7 @@ Căn cứ: khoản 2 Điều 117 BLDS 2015
 Giải thích: <vì sao đúng, vì sao từng phương án còn lại sai>
 
 Tình huống 1: <tiêu đề ngắn>
-<nội dung tình huống: người, sự việc, ngày tháng cụ thể>
+<dữ kiện từ giảng viên cung cấp hoặc sự việc có nguồn được phép dùng>
 Yêu cầu: <câu hỏi tự luận>
 Gợi ý: <ý chính để giải, có căn cứ>
 Câu 2. <câu ABCD thứ nhất của tình huống>
@@ -39,3 +39,4 @@ HẾT TÌNH HUỐNG
 10 câu Nhận biết · 10 Thông hiểu · 10 Vận dụng · 3 tình huống × 4 câu ABCD. Đúng 4 phương án, một đáp án; không câu Đúng/Sai;
 căn cứ cụ thể điều, khoản, văn bản còn hiệu lực (viết tắt như danh mục, VD `BLDS 2015`); giải thích đủ vì sao đúng/sai.
 Bảng *Độ phủ* trên trang quản trị cho biết chương còn thiếu gì.
+Chỉ tiêu không thay thế căn cứ. Khi thiếu toàn văn hoặc dữ kiện, ghi **Chờ toàn văn** và để phần liên quan ở bản nháp.
