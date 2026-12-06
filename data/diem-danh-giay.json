@@ -323,5 +323,61 @@
    "2505LHOA070": 2,
    "2505LHOA072": 2
   }
+ },
+ {
+  "id": "2505LHOC-giay-20261206-sua3010",
+  "lop": "2505LHOC",
+  "nguon": "Ảnh danh sách điểm danh giấy có cột Tổng vắng (sếp gửi 06/12/2026)",
+  "ghiChu": "Sửa buổi 30/10: dấu X nằm ở dòng 44 (2505LHOC046 Nguyễn Trà My), không phải 2505LHOC045 Thái Khải Minh như bản chép 24/11; cột Tổng vắng của lớp cũng ghi 1 ở dòng LHOC046. Ghi lại lượt có mặt buổi 30/10 theo danh sách đúng.",
+  "buoi": [
+   {
+    "ngay": "2026-10-30",
+    "ten": "Buổi 6",
+    "vang": [
+     "2505LHOC007",
+     "2505LHOC028",
+     "2505LHOC032",
+     "2505LHOC039",
+     "2505LHOC046",
+     "2505LHOC056",
+     "2505LHOC058",
+     "2505LHOC064",
+     "2505LHOC066"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2505LHOC-phatbieu-20261206",
+  "lop": "2505LHOC",
+  "nguon": "Ảnh danh sách điểm danh giấy, cột Tổng số lần phát biểu (sếp gửi 06/12/2026)",
+  "ghiChu": "Nguyên tắc chung (lớp C không có quy tắc riêng): phát biểu +0,5/lần vào Kiểm tra thường xuyên, tối đa 10. Số lần lấy ở cột đỏ Tổng số lần phát biểu, đối chiếu khớp với nét đếm ở cột Ghi chú. 23 sinh viên, 71 lần.",
+  "tichTen": "Phát biểu (ảnh danh sách 06/12/2026)",
+  "ngay": "2026-12-06",
+  "tich": {
+   "2505LHOC002": 1,
+   "2505LHOC007": 1,
+   "2505LHOC009": 4,
+   "2505LHOC015": 5,
+   "2505LHOC020": 2,
+   "2505LHOC022": 2,
+   "2505LHOC026": 5,
+   "2505LHOC028": 3,
+   "2505LHOC030": 1,
+   "2505LHOC032": 3,
+   "2505LHOC035": 1,
+   "2505LHOC039": 2,
+   "2505LHOC044": 2,
+   "2505LHOC047": 3,
+   "2505LHOC048": 1,
+   "2505LHOC051": 5,
+   "2505LHOC053": 4,
+   "2505LHOC054": 4,
+   "2505LHOC059": 4,
+   "2505LHOC060": 5,
+   "2505LHOC061": 5,
+   "2505LHOC062": 4,
+   "2505LHOC065": 4
+  }
  }
 ]
