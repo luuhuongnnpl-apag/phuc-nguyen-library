@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:38 07/12/2026
+# Kết quả dựng nội dung — 21:49 10/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,6 +9,7 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - data/van-dap/luat-dan-su.json
+      - lop/index.html
+      - lop/lop-hoc.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/47844262254 · commit d38f016
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48572400064 · commit 618bbde
