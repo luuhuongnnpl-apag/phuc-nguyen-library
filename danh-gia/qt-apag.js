@@ -258,7 +258,9 @@ async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]
   const ccd=ccCha&&ccCha.exists?ccCha.data():{};const tich=tichTong(ccd);
   /* 25/11/2026: vắng ghi ngoài web (file/danh sách giấy) −0,5/buổi vào KTTX; Top 5 cộng điểm Kiểm tra định kỳ (tối đa 10) */
   const up=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[String(k).toUpperCase(),+v||0]));const vangThem=up(ccd.vangThem),vangPhep=up(ccd.vangPhep),congDK=up(ccd.congDK);
-  const sua=(cc.exists&&cc.data().kttx)||{};return KT[ma]={qt:qtLop(ccd),el,tong:buoi.size,co:Object.fromEntries(Object.entries(co).map(([k,v])=>[k,v.size])),sua,som,tich,cha,vangThem,vangPhep,congDK}}
+  /* 10/12/2026: vắng có phép đánh dấu theo từng buổi trên web (pnl_cc/{lớp}.phepBuoi = {buổi:{MSSV:1}}): buổi đó tính là vắng có phép, không tính vắng thường */
+  const phepWeb={};Object.entries(ccd.phepBuoi||{}).forEach(([bid,m])=>{if(!buoi.has(bid))return;Object.keys(m||{}).forEach(k=>{k=String(k).toUpperCase();if(!(co[k]&&co[k].has(bid)))phepWeb[k]=(phepWeb[k]||0)+1})});
+  const sua=(cc.exists&&cc.data().kttx)||{};return KT[ma]={qt:qtLop(ccd),el,tong:buoi.size,co:Object.fromEntries(Object.entries(co).map(([k,v])=>[k,v.size])),sua,som,tich,cha,vangThem,vangPhep,congDK,phepWeb}}
 /* 01/12/2026: quy tắc điểm riêng của lớp (pnl_cc/{lớp}.quyTac, đặt ở Lớp › Điểm danh › Quy tắc điểm riêng):
    tich = điểm mỗi lần phát biểu/tích, vang = điểm trừ mỗi buổi vắng, dkSan = KTĐK dưới mức này nâng lên bằng, dkCong = cộng thêm cho bài từ mức sàn trở lên. Mặc định như chung. */
 function qtLop(d){const q=(d&&d.quyTac)||{};const n=(v,m)=>v===undefined||v===null||v===""||isNaN(+v)?m:+v;return {tich:n(q.tich,0.5),vang:n(q.vang,0.5),dkSan:n(q.dkSan,0),dkCong:n(q.dkCong,0)}}
@@ -269,7 +271,7 @@ function apDK(ma,rows){const K=KT[ma];rows.forEach(r=>{if(r.diem0===undefined)r.
   if(r.diem0!=null&&(q.dkSan||q.dkCong)){const d=r.diem0;c+=q.dkSan&&d<q.dkSan?q.dkSan-d:(q.dkCong||0)}
   r.congDK=r.diem0!=null&&c?c:0;r.diem=r.diem0==null?r.diem0:Math.min(10,r.diem0+r.congDK)})}
 const dkGoc=r=>r.diem0!==undefined?r.diem0:r.diem;
-function kttxOf(ma,mssv,dk){const K=KT[ma];if(!K)return null;const k=String(mssv).toUpperCase();const co=K.co[k]||0,vt=(K.vangThem||{})[k]||0,vp=(K.vangPhep||{})[k]||0,vang=Math.max(0,K.tong-co)+vt;
+function kttxOf(ma,mssv,dk){const K=KT[ma];if(!K)return null;const k=String(mssv).toUpperCase();const co=K.co[k]||0,pw=(K.phepWeb||{})[k]||0,vt=(K.vangThem||{})[k]||0,vp=((K.vangPhep||{})[k]||0)+pw,vang=Math.max(0,K.tong-co-pw)+vt;
   /* vắng không phép −0,5/buổi; vắng có phép −0,25/buổi (sếp chốt 25/11/2026) */
   const q=K.qt||{tich:0.5,vang:0.5};const base=K.tong||vt||vp?Math.max(0,8-q.vang*vang-Math.min(0.25,q.vang)*vp):8,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=q.tich*nTich,el=(K.el||{})[k]||0;const auto=base==null?null:lam05(Math.min(10,base+bonus+som+tich+el));
   const o={auto,base,vang,vp,bonus,som,thuTu,tong:K.tong,nTich,tich,el};if(K.sua[k]!=null&&K.sua[k]!=="")return Object.assign(o,{v:+K.sua[k],sua:true});return Object.assign(o,{v:auto,sua:false})}

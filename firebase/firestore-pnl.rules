@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261130a'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261210a'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -236,6 +236,15 @@
     function pnlBuoi(id) {
       return get(/databases/$(database)/documents/pnl_dd/$(id)).data;
     }
+    // 10/12/2026: mã buổi tự đổi (chống điểm danh hộ) — mã hiện tại và mã liền trước nằm ở pnl_dd_ma, sinh viên không đọc được
+    function pnlMaBuoi(id) {
+      return get(/databases/$(database)/documents/pnl_dd_ma/$(id)).data;
+    }
+    function pnlMaDung(id, ma) {
+      return pnlBuoi(id).get('maRieng', false) == true
+        ? (pnlMaBuoi(id).ma == ma || pnlMaBuoi(id).truoc == ma)
+        : pnlBuoi(id).maBuoi == ma;
+    }
     // giảng viên: dữ liệu lớp được giao (mã lớp trong trường maLop, không chuyển sang lớp khác)
     function pnlGvGhiLop() {
       return (resource == null || pnlGvLop(resource.data.maLop))
@@ -257,7 +266,11 @@
         && pnlSvTrongLop(request.resource.data.maLop)
         && pnlBuoi(request.resource.data.buoi).trangThai == 'open'
         && pnlBuoi(request.resource.data.buoi).dongLuc > request.time
-        && pnlBuoi(request.resource.data.buoi).maBuoi == request.resource.data.maBuoi;
+        && pnlMaDung(request.resource.data.buoi, request.resource.data.maBuoi);
+    }
+    match /pnl_dd_ma/{id} {
+      allow get, list: if isAdmin() || pnlGvLop(resource.data.maLop);
+      allow write: if isAdmin() || pnlGvGhiLop();
     }
     match /pnl_cc/{maLop} {
       allow read, write: if isAdmin() || pnlGvLop(maLop);
