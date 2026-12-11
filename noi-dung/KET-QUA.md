@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 19:34 11/12/2026
+# Kết quả dựng nội dung — 19:36 11/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -18,9 +18,4 @@
 - LỖI: hp/to-tung-hinh-su.html: lỗi khi mở Tóm tắt — $(...).forEach is not a function
 - Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
-## Cảnh báo về file bị sửa
-
-    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - hp/luat-dan-su.html
-
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48783472876 · commit 4e9f816
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48783907118 · commit 9596c8f
