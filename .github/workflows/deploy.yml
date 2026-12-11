@@ -106,6 +106,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # 11/12/2026: GitHub hay báo nhầm "No artifacts named github-pages" ở lần đăng đầu → chờ rồi đăng lại một lần
       - name: Đăng lên GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Chờ rồi đăng lại (nếu lần đầu lỗi)
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Đăng lại lên GitHub Pages
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
