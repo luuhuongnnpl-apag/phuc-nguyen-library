@@ -348,8 +348,8 @@ R.vanban=function(){
 /* ---------- Tóm tắt lý thuyết ---------- */
 R.tomtat=function(){
   const K=D.ly,ix={},order=[];
-  CTRL.innerHTML=head("tomtat",M.mindmapIntro||`Sơ đồ ý chính toàn học phần theo bài giảng. Bấm vào một ý để đọc nội dung và cơ sở pháp lý ở khung bên cạnh. Dùng <b>Mục lục</b> hoặc nút <b>Mục trước / Mục sau</b> để chuyển nhanh giữa các mục mà không phải quay lại từ đầu.`)+
-    `<div class="kbar"><label class="lab" for="k-jump">Mục lục</label><select id="k-jump"></select></div><div class="kbar"><button type="button" class="btn ghost sm" id="kn-open">Mở tất cả các nhánh</button><button type="button" class="btn ghost sm" id="kn-close">Thu gọn</button></div>`;
+  CTRL.innerHTML=head("tomtat",M.mindmapIntro||`Chọn một mục trong <b>Mục lục</b> để xem nội dung và cơ sở pháp lý. Dùng nút <b>Mục trước / Mục sau</b> để chuyển nhanh giữa các mục.`)+
+    `<div class="kbar"><label class="lab" for="k-jump">Mục lục</label><select id="k-jump"></select></div>`;
   const col=i=>`var(--b${i%7+1})`,cols=i=>`var(--b${i%7+1}s)`;
   function li(n,id,path,ci,parent){ix[id]={n,path,ci,parent};order.push(id);
     const kids=n.c?`<ul hidden>${n.c.map((x,j)=>li(x,id+"."+j,path.concat(n.t),ci,id)).join("")}</ul>`:"";
@@ -362,7 +362,7 @@ R.tomtat=function(){
   const setOpen=(btn,o)=>{const ul=btn.nextElementSibling;if(ul&&ul.tagName==="UL"){ul.hidden=!o;btn.setAttribute("aria-expanded",String(o))}};
   function showN(id,scroll){
     const btn=$(`[data-n="${id}"]`,BODY);$$(".kn[aria-current]",BODY).forEach(x=>x.removeAttribute("aria-current"));$("#k-jump").value=id;store.set("ly-last",id);
-    if(id==="root"){kp.style.setProperty("--bc","var(--acc)");kp.innerHTML=`<div class="crumb">Học phần</div><h3>${esc(M.name)}</h3><p class="kintro">Sơ đồ ý chính ${K.ch.length} chương theo đề cương. Bấm vào một ý để xem nội dung ở khung này.</p><div class="kgroup"><span class="lab">Các chương</span><div class="kids">${K.ch.map((c,i)=>`<button type="button" class="chip" data-go="${i}">${esc(c.t)}</button>`).join("")}</div></div><div class="knav"><span></span>${order.length?`<button type="button" class="btn sm" data-go="${order[0]}"><span>${esc(ix[order[0]].n.t)}</span> →</button>`:""}</div>`}
+    if(id==="root"){kp.style.setProperty("--bc","var(--acc)");kp.innerHTML=`<div class="crumb">Học phần</div><h3>${esc(M.name)}</h3><p class="kintro">Sơ đồ ý chính ${K.ch.length} chương theo đề cương. Chọn một chương bên dưới hoặc dùng Mục lục để bắt đầu.</p><div class="kgroup"><span class="lab">Các chương</span><div class="kids">${K.ch.map((c,i)=>`<button type="button" class="chip" data-go="${i}">${esc(c.t)}</button>`).join("")}</div></div><div class="knav"><span></span>${order.length?`<button type="button" class="btn sm" data-go="${order[0]}"><span>${esc(ix[order[0]].n.t)}</span> →</button>`:""}</div>`}
     else{const {n,path,ci,parent}=ix[id];btn.setAttribute("aria-current","true");
       let p=btn.parentElement.parentElement;while(p&&p.tagName==="UL"&&!p.parentElement.classList.contains("ktree")){p.hidden=false;const b=p.previousElementSibling;b&&b.setAttribute("aria-expanded","true");p=p.parentElement.parentElement}
       setOpen(btn,true);kp.style.setProperty("--bc",ci<0?"var(--seal)":col(ci));
@@ -378,7 +378,6 @@ R.tomtat=function(){
   $$("[data-n]",BODY).forEach(b=>b.onclick=()=>{const id=b.dataset.n;
     if(id!=="root"&&b.getAttribute("aria-current")==="true"&&b.classList.contains("par")){setOpen(b,b.getAttribute("aria-expanded")!=="true");return}showN(id,true)});
   $("#k-jump").onchange=e=>showN(e.target.value,true);
-  $("#kn-open").onclick=()=>$$(".kn.par",BODY).forEach(b=>setOpen(b,true));$("#kn-close").onclick=()=>$$(".kn.par",BODY).forEach(b=>setOpen(b,false));
   const last=store.get("ly-last","root");showN(last in ix?last:"root",false)};
 
 /* ---------- Vấn đáp (01/12/2026): vòng quay bốc ngẫu nhiên câu hỏi vấn đáp để sinh viên tự ôn ----------
