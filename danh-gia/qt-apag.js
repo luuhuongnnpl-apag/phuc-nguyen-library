@@ -207,7 +207,7 @@ function grid(el,rows,opts){
     <div class="qta-tw"><table class="qg"><thead><tr>
       <th rowspan="2" style="width:52px">STT</th><th rowspan="2" class="sort" data-s="mssv">Mã sinh viên<span></span></th><th rowspan="2" class="sort" data-s="ten" style="min-width:190px">Họ tên<span></span></th><th rowspan="2">Ngày sinh</th>
       <th colspan="2" class="sep">Điểm quá trình</th><th rowspan="2" class="sep">Bài làm</th><th rowspan="2">Rời trang</th><th rowspan="2" class="sep" style="min-width:200px">Ghi chú</th></tr>
-      <tr><th class="sep" title="Điểm danh (đủ = 8, vắng −0,5/buổi) + thưởng KTĐK (từ 9: +0,5; từ 9,5: +1) + 30 bạn nộp KTĐK sớm nhất +0,5 + mỗi dấu tích trên ảnh/file điểm danh +0,5; tối đa 10; làm tròn xuống 0,5">Kiểm tra thường xuyên</th><th class="sort" data-s="diem">${esc(opts.scoreTitle||"Kiểm tra định kỳ")}<span></span></th></tr></thead><tbody id="qg-tb"></tbody></table></div>`;
+      <tr><th class="sep" title="Điểm danh (đủ = 7, vắng −0,5/buổi) + thưởng KTĐK (từ 9: +0,5; từ 9,5: +1) + 30 bạn nộp KTĐK sớm nhất +0,5 + mỗi dấu tích trên ảnh/file điểm danh +0,5; tối đa 10; làm tròn xuống 0,5">Kiểm tra thường xuyên</th><th class="sort" data-s="diem">${esc(opts.scoreTitle||"Kiểm tra định kỳ")}<span></span></th></tr></thead><tbody id="qg-tb"></tbody></table></div>`;
   ["sv","st","hd"].forEach(k=>{const s=el.querySelector("#qg-"+k);s.value=S[k];s.onchange=()=>{S[k]=s.value;draw()}});
   const q=el.querySelector("#qg-q");q.oninput=()=>{S.q=q.value;draw()};
   el.querySelectorAll("th.sort").forEach(th=>th.onclick=()=>{if(S.sort===th.dataset.s)S.dir=-S.dir;else{S.sort=th.dataset.s;S.dir=1}draw()});
@@ -233,10 +233,10 @@ function grid(el,rows,opts){
 }
 
 /* ---------- Kiểm tra thường xuyên (18/11/2026, mọi học phần) ----------
-   Điểm điểm danh: có mặt đủ các buổi đã điểm danh (pnl_dd, pnl_dd_sv của lớp) = 8, mỗi buổi vắng −0,5, không âm.
+   Điểm điểm danh: có mặt đủ các buổi đã điểm danh (pnl_dd, pnl_dd_sv của lớp) = 7 (sếp chốt 11/12/2026, trước là 8), mỗi buổi vắng −0,5, không âm.
    KTTX = điểm điểm danh + thưởng theo điểm Kiểm tra định kỳ (từ 9 → +0,5; từ 9,5 → +1)
           + thưởng nộp sớm: 30 sinh viên nộp bài Kiểm tra định kỳ sớm nhất của lớp → +0,5; tối đa 10.
-   Lớp chưa có buổi điểm danh nào → điểm điểm danh mặc định 8 (sếp chốt 18/11/2026). Sửa tay lưu pnl_cc/{lớp}.kttx[mssv] (xóa trống = tính lại). */
+   Lớp chưa có buổi điểm danh nào → điểm điểm danh mặc định 7 (sếp chốt 11/12/2026; trước là 8). Sửa tay lưu pnl_cc/{lớp}.kttx[mssv] (xóa trống = tính lại). */
 const KT={},KT_SOM=30;
 async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]&&!force)return KT[ma];const fs=firebase.firestore();
   /* đợt kiểm tra con (cha = mã lớp): điểm danh lấy của lớp cha, thưởng KTĐK / nộp sớm lấy theo bài của đợt */
@@ -256,6 +256,8 @@ async function kttxLoad(ma,force){if(!ma||!window.firebase)return null;if(KT[ma]
   /* dấu tích trên ảnh/file điểm danh (24/11/2026): lưu ở pnl_cc/{lớp}.tichDot, mỗi tích +0,5 */
   let ccCha=cc;if(cha!==ma){try{ccCha=await fs.doc("pnl_cc/"+cha).get()}catch(e){ccCha=null}}
   const ccd=ccCha&&ccCha.exists?ccCha.data():{};const tich=tichTong(ccd);
+  /* 11/12/2026: phát biểu do sinh viên được giao theo dõi ghi (pnl_pb/{buổi}__{mssv}: n cộng, vm/ktl trừ) — cộng chung với số giảng viên ghi */
+  try{(await fs.collection("pnl_pb").where("maLop","==",cha).get()).docs.forEach(d=>{const x=d.data();if(!buoi.has(x.buoi))return;const k=String(x.mssv).toUpperCase();tich[k]=(tich[k]||0)+(+x.n||0)-(+x.vm||0)-(+x.ktl||0)})}catch(e){console.warn("pnl_pb",e&&e.code)}
   /* 25/11/2026: vắng ghi ngoài web (file/danh sách giấy) −0,5/buổi vào KTTX; Top 5 cộng điểm Kiểm tra định kỳ (tối đa 10) */
   const up=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[String(k).toUpperCase(),+v||0]));const vangThem=up(ccd.vangThem),vangPhep=up(ccd.vangPhep),congDK=up(ccd.congDK);
   /* 10/12/2026: vắng có phép đánh dấu theo từng buổi trên web (pnl_cc/{lớp}.phepBuoi = {buổi:{MSSV:1}}): buổi đó tính là vắng có phép, không tính vắng thường */
@@ -273,11 +275,11 @@ function apDK(ma,rows){const K=KT[ma];rows.forEach(r=>{if(r.diem0===undefined)r.
 const dkGoc=r=>r.diem0!==undefined?r.diem0:r.diem;
 function kttxOf(ma,mssv,dk){const K=KT[ma];if(!K)return null;const k=String(mssv).toUpperCase();const co=K.co[k]||0,pw=(K.phepWeb||{})[k]||0,vt=(K.vangThem||{})[k]||0,vp=((K.vangPhep||{})[k]||0)+pw,vang=Math.max(0,K.tong-co-pw)+vt;
   /* vắng không phép −0,5/buổi; vắng có phép −0,25/buổi (sếp chốt 25/11/2026) */
-  const q=K.qt||{tich:0.5,vang:0.5};const base=K.tong||vt||vp?Math.max(0,8-q.vang*vang-Math.min(0.25,q.vang)*vp):8,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=q.tich*nTich,el=(K.el||{})[k]||0;const auto=base==null?null:lam05(Math.max(0,Math.min(10,base+bonus+som+tich+el)));
+  const q=K.qt||{tich:0.5,vang:0.5};const base=K.tong||vt||vp?Math.max(0,7-q.vang*vang-Math.min(0.25,q.vang)*vp):7,bonus=ktThuong(dk),thuTu=(K.som||{})[k]||0,som=thuTu?0.5:0,nTich=(K.tich||{})[k]||0,tich=q.tich*nTich,el=(K.el||{})[k]||0;const auto=base==null?null:lam05(Math.max(0,Math.min(10,base+bonus+som+tich+el)));
   const o={auto,base,vang,vp,bonus,som,thuTu,tong:K.tong,nTich,tich,el};if(K.sua[k]!=null&&K.sua[k]!=="")return Object.assign(o,{v:+K.sua[k],sua:true});return Object.assign(o,{v:auto,sua:false})}
-const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 8"})${x.bonus?" + thưởng KTĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × "+fnum(x.tich/x.nTich)+" = "+fnum(x.tich):""}${x.el?" + bài giảng e-learning "+fnum(x.el):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
+const ktTip=x=>!x?"":`Điểm danh ${fnum(x.base)} (${x.tong||x.vang||x.vp?"vắng "+x.vang+" buổi"+(x.vp?", có phép "+x.vp+" buổi (−0,25)":""):"lớp chưa điểm danh — mặc định 7"})${x.bonus?" + thưởng KTĐK "+fnum(x.bonus):""}${x.som?" + nộp sớm (thứ "+x.thuTu+") 0,5":""}${x.tich?" + "+x.nTich+" tích × "+fnum(x.tich/x.nTich)+" = "+fnum(x.tich):""}${x.el?" + bài giảng e-learning "+fnum(x.el):""} = ${fnum(x.auto)}${x.sua?" · đã sửa tay":""}`;
 function kttxDialog(ma,r,after){const x=kttxOf(ma,r.mssv,dkGoc(r))||{};const d=modal(`<h2>Kiểm tra thường xuyên — ${esc(r.hoTen)}</h2>
-  <p class="qta-msg" style="margin-top:0">${esc(r.mssv)} · ${`Tự tính: điểm danh <b>${fnum(x.base)}</b> (${x.tong?"vắng "+x.vang+"/"+x.tong+" buổi":"lớp chưa điểm danh — mặc định 8"}) + thưởng Kiểm tra định kỳ <b>${fnum(x.bonus)}</b> (KTĐK ${r.diem==null?"chưa có":fnum(r.diem)}) + nộp sớm <b>${fnum(x.som)}</b>${x.thuTu?" (nộp thứ "+x.thuTu+"/"+KT_SOM+")":""} + dấu tích <b>${fnum(x.tich||0)}</b>${x.nTich?" ("+x.nTich+" tích × 0,5)":""}${x.el?" + bài giảng e-learning <b>"+fnum(x.el)+"</b>":""} = <b>${fnum(x.auto)}</b> (tối đa 10).`}</p>
+  <p class="qta-msg" style="margin-top:0">${esc(r.mssv)} · ${`Tự tính: điểm danh <b>${fnum(x.base)}</b> (${x.tong?"vắng "+x.vang+"/"+x.tong+" buổi":"lớp chưa điểm danh — mặc định 7"}) + thưởng Kiểm tra định kỳ <b>${fnum(x.bonus)}</b> (KTĐK ${r.diem==null?"chưa có":fnum(r.diem)}) + nộp sớm <b>${fnum(x.som)}</b>${x.thuTu?" (nộp thứ "+x.thuTu+"/"+KT_SOM+")":""} + dấu tích <b>${fnum(x.tich||0)}</b>${x.nTich?" ("+x.nTich+" tích × 0,5)":""}${x.el?" + bài giảng e-learning <b>"+fnum(x.el)+"</b>":""} = <b>${fnum(x.auto)}</b> (tối đa 10).`}</p>
   <div class="fr"><div><label for="kt-v">Điểm Kiểm tra thường xuyên (để trống = dùng điểm tự tính)</label><input type="text" inputmode="decimal" id="kt-v" value="${x.sua?fnum(x.v):""}" placeholder="${x.auto==null?"":fnum(x.auto)}"></div></div>
   <div class="qta-err" id="kt-err"></div><div class="foot"><button class="qb ghost" id="kt-x">Hủy</button><button class="qb exp" id="kt-ok">Lưu</button></div>`);
   d.querySelector("#kt-x").onclick=close;d.querySelector("#kt-ok").onclick=async()=>{const v=d.querySelector("#kt-v").value.trim().replace(",",".");const K=KT[ma];const k=String(r.mssv).toUpperCase();

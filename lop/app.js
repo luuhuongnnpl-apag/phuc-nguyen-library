@@ -580,7 +580,7 @@ async function viewSvHome(){const me=svMe();const lops=await svLops(me);const fi
     </div></section>
     <div class="grid2"><section class="scard"><h2 class="sec">Lớp và học phần đang học</h2>${hpCards.join("")||(lops.length?'<p class="note">Lớp của bạn chưa được gán học phần.</p>':'<p class="note">Bạn chưa được xếp vào lớp nào. Hãy báo giảng viên.</p>')}</section>
     <section class="scard"><h2 class="sec">Bài kiểm tra cần làm</h2>${can.concat(sap).map(svDgRow).join("")||'<div class="row"><span>Chưa có bài kiểm tra nào đang mở.</span><a class="btn sm" href="#sv/kiemtra">Xem tất cả</a></div>'}</section></div></div></main>`;
-  $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{})}
+  $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{});if(typeof svPbTile==="function")svPbTile(me,lops).catch(()=>{})}
 async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const dgs=await svDgs(me,lops);const by={};dgs.forEach(x=>(by[x.hp]=by[x.hp]||[]).push(x));
   const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Kiểm tra định kỳ</span>`)}
   <div class="page" style="max-width:1000px"><h1 class="t">Kiểm tra định kỳ</h1>
@@ -611,7 +611,7 @@ async function viewSvDiem(){const me=svMe();let xs=[],err="";
   <div class="page" style="max-width:1000px"><h1 class="t">Điểm các học phần</h1>
     ${err?`<div class="empty" style="text-align:left;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)">${esc(err)}</div>`:""}
     ${!S.sv?'<div class="empty">Đang xem như sinh viên: trang này chỉ hiện điểm khi sinh viên đăng nhập bằng tài khoản của mình.</div>':sec||(err?"":'<div class="empty">Chưa có điểm được công bố. Điểm hiện ở đây sau khi giảng viên chấm và mở bảng điểm của lớp.</div>')}
-    <p class="note">Chỉ bạn xem được điểm của mình. <b>Kiểm tra thường xuyên</b> = điểm điểm danh (đủ buổi = 8, vắng −0,5/buổi) + mỗi lần phát biểu / dấu tích trên ảnh/file điểm danh +0,5 (gọi mà không có mặt hoặc không trả lời: −0,5/lần) + thưởng kiểm tra định kỳ (từ 9: +0,5; từ 9,5: +1) + nộp sớm (30 bạn đầu) +0,5 + hoàn thành bài giảng e-learning (mỗi bài +0,25, tối đa +1, giảng viên có thể đặt khác), tối đa 10. Điểm làm tròn: phần lẻ dưới 0,5 bỏ, từ 0,5 lấy 0,5 (VD 8,45 → 8,0; 8,69 → 8,5). Thắc mắc về điểm, báo giảng viên.</p></div></main>`;
+    <p class="note">Chỉ bạn xem được điểm của mình. <b>Kiểm tra thường xuyên</b> = điểm điểm danh (đủ buổi = 7, vắng −0,5/buổi) + mỗi lần phát biểu / dấu tích trên ảnh/file điểm danh +0,5 (gọi mà không có mặt hoặc không trả lời: −0,5/lần) + thưởng kiểm tra định kỳ (từ 9: +0,5; từ 9,5: +1) + nộp sớm (30 bạn đầu) +0,5 + hoàn thành bài giảng e-learning (mỗi bài +0,25, tối đa +1, giảng viên có thể đặt khác), tối đa 10. Điểm làm tròn: phần lẻ dưới 0,5 bỏ, từ 0,5 lấy 0,5 (VD 8,45 → 8,0; 8,69 → 8,5). Thắc mắc về điểm, báo giảng viên.</p></div></main>`;
   $("#app").innerHTML=rail(SV_RAIL(),true,"diem")+body;bindOut();if(S.sv&&window.PNK)PNK.log("xem-diem",{nd:xs.length+" đợt có điểm"},{once:"diem",ms:36e5});
   $$("[data-xem]").forEach(b=>b.onclick=()=>{const x=xs.find(y=>y.dot===b.dataset.xem);if(!x||!x.xem)return;window.PNK&&PNK.log("xem-lai",{dot:x.dot,hp:x.hp},{once:x.dot,ms:6e5});const dlg=$("#dlg");dlg.className="wide";dlg.style.maxWidth="min(1000px,96vw)";
     /* nội dung do trang quản trị sinh ra (đã thoát ký tự), quy tắc máy chủ chỉ cho quản trị ghi */
@@ -652,7 +652,7 @@ function render(){closeMenu();const h=decodeURIComponent((location.hash||"").sli
   if(S.sv){try{sessionStorage.removeItem("pnl-dn")}catch(e){}if(new URLSearchParams(location.search).get("ve")==="dg"){location.href=DG;return}if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);return svRoute(p)}
   if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);
   viewLogin()}
-function svRoute(p){return p[1]==="lichsu"?viewSvLichSu():p[1]==="diem"?viewSvDiem():p[1]==="kiemtra"?viewSvKiemTra():p[1]==="hoctap"?viewSvHocTap():p[1]==="taikhoan"?viewSvTaiKhoan():p[1]==="diemdanh"?viewSvDiemDanh():p[1]==="baitap"?viewSvBaiTap():viewSvHome()}
+function svRoute(p){if(p[1]!=="phatbieu"&&typeof SVPB_NGHE!=="undefined"&&SVPB_NGHE){SVPB_NGHE();SVPB_NGHE=null}return p[1]==="phatbieu"?viewSvPhatBieu():p[1]==="lichsu"?viewSvLichSu():p[1]==="diem"?viewSvDiem():p[1]==="kiemtra"?viewSvKiemTra():p[1]==="hoctap"?viewSvHocTap():p[1]==="taikhoan"?viewSvTaiKhoan():p[1]==="diemdanh"?viewSvDiemDanh():p[1]==="baitap"?viewSvBaiTap():viewSvHome()}
 window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.includes("#lop/")||h.startsWith("#hocphan")||h.startsWith("#gopy")||h.startsWith("#sinhvien");if(!keep)S.q="";render()});
 
 /* ============ khởi động ============ */

@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261210a'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261211b'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -267,6 +267,32 @@
         && pnlBuoi(request.resource.data.buoi).trangThai == 'open'
         && pnlBuoi(request.resource.data.buoi).dongLuc > request.time
         && pnlMaDung(request.resource.data.buoi, request.resource.data.maBuoi);
+    }
+    // 11/12/2026: sinh viên được giao theo dõi phát biểu của lớp (pnl_pbtd/{lớp}.mssv) ghi số lần phát biểu / bị trừ vào pnl_pb/{buổi}__{mssv}
+    function pnlPbTd(maLop) {
+      return pnlSvTrongLop(maLop)
+        && exists(/databases/$(database)/documents/pnl_pbtd/$(maLop))
+        && get(/databases/$(database)/documents/pnl_pbtd/$(maLop)).data.mssv == pnlPhien().mssv;
+    }
+    function pnlSoLan(d, k) {
+      return d.get(k, 0) is int && d.get(k, 0) >= 0 && d.get(k, 0) <= 30;
+    }
+    match /pnl_pbtd/{maLop} {
+      allow get: if isAdmin() || pnlGvLop(maLop) || (pnlSvHopLe() && resource.data.mssv == pnlPhien().mssv);
+      allow write: if isAdmin() || pnlGvLop(maLop);
+    }
+    match /pnl_pb/{id} {
+      allow get, list: if isAdmin() || pnlGvLop(resource.data.maLop) || pnlPbTd(resource.data.maLop);
+      allow write: if isAdmin() || pnlGvGhiLop();
+      allow create, update: if pnlPbTd(request.resource.data.maLop)
+        && id == request.resource.data.buoi + '__' + request.resource.data.mssv
+        && request.resource.data.keys().hasOnly(['buoi', 'maLop', 'mssv', 'n', 'vm', 'ktl', 'nguoi', 'luc'])
+        && pnlSoLan(request.resource.data, 'n') && pnlSoLan(request.resource.data, 'vm') && pnlSoLan(request.resource.data, 'ktl')
+        && request.resource.data.nguoi == pnlPhien().mssv
+        && request.resource.data.luc == request.time
+        && pnlBuoi(request.resource.data.buoi).maLop == request.resource.data.maLop
+        && pnlBuoi(request.resource.data.buoi).moLuc > request.time - duration.value(12, 'h')
+        && (resource == null || (resource.data.maLop == request.resource.data.maLop && resource.data.mssv == request.resource.data.mssv));
     }
     match /pnl_dd_ma/{id} {
       allow get, list: if isAdmin() || pnlGvLop(resource.data.maLop);
