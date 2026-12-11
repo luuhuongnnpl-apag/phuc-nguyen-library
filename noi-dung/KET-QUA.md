@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 22:30 11/12/2026
+# Kết quả dựng nội dung — 22:35 11/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,6 +11,5 @@
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - lop/app.js
       - lop/index.html
-      - lop/lop-hoc.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48814326776 · commit 4bced7e
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48815288607 · commit fa3cc79
