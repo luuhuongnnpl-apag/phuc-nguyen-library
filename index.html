@@ -304,6 +304,7 @@ ol.mm-d li{margin:1px 0}
     <nav class="top-act" id="topAct" aria-label="Tài khoản"><button type="button" class="tbtn home" data-home-top>🏠 Trang chủ</button><span id="who" class="whoami"></span></nav>
   </div></header>
   <section class="hero" aria-label="Giới thiệu"><div class="hero-in"><img src="assets/logo.png" alt="" class="hero-logo"><div><h1 class="hero-title">THƯ VIỆN PHÚC NGUYÊN · TÀI LIỆU LUẬT HỌC</h1><p class="hero-sub">RESEARCH LAW FOR BETTER LIFE</p></div></div></section>
+  <nav id="mobileNav" class="mobile-nav" aria-label="Điều hướng di động"></nav>
   <div class="layout" id="layout">
     <aside class="side-nav" aria-label="Danh mục học phần">
       <nav id="catNav" class="catnav" aria-label="Danh mục học phần"></nav>
@@ -706,7 +707,30 @@ async function loadDyn(fs){DYN_FS=fs;let docs;
     T.chapters.sort((a,b)=>a.n-b.n)});
   items.forEach(h=>{if(typeof shGhApply==="function")shGhApply(h)});
   return items.length>0}
-(async function boot(){
+(
+/* Điều hướng gọn cho màn hình điện thoại */
+function shMobileNav(){
+  const nav=document.getElementById("mobileNav");
+  if(!nav)return;
+  const adm=shAdmin();
+  const current=COURSES.find(c=>c.id===(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||"")));
+  const courseItems=COURSES.filter(c=>!c.hidden||adm).map(c=>{
+    const ready=c.src||shHasMaps(c.id)||c.dyn&&c.status==="mo";
+    return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
+  }).join("");
+  const status=adm?"Quản trị":session&&session.gv?"Giảng viên":session&&session.sv?"Sinh viên":"Tài khoản";
+  const adminTools=adm?'<div class="mobile-tool-list"><button type="button" class="cat" data-newcourse><span class="nm">＋ Thêm học phần</span></button><a class="cat" href="lop/#home"><span>🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong"><span>🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><button type="button" class="cat" data-go="qt-sl"><span>💾</span><span class="nm">Sao lưu dữ liệu</span></button></div>':"";
+  const accountActions=[...document.querySelectorAll("#topAct [data-dyn]")].map(x=>x.outerHTML).join("");
+  nav.innerHTML='<details class="mobile-menu"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button>'+courseItems+'</div></details><details class="mobile-menu"><summary><span>'+(adm?"Quản trị":status)+'</span><b>⋯</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
+  nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
+  nav.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>route("home"));
+  nav.querySelectorAll("[data-newcourse]").forEach(b=>b.onclick=()=>shCourseDlg(null));
+  nav.querySelectorAll("[data-in]").forEach(b=>b.onclick=shLoginDlg);
+  nav.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>shLogout());
+}
+const shNavDesktop=shNav;
+shNav=function(){shNavDesktop();shMobileNav()};
+async function boot(){
   session=loadSession();
   if(session&&todayISO()>session.han){session=null;store.del(KEY)} /* phiên hết hạn */
   else if(!session&&store.get(KEY))store.del(KEY);
@@ -737,5 +761,37 @@ async function loadDyn(fs){DYN_FS=fs;let docs;
 
 <link rel="stylesheet" href="assets/pnlib-standard.css">
 <link rel="stylesheet" href="assets/pnl-shell.css?v=20261201a">
+
+<style>
+/* Điều hướng di động gọn, giữ nguyên bố cục màn hình lớn */
+.mobile-nav{display:none}
+@media(max-width:860px){
+  .side-nav{display:none!important}
+  .mobile-nav{display:flex;gap:8px;align-items:flex-start;margin:12px 12px 0;position:relative;z-index:35}
+  .mobile-menu{position:relative;flex:1;min-width:0}
+  .mobile-menu>summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--p-line);border-radius:8px;background:var(--p-card);box-shadow:var(--p-sh);color:var(--p-navy);font:700 13px/1.25 var(--p-sans);cursor:pointer}
+  .mobile-menu>summary::-webkit-details-marker{display:none}
+  .mobile-menu>summary span{flex:none}
+  .mobile-menu>summary b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-weight:600;color:var(--p-muted)}
+  .mobile-menu[open]>summary{border-color:var(--p-navy)}
+  .mobile-panel{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:min(58dvh,480px);overflow:auto;padding:8px;background:var(--p-card);border:1px solid var(--p-line);border-radius:10px;box-shadow:0 10px 28px rgba(16,35,64,.2)}
+  .mobile-course-list,.mobile-tool-list{display:flex;flex-direction:column;gap:3px}
+  .mobile-panel .cat{width:100%;min-height:42px;white-space:normal;border-radius:6px;padding:9px 8px;font-size:13px}
+  .mobile-panel .cat .nm{overflow-wrap:anywhere}
+  .mobile-panel .cat.home{margin:0 0 4px}
+  .mobile-panel .cat .tag{display:inline-block}
+  .mobile-account-panel{display:flex;flex-direction:column;gap:7px}
+  .mobile-account-title{font-size:12px;color:var(--p-muted);padding:3px 4px 7px;border-bottom:1px solid var(--p-line)}
+  .mobile-account-panel .tbtn{display:flex;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid var(--p-line);border-radius:6px;background:#fff;color:var(--p-navy);font:700 13px var(--p-sans);text-decoration:none}
+  .mobile-account-panel .tbtn.hl{background:var(--p-navy);border-color:var(--p-navy);color:#fff}
+  .top-act [data-dyn]{display:none!important}
+  .mobile-nav~.layout{margin-top:12px}
+}
+@media(max-width:380px){
+  .mobile-menu>summary{padding:8px 9px;font-size:12px}
+  .mobile-nav{gap:6px;margin-left:10px;margin-right:10px}
+}
+</style>
+
 </body>
 </html>
