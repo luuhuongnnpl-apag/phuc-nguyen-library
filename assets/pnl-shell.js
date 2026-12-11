@@ -158,8 +158,22 @@ async function shLogin(){if(!fbAuth){shToast("Chưa kết nối máy chủ, tả
   catch(err){if(err.code==="auth/popup-blocked"||err.code==="auth/operation-not-supported-in-this-environment"){fbAuth.signInWithRedirect(p);return}
     if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")shToast("Chưa đăng nhập được ("+(err.code||"lỗi mạng")+").")}}
 async function shLogout(){if(!confirm("Đăng xuất quản trị trên máy này? (đăng xuất chung PNL, PNW, PND)"))return;try{await fbAuth.signOut()}catch(e){}location.href=location.pathname}
+/* 11/12/2026 (sếp yêu cầu): vào một học phần thì thanh bên đổi thành mục lục của học phần đó (nội dung học tập + quản trị),
+   bấm mục nào mở ngay ở khung nội dung bên phải — bỏ danh sách học phần, ô thẻ và thanh tab ngang lặp lại. */
+function shTaskOn(cid){if(typeof cur==="undefined")return "";if(cur===cid)return "home";const p=String(cur).split(":");
+  if(p[0]==="on"&&p[1]===cid)return p[2]||"";if(p[0]==="bg"&&p[1]===cid)return "baigiang";if(p[0]==="qt"&&p[1]===cid)return "qt-"+p[2];const t=tlParse(cur);if(t&&t.k===cid)return "mindmap";return ""}
+function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=shHasMaps(cid),on=shTaskOn(cid),ed=shEdit(cid);
+  const it=(k,go,ic,t,off,col)=>`<button type="button" class="cat ctask${on===k?" on":""}${off?" soon":""}" ${off?"disabled":`data-go="${esc(go)}"`}>${ic?`<span class="tic" style="--c1:${col||"#1d5677"}">${ic}</span>`:""}<span class="nm">${t}</span>${off?'<span class="tag">Đang soạn</span>':""}</button>`;
+  let h=`<button type="button" class="cat back" data-home>← Tất cả học phần</button>
+    <div class="chd"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><b>${esc(c.name)}</b></div>
+    ${it("home",cid,shSvg("folder"),"Tổng quan &amp; tài liệu")}
+    <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>it(k,shTaskHref(cid,k),shSvg(ic),t,k==="mindmap"&&!has,col[0])).join("");
+  if(ed)h+=`<div class="nav-h">Quản trị học phần</div>${it("qt-chuong","qt:"+cid+":chuong","","🗺 Tóm tắt &amp; mind map")}${it("qt-nh","qt:"+cid+":nh","","❓ Ngân hàng câu hỏi")}${it("qt-lop","qt:"+cid+":lop","","🏫 Lớp &amp; kiểm tra định kỳ")}${shAdmin()?`<button type="button" class="cat ctask" data-editcourse="${esc(cid)}"><span class="nm">✎ Sửa học phần</span></button>`:""}`;
+  nav.innerHTML=h;nav.classList.add("incourse");const an=document.getElementById("adminNav");if(an)an.hidden=true;
+  shBindNav();nav.querySelectorAll("[data-editcourse]").forEach(b=>b.onclick=()=>shCourseDlg(SH.hp[b.dataset.editcourse]||null,b.dataset.editcourse))}
 function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COURSES==="undefined")return;const adm=shAdmin();
   const curC=typeof cur==="undefined"?"":(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||""));
+  if(curC&&course(curC)&&cur!=="home"&&!/^tim:/.test(cur)){shCourseNav(nav,curC);return}nav.classList.remove("incourse");
   let h=`<button type="button" class="cat home${cur==="home"?" on":""}" data-home>${SH_HOME_IC}<span class="nm">TRANG CHỦ</span></button>`;
   COURSES.forEach(c=>{if(c.hidden&&!adm)return;const n=SH.docs.filter(d=>d.course===c.id).length,ready=c.src||shHasMaps(c.id)||c.dyn&&c.status==="mo";
     h+=`<button type="button" class="cat${curC===c.id?" on":""}${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><span class="nm">${esc(c.name)}</span>${c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':n?`<span class="n">${n}</span>`:""}</button>`});
@@ -254,14 +268,18 @@ function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:k==="baigiang"?"bg:"+c
 function shCourseHead(cid,active,sub){const c=course(cid)||{id:cid,name:(TL[cid]||{}).name||cid};const has=shHasMaps(cid);
   if(sub===" "){const pp=typeof cur!=="undefined"&&tlParse(cur);sub=pp&&pp.ch?"Chương "+pp.ch:""}
   const crumbs=[[c.name,active==="home"?"":cid]];if(active==="mindmap")crumbs.push(["Mind map",sub?"tl-"+cid:""]);if(active==="baigiang")crumbs.push(["Bài giảng",sub?"bg:"+cid:""]);if(sub)crumbs.push([sub,""]);
-  return `<section class="box chead"><h2 class="box-title">${esc(c.name)}</h2>${shCrumbs(crumbs)}<nav class="ctabs" aria-label="Nội dung học phần">${shTasks(cid).map(([k,t,,col,ic],i)=>{const off=k==="mindmap"&&!has;
-    return `<button type="button" class="${active===k?"on":""}${off?" off":""}" ${off?"disabled":`data-go="${shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><b>${i+1}</b>${shSvg(ic)}${t}</button>`}).join("")}</nav>${shAdminBar(cid,active,sub)}</section>`}
+  const tk=SH_TASKS.find(x=>x[0]===active);if(tk&&!crumbs.some(x=>x[0]===tk[1]))crumbs.push([tk[1],""]);
+  /* thanh tab ngang chỉ hiện trên điện thoại (thanh bên bị ẩn); máy tính dùng mục lục ở thanh bên */
+  const mob=`<nav class="ctabs mob" aria-label="Nội dung học phần"><button type="button" class="${active==="home"?"on":""}" data-go="${esc(cid)}" style="--c1:#1d5677">${shSvg("folder")}Tài liệu</button>${shTasks(cid).map(([k,t,,col,ic])=>{const off=k==="mindmap"&&!has;return `<button type="button" class="${active===k?"on":""}${off?" off":""}" ${off?"disabled":`data-go="${shTaskHref(cid,k)}"`} style="--c1:${col[0]}">${shSvg(ic)}${t}</button>`}).join("")}</nav>`;
+  return `<section class="box chead">${shCrumbs(crumbs)}${mob}${shAdminBar(cid,active,sub)}</section>`}
 /* 30/11/2026: thanh quản trị ngay trong học phần — quản trị, giảng viên học phần sửa tại chỗ, không phải sang trang quản trị riêng */
-function shAdminBar(cid,active,sub){if(!shEdit(cid))return "";const c=course(cid)||{};const pp=typeof cur!=="undefined"&&tlParse(cur);const chN=active==="mindmap"&&pp&&pp.ch?pp.ch:0;
+function shAdminBar(cid,active,sub){if(!shEdit(cid))return "";const pp0=typeof cur!=="undefined"&&tlParse(cur);const ch0=active==="mindmap"&&pp0&&pp0.ch?pp0.ch:0;
+  return ch0?`<div class="abar"><button type="button" class="hl" data-edch="${esc(cid)}|${ch0}">✎ Sửa Chương ${ch0}</button></div>`:"";}
+function shAdminBarCu(cid,active,sub){if(!shEdit(cid))return "";const c=course(cid)||{};const pp=typeof cur!=="undefined"&&tlParse(cur);const chN=active==="mindmap"&&pp&&pp.ch?pp.ch:0;
   const b=(k,ic,t,go)=>`<button type="button" class="${active===k?"on":""}" data-go="${go}">${ic} ${t}</button>`;
   return `<div class="abar"><span class="lb">Quản trị học phần</span>${chN?`<button type="button" class="hl" data-edch="${esc(cid)}|${chN}">✎ Sửa Chương ${chN}</button>`:""}${shAdmin()?`<button type="button" data-editcourse="${esc(cid)}">✎ Sửa học phần</button>`:""}
     ${b("qt-chuong","🗺","Tóm tắt & mind map","qt:"+cid+":chuong")}${b("qt-nh","❓","Ngân hàng câu hỏi","qt:"+cid+":nh")}${b("qt-lop","🏫","Lớp & kiểm tra định kỳ","qt:"+cid+":lop")}${b("home","📁","Tài liệu, thư mục",cid)}</div>`}
-const SH_CBLK=["tasks","mindmap","chapters","docs"];
+const SH_CBLK=["chapters","docs"];
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
   const st=c.dyn?(c.hidden?"Ẩn":SH_STATUS[c.status||"mo"][0]):c.src||has?"":"Sắp có";
   const tasks=shTasks(c.id).map(([k,t,sub,col,ic],i)=>{const off=k==="mindmap"&&!has;
@@ -274,9 +292,8 @@ function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMap
     docs:shDocsBlock(c.id,"")};
   const L=(SH.layout&&SH.layout.course)||[];const order=L.filter(k=>SH_CBLK.includes(k)).concat(SH_CBLK.filter(k=>!L.includes(k)));
   const tools=adm?`<div class="page-tools"><button type="button" class="hl" data-adddoc="${esc(c.id)}">⤒ Thêm tài liệu</button><button type="button" data-newfolder="${esc(c.id)}|">＋ Thư mục mới</button>
-      ${own?`<button type="button" data-editcourse="${esc(c.id)}">✎ Sửa học phần</button>`:""}<button type="button" data-go="qt:${esc(c.id)}:chuong">🗺 Tóm tắt & mind map</button>
-      <button type="button" data-go="qt:${esc(c.id)}:nh">❓ Ngân hàng câu hỏi</button><button type="button" data-go="qt:${esc(c.id)}:lop">🏫 Lớp & kiểm tra định kỳ</button></div><p class="muted" style="margin:-6px 0 12px">${own?"Quản trị: giữ nút ⠿ để chuyển khung; kéo ô, thư mục, dòng tài liệu để đổi thứ tự; kéo tệp từ máy thả vào khung Tài liệu để tải lên.":"Giảng viên học phần: thêm tài liệu bằng liên kết (Google Drive, Docs…), tạo thư mục, soạn tóm tắt & mind map chương."}</p>`:"";
-  return `<section class="box"><h2 class="box-title">${esc(c.name)}${st?`<small>· ${esc(st)}</small>`:""}</h2>${shCrumbs([[c.name,""]])}${tools}
+</div><p class="muted" style="margin:-6px 0 12px">${own?"Quản trị: giữ nút ⠿ để chuyển khung; kéo ô, thư mục, dòng tài liệu để đổi thứ tự; kéo tệp từ máy thả vào khung Tài liệu để tải lên.":"Giảng viên học phần: thêm tài liệu bằng liên kết (Google Drive, Docs…), tạo thư mục, soạn tóm tắt & mind map chương."}</p>`:"";
+  return `<section class="box"><h2 class="box-title">${esc(c.name)}${st?`<small>· ${esc(st)}</small>`:""}</h2>${shCrumbs([[c.name,""]])}<p class="muted" style="margin:0 0 12px">Chọn nội dung học ở thanh bên trái: Bài giảng, Tóm tắt lý thuyết, Mind map, Câu hỏi, Thi thử, Văn bản.</p>${tools}
     <div class="cblks" data-cblks>${order.filter(k=>parts[k]).map(k=>`<div class="cblk" data-cblk="${k}">${own?'<button type="button" class="dh" title="Giữ và kéo để đổi vị trí khung">⠿</button>':""}${parts[k]}</div>`).join("")}</div></section>`}
 function shDocsBlock(cid,fid){const adm=shEdit(cid);
   const kids=SH.folders.filter(f=>f.course===cid&&(f.parent||"")===fid).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name),"vi"));

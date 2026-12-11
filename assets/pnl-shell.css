@@ -383,3 +383,16 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .bg-o.right{background:#dff2e5;font-weight:600}.bg-o.wrong{background:#fbe3e0;text-decoration:line-through}
 .bg-media.bg-open{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d5677,#2b6f96)}
 .bg-media.bg-open a{font-size:16px;padding:12px 22px;text-decoration:none}
+/* 11/12/2026: thanh bên trong học phần = mục lục nội dung học tập */
+.catnav.incourse .cat.back{color:var(--p-navy);font-weight:700;border-bottom:1px solid var(--p-line);border-radius:0;margin-bottom:6px;padding-bottom:10px}
+.catnav.incourse .chd{display:flex;align-items:center;gap:9px;padding:8px 10px 10px;font:800 15px/1.35 var(--p-sans);color:var(--p-navy)}
+.catnav.incourse .chd .dot{width:10px;height:10px;border-radius:2px;flex:none}
+.catnav.incourse .ctask .tic{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c1) 14%,#fff);color:var(--c1);flex:none}
+.catnav.incourse .ctask .tic svg{width:16px;height:16px}
+.catnav.incourse .ctask.on .tic{background:rgba(255,255,255,.18);color:#fff}
+.catnav.incourse .cat.soon[disabled]{cursor:not-allowed;opacity:.6}
+.catnav.incourse .nav-h{margin-top:8px}
+.chead .crumbs{margin:0}
+@media (max-width:860px){.catnav.incourse .chd,.catnav.incourse .nav-h{display:none}}
+.chead .ctabs.mob{display:none}
+@media (max-width:860px){.chead .ctabs.mob{display:flex;margin-top:10px}}
