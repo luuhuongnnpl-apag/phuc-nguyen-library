@@ -398,7 +398,7 @@ R.tomtat=function(){
     if(show)fullToggle.scrollIntoView({behavior:"smooth",block:"start"});
   }
   fullToggle.onclick=()=>setFullMode(kfull.hidden);
-  $("[data-back]",kfull).forEach(button=>button.onclick=()=>setFullMode(false));
+  $$("[data-back]",kfull).forEach(button=>button.onclick=()=>setFullMode(false));
   const last=store.get("ly-last","root");showN(last in ix?last:"root",false)};
 
 /* ---------- Vấn đáp (01/12/2026): vòng quay bốc ngẫu nhiên câu hỏi vấn đáp để sinh viên tự ôn ----------
