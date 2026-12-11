@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 22:38 11/12/2026
+# Kết quả dựng nội dung — 22:56 11/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,7 +9,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - .github/workflows/quy-tac.yml
-      - tools/dang_quy_tac.mjs
+      - firebase/firestore-pnl.rules
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48815732470 · commit 0608080
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48819283466 · commit fe9e680
