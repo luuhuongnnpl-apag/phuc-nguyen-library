@@ -299,3 +299,8 @@ html.pn-embed .pn-top{grid-template-columns:minmax(0,1fr)}
 .tag.vd-st.ok{background:var(--ok-soft);color:var(--ok)}.tag.vd-st.on{background:var(--seal-soft);color:var(--seal)}
 .vd-note{margin:0 0 8px}
 @media (max-width:820px){.vd-grid{grid-template-columns:1fr}.vd-left{position:static}}
+
+/* Tóm tắt lý thuyết: mục lục dẫn trực tiếp vào khung đọc */
+.kt{display:block}
+.ktree{display:none}
+.kp{position:static;max-height:none;max-width:920px;width:100%;margin:0 auto;padding:clamp(16px,3vw,28px)}
