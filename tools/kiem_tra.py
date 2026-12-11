@@ -124,7 +124,7 @@ def chay_trinh_duyet(loi, ghi_chu):
             if pg.query_selector('.pn-menu [data-pn="tomtat"]'):
                 pg.click('.pn-menu [data-pn="tomtat"]')
                 time.sleep(0.4)
-                muc = pg.evaluate("document.querySelectorAll('#pn-body li').length")
+                muc = pg.evaluate("document.querySelectorAll('#pn-body li, #pn-body .kfull-chapter').length")
                 if muc < 1:
                     loi.append(f"hp/{f.name}: mục Tóm tắt lý thuyết không hiện")
                 if errs:
