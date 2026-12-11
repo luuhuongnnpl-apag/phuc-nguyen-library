@@ -349,14 +349,15 @@ R.vanban=function(){
 R.tomtat=function(){
   const K=D.ly,ix={},order=[];
   CTRL.innerHTML=head("tomtat",M.mindmapIntro||`Chọn một mục trong <b>Mục lục</b> để xem nội dung và cơ sở pháp lý. Dùng nút <b>Mục trước / Mục sau</b> để chuyển nhanh giữa các mục.`)+
-    `<div class="kbar"><label class="lab" for="k-jump">Mục lục</label><select id="k-jump"></select></div>`;
+    `<div class="kbar"><label class="lab" for="k-jump">Mục lục</label><select id="k-jump"></select></div>
+    `<div class="kbar"><button type="button" class="btn primary" id="k-full-toggle" aria-expanded="false">Bản đầy đủ</button></div>`;`;
   const col=i=>`var(--b${i%7+1})`,cols=i=>`var(--b${i%7+1}s)`;
   function li(n,id,path,ci,parent){ix[id]={n,path,ci,parent};order.push(id);
     const kids=n.c?`<ul hidden>${n.c.map((x,j)=>li(x,id+"."+j,path.concat(n.t),ci,id)).join("")}</ul>`:"";
     return `<li><button type="button" class="kn${id.split(".").length===1?" chn":""}${n.c?" par":""}" data-n="${id}"${n.c?' aria-expanded="false"':""}>${esc(n.t)}</button>${kids}</li>`}
   const tree=K.ch.map((c,i)=>`<li style="--bc:${col(i)};--bcs:${cols(i)}">${li(c,String(i),[],i,null).slice(4,-5)}</li>`).join("");
   if(K.upd){ix.upd={n:K.upd,path:["Ghi chú biên tập"],ci:-1,parent:null};order.push("upd")}
-  BODY.innerHTML=`<div class="kt"><div class="ktree"><button type="button" class="kroot" data-n="root">${esc(K.root)}</button><ul>${tree}${K.upd?`<li style="--bc:var(--seal);--bcs:var(--seal-soft)"><button type="button" class="kn upd" data-n="upd">${esc(K.upd.t)}</button></li>`:""}</ul></div><aside class="kp" id="kp" aria-live="polite"></aside></div>`;
+  BODY.innerHTML=`<div class="kt"><div class="ktree"><button type="button" class="kroot" data-n="root">${esc(K.root)}</button><ul>${tree}${K.upd?`<li style="--bc:var(--seal);--bcs:var(--seal-soft)"><button type="button" class="kn upd" data-n="upd">${esc(K.upd.t)}</button></li>`:""}</ul></div><aside class="kp" id="kp" aria-live="polite"></aside></div><article class="kfull" id="kfull" hidden></article>`;
   $("#k-jump").innerHTML='<option value="root">— Toàn học phần —</option>'+order.map(id=>{const d=id==="upd"?0:id.split(".").length-1;return `<option value="${id}">${"   ".repeat(d)}${d?"· ":""}${esc(ix[id].n.t)}</option>`}).join("");
   const kp=$("#kp");
   const setOpen=(btn,o)=>{const ul=btn.nextElementSibling;if(ul&&ul.tagName==="UL"){ul.hidden=!o;btn.setAttribute("aria-expanded",String(o))}};
@@ -378,6 +379,26 @@ R.tomtat=function(){
   $$("[data-n]",BODY).forEach(b=>b.onclick=()=>{const id=b.dataset.n;
     if(id!=="root"&&b.getAttribute("aria-current")==="true"&&b.classList.contains("par")){setOpen(b,b.getAttribute("aria-expanded")!=="true");return}showN(id,true)});
   $("#k-jump").onchange=e=>showN(e.target.value,true);
+
+  function fullNode(node,depth=1){
+    const marker=depth===1?"−":"+";
+    let html='<section class="kfull-node depth-'+Math.min(depth,5)+'"><div class="kfull-label"><span aria-hidden="true">'+marker+'</span><strong>'+esc(node.t)+'</strong></div>';
+    if(node.b&&node.b.length)html+='<div class="kfull-text">'+node.b.map(x=>'<p>'+esc(x)+'</p>').join("")+'</div>';
+    if(node.cs)html+='<p class="kfull-law"><b>Cơ sở pháp lý:</b> '+lawHTML(node.cs)+'</p>';
+    if(node.c&&node.c.length)html+=node.c.map(child=>fullNode(child,depth+1)).join("");
+    html+='</section>';return html;
+  }
+  const kfull=$("#kfull");
+  kfull.innerHTML='<button type="button" class="btn ghost kfull-back" data-back>← Trở về mục lục</button><h2>'+esc(M.name)+' — Bản đầy đủ</h2>'+K.ch.map(ch=>'<section class="kfull-chapter"><h3>'+esc(ch.t)+'</h3>'+(ch.b&&ch.b.length?'<p class="kfull-intro">'+ch.b.map(esc).join(" ")+'</p>':"")+(ch.c||[]).map(node=>fullNode(node,1)).join("")+'</section>').join("")+(K.upd?'<section class="kfull-chapter">'+fullNode(K.upd,1)+'</section>':"");
+  const kt=BODY.querySelector(".kt"),fullToggle=$("#k-full-toggle");
+  function setFullMode(show){
+    kt.hidden=show;kfull.hidden=!show;
+    fullToggle.setAttribute("aria-expanded",String(show));
+    fullToggle.textContent=show?"Ẩn bản đầy đủ":"Bản đầy đủ";
+    if(show)fullToggle.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  fullToggle.onclick=()=>setFullMode(kfull.hidden);
+  $("[data-back]",kfull).forEach(button=>button.onclick=()=>setFullMode(false));
   const last=store.get("ly-last","root");showN(last in ix?last:"root",false)};
 
 /* ---------- Vấn đáp (01/12/2026): vòng quay bốc ngẫu nhiên câu hỏi vấn đáp để sinh viên tự ôn ----------
