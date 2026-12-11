@@ -280,6 +280,9 @@ function shAdminBarCu(cid,active,sub){if(!shEdit(cid))return "";const c=course(c
   return `<div class="abar"><span class="lb">Quản trị học phần</span>${chN?`<button type="button" class="hl" data-edch="${esc(cid)}|${chN}">✎ Sửa Chương ${chN}</button>`:""}${shAdmin()?`<button type="button" data-editcourse="${esc(cid)}">✎ Sửa học phần</button>`:""}
     ${b("qt-chuong","🗺","Tóm tắt & mind map","qt:"+cid+":chuong")}${b("qt-nh","❓","Ngân hàng câu hỏi","qt:"+cid+":nh")}${b("qt-lop","🏫","Lớp & kiểm tra định kỳ","qt:"+cid+":lop")}${b("home","📁","Tài liệu, thư mục",cid)}</div>`}
 const SH_CBLK=["chapters","docs"];
+/* điện thoại: thanh bên bị ẩn → trang học phần hiện danh sách Nội dung học tập (máy tính dùng thanh bên) */
+function shMobList(cid){const has=shHasMaps(cid);return `<div class="mlist only-mob"><div class="grp-title">Nội dung học tập</div>${shTasks(cid).map(([k,t,sub,col,ic])=>{const off=k==="mindmap"&&!has;
+  return `<button type="button" class="mrow${off?" off":""}" ${off?"disabled":`data-go="${shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><span class="tic">${shSvg(ic)}</span><span class="nm"><b>${t}</b><small>${off?"Đang biên soạn":sub}</small></span><span class="go">›</span></button>`}).join("")}</div>`}
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
   const st=c.dyn?(c.hidden?"Ẩn":SH_STATUS[c.status||"mo"][0]):c.src||has?"":"Sắp có";
   const tasks=shTasks(c.id).map(([k,t,sub,col,ic],i)=>{const off=k==="mindmap"&&!has;
@@ -293,7 +296,7 @@ function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMap
   const L=(SH.layout&&SH.layout.course)||[];const order=L.filter(k=>SH_CBLK.includes(k)).concat(SH_CBLK.filter(k=>!L.includes(k)));
   const tools=adm?`<div class="page-tools"><button type="button" class="hl" data-adddoc="${esc(c.id)}">⤒ Thêm tài liệu</button><button type="button" data-newfolder="${esc(c.id)}|">＋ Thư mục mới</button>
 </div><p class="muted" style="margin:-6px 0 12px">${own?"Quản trị: giữ nút ⠿ để chuyển khung; kéo ô, thư mục, dòng tài liệu để đổi thứ tự; kéo tệp từ máy thả vào khung Tài liệu để tải lên.":"Giảng viên học phần: thêm tài liệu bằng liên kết (Google Drive, Docs…), tạo thư mục, soạn tóm tắt & mind map chương."}</p>`:"";
-  return `<section class="box"><h2 class="box-title">${esc(c.name)}${st?`<small>· ${esc(st)}</small>`:""}</h2>${shCrumbs([[c.name,""]])}<p class="muted" style="margin:0 0 12px">Chọn nội dung học ở thanh bên trái: Bài giảng, Tóm tắt lý thuyết, Mind map, Câu hỏi, Thi thử, Văn bản.</p>${tools}
+  return `<section class="box"><h2 class="box-title">${esc(c.name)}${st?`<small>· ${esc(st)}</small>`:""}</h2>${shCrumbs([[c.name,""]])}<p class="muted only-desk" style="margin:0 0 12px">Chọn nội dung học ở thanh bên trái: Bài giảng, Tóm tắt lý thuyết, Mind map, Câu hỏi, Thi thử, Văn bản.</p>${shMobList(c.id)}${tools}
     <div class="cblks" data-cblks>${order.filter(k=>parts[k]).map(k=>`<div class="cblk" data-cblk="${k}">${own?'<button type="button" class="dh" title="Giữ và kéo để đổi vị trí khung">⠿</button>':""}${parts[k]}</div>`).join("")}</div></section>`}
 function shDocsBlock(cid,fid){const adm=shEdit(cid);
   const kids=SH.folders.filter(f=>f.course===cid&&(f.parent||"")===fid).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name),"vi"));
