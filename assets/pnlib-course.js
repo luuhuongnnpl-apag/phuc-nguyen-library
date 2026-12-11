@@ -350,7 +350,7 @@ R.tomtat=function(){
   const K=D.ly,ix={},order=[];
   CTRL.innerHTML=head("tomtat",M.mindmapIntro||`Chọn một mục trong <b>Mục lục</b> để xem nội dung và cơ sở pháp lý. Dùng nút <b>Mục trước / Mục sau</b> để chuyển nhanh giữa các mục.`)+
     `<div class="kbar"><label class="lab" for="k-jump">Mục lục</label><select id="k-jump"></select></div>`+
-    `<div class="kbar"><button type="button" class="btn primary" id="k-full-toggle" aria-expanded="false">Bản đầy đủ</button></div>`;`;
+    `<div class="kbar"><button type="button" class="btn primary" id="k-full-toggle" aria-expanded="false">Bản đầy đủ</button></div>`;
   const col=i=>`var(--b${i%7+1})`,cols=i=>`var(--b${i%7+1}s)`;
   function li(n,id,path,ci,parent){ix[id]={n,path,ci,parent};order.push(id);
     const kids=n.c?`<ul hidden>${n.c.map((x,j)=>li(x,id+"."+j,path.concat(n.t),ci,id)).join("")}</ul>`:"";
