@@ -280,6 +280,57 @@ ol.mm-d li{margin:1px 0}
 .ly ul{margin:4px 0 8px;padding-left:22px}
 .ly li{margin:3px 0}
 </style>
+<link rel="stylesheet" href="assets/pnlib-standard.css">
+<link rel="stylesheet" href="assets/pnl-shell.css?v=20261201a">
+<style>
+/* Điều hướng di động gọn, giữ nguyên bố cục màn hình lớn */
+.mobile-nav{display:none}
+@media(max-width:860px){
+  #app .side-nav,#app .top-act,#app .hero,body.in-course #app .mobile-nav{display:none!important}
+  body:not(.in-course){padding-bottom:0}
+  .top-in .brand-name{white-space:normal;font-size:14px}
+  .top-in .brand img{width:36px;height:36px}
+  .mobile-nav{display:flex;gap:8px;align-items:flex-start;margin:12px 12px 0;position:relative;z-index:35}
+  .mobile-menu{flex:1;min-width:0}
+  .mobile-menu>summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--p-line);border-radius:8px;background:var(--p-card);box-shadow:var(--p-sh);color:var(--p-navy);font:700 13px/1.25 var(--p-sans);cursor:pointer}
+  .mobile-menu>summary::-webkit-details-marker{display:none}
+  .mobile-menu>summary span{flex:none}
+  .mobile-menu>summary b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-weight:600;color:var(--p-muted)}
+  .mobile-menu[open]>summary{border-color:var(--p-navy)}
+  .mobile-panel{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:min(58dvh,480px);overflow:auto;padding:8px;background:var(--p-card);border:1px solid var(--p-line);border-radius:10px;box-shadow:0 10px 28px rgba(16,35,64,.2)}
+  .mobile-course-list,.mobile-tool-list{display:flex;flex-direction:column;gap:3px}
+  .mobile-panel .cat{width:100%;min-height:44px;flex-shrink:0;white-space:normal;border-radius:6px;padding:9px 8px;font-size:13px}
+  .mobile-panel .cat .nm{overflow-wrap:anywhere}
+  .mobile-panel .cat.home{margin:0 0 4px}
+  .mobile-panel .cat .tag{display:inline-block}
+  .mobile-account-panel{display:flex;flex-direction:column;gap:7px}
+  .mobile-account-title{font-size:12px;color:var(--p-muted);padding:3px 4px 7px;border-bottom:1px solid var(--p-line)}
+  .mobile-account-panel .tbtn{display:flex;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid var(--p-line);border-radius:6px;background:#fff;color:var(--p-navy);font:700 13px var(--p-sans);text-decoration:none}
+  .mobile-account-panel .tbtn.hl{background:var(--p-navy);border-color:var(--p-navy);color:#fff}
+  .mobile-account-panel .cat{text-decoration:none}
+  .mobile-account-panel>*{flex-shrink:0}
+  .mobile-account-title{overflow-wrap:anywhere}
+  body:not(.in-course) .mobile-nav~.layout{margin-top:12px}
+  .layout.mobile-home{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .layout.mobile-home>.content,.layout.mobile-home>.side-extra{display:contents}
+  .mobile-home .searchbar{order:-3;margin-bottom:12px}
+  .mobile-home .searchbar input{font-size:16px;padding:10px 12px}
+  .mobile-home .searchbar button{min-height:44px;padding-inline:14px}
+  .mobile-home [data-blk="hocphan"]{order:-2}
+  .mobile-home [data-blk="dg"]{order:-1}
+  .mobile-home .blk>.dh{display:none}
+  .mobile-home .htiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .mobile-home .htile .im{aspect-ratio:16/8}
+  .mobile-home .htile .nm{font-size:12px;text-transform:none;overflow-wrap:anywhere}
+  .mobile-home .htile .nm i{flex-shrink:0}
+  .mobile-home .dg-form{grid-template-columns:minmax(0,1fr)!important}
+  .mobile-home .dg-form input{font-size:16px}
+}
+@media(max-width:380px){
+  .mobile-menu>summary{padding:8px 9px;font-size:12px}
+  .mobile-nav{gap:6px;margin-left:10px;margin-right:10px}
+}
+</style>
 </head>
 <body>
 
@@ -454,7 +505,7 @@ function hideGate(){$("#gate").hidden=true;document.body.style.overflow="";if(ga
 const ADMIN_SESSION={code:"QUAN-TRI",label:"Giảng viên (quản trị)",han:"2099-12-31",courses:["*"],admin:true};
 function grantAdmin(){if(!isOwner)return;session=ADMIN_SESSION;store.set(KEY,JSON.stringify(ADMIN_SESSION))}
 function dropAdmin(){if(session&&session.admin){session=null;store.del(KEY)}}
-function renderWho(){shWho();document.querySelectorAll("[data-home-top]").forEach(b=>b.onclick=()=>route("home"))}
+function renderWho(){shWho();shMobileNav();document.querySelectorAll("[data-home-top]").forEach(b=>b.onclick=()=>route("home"))}
 $("#gate-x").onclick=()=>{pending=null;hideGate()};
 $("#gate").addEventListener("click",e=>{if(e.target.id==="gate"){pending=null;hideGate()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#gate").hidden){pending=null;hideGate()}});
@@ -467,6 +518,7 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   if(!$("#gate").hidden)hideGate();
   document.body.classList.remove("in-course");
   cur=id;const m=$("#main");
+  $("#layout").classList.toggle("mobile-home",id==="home");
   if(!ROUTE_POP){const want=id==="home"?"":"#"+id;if(location.hash!==want)history.pushState(null,"",want||location.pathname+location.search)}
   document.querySelectorAll(".dlg,.dview").forEach(x=>x.remove());document.body.style.overflow="";
   if(id==="home"){m.innerHTML=homeHTML();bindDg()}
@@ -484,7 +536,7 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   m.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   m.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>sendFeedback(b));
   if(id==="home"){$("#layout").classList.remove("no-tools");shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
-  shNav();shSide();window.scrollTo(0,0)}
+  shNav();shSide();shMobileNav();window.scrollTo(0,0)}
 
 /* Ô trên trang chủ (18/11/2026): đăng nhập tài khoản lớp (mã SV + mật khẩu). 27/11/2026: bỏ mã lớp ôn tập; khách chỉ thấy danh mục. */
 function bindDg(){const f=$("#dg-form");const go=$("[data-dg-go]");if(go)go.onclick=()=>{location.href="lop/#sv/kiemtra"};
@@ -707,7 +759,7 @@ async function loadDyn(fs){DYN_FS=fs;let docs;
     T.chapters.sort((a,b)=>a.n-b.n)});
   items.forEach(h=>{if(typeof shGhApply==="function")shGhApply(h)});
   return items.length>0}
-(
+
 /* Điều hướng gọn cho màn hình điện thoại */
 function shMobileNav(){
   const nav=document.getElementById("mobileNav");
@@ -719,18 +771,35 @@ function shMobileNav(){
     return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
   }).join("");
   const status=adm?"Quản trị":session&&session.gv?"Giảng viên":session&&session.sv?"Sinh viên":"Tài khoản";
+  const accountLabel=adm?"Quản trị":"Tài khoản";
   const adminTools=adm?'<div class="mobile-tool-list"><button type="button" class="cat" data-newcourse><span class="nm">＋ Thêm học phần</span></button><a class="cat" href="lop/#home"><span>🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong"><span>🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><button type="button" class="cat" data-go="qt-sl"><span>💾</span><span class="nm">Sao lưu dữ liệu</span></button></div>':"";
   const accountActions=[...document.querySelectorAll("#topAct [data-dyn]")].filter(x=>!(adm&&x.matches('a[href^="lop/#home"]'))).map(x=>x.outerHTML).join("");
-  nav.innerHTML='<details class="mobile-menu"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button>'+courseItems+'</div></details><details class="mobile-menu"><summary><span>'+(adm?"Quản trị":status)+'</span><b>⋯</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
-  nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
+  nav.innerHTML='<details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button>'+courseItems+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>'+accountLabel+'</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
+  nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    b.closest("details").open=false;
+    route(b.dataset.go);
+  });
   nav.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>route("home"));
-  nav.querySelectorAll("[data-newcourse]").forEach(b=>b.onclick=()=>shCourseDlg(null));
-  nav.querySelectorAll("[data-in]").forEach(b=>b.onclick=shLoginDlg);
+  nav.querySelectorAll("[data-newcourse]").forEach(b=>b.onclick=()=>{
+    b.closest("details").open=false;
+    shCourseDlg(null);
+  });
+  nav.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{
+    b.closest("details").open=false;
+    shLoginDlg();
+  });
   nav.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>shLogout());
 }
-const shNavDesktop=shNav;
-shNav=function(){shNavDesktop();shMobileNav()};
-async function boot(){
+document.addEventListener("click",event=>{
+  const nav=document.getElementById("mobileNav");
+  if(!nav.contains(event.target))nav.querySelectorAll("details[open]").forEach(menu=>menu.open=false);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  const menu=document.querySelector("#mobileNav details[open]");
+  if(menu){menu.open=false;menu.querySelector("summary").focus()}
+});
+(async function boot(){
   session=loadSession();
   if(session&&todayISO()>session.han){session=null;store.del(KEY)} /* phiên hết hạn */
   else if(!session&&store.get(KEY))store.del(KEY);
@@ -758,40 +827,6 @@ async function boot(){
   if(cur==="home"||cur==="gop-y")shRerender();
 })();
 </script>
-
-<link rel="stylesheet" href="assets/pnlib-standard.css">
-<link rel="stylesheet" href="assets/pnl-shell.css?v=20261201a">
-
-<style>
-/* Điều hướng di động gọn, giữ nguyên bố cục màn hình lớn */
-.mobile-nav{display:none}
-@media(max-width:860px){
-  .side-nav{display:none!important}
-  .mobile-nav{display:flex;gap:8px;align-items:flex-start;margin:12px 12px 0;position:relative;z-index:35}
-  .mobile-menu{position:relative;flex:1;min-width:0}
-  .mobile-menu>summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--p-line);border-radius:8px;background:var(--p-card);box-shadow:var(--p-sh);color:var(--p-navy);font:700 13px/1.25 var(--p-sans);cursor:pointer}
-  .mobile-menu>summary::-webkit-details-marker{display:none}
-  .mobile-menu>summary span{flex:none}
-  .mobile-menu>summary b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-weight:600;color:var(--p-muted)}
-  .mobile-menu[open]>summary{border-color:var(--p-navy)}
-  .mobile-panel{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:min(58dvh,480px);overflow:auto;padding:8px;background:var(--p-card);border:1px solid var(--p-line);border-radius:10px;box-shadow:0 10px 28px rgba(16,35,64,.2)}
-  .mobile-course-list,.mobile-tool-list{display:flex;flex-direction:column;gap:3px}
-  .mobile-panel .cat{width:100%;min-height:42px;white-space:normal;border-radius:6px;padding:9px 8px;font-size:13px}
-  .mobile-panel .cat .nm{overflow-wrap:anywhere}
-  .mobile-panel .cat.home{margin:0 0 4px}
-  .mobile-panel .cat .tag{display:inline-block}
-  .mobile-account-panel{display:flex;flex-direction:column;gap:7px}
-  .mobile-account-title{font-size:12px;color:var(--p-muted);padding:3px 4px 7px;border-bottom:1px solid var(--p-line)}
-  .mobile-account-panel .tbtn{display:flex;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid var(--p-line);border-radius:6px;background:#fff;color:var(--p-navy);font:700 13px var(--p-sans);text-decoration:none}
-  .mobile-account-panel .tbtn.hl{background:var(--p-navy);border-color:var(--p-navy);color:#fff}
-  .top-act [data-dyn]{display:none!important}
-  .mobile-nav~.layout{margin-top:12px}
-}
-@media(max-width:380px){
-  .mobile-menu>summary{padding:8px 9px;font-size:12px}
-  .mobile-nav{gap:6px;margin-left:10px;margin-right:10px}
-}
-</style>
 
 </body>
 </html>
