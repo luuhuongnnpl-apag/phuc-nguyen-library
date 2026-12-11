@@ -160,7 +160,7 @@ function dlgPb(ma,b,r,rows,capNhat){const dlg=$("#dlg");const k=r.mssv;const muc
     $$("[data-x]",dlg).forEach(x=>x.onclick=()=>dlg.close());
     $$("[data-a]",dlg).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a[0]==="c")pbDoi(ma,b,k,+a.slice(1));else{const [loai,d]=a.split("-");pbTru(ma,b,k,loai,d?-1:1)}ve();capNhat()})};
   ve();if(!dlg.open)dlg.showModal()}
-async function tabDiemDanh(l,rows,head,ma){await Promise.all([loadBuoi(ma),loadCo(ma),loadCc(ma)]);const buoi=DD.buoi[ma],co=DD.co[ma];const mo=buoi.find(ddOpen);if(mo&&mo.maRieng)await maHienTai(mo);const cc=bangCC(ma,rows);const q=strip(S.q);const coll=new Intl.Collator("vi",{sensitivity:"base"});const cmpTen=(a,b)=>{const ta=(a.hoTen||"").trim().split(/\\s+/).pop()||"",tb=(b.hoTen||"").trim().split(/\\s+/).pop()||"";return coll.compare(ta,tb)||coll.compare(a.hoTen||"",b.hoTen||"")||coll.compare(a.mssv,b.mssv)};const list=cc.filter(r=>!q||strip(r.mssv+" "+r.hoTen).includes(q)).sort(cmpTen);
+async function tabDiemDanh(l,rows,head,ma){await Promise.all([loadBuoi(ma),loadCo(ma),loadCc(ma)]);const buoi=DD.buoi[ma],co=DD.co[ma];const mo=buoi.find(ddOpen);if(mo&&mo.maRieng)await maHienTai(mo);const cc=bangCC(ma,rows);const q=strip(S.q);const coll=new Intl.Collator("vi",{sensitivity:"base"});const cmpTen=(a,b)=>{const ta=(a.hoTen||"").trim().split(/\s+/).pop()||"",tb=(b.hoTen||"").trim().split(/\s+/).pop()||"";return coll.compare(ta,tb)||coll.compare(a.hoTen||"",b.hoTen||"")||coll.compare(a.mssv,b.mssv)};const list=cc.filter(r=>!q||strip(r.mssv+" "+r.hoTen).includes(q)).sort(cmpTen);
   const cols=buoi.filter(b=>b.trangThai!=="huy");
   const cotHien=ddCotHien(ma,cols);
   return `${head}
