@@ -17,7 +17,12 @@ function rsMerge(live,repo){const block=t=>{const L=t.split("\n");const a=L.find
 async function rsProbe(v){try{const r=await fetch("https://firestore.googleapis.com/v1/projects/"+FB_CFG.projectId+"/databases/(default)/documents/pnl_rules_v/"+encodeURIComponent(v)+"?key="+FB_CFG.apiKey,{cache:"no-store"});
     if(r.status===403)return false;if(r.status===404||r.ok)return true;return null}catch(e){return null}}
 async function rsCheck(){if(!S.admin)return RS.ok;try{const r=await rsRepo();RS.v=r.v;RS.ok=await rsProbe(r.v)}catch(e){RS.ok=null}rsBar();return RS.ok}
-function rsBar(){let b=document.getElementById("rs-bar");if(RS.ok!==false||!S.admin){if(b)b.remove();return}
+/* 11/12/2026: GitHub Actions (quy-tac.yml) tự đẩy khối PNL lên Firestore sau mỗi lần đổi quy tắc, thường trong 1–2 phút.
+   Trang không hiện thanh bắt bấm nữa: tự kiểm tra lại mỗi 30 giây; chỉ sau 10 phút vẫn cũ mới hiện nút cập nhật tay (dự phòng). */
+let RS_CHO=0,RS_T=null;
+function rsBar(){let b=document.getElementById("rs-bar");if(RS.ok!==false||!S.admin){if(b)b.remove();RS_CHO=0;if(RS_T){clearInterval(RS_T);RS_T=null}return}
+  if(!RS_CHO)RS_CHO=Date.now();if(!RS_T)RS_T=setInterval(async()=>{try{RS.ok=await rsProbe(RS.v)}catch(e){}rsBar()},30000);
+  if(Date.now()-RS_CHO<10*60000){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="rs-bar";b.setAttribute("role","status");document.body.appendChild(b)}
   b.innerHTML=`<div><b>Máy chủ dữ liệu cần cập nhật quy tắc</b> để chạy tính năng mới (Ngân hàng câu hỏi…).<br><span>Bấm <b>Cập nhật ngay</b> → chọn tài khoản Google đã tạo dự án Firebase. Nếu Google báo "chưa xác minh", bấm <b>Nâng cao</b> → <b>Đi tới…</b>.</span><span id="rs-msg"></span></div><button type="button" class="btn sm pri" id="rs-go">Cập nhật ngay</button>`;
   document.getElementById("rs-go").onclick=rsRun}
