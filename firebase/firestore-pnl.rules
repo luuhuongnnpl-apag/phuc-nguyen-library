@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261211b'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261211c'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
