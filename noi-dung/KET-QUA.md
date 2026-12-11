@@ -1,19 +1,14 @@
-# Kết quả dựng nội dung — 22:05 10/12/2026
+# Kết quả dựng nội dung — 17:54 11/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
-## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
+## Bước 2/2 — Chạy thử hiển thị: KHÔNG ĐẠT — web giữ nguyên bản cũ
 
-- Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
+- LỖI: Không chạy được trình duyệt kiểm thử: Page.wait_for_function: Timeout 20000ms exceeded.
 
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - danh-gia/index.html
-      - danh-gia/qt-apag.js
-      - danh-gia/tu-luan-luat-dan-su.html
-      - firebase/firestore-pnl.rules
-      - lop/index.html
-      - lop/lop-hoc.js
+      - index.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48575823948 · commit f9bd617
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48768004468 · commit 5cb119f
