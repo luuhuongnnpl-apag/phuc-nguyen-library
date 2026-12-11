@@ -257,7 +257,7 @@ async function gvCheckSession(){if(!S.gv)return false;const u=S.auth.currentUser
 /* học phần giảng viên vào được ở thư viện: học phần được giao + học phần gắn với lớp được giao */
 async function grantHomeGv(){if(!S.gv)return;const hps=[...(S.gv.hp||[])];for(const ma of S.gv.lop||[]){let l=S.lop.find(x=>x.id===ma);if(!l){try{const d=await S.fs.doc("pnl_dg_lop/"+ma).get();if(d.exists)l=Object.assign({id:ma},d.data())}catch(e){}}if(l)lopHps(l).forEach(h=>{if(!hps.includes(h))hps.push(h)})}
   store.set(HOME_KEY,{code:"GV-"+S.gv.id,label:S.gv.ten,han:"2099-12-31",courses:hps,gv:true,gvHp:(S.gv.hp||[]).slice()})}
-async function logout(){if(S.admin){await S.auth.signOut()}else if(S.gv){try{await S.fs.doc("pnl_phien_gv/"+S.gv.uid).delete()}catch(e){}}else if(S.sv){try{window.PNK&&await PNK.log("dang-xuat");await S.fs.doc("pnl_phien/"+S.sv.uid).delete()}catch(e){}}
+async function logout(){if(typeof TIN_NGHE!=="undefined"&&TIN_NGHE){TIN_NGHE();TIN_NGHE=null;TIN_NGHE_KEY=""}if(S.admin){await S.auth.signOut()}else if(S.gv){try{await S.fs.doc("pnl_phien_gv/"+S.gv.uid).delete()}catch(e){}}else if(S.sv){try{window.PNK&&await PNK.log("dang-xuat");await S.fs.doc("pnl_phien/"+S.sv.uid).delete()}catch(e){}}
   S.sv=null;S.gv=null;S.lop=[];S.dg=[];S.ds={};S.acc={};S.loaded=false;store.del(SV_KEY);store.del(GV_KEY);const h=store.get(HOME_KEY);if(h&&(h.sv||h.gv))store.del(HOME_KEY);location.hash="";render()}
 
 /* ============ QUẢN TRỊ: trang chủ ============ */
@@ -580,7 +580,7 @@ async function viewSvHome(){const me=svMe();const lops=await svLops(me);const fi
     </div></section>
     <div class="grid2"><section class="scard"><h2 class="sec">Lớp và học phần đang học</h2>${hpCards.join("")||(lops.length?'<p class="note">Lớp của bạn chưa được gán học phần.</p>':'<p class="note">Bạn chưa được xếp vào lớp nào. Hãy báo giảng viên.</p>')}</section>
     <section class="scard"><h2 class="sec">Bài kiểm tra cần làm</h2>${can.concat(sap).map(svDgRow).join("")||'<div class="row"><span>Chưa có bài kiểm tra nào đang mở.</span><a class="btn sm" href="#sv/kiemtra">Xem tất cả</a></div>'}</section></div></div></main>`;
-  $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{});if(typeof svPbTile==="function")svPbTile(me,lops).catch(()=>{})}
+  $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{});if(typeof svPbTile==="function")svPbTile(me,lops).catch(()=>{});if(typeof svTinKhung==="function")svTinKhung(me,lops).catch(()=>{})}
 async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const dgs=await svDgs(me,lops);const by={};dgs.forEach(x=>(by[x.hp]=by[x.hp]||[]).push(x));
   const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Kiểm tra định kỳ</span>`)}
   <div class="page" style="max-width:1000px"><h1 class="t">Kiểm tra định kỳ</h1>
