@@ -93,7 +93,15 @@ const FV=()=>firebase.firestore.FieldValue;
 async function loadCourses(){try{S.courses=await (await fetch(COURSES_URL,{cache:"no-store"})).json()}catch(e){S.courses=[]}}
 async function loadHp(){try{(await S.fs.collection("pnl_hp").get()).docs.forEach(d=>{S.hp[d.id]=Object.assign({id:d.id},d.data()||{})})}catch(e){}
   Object.values(S.hp).forEach(h=>{if(!S.courses.some(c=>c.id===h.id))S.courses.push({id:h.id,name:h.name||h.id,c:h.c||"#1d5677",src:h.src||"",st:h.status||h.st||"",fb:true})})}
-async function loadLop(){if(!S.admin&&S.gv)return loadLopGv();try{const all=(await S.fs.collection("pnl_dg_lop").get()).docs.map(d=>Object.assign({id:d.id},d.data()||{}));S.lop=all.filter(l=>!l.cha);S.dg=all.filter(l=>l.cha)}catch(e){S.lop=[];S.dg=[];console.warn("pnl_dg_lop",e&&e.code)}
+/* 11/12/2026: HỌC KỲ — danh sách học kỳ do quản trị tự thêm, lưu pnl_meta/hocKy {ds:[tên], hienTai}. Lớp thuộc học kỳ qua trường nhom/namHoc (như trước). */
+const HK={ds:[],hienTai:"",chon:null};
+const hkMacDinh=()=>{const y=new Date();const yh=(y.getMonth()>=7?y.getFullYear():y.getFullYear()-1);return "HK"+(y.getMonth()>=7||y.getMonth()<1?"1":"2")+" "+yh+"–"+(yh+1)};
+const hkSort=a=>a.slice().sort((x,y)=>{const k=t=>{const m=String(t).match(/(\d{4})\D+(\d{4})/),h=String(t).match(/HK\s*(\d)/i);return (m?+m[1]:0)*10+(h?+h[1]:0)};return k(y)-k(x)||String(y).localeCompare(String(x),"vi")});
+async function loadHk(){try{const d=(await S.fs.doc("pnl_meta/hocKy").get()).data()||{};HK.ds=Array.isArray(d.ds)?d.ds:[];HK.hienTai=d.hienTai||""}catch(e){}
+  const tuLop=[...new Set(S.lop.map(grpOf))].filter(g=>g&&g!=="Khác");HK.ds=hkSort([...new Set([...HK.ds,...tuLop])]);if(!HK.hienTai)HK.hienTai=HK.ds[0]||hkMacDinh();if(HK.chon===null)HK.chon=S.admin?HK.hienTai:""}
+async function luuHk(){await S.fs.doc("pnl_meta/hocKy").set({ds:HK.ds,hienTai:HK.hienTai,updated:FV().serverTimestamp()},{merge:true})}
+async function loadLop(){await loadLop0();await loadHk()}
+async function loadLop0(){if(!S.admin&&S.gv)return loadLopGv();try{const all=(await S.fs.collection("pnl_dg_lop").get()).docs.map(d=>Object.assign({id:d.id},d.data()||{}));S.lop=all.filter(l=>!l.cha);S.dg=all.filter(l=>l.cha)}catch(e){S.lop=[];S.dg=[];console.warn("pnl_dg_lop",e&&e.code)}
   S.lop.sort((a,b)=>String(a.id).localeCompare(String(b.id),"vi"))}
 /* giảng viên: chỉ đọc lớp được giao và các đợt con của lớp (theo dgs) */
 async function loadLopGv(){S.lop=[];S.dg=[];
@@ -292,8 +300,9 @@ function viewHome(){const nOpen=S.lop.filter(l=>!l.luuTru).length,nSv=S.lop.redu
   $("#app").innerHTML=shell("home",body);bindOut();const im=$("[data-import]");if(im)im.onclick=()=>dlgLop(null,true)}
 
 /* ============ QUẢN TRỊ: danh sách lớp ============ */
-function viewLop(){const q=strip(S.q);const arch=location.hash.includes("/luu-tru");
-  const list=S.lop.filter(l=>!!l.luuTru===arch).filter(l=>!q||strip(lopName(l)+" "+lopHpTen(l)+" "+grpOf(l)).includes(q));
+function viewLop(){const q=strip(S.q);const arch=location.hash.includes("/luu-tru");if(HK.chon===null)HK.chon=HK.hienTai||"";
+  const hkOk=l=>arch||!HK.chon||grpOf(l)===HK.chon;
+  const list=S.lop.filter(l=>!!l.luuTru===arch).filter(hkOk).filter(l=>!q||strip(lopName(l)+" "+lopHpTen(l)+" "+grpOf(l)).includes(q));
   const groups={};list.forEach(l=>{(groups[grpOf(l)]=groups[grpOf(l)]||[]).push(l)});
   const gkeys=Object.keys(groups).sort((a,b)=>b.localeCompare(a,"vi"));
   const card=l=>`<div class="card" data-lop="${esc(l.id)}" tabindex="0" role="link"><button type="button" class="dots" data-menu="${esc(l.id)}" aria-label="Thao tác với lớp">···</button><b class="nm" title="${esc(lopName(l))}">${esc(lopName(l))}</b>
@@ -302,17 +311,37 @@ function viewLop(){const q=strip(S.q);const arch=location.hash.includes("/luu-tr
   const body=`<div class="page">
     <div class="bar"><div><h1 class="t">${arch?"Lớp lưu trữ":"Danh sách lớp"}</h1><span class="t-sub">${S.lop.filter(l=>!l.luuTru).length} lớp đang mở · ${S.lop.filter(l=>l.luuTru).length} lớp lưu trữ</span></div>
       <div class="tools">${S.admin?`<button type="button" class="btn pri" data-add>${I.plus}Thêm lớp</button><button type="button" class="btn" data-import>${I.xls}Nhập danh sách từ Excel</button>`:""}<a class="btn" href="${arch?"#lop":"#lop/luu-tru"}">${arch?"Lớp đang mở":"Lưu trữ ("+S.lop.filter(l=>l.luuTru).length+")"}</a></div></div>
+    ${arch?"":`<div class="tools" style="align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:13px;margin-right:4px">Học kỳ</b>${HK.ds.map(h=>`<button type="button" class="btn sm${HK.chon===h?" pri":""}" data-hk="${esc(h)}">${esc(h)}${h===HK.hienTai?" · hiện tại":""} <span style="opacity:.7">(${S.lop.filter(l=>!l.luuTru&&grpOf(l)===h).length})</span></button>`).join("")}<button type="button" class="btn sm${!HK.chon?" pri":""}" data-hk="">Tất cả</button>${S.admin?`<button type="button" class="btn sm" data-hk-ql>${I.cog}Quản lý học kỳ</button>`:""}</div>`}
     <div class="tools"><label class="search"><span class="sr">Tìm lớp</span><input type="search" id="q" value="${esc(S.q)}" placeholder="Tìm theo tên lớp, mã lớp, học phần…"></label></div>
     ${!S.lop.length?`<div class="empty">${S.admin?"Chưa có lớp nào. Bấm <b>Thêm lớp</b> hoặc <b>Nhập danh sách từ Excel</b> để bắt đầu.":"Quản trị chưa giao lớp nào cho tài khoản này."}</div>`:!list.length?`<div class="empty">Không có lớp nào khớp.</div>`:
       gkeys.map(g=>`<section><button type="button" class="grp${S.open[g]===false?" closed":""}" data-grp="${esc(g)}">${I.chev}${esc(g)} <span class="n">(${groups[g].length} lớp)</span></button><div class="grid4"${S.open[g]===false?" hidden":""}>${groups[g].map(card).join("")}</div></section>`).join("")}
-    <p class="note">Nhóm lớp theo <b>năm học</b> (hoặc tên nhóm sếp đặt khi sửa lớp). Bấm vào thẻ lớp để xem danh sách sinh viên; dấu ··· để sửa, đổi mật khẩu chung, lưu trữ, xóa.</p></div>`;
+    <p class="note">Lớp xếp theo <b>học kỳ</b>: chọn học kỳ ở thanh trên; <b>Quản lý học kỳ</b> để thêm, đổi tên, đặt học kỳ hiện tại. Lớp mới tạo thuộc học kỳ đang chọn; chuyển học kỳ hoặc đổi tên lớp ở dấu ··· của thẻ lớp. Bấm vào thẻ lớp để xem danh sách sinh viên; dấu ··· để sửa, đổi mật khẩu chung, lưu trữ, xóa.</p></div>`;
   $("#app").innerHTML=shell("lop",body);bindOut();
   $("#q").oninput=e=>{S.q=e.target.value;viewLop();keepFocus("#q")};
   if(S.admin){$("[data-add]").onclick=()=>dlgLop(null);$("[data-import]").onclick=()=>dlgLop(null,true)}
+  $$("[data-hk]").forEach(b=>b.onclick=()=>{HK.chon=b.dataset.hk;viewLop()});const ql=$("[data-hk-ql]");if(ql)ql.onclick=dlgHocKy;
   $$("[data-grp]").forEach(b=>b.onclick=()=>{const g=b.dataset.grp;S.open[g]=S.open[g]===false;viewLop()});
   $$("[data-lop]").forEach(c=>{const go=()=>location.hash="#lop/"+encodeURIComponent(c.dataset.lop);c.onclick=e=>{if(e.target.closest("[data-menu]"))return;go()};c.onkeydown=e=>{if(e.key==="Enter")go()}});
-  $$("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=S.lop.find(x=>x.id===b.dataset.menu);openMenu(b,[["Xem danh sách sinh viên",()=>location.hash="#lop/"+encodeURIComponent(l.id)],["Sửa thông tin, mật khẩu chung",()=>dlgLop(l)],["Kiểm tra định kỳ của lớp",()=>location.hash="#lop/"+encodeURIComponent(l.id)+"/bt"],
+  $$("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=S.lop.find(x=>x.id===b.dataset.menu);openMenu(b,[["Xem danh sách sinh viên",()=>location.hash="#lop/"+encodeURIComponent(l.id)],["Đổi tên lớp",()=>dlgDoiTen(l)],["Sửa thông tin, học kỳ, mật khẩu chung",()=>dlgLop(l)],["Kiểm tra định kỳ của lớp",()=>location.hash="#lop/"+encodeURIComponent(l.id)+"/bt"],
     [l.diemKhoa?"Mở lại điểm":"Khóa điểm",()=>saveLop(l.id,{diemKhoa:!l.diemKhoa})],[l.luuTru?"Đưa về lớp đang mở":"Chuyển vào lưu trữ",()=>saveLop(l.id,{luuTru:!l.luuTru})]].concat(S.admin?[["Xóa lớp…",()=>delLop(l),"danger"]]:[]))})}
+function dlgDoiTen(l){const dlg=$("#dlg");dlg.className="";dlg.innerHTML=`<div class="dh"><h3>Đổi tên lớp ${esc(l.id)}</h3><button type="button" class="x" data-x aria-label="Đóng">×</button></div>
+  <form id="f-dt"><div class="fld"><label for="dt-ten">Tên lớp</label><input id="dt-ten" value="${esc(l.ten||"")}" maxlength="80" placeholder="VD: Luật Dân sự — K25 chiều thứ Ba"><span class="hint">Tên hiển thị ở danh sách lớp, đầu trang lớp và trang sinh viên. <b>Mã lớp ${esc(l.id)}</b> giữ nguyên vì gắn với tài khoản sinh viên, điểm danh, bài làm và điểm.</span></div>
+  <p class="err" id="dt-err"></p><div class="df"><button type="button" class="btn" data-x>Hủy</button><button type="submit" class="btn pri">${I.save}Lưu</button></div></form>`;
+  dlg.showModal();$$("[data-x]",dlg).forEach(x=>x.onclick=()=>dlg.close());const inp=$("#dt-ten",dlg);inp.focus();inp.select();
+  $("#f-dt",dlg).onsubmit=async e=>{e.preventDefault();const ten=inp.value.trim();try{await S.fs.doc("pnl_dg_lop/"+l.id).set({ten},{merge:true});l.ten=ten;dlg.close();toast("Đã đổi tên lớp "+l.id+(ten?" thành “"+ten+"”.":"."));render()}catch(x){$("#dt-err",dlg).textContent="Chưa lưu được: "+errMsg(x)}}}
+function dlgHocKy(){const dlg=$("#dlg");const ve=()=>{dlg.className="";dlg.innerHTML=`<div class="dh"><h3>Quản lý học kỳ</h3><button type="button" class="x" data-x aria-label="Đóng">×</button></div>
+  <div class="tbl" style="margin-bottom:12px"><table><thead><tr><th>Học kỳ</th><th style="text-align:center">Số lớp</th><th class="acts">Thao tác</th></tr></thead><tbody>${HK.ds.map((h,i)=>{const n=S.lop.filter(l=>grpOf(l)===h).length;return `<tr><td><b>${esc(h)}</b>${h===HK.hienTai?' <span class="pill">hiện tại</span>':""}</td><td style="text-align:center">${n}</td><td class="acts" style="white-space:nowrap">${h===HK.hienTai?"":`<button type="button" class="btn sm" data-ht="${i}">Đặt hiện tại</button> `}<button type="button" class="btn sm" data-dt="${i}">Đổi tên</button> ${n?"":`<button type="button" class="ico del" data-xh="${i}" aria-label="Xóa học kỳ">${I.del}</button>`}</td></tr>`}).join("")||'<tr><td colspan="3" class="empty" style="border:0">Chưa có học kỳ nào.</td></tr>'}</tbody></table></div>
+  <form id="f-hk" class="row2" style="align-items:end"><div class="fld"><label for="hk-ten">Thêm học kỳ</label><input id="hk-ten" placeholder="VD: HK2 2026–2027" maxlength="40" required></div><div class="fld"><label style="font-weight:500"><input type="checkbox" id="hk-ht" style="width:auto"> Đặt làm học kỳ hiện tại</label><button type="submit" class="btn pri">${I.plus}Thêm</button></div></form>
+  <p class="note">Học kỳ hiện tại được chọn sẵn khi mở Danh sách lớp. Đổi tên học kỳ thì mọi lớp của học kỳ đó đổi theo; chỉ xóa được học kỳ chưa có lớp.</p><p class="err" id="hk-err"></p><div class="df"><button type="button" class="btn pri" data-x>Xong</button></div>`;
+  $$("[data-x]",dlg).forEach(x=>x.onclick=()=>{dlg.close();viewLop()});const err=t=>{$("#hk-err",dlg).textContent=t};
+  const luu=async(msg)=>{try{HK.ds=hkSort([...new Set(HK.ds)]);await luuHk();toast(msg);ve()}catch(x){err("Chưa lưu được: "+errMsg(x))}};
+  $("#f-hk",dlg).onsubmit=e=>{e.preventDefault();const t=$("#hk-ten",dlg).value.trim().replace(/\s+/g," ");if(!t)return;if(HK.ds.includes(t)){err("Đã có học kỳ này.");return}HK.ds.push(t);if($("#hk-ht",dlg).checked){HK.hienTai=t;HK.chon=t}luu("Đã thêm học kỳ "+t+".")};
+  $$("[data-ht]",dlg).forEach(b=>b.onclick=()=>{HK.hienTai=HK.ds[+b.dataset.ht];HK.chon=HK.hienTai;luu("Học kỳ hiện tại: "+HK.hienTai+".")});
+  $$("[data-xh]",dlg).forEach(b=>b.onclick=()=>{const h=HK.ds[+b.dataset.xh];HK.ds=HK.ds.filter(x=>x!==h);if(HK.hienTai===h)HK.hienTai=HK.ds[0]||"";if(HK.chon===h)HK.chon=HK.hienTai;luu("Đã xóa học kỳ "+h+".")});
+  $$("[data-dt]",dlg).forEach(b=>b.onclick=async()=>{const cu=HK.ds[+b.dataset.dt];const moi=(prompt("Tên mới cho học kỳ “"+cu+"”:",cu)||"").trim().replace(/\s+/g," ");if(!moi||moi===cu)return;if(HK.ds.includes(moi)){err("Đã có học kỳ “"+moi+"”.");return}
+    try{const ls=S.lop.filter(l=>grpOf(l)===cu);for(let i=0;i<ls.length;i+=400){const bt=S.fs.batch();ls.slice(i,i+400).forEach(l=>bt.set(S.fs.doc("pnl_dg_lop/"+l.id),{nhom:moi,namHoc:moi},{merge:true}));await bt.commit()}ls.forEach(l=>{l.nhom=moi;l.namHoc=moi});
+      HK.ds=HK.ds.map(x=>x===cu?moi:x);if(HK.hienTai===cu)HK.hienTai=moi;if(HK.chon===cu)HK.chon=moi;luu("Đã đổi “"+cu+"” thành “"+moi+"” ("+ls.length+" lớp).")}catch(x){err("Chưa đổi được: "+errMsg(x))}})};
+  ve();dlg.showModal()}
 function openMenu(anchor,items){closeMenu();const m=document.createElement("div");m.className="menu";m.innerHTML=items.map(([t,,cls],i)=>`<button type="button" data-i="${i}" class="${cls||""}">${esc(t)}</button>`).join("");document.body.appendChild(m);
   const r=anchor.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+"px";m.style.left=Math.min(r.left+window.scrollX,window.innerWidth-230)+"px";
   m.querySelectorAll("button").forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i][1]()});setTimeout(()=>document.addEventListener("click",closeMenu,{once:true}),0)}
@@ -330,14 +359,14 @@ async function delLop(l){const ok=await confirmDlg("Xóa lớp "+lopName(l)+"?",
     S.lop=S.lop.filter(x=>x.id!==l.id);S.dg=(S.dg||[]).filter(x=>x.cha!==l.id);delete S.ds[l.id];toast("Đã xóa lớp "+l.id);location.hash="#lop";render()}catch(x){toast("Chưa xóa được: "+errMsg(x))}}
 
 /* hộp thoại thêm / sửa lớp (kèm nhập Excel). Mật khẩu chung của lớp lưu ở pnl_dg_ds (chỉ quản trị đọc) */
-async function dlgLop(l,withImport,preset){const dlg=$("#dlg");const isNew=!l;if(l)await loadDs(l.id);const years=[...new Set(S.lop.map(grpOf))];const y=new Date();const yh=(y.getMonth()>=7?y.getFullYear():y.getFullYear()-1);const defYear="HK"+(y.getMonth()>=7||y.getMonth()<1?"1":"2")+" "+yh+"–"+(yh+1);
+async function dlgLop(l,withImport,preset){const dlg=$("#dlg");const isNew=!l;if(l)await loadDs(l.id);const years=[...new Set([...HK.ds,...S.lop.map(grpOf)])];const y=new Date();const yh=(y.getMonth()>=7?y.getFullYear():y.getFullYear()-1);const defYear="HK"+(y.getMonth()>=7||y.getMonth()<1?"1":"2")+" "+yh+"–"+(yh+1);
   const curPw=l?(S.pwLop[l.id]||""):"";preset=preset||{};
   dlg.className=withImport?"wide":"";dlg.innerHTML=`<div class="dh"><h3>${isNew?(withImport?"Thêm lớp và nhập danh sách sinh viên":"Thêm lớp"):"Sửa thông tin lớp"}</h3><button type="button" class="x" data-x aria-label="Đóng">×</button></div>
   <form id="f-lop"><div class="row2">
-    <div class="fld"><label for="l-ma">Mã lớp *</label><input id="l-ma" value="${esc(l?l.id:"")}" ${l?"readonly":""} placeholder="VD: CCCT.01" required><span class="hint">Chữ không dấu, số, dấu . _ -; sinh viên dùng mã này ở Kiểm tra định kỳ.</span></div>
+    <div class="fld"><label for="l-ma">Mã lớp *</label><input id="l-ma" value="${esc(l?l.id:"")}" ${l?"readonly":""} placeholder="VD: CCCT.01" required><span class="hint">${l?"Mã lớp cố định (gắn với tài khoản, điểm danh, điểm). Đổi tên hiển thị ở ô Tên lớp.":"Chữ không dấu, số, dấu . _ -; tạo xong thì mã cố định, tên lớp đổi được."}</span></div>
     <div class="fld"><label for="l-ten">Tên lớp</label><input id="l-ten" value="${esc(l?l.ten||"":"")}" placeholder="VD: Công chứng Liên thông"></div></div>
     <div class="row2"><div class="fld"><label>Học phần của lớp * <span class="hint" style="font-weight:400">(chọn một hoặc nhiều — sinh viên đăng nhập là vào học được)</span> <button type="button" class="lnk" data-chkall="#l-hp input">Chọn tất cả</button> · <button type="button" class="lnk" data-chknone="#l-hp input">Bỏ chọn</button></label><div class="hpchk" id="l-hp">${S.courses.map(c=>`<label><input type="checkbox" value="${esc(c.id)}"${(l?lopHps(l):[preset.hocPhan]).includes(c.id)?" checked":""}${S.admin?"":" disabled"}> ${esc(c.name)}</label>`).join("")}</div>${S.admin?"":'<span class="hint">Học phần gắn với lớp do quản trị đặt.</span>'}</div>
-    <div class="fld"><label for="l-nam">Năm học / nhóm *</label><input id="l-nam" list="l-years" value="${esc(l?grpOf(l):defYear)}" required><datalist id="l-years">${years.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><span class="hint">Lớp được xếp nhóm theo ô này ở Danh sách lớp.</span></div></div>
+    <div class="fld"><label for="l-nam">Học kỳ *</label><input id="l-nam" list="l-years" value="${esc(l?grpOf(l):(HK.chon||HK.hienTai||defYear))}" required><datalist id="l-years">${years.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><span class="hint">Chọn trong danh sách hoặc gõ học kỳ mới (tự thêm vào Quản lý học kỳ). Đổi ô này để chuyển lớp sang học kỳ khác.</span></div></div>
     <div class="row2"><div class="fld"><label for="l-pw">Mật khẩu chung của lớp ${isNew?"*":""}</label><input id="l-pw" value="${esc(curPw)}" ${isNew?"required":""} minlength="4" maxlength="32" autocomplete="off" placeholder="VD: ccct2026"><span class="hint">${isNew?"Sinh viên đăng nhập lần đầu bằng ID = mã SV và mật khẩu này.":"Đổi ở đây thì sinh viên <b>chưa tự đổi mật khẩu</b> sẽ dùng mật khẩu mới; ai đã đổi riêng không bị ảnh hưởng."}</span>${isNew?"":`<label style="font-weight:500;font-size:12.5px;margin-top:4px"><input type="checkbox" id="l-pwall" style="width:auto"> Đặt lại cả tài khoản sinh viên đã tự đổi mật khẩu riêng</label><span class="hint">Bấm Lưu là mật khẩu chung được đồng bộ cho mọi tài khoản của lớp.</span>`}</div>
     <div class="fld"><label for="l-tg">Thời gian làm bài KTĐK (phút)</label><input id="l-tg" type="number" min="5" max="180" value="${esc(l&&l.thoiGian||40)}"></div></div>
     <div class="fld"><label for="l-nc">Ghi chú</label><input id="l-nc" value="${esc(l?l.ghiChu||"":"")}" placeholder="VD: lớp liên thông, học tối"></div>
@@ -356,7 +385,7 @@ async function dlgLop(l,withImport,preset){const dlg=$("#dlg");const isNew=!l;if
     const data={ten:$("#l-ten").value.trim(),hps,namHoc:$("#l-nam").value.trim(),nhom:$("#l-nam").value.trim(),thoiGian:+$("#l-tg").value||40,ghiChu:$("#l-nc").value.trim()};if(!S.admin){if(isNew){err.textContent="Chỉ quản trị tạo lớp mới.";return}delete data.hps}
     const btn=$("button[type=submit]",dlg);btn.disabled=true;
     try{const ref=S.fs.doc("pnl_dg_lop/"+ma);if(isNew){if((await ref.get()).exists)throw new Error("Mã lớp này đã có.");data.created=FV().serverTimestamp();data.siSo=0;data.open=false;data.hocPhan="nh";data.hocPhanTen=hp.name}
-      await ref.set(data,{merge:true});const cur=S.lop.find(x=>x.id===ma);if(cur)Object.assign(cur,data);else S.lop.push(Object.assign({id:ma},data));
+      await ref.set(data,{merge:true});if(data.nhom&&!HK.ds.includes(data.nhom)){HK.ds=hkSort([...HK.ds,data.nhom]);luuHk().catch(()=>{})}const cur=S.lop.find(x=>x.id===ma);if(cur)Object.assign(cur,data);else S.lop.push(Object.assign({id:ma},data));
       let kq=null;if(pw){if(pw!==curPw){await S.fs.doc("pnl_dg_ds/"+ma).set({matKhau:pw},{merge:true});S.pwLop[ma]=pw}
         /* mỗi lần lưu lớp có mật khẩu chung: đồng bộ cho mọi tài khoản của lớp (tạo tài khoản còn thiếu, đặt lại băm, gắn lớp) */
         if(!isNew)kq=await dongBoMatKhau(ma,pw,!!($("#l-pwall")||{}).checked)}
