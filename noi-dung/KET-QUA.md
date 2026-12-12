@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 23:23 11/12/2026
+# Kết quả dựng nội dung — 12:06 12/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,6 +9,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - tools/kiem_tra.py
+      - assets/pnl-shell.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48824435154 · commit d69be4c
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48934387740 · commit e13c50b

@@ -149,7 +149,6 @@ main.wrap{padding-block:22px 40px;display:grid;gap:20px}
 .gate-top h1{font-size:28px;text-transform:uppercase;font-weight:900}
 .gate-form{padding:22px 26px 24px;display:grid;gap:10px}
 .gate-form p{margin:0;color:var(--muted);font-size:14.5px}
-.gate-form .gate-policy{line-height:1.55}.gate-form .gate-zalo{text-align:center;text-decoration:none;background:#0068ff;border-color:#0068ff;color:#fff}.gate-form .gate-zalo[aria-disabled="true"]{background:var(--tint);border-color:var(--line);color:var(--muted);cursor:default;pointer-events:none}
 label.lab{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
 input[type=text],input[type=month],input[type=date],input[type=number],input[type=password]{width:100%;font:600 17px var(--f-body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px}
 #code-in,#k-in{letter-spacing:.06em;text-transform:uppercase}
@@ -341,15 +340,12 @@ ol.mm-d li{margin:1px 0}
 <div id="gate" class="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-h">
   <div class="gate-card">
     <button type="button" class="gate-x" id="gate-x" aria-label="Đóng">×</button>
-    <div class="gate-top"><div class="logo"><img src="assets/logo.png" alt="Logo Phúc Nguyên Library"></div><div class="kicker">THƯ VIỆN PHÚC NGUYÊN</div><h1 id="gate-h">Học phần giới hạn truy cập</h1></div>
+    <div class="gate-top"><div class="logo"><img src="assets/logo.png" alt="Logo Phúc Nguyên Library"></div><div class="kicker">THƯ VIỆN PHÚC NGUYÊN</div><h1 id="gate-h">Tài liệu luật học</h1></div>
     <div class="gate-form" id="gate-form">
-      <p id="gate-msg"><b>Không có quyền truy cập học phần này.</b></p>
-      <p class="gate-policy">Do giới hạn về tài nguyên hệ thống, Thư viện chỉ cấp quyền truy cập miễn phí đối với học phần mà sinh viên đang theo học và được cấp tài khoản.</p>
-      <p class="gate-policy">Người có nhu cầu sử dụng thêm học phần hoặc tài liệu ngoài phạm vi được cấp quyền có thể đăng ký sử dụng có trả phí.</p>
+      <p id="gate-msg"><b>Không có quyền truy cập.</b> Học phần chỉ mở cho sinh viên, giảng viên đã được cấp tài khoản.</p>
       <div class="err" id="code-err" role="alert"></div>
       <a class="btn primary" id="gate-login" href="lop/" style="text-align:center;text-decoration:none">Đăng nhập tài khoản</a>
-      <a class="btn gate-zalo" id="gate-zalo" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">Liên hệ đăng ký qua Zalo (sắp mở)</a>
-      <p class="msg">Sinh viên đăng nhập bằng mã sinh viên và mật khẩu do giảng viên cấp. Nếu đang học học phần này nhưng chưa có tài khoản, vui lòng liên hệ giảng viên của lớp.</p>
+      <p class="msg">Sinh viên: ID là mã sinh viên, mật khẩu do giảng viên cấp. Chưa có tài khoản thì không đăng nhập được, báo giảng viên của lớp.</p>
       <div class="msg">© Bản quyền thuộc Phúc Nguyên</div>
     </div>
   </div>
@@ -379,7 +375,7 @@ ol.mm-d li{margin:1px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/pnl-nk.js?v=20261130b"></script>
-<script src="assets/pnl-shell.js?v=20261212a"></script>
+<script src="assets/pnl-shell.js?v=20261211b"></script>
 <script src="assets/pnl-bg.js?v=20261201b"></script>
 <script>
 /* ===== CẤU HÌNH: điền khi đã tạo biểu mẫu góp ý và bộ đếm truy cập ===== */
@@ -497,17 +493,13 @@ function fbApiBind(){
 const FREE=["home","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
 /* 02/12/2026: học phần mở công khai, sinh viên ôn tập không cần tài khoản (Kiểm tra định kỳ vẫn cần tài khoản) */
 const FREE_HP=["phap-luat-dai-cuong"];
-/* Số Zalo đăng ký mở rộng: để trống cho đến khi quản trị có tài khoản liên hệ chính thức. */
-const PNL_ZALO_PHONE="";
 let pending=null,gateReturn=null;
 function scopeForRoute(id){const z=shScope(id);if(z!==null)return z;const p=tlParse(id);if(p)return p.k;return course(id)?id:""}
 function needsCode(id){if(FREE.includes(id))return false;if(FREE_HP.includes(scopeForRoute(id)))return false;if(!okSession(session))return true;const xs=Array.isArray(session.courses)?session.courses:[];if(xs.includes("*"))return false;const target=scopeForRoute(id);return !!target&&!xs.includes(target)}
 /* 27/11/2026: bỏ hẳn đăng nhập bằng mã lớp. Chỉ tài khoản (sinh viên, giảng viên, quản trị) mới vào học phần; học phần mở theo lớp được gắn. */
 function okSession(s){return !!s&&!!(s.admin||s.sv||s.gv)}
 function showGate(msg){gateReturn=document.activeElement;$("#gate").hidden=false;const logged=okSession(session);
-  $("#gate-msg").innerHTML=logged?"<b>Tài khoản của bạn chưa được cấp quyền truy cập học phần này.</b>":"<b>Không có quyền truy cập học phần này.</b>";
-  const zalo=$("#gate-zalo"),phone=PNL_ZALO_PHONE.trim();
-  if(/^\d{9,15}$/.test(phone)){zalo.href="https://zalo.me/"+phone;zalo.removeAttribute("aria-disabled");zalo.removeAttribute("tabindex");zalo.textContent="Liên hệ đăng ký qua Zalo"}else{zalo.removeAttribute("href");zalo.setAttribute("aria-disabled","true");zalo.tabIndex=-1;zalo.textContent="Liên hệ đăng ký qua Zalo (sắp mở)"}
+  $("#gate-msg").innerHTML=logged?"<b>Tài khoản của bạn không có quyền vào học phần này.</b> Học phần chỉ mở cho lớp đã được giảng viên gắn học phần.":"<b>Không có quyền truy cập.</b> Học phần chỉ mở cho sinh viên, giảng viên đã được cấp tài khoản.";
   $("#code-err").textContent=msg||"";const a=$("#gate-login");a.textContent=logged?"Đăng nhập tài khoản khác":"Đăng nhập tài khoản";a.href="lop/"+(logged?"?out=1":"?sau="+encodeURIComponent(pending||""));
   document.body.style.overflow="hidden";setTimeout(()=>a.focus(),30)}
 function hideGate(){$("#gate").hidden=true;document.body.style.overflow="";if(gateReturn&&gateReturn.focus)try{gateReturn.focus()}catch(e){}}
