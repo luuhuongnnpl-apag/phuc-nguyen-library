@@ -59,17 +59,17 @@
 
 ## 4. Kiến trúc bài giảng và nội dung học phần mới
 
-- Mặc định mỗi học phần có tệp nội dung tĩnh phiên bản hóa (đề xuất data/bai-giang/<hp>.json hoặc nguồn tương đương theo khuôn hiện có), gồm mã học phần, các chương, tên bài, slide/video URL, ghi chú, trạng thái xuất bản. Không đưa dữ liệu cá nhân, quyền tài khoản, token hoặc tài liệu kín vào đó.
+- Đối với bài giảng tạo mới, mặc định mỗi học phần có tệp nội dung tĩnh phiên bản hóa (đề xuất data/bai-giang/<hp>.json hoặc nguồn tương đương theo khuôn hiện có), gồm mã học phần, các chương, tên bài, slide/video URL, ghi chú, trạng thái xuất bản. Không đưa dữ liệu cá nhân, quyền tài khoản, token hoặc tài liệu kín vào đó.
 - Luồng sinh viên: kiểm tra quyền học phần từ phiên -> tải nội dung bài giảng GitHub -> xem/ôn tập tại trình duyệt -> chỉ đọc/ghi Firebase nếu cần tiến độ đồng bộ hoặc kết quả tính điểm. Không tải lại hồ sơ quyền khi mở mỗi chương.
 - Luồng biên soạn: sửa nguồn GitHub -> kiểm thử -> xuất bản. Nếu cần sửa tại chỗ mà chưa có pipeline commit an toàn, giữ cơ chế quản trị hiện hành cho phần dữ liệu cũ; không đưa token GitHub có quyền ghi vào mã frontend. Có thể thiết kế xuất bản bản tĩnh từ nháp đã duyệt, không biến bản xuất thành nguồn sửa độc lập.
 - Tiếp tục quy trình noi-dung/<hp>/chuong-NN.md -> tools/xay_dung.py -> kiểm thử -> GitHub Pages. Mind map sinh từ tóm tắt; tuân thủ noi-dung/README.md.
 
 ## 5. Xử lý kiến trúc hiện có, không làm mất dữ liệu
 
-- Ưu tiên áp dụng ngay khi tạo nội dung/tính năng mới. Chưa di chuyển hàng loạt phần đang hoạt động.
+- Bắt buộc giữ nguyên toàn bộ bài giảng đã có trước thời điểm áp dụng quy tắc (kể cả khi chỉnh sửa bài cũ): giữ nguồn lưu, cơ chế đọc/ghi, dữ liệu, quyền và kết quả hiện hành; không chuyển đổi, sao chép hàng loạt hoặc xóa nội dung cũ vì mục tiêu tối ưu. Chỉ bài giảng tạo mới áp dụng nguồn GitHub-first. Hỗ trợ song song hai nguồn theo từng bài, không theo toàn học phần; không ghi trùng một bài ở cả hai nguồn. Không thực hiện chuyển đổi hồi tố nếu không có yêu cầu riêng của chủ hệ thống.
 - Các collection động cần đánh giá: pnl_hp, pnl_hp_ch, pnl_docs, pnl_folders, pnl_links, pnl_meta/layout, pnl_nh_pub, pnl_bg. Ưu tiên xuất bản tĩnh dữ liệu học thuật thông thường, kể cả học phần soft gate; giữ tính năng sửa tại chỗ đến khi có luồng thay thế an toàn.
 - pnl_hp_ch và pnl_nh_pub đang ghép bản sửa lên bản gốc. Khi hợp nhất về GitHub, xuất đúng bản hiện hành (kể cả thêm/sửa/xóa), so sánh trước/sau, kiểm tra không mất nội dung và xác định cách sửa tiếp theo rồi mới ngừng đọc bản chồng. Không để bản cũ Firebase ghi đè bản mới GitHub.
-- Bài giảng hiện đọc pnl_bg và pnl_bg_cfg trong assets/pnl-bg.js; kết quả pnl_bg_kq và cấu hình cộng điểm pnl_bg_cfg còn được dùng tại danh-gia/qt-apag.js. Khi tối ưu, tách phần nội dung pnl_bg sang GitHub và giữ nguồn chuẩn quy tắc tính điểm/kết quả. Không xóa dữ liệu, làm sai bảng điểm hoặc bỏ chức năng soạn/sửa bài giảng.
+- Bài giảng cũ tiếp tục đọc pnl_bg; bài giảng mới ưu tiên đọc GitHub. Khi triển khai hỗ trợ hai nguồn trong assets/pnl-bg.js, nhận diện theo từng bài (hp + chương hoặc mã bài), chống trùng, giữ khả năng sửa bài cũ trên nguồn cũ. Cấu hình cộng điểm pnl_bg_cfg và kết quả pnl_bg_kq tiếp tục phục vụ danh-gia/qt-apag.js; không thay đổi cách tính điểm hoặc làm mất kết quả. Không di chuyển pnl_bg cũ.
 - Dữ liệu nghiệp vụ: giữ pnl_tk, pnl_phien, pnl_gv, pnl_phien_gv, pnl_dg_*, pnl_dd*, pnl_cc, pnl_pb*, pnl_tin, pnl_bt*, pnl_kq, pnl_bg_kq, pnl_nh, pnl_nh_de. Rà pnl_nk theo mục đích. Không bỏ dữ liệu nghiệp vụ để giảm chi phí.
 - Tệp nhập lớp, điểm danh, điểm, mã truy cập, hồ sơ SV phải qua kênh riêng có phân quyền. Rà data/, bản sao lưu, lịch sử Git, gói Pages; không trung chuyển dữ liệu cá nhân qua Git công khai.
 - Khi sửa rules nghiệp vụ, test khách, SV đúng/sai lớp, GV đúng/sai phạm vi, quản trị; đối chiếu bản triển khai thật, không ghi đè phần PNW/PND.
@@ -82,7 +82,15 @@
 - Gộp ghi phù hợp, ghi khi thay đổi, tránh ghi khi render hoặc mở trang. Không cache dữ liệu riêng của người này sang người khác; xóa trạng thái nhạy cảm khi đăng xuất.
 - Đo lượt đọc/ghi, băng thông, dung lượng và độ trễ thực tế trước khi khẳng định mức tiết kiệm/chịu tải; đánh giá cả GitHub Pages, Drive, Firebase.
 
-## 7. Quy trình bắt buộc cho mỗi yêu cầu phát triển
+## 7. Vòng đời tài khoản sinh viên (định hướng quản trị, chưa triển khai tự động)
+
+- Không xóa tài khoản chỉ vì chưa đăng nhập hoặc không sử dụng. Một mã sinh viên tương ứng một tài khoản, tái sử dụng khi sinh viên học học phần/lớp khác; không tạo tài khoản trùng.
+- Khi kết thúc lớp, ưu tiên chốt điểm và chuyển lớp vào lưu trữ thay vì xóa lớp, danh sách, bài làm hay điểm. Quyền đọc tài liệu học phần và quyền xem kết quả cũ là hai việc khác nhau.
+- Nếu chủ hệ thống quyết định giới hạn học phần sau khi kết thúc lớp, thiết kế riêng cơ chế hết quyền theo lớp/học phần, giữ quyền từ các lớp còn hoạt động hoặc quyền bổ sung, đồng thời bảo toàn quyền xem điểm/hồ sơ theo quy định. Hiện cờ luuTru chỉ dùng để lưu trữ/phân loại lớp; grantHomeSession vẫn cấp quyền từ lớp lưu trữ, không được coi lưu trữ là thu hồi quyền.
+- Chỉ đề xuất xóa tài khoản tạo nhầm/trùng hoặc không còn căn cứ lưu giữ sau khi kiểm tra quan hệ dữ liệu và thời hạn lưu hồ sơ; không tự động xóa tài khoản hay lớp theo số ngày không hoạt động. Không lưu dữ liệu cá nhân quá thời hạn cần thiết.
+- Tối ưu lượt đọc danh sách tài khoản theo lớp, phân trang, cache phù hợp, tránh đọc toàn bộ tài khoản cũ mỗi lần mở quản trị. Đo mức sử dụng thực tế trước khi quyết định dọn dữ liệu.
+
+## 8. Quy trình bắt buộc cho mỗi yêu cầu phát triển
 
 1. Lập danh sách toàn bộ việc cần làm, luồng dữ liệu, màn hình, tệp/collection và tiêu chí hoàn thành.
 2. Phân loại chế độ MỞ / GIỚI HẠN HỌC PHẦN / BẢO VỆ NGHIỆP VỤ; xác định nguồn chuẩn, nơi xử lý, ai đọc/ghi, có cần tính điểm, đồng bộ, sửa trực tuyến không. Chỉ sử dụng Firebase nếu có lý do nghiệp vụ cụ thể.
