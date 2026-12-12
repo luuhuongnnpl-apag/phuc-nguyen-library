@@ -1,64 +1,94 @@
-# AGENTS.md — Quy tắc phát triển và phân bổ dữ liệu PNL
+# AGENTS.md — Quy tắc kiến trúc, phân quyền và lưu dữ liệu PNL
 
-Áp dụng cho toàn bộ Phúc Nguyên Library và mọi công việc của người phát triển, ChatGPT, Claude. Ngày ban hành: 12/12/2026.
+Áp dụng cho toàn bộ Phúc Nguyên Library và mọi công việc của người phát triển, ChatGPT, Claude. Cập nhật 12/12/2026 theo chỉ đạo của chủ hệ thống: GitHub trước, Firebase chỉ khi có nhu cầu nghiệp vụ thực sự; tài liệu học tập thông thường không cần bảo mật ở cấp tệp.
 
 ## 1. Nguyên tắc bắt buộc
 
-- GitHub là nguồn chuẩn cho mã nguồn, cấu hình tĩnh và nội dung học thuật được phép công khai. GitHub Pages phân phối tệp tĩnh; GitHub Actions dựng, kiểm thử và xuất bản.
-- Firebase Auth/Firestore dùng cho nghiệp vụ nhiều người dùng, dữ liệu cần đồng bộ, dữ liệu cá nhân, dữ liệu riêng theo lớp, dữ liệu cần kiểm tra quyền ở máy chủ và nội dung quản trị cần sửa trực tuyến mà chưa có quy trình xuất bản tĩnh.
-- Không mặc định tạo collection Firestore cho tính năng mới. Không dùng Firebase chỉ vì nội dung phải hiển thị trên web, có cấu trúc JSON, có nhiều chương hoặc cần tìm kiếm.
-- Không coi kho GitHub công khai, GitHub Pages, URL khó đoán, localStorage, iframe, nút khóa hoặc JavaScript ẩn nội dung là biện pháp phân quyền bảo mật. Dữ liệu được phép công khai về mặt kỹ thuật mới được phân phối dưới dạng tĩnh; nội dung thực sự dành riêng/thu phí phải dùng nguồn có xác thực và kiểm tra quyền phía máy chủ. Không chỉ chuyển từ GitHub sang Firestore rồi để read công khai.
-- Một loại dữ liệu có một nguồn chuẩn. Bản dựng, bản cache, bản xuất bản là dữ liệu dẫn xuất có phiên bản, không phải nguồn thứ hai để sửa độc lập.
-- Ưu tiên bảo toàn dữ liệu và chức năng đang chạy. Áp dụng quy tắc này ngay cho thiết kế mới; không tự động chuyển, xóa, sửa quyền, bỏ tính năng sửa tại chỗ hoặc thay đổi quy trình nghiệp vụ cũ khi chưa kiểm kê, thử nghiệm và được chủ hệ thống chấp thuận.
+- GitHub là nguồn chuẩn cho mã nguồn, cấu hình tĩnh và nội dung học thuật thông thường (kể cả nội dung học phần giới hạn người xem trên giao diện PNL). GitHub Pages phân phối tệp tĩnh; GitHub Actions dựng, kiểm thử và xuất bản.
+- Firebase Auth/Firestore là nơi quản lý tài khoản, quyền theo lớp/học phần, dữ liệu nghiệp vụ nhiều người dùng, dữ liệu cá nhân, dữ liệu cần đồng bộ, kết quả học tập và nội dung thực sự cần bảo vệ phía máy chủ. Không mặc định tạo collection chỉ vì một học phần có phân quyền trên giao diện.
+- Tách quyền truy cập giao diện khỏi nơi lưu nội dung. Một học phần có thể giới hạn truy cập trên PNL nhưng toàn bộ bài giảng, slide, nội dung ôn tập vẫn lưu GitHub hoặc link Drive phù hợp. Không sao chép nội dung sang Firebase chỉ để khóa học phần.
+- Chấp nhận cơ chế giới hạn truy cập thông thường (soft gate) cho tài liệu học tập không nhạy cảm theo chủ trương của chủ hệ thống. GitHub công khai/GitHub Pages, URL, localStorage, iframe và JavaScript không phải bảo mật chống truy cập trực tiếp: người biết URL hoặc kho mã nguồn vẫn có thể xem dữ liệu tĩnh. Không mô tả cơ chế này là bảo mật tuyệt đối hay bảo đảm độc quyền tài liệu trả phí.
+- Chỉ khi có yêu cầu bảo mật thật, nghĩa vụ bảo vệ dữ liệu cá nhân, tài liệu không được phép công bố, đề thi/đáp án kín hoặc yêu cầu chống truy cập ngoài quyền, mới dùng nguồn có xác thực và kiểm tra quyền phía máy chủ. Không chỉ đưa lên Firestore rồi để read công khai. Tài liệu trả phí thông thường vẫn có thể dùng soft gate nếu chủ hệ thống chấp nhận giới hạn nêu trên; nếu cam kết độc quyền phải dùng chế độ bảo vệ thật.
+- Một loại dữ liệu có một nguồn chuẩn; bản dựng, cache và bản xuất bản là dữ liệu dẫn xuất có phiên bản, không sửa độc lập ở hai nơi.
+- Áp dụng cho thiết kế mới; bảo toàn tài khoản, quyền, dữ liệu và chức năng hiện có. Không tự động di chuyển/xóa dữ liệu, nới lỏng quyền nghiệp vụ hoặc bỏ tính năng sửa tại chỗ khi chưa kiểm kê, kiểm thử và có chấp thuận.
 
-## 2. Bảng quyết định nơi lưu và xử lý
+## 2. Ba chế độ phân quyền
+
+| Chế độ | Phạm vi | Nơi lưu | Kiểm tra quyền |
+|---|---|---|---|
+| MỞ (open) | Danh mục, hướng dẫn, học phần mở công khai, tài liệu được công bố tự do | GitHub/Drive phù hợp | Không yêu cầu đăng nhập để đọc |
+| GIỚI HẠN HỌC PHẦN (course) — mặc định cho tài liệu học phần không nhạy cảm | Bài giảng, slide, video, tóm tắt, mind map, tài liệu học tập, câu hỏi tự ôn | GitHub/Drive phù hợp | Một cổng kiểm tra quyền ở cấp học phần trên giao diện PNL; sử dụng phiên đăng nhập và danh sách học phần đã được cấp; không phân quyền lại từng chương/tệp |
+| BẢO VỆ NGHIỆP VỤ (protected) | Tài khoản, danh sách SV, lớp, điểm danh, điểm, bài kiểm tra, bài nộp, đáp án kín, thông tin cá nhân, nội dung đặc biệt cần bảo mật | Firebase Auth/Firestore hoặc kho/backend có quyền thực sự | Xác thực và kiểm tra quyền phía máy chủ cho mỗi thao tác; giao diện chỉ là lớp hỗ trợ |
+
+### 2.1. Cơ chế cấp quyền học phần thống nhất
+
+- Giữ nguyên nguồn quyền hiện có: tài khoản sinh viên -> lớp đang học -> học phần của lớp; giảng viên -> lớp/học phần được giao; quản trị -> toàn quyền. Học phần mở công khai (hiện có Pháp luật đại cương) là ngoại lệ. Sinh viên có nhiều lớp được hợp quyền các học phần.
+- Khi cần mở thêm học phần ngoài lớp, tái sử dụng cơ chế tài khoản hiện có; chỉ bổ sung quyền cấp thêm (học phần và thời hạn nếu cần) trên hồ sơ quyền được quản trị kiểm soát. Không tạo tài khoản thứ hai, không gắn quyền lên từng bài giảng/chương/tài liệu, không cấp quyền qua dữ liệu trình duyệt tự khai báo.
+- Đọc/đồng bộ quyền khi đăng nhập, khôi phục phiên, đổi quyền hoặc hết hạn cache; dùng trạng thái quyền của phiên cho các lần chuyển mục học tập thông thường. Nếu không xác định được quyền hoặc phiên hết hạn, yêu cầu đăng nhập/đồng bộ lại. Đăng xuất phải xóa dữ liệu phiên; không dựa vào cache để cho phép nghiệp vụ được bảo vệ.
+- Dùng chung logic kiểm tra học phần cho menu, trang học phần, bài giảng, tóm tắt, mind map, thi thử, câu hỏi, văn bản, tài liệu và các route tương ứng; tái sử dụng cổng needsCode/showGate ở index.html và cơ chế điều hướng hiện có, không tạo cổng riêng cho từng chức năng. Hạn chế truy vấn Firebase chỉ để xác định lại quyền khi đổi mục/chương.
+- Không có quyền: hiển thị thông báo giới hạn học phần, đăng nhập và nút liên hệ Zalo đang cấu hình. Không mở nội dung trên giao diện bình thường. Cổng truy cập này không ngăn được đọc tệp trực tiếp trên GitHub công khai.
+- Quyền xem tài liệu không đồng nghĩa quyền sửa tài liệu, không đồng nghĩa quyền xem lớp/điểm/đề thi hoặc quyền ghi nhận điểm. Giảng viên sửa đúng phạm vi, quản trị quản lý toàn hệ thống; nghiệp vụ kiểm tra quyền riêng ở máy chủ.
+
+### 2.2. Bảo vệ nghiệp vụ
+
+- Quyền đọc/ghi dữ liệu nghiệp vụ gắn với UID, người dùng, lớp, vai trò và thao tác thực tế. Sinh viên chỉ đọc dữ liệu thuộc mình/lớp được phép; không tự cấp quyền, sửa điểm hoặc truy cập dữ liệu cá nhân người khác. Giảng viên chỉ trong phạm vi được giao. Không mở rộng allow read/write công khai để tiết kiệm truy vấn.
+- Không lưu mật khẩu, hash mật khẩu, token, khóa bí mật, dữ liệu sinh viên hoặc bảng điểm trong GitHub/Pages. Dữ liệu cần xác thực hoặc tính điểm phải được kiểm tra phía máy chủ; không dùng dữ liệu localStorage làm bằng chứng quyền hay điểm.
+- Bản Firestore Security Rules được quản lý trong firebase/firestore-pnl.rules trên GitHub nhưng thực thi ở Firebase. Không đồng nhất AGENTS.md với Security Rules; không chỉnh rules nghiệp vụ nếu chỉ sửa cách phân phối nội dung tĩnh. Không ảnh hưởng PNW/PND.
+
+## 3. Bảng phân bổ nội dung và dữ liệu
 
 | Hạng mục | Nguồn mặc định | Điều kiện/ngoại lệ |
 |---|---|---|
-| HTML/CSS/JS, logo, icon, giao diện, thông báo, nút Zalo, hướng dẫn sử dụng | GitHub | Liên hệ Zalo dùng cấu hình trống khi chưa có số; không tạo collection |
-| Danh mục học phần, tên chương, cấu trúc menu, thứ tự mặc định, liên kết công khai | GitHub | Nếu cần quản trị sửa ngay trên web, dùng cấu hình động tối thiểu; không nhân đôi cả danh mục |
-| Tóm tắt lý thuyết, mind map công khai, tài liệu học thuật do PNL được quyền công bố | GitHub | Nguồn Markdown tại noi-dung/, bản dựng trong hp/ và index.html; tài nguyên giới hạn thật dùng hệ thống bảo vệ |
-| Văn bản pháp luật, án lệ, chỉ mục tìm kiếm và lược đồ liên kết công khai | GitHub | Nguồn chính thức, kiểm tra hiệu lực và quyền công bố; không lưu hồ sơ cá nhân vào kho công khai |
-| Câu hỏi, đáp án tự ôn và vấn đáp được phép công khai | GitHub | Tệp nội dung có phiên bản; câu hỏi nháp chưa công bố, đề thi chính thức, đáp án chấm thi bí mật không vào kho công khai |
-| Bài giảng, slide, video, cấu hình học tập | GitHub/Drive đối với nội dung công khai | Firebase cho nháp, lịch công bố, chỉnh trực tuyến, tài liệu cần quyền; tiến độ tính điểm luôn nằm trong nghiệp vụ Firebase |
-| PDF, video, giáo trình và tài liệu dung lượng lớn | Google Drive hoặc kho tệp phù hợp | Link công khai chỉ cho tài liệu được phép công khai; tài liệu riêng kiểm soát quyền tại chính nơi lưu tệp; không mở ai có link nếu cần bảo mật; không nhét binary/base64 vào Firestore |
-| Tài khoản, phiên, lớp, gán học phần, quyền mở rộng, hạn sử dụng | Firebase Auth/Firestore | Quyền thực sự do máy chủ kiểm tra, không tin dữ liệu quyền do trình duyệt khai báo; không lưu mật khẩu, hash mật khẩu, token, khóa bí mật trên GitHub |
-| Danh sách SV, điểm danh, chuyên cần, phát biểu, bảng tin lớp, bài tập và bài nộp | Firestore | Giới hạn đúng lớp, đúng vai trò; không xuất dữ liệu cá nhân/điểm vào repo hay artifact Pages |
-| Đợt kiểm tra, đề chưa công bố, đáp án, bài làm, chấm điểm, kết quả, tiến độ e-learning tính điểm | Firestore hoặc backend được xác thực | Kiểm tra điều kiện mở bài, quyền, thời gian và dữ liệu điểm phía máy chủ; không dùng client làm nguồn tin cậy duy nhất |
-| Ngân hàng câu hỏi quản trị, bản nháp, rà soát, duyệt, đề kín | Firestore | Bản công khai đã duyệt mới được phép xuất tĩnh; kho kín không qua cổng nhập Markdown/JSON công khai |
-| Góp ý, yêu cầu hỗ trợ, đăng ký trả phí, lịch sử cấp quyền | Firestore hoặc dịch vụ nghiệp vụ phù hợp nếu cần theo dõi | Nếu chỉ liên hệ Zalo/email ngoài hệ thống, không cần collection; không công khai nội dung góp ý hoặc thông tin liên hệ người dùng |
-| Lịch sử tự ôn, cỡ chữ, bộ lọc, cột điểm danh đang hiển thị, vị trí đọc, tùy chọn cá nhân | localStorage/sessionStorage | Chỉ dữ liệu không nhạy cảm, không dùng làm chứng cứ nghiệp vụ/quyền/điểm; dữ liệu cần đồng bộ hoặc tính điểm lưu phía máy chủ |
-| Nhật ký và thống kê | Firestore chỉ cho sự kiện nghiệp vụ cần truy vết; thống kê công khai dùng số liệu tổng hợp | Không ghi từng lần mở tab, chuyển chương hoặc thao tác tự ôn nếu không có mục đích nghiệp vụ. Quy định thời gian lưu, giới hạn tần suất, quyền đọc |
+| HTML/CSS/JS, logo, giao diện, thông báo, nút Zalo, hướng dẫn | GitHub | Zalo chưa có số thì để đường chờ; không tạo collection |
+| Danh mục học phần, tên chương, menu, bố cục mặc định, liên kết | GitHub | Cấu hình động tối thiểu nếu thực sự cần chỉnh ngay từ quản trị; không nhân đôi cả danh mục |
+| Tóm tắt lý thuyết, mind map, nội dung học phần (kể cả học phần soft gate) | GitHub | Nguồn Markdown noi-dung/, bản dựng hp/ và index.html. Chỉ bảo vệ ở cấp tệp nếu có yêu cầu riêng |
+| Văn bản pháp luật, án lệ, chỉ mục tìm kiếm, lược đồ liên kết | GitHub | Kiểm chứng nguồn, hiệu lực, quyền công bố; không đưa hồ sơ cá nhân vào repo |
+| Câu hỏi, đáp án tự ôn, vấn đáp, tình huống | GitHub | Kể cả khi học phần giới hạn trên giao diện; đề chính thức/đáp án chấm thi kín và ngân hàng quản trị chưa công bố không vào repo công khai |
+| Bài giảng, tiêu đề, ghi chú, slide, video, thứ tự chương, metadata tài liệu | GitHub; link Drive/Canva/YouTube nếu được phép | Không ghi nội dung vào pnl_bg chỉ vì học phần có quyền; chỉ dùng Firebase tạm thời khi cần soạn/sửa trực tuyến mà chưa có cơ chế xuất bản GitHub |
+| Cấu hình bài giảng chỉ để hiển thị, luyện tập không tính điểm | GitHub | Không cần collection riêng |
+| Ngưỡng hoàn thành, thời lượng tối thiểu, số câu, quy tắc cộng điểm KTTX đang dùng trong nghiệp vụ | Firebase (hoặc cấu hình chuẩn được backend đọc/kiểm chứng) | Giữ pnl_bg_cfg khi còn phụ thuộc tính điểm; không nhân đôi cấu hình có thể chỉnh độc lập ở GitHub |
+| Trạng thái hoàn thành bài giảng tính điểm, kết quả học tập | Firebase | pnl_bg_kq; ghi kết quả cần thiết, không ghi liên tục từng giây xem video/slide; xác thực và kiểm tra điều kiện ghi |
+| PDF, video, giáo trình dung lượng lớn | Drive hoặc kho tệp phù hợp | Link mở chỉ cho tài liệu được phép chia sẻ; tài liệu cần bảo vệ thì nơi lưu phải kiểm soát quyền; không nhét binary/base64 vào Firestore |
+| Tài khoản, phiên, lớp, học phần được cấp, quyền bổ sung | Firebase Auth/Firestore | Một nguồn quyền thống nhất, không ghi quyền học phần trên từng tài liệu |
+| Danh sách SV, điểm danh, chuyên cần, phát biểu, bảng tin lớp, bài tập/bài nộp | Firestore | Chỉ đúng người/lớp/vai trò, không xuất dữ liệu cá nhân lên Git/Pages |
+| Đợt kiểm tra, đề chưa công bố, đáp án, bài làm, chấm điểm, kết quả | Firestore hoặc backend có xác thực | Kiểm tra quyền, thời gian, điều kiện mở đề và dữ liệu điểm phía máy chủ |
+| Ngân hàng quản trị, nháp cần rà soát/duyệt, đề kín | Firestore | Câu tự ôn đã duyệt xuất tĩnh; không qua cổng nhập công khai đối với đề kín |
+| Góp ý, yêu cầu hỗ trợ, đăng ký trả phí | Zalo/email hoặc Firebase nếu cần lưu nghiệp vụ | Liên hệ ngoài hệ thống không cần collection; lịch sử quyền nếu có lưu chung nghiệp vụ; không công khai dữ liệu cá nhân |
+| Lịch sử tự ôn, cỡ chữ, bộ lọc, cột hiển thị, vị trí đọc, tiến độ cá nhân không tính điểm | localStorage/sessionStorage | Không lưu dữ liệu nhạy cảm; đồng bộ nếu thật sự có nhu cầu |
+| Nhật ký và thống kê | Firestore chỉ cho sự kiện nghiệp vụ cần truy vết | Không log mỗi lần mở bài giảng, chuyển chương, mở slide hoặc tự ôn nếu không cần; thống kê tổng hợp, hạn chế tần suất và thời gian lưu |
 
-## 3. Xử lý kiến trúc hiện có
+## 4. Kiến trúc bài giảng và nội dung học phần mới
 
-- Nội dung công khai: duy trì quy trình noi-dung/<hp>/chuong-NN.md -> tools/xay_dung.py -> kiểm thử -> GitHub Pages. Mind map sinh từ tóm tắt, không sửa hai nguồn độc lập. Tuân thủ noi-dung/README.md khi biên soạn.
-- Các lớp động đang có: pnl_hp, pnl_hp_ch, pnl_docs, pnl_folders, pnl_links, pnl_meta/layout, pnl_nh_pub, pnl_bg, pnl_bg_cfg. Không xóa, đổi quyền hoặc đưa cả kho sang GitHub. Trước tiên xác định công khai/riêng tư, nhu cầu sửa tại chỗ và quan hệ phụ thuộc. Chỉ đề xuất xuất bản tĩnh những phần đã duyệt, thực sự công khai và ít thay đổi.
-- pnl_hp_ch và pnl_nh_pub đang được dùng để ghép bản sửa trên web. Nếu hợp nhất bản công khai về GitHub, phải xuất đúng bản hiện hành (kể cả nội dung thêm, sửa, xóa), so sánh dữ liệu trước/sau, kiểm tra không mất nội dung, xác định cách sửa tiếp theo, rồi mới ngừng đọc bản chồng. Không để bản Firestore cũ ghi đè nội dung GitHub mới.
-- Dữ liệu nghiệp vụ: giữ các nhóm pnl_tk, pnl_phien, pnl_gv, pnl_phien_gv, pnl_dg_*, pnl_dd*, pnl_cc, pnl_pb*, pnl_tin, pnl_bt*, pnl_kq, pnl_bg_kq, pnl_nh, pnl_nh_de. Nhật ký pnl_nk rà theo mục đích sử dụng. Không bỏ dữ liệu đang phục vụ lớp/điểm/kiểm tra chỉ để giảm chi phí.
-- Dữ liệu nhập lớp, điểm danh, điểm, mã truy cập và hồ sơ sinh viên phải qua giao diện quản trị/kênh riêng có phân quyền; không sử dụng tệp lệnh công khai trên Git để trung chuyển dữ liệu cá nhân. Rà cả thư mục data/, tệp nguồn, bản sao lưu, lịch sử Git và gói Pages trước khi xuất bản.
-- Các tệp cấu hình bảo mật như firebase/firestore-pnl.rules được quản lý phiên bản trong GitHub, nhưng thực thi trên Firebase. Thay đổi quy tắc cần test các vai trò khách, sinh viên đúng/sai lớp, giảng viên đúng/sai phạm vi, quản trị; đối chiếu phiên bản triển khai thật. Không được ghi đè phần dùng chung của PNW/PND. Không nhầm tài liệu AGENTS.md với Firestore Security Rules.
+- Mặc định mỗi học phần có tệp nội dung tĩnh phiên bản hóa (đề xuất data/bai-giang/<hp>.json hoặc nguồn tương đương theo khuôn hiện có), gồm mã học phần, các chương, tên bài, slide/video URL, ghi chú, trạng thái xuất bản. Không đưa dữ liệu cá nhân, quyền tài khoản, token hoặc tài liệu kín vào đó.
+- Luồng sinh viên: kiểm tra quyền học phần từ phiên -> tải nội dung bài giảng GitHub -> xem/ôn tập tại trình duyệt -> chỉ đọc/ghi Firebase nếu cần tiến độ đồng bộ hoặc kết quả tính điểm. Không tải lại hồ sơ quyền khi mở mỗi chương.
+- Luồng biên soạn: sửa nguồn GitHub -> kiểm thử -> xuất bản. Nếu cần sửa tại chỗ mà chưa có pipeline commit an toàn, giữ cơ chế quản trị hiện hành cho phần dữ liệu cũ; không đưa token GitHub có quyền ghi vào mã frontend. Có thể thiết kế xuất bản bản tĩnh từ nháp đã duyệt, không biến bản xuất thành nguồn sửa độc lập.
+- Tiếp tục quy trình noi-dung/<hp>/chuong-NN.md -> tools/xay_dung.py -> kiểm thử -> GitHub Pages. Mind map sinh từ tóm tắt; tuân thủ noi-dung/README.md.
 
-## 4. Tối ưu lượt đọc/ghi và dung lượng
+## 5. Xử lý kiến trúc hiện có, không làm mất dữ liệu
 
-- Tệp công khai tải từ GitHub Pages, chia theo học phần/chương khi cần; cache theo phiên bản nội dung thay vì buộc no-store/Date.now() cho mọi lần tải. Không truy vấn Firestore theo từng sinh viên chỉ để tải nội dung giống nhau.
-- Chỉ tải dữ liệu động khi trang hoặc chức năng cần. Truy vấn có điều kiện theo lớp/học phần/người dùng, có giới hạn/phân trang; không đọc toàn bộ collection khi không cần.
-- Listener thời gian thực chỉ dùng khi có yêu cầu thực tế như điểm danh đang mở hoặc bài kiểm tra; hủy khi rời chức năng. Không tự tạo polling hoặc ghi log tần suất cao.
-- Gộp ghi phù hợp, ghi khi có thay đổi, không ghi lặp khi render. Không cache dữ liệu riêng của người này sang người khác; xóa trạng thái nhạy cảm khi đăng xuất. Thiết kế giới hạn lưu trữ và lịch xóa dữ liệu phù hợp mục đích.
-- Đo lượt đọc/ghi, băng thông, dung lượng và độ trễ thực tế trước khi khẳng định chịu tải hoặc tiết kiệm bao nhiêu; đánh giá cả GitHub Pages, Drive và Firebase, không chuyển gánh nặng sang nền tảng khác vô điều kiện.
+- Ưu tiên áp dụng ngay khi tạo nội dung/tính năng mới. Chưa di chuyển hàng loạt phần đang hoạt động.
+- Các collection động cần đánh giá: pnl_hp, pnl_hp_ch, pnl_docs, pnl_folders, pnl_links, pnl_meta/layout, pnl_nh_pub, pnl_bg. Ưu tiên xuất bản tĩnh dữ liệu học thuật thông thường, kể cả học phần soft gate; giữ tính năng sửa tại chỗ đến khi có luồng thay thế an toàn.
+- pnl_hp_ch và pnl_nh_pub đang ghép bản sửa lên bản gốc. Khi hợp nhất về GitHub, xuất đúng bản hiện hành (kể cả thêm/sửa/xóa), so sánh trước/sau, kiểm tra không mất nội dung và xác định cách sửa tiếp theo rồi mới ngừng đọc bản chồng. Không để bản cũ Firebase ghi đè bản mới GitHub.
+- Bài giảng hiện đọc pnl_bg và pnl_bg_cfg trong assets/pnl-bg.js; kết quả pnl_bg_kq và cấu hình cộng điểm pnl_bg_cfg còn được dùng tại danh-gia/qt-apag.js. Khi tối ưu, tách phần nội dung pnl_bg sang GitHub và giữ nguồn chuẩn quy tắc tính điểm/kết quả. Không xóa dữ liệu, làm sai bảng điểm hoặc bỏ chức năng soạn/sửa bài giảng.
+- Dữ liệu nghiệp vụ: giữ pnl_tk, pnl_phien, pnl_gv, pnl_phien_gv, pnl_dg_*, pnl_dd*, pnl_cc, pnl_pb*, pnl_tin, pnl_bt*, pnl_kq, pnl_bg_kq, pnl_nh, pnl_nh_de. Rà pnl_nk theo mục đích. Không bỏ dữ liệu nghiệp vụ để giảm chi phí.
+- Tệp nhập lớp, điểm danh, điểm, mã truy cập, hồ sơ SV phải qua kênh riêng có phân quyền. Rà data/, bản sao lưu, lịch sử Git, gói Pages; không trung chuyển dữ liệu cá nhân qua Git công khai.
+- Khi sửa rules nghiệp vụ, test khách, SV đúng/sai lớp, GV đúng/sai phạm vi, quản trị; đối chiếu bản triển khai thật, không ghi đè phần PNW/PND.
 
-## 5. Quy trình bắt buộc với mỗi yêu cầu phát triển
+## 6. Tối ưu lượt đọc/ghi và dung lượng
 
-1. Liệt kê toàn bộ việc cần làm, luồng dữ liệu, màn hình, tệp/collection liên quan và tiêu chí hoàn thành trước khi sửa.
-2. Xác định dữ liệu công khai hay riêng, cố định hay động, ai được đọc/ghi, có cần đồng bộ, tính điểm hoặc chỉnh tại chỗ không. Ghi rõ nguồn chuẩn, nơi xử lý và lý do nếu phải dùng Firebase.
-3. Rà mã và dữ liệu hiện hành; ưu tiên tái sử dụng. Chỉ tạo collection mới hoặc sửa security rules khi nghiệp vụ thật sự cần; đánh giá ảnh hưởng chi phí, quyền, dữ liệu cũ và PNW/PND.
-4. Triển khai tối thiểu đúng yêu cầu; nếu chuyển dữ liệu phải sao lưu riêng, lập bảng đối chiếu, thử trên phạm vi nhỏ, có phương án quay lui và không xóa nguồn cũ trước khi xác minh.
-5. Kiểm tra nội dung, giao diện desktop/mobile, đường dẫn, trạng thái khách/đúng quyền/sai quyền; kiểm tra trực tiếp tài nguyên qua URL/API nếu yêu cầu bảo mật thật; kiểm tra GitHub Actions và website sau xuất bản. Kiểm tra rules trên Firebase khi có thay đổi.
-6. Báo cáo rõ đã sửa gì, ở đâu, commit, kết quả kiểm tra, việc chưa làm và phần còn cần phê duyệt. Không báo đã lên web hoặc đã triển khai rules nếu chưa xác nhận.
+- Cache tài liệu tĩnh theo phiên bản thay vì bắt no-store/Date.now() mọi lần tải; chia theo học phần/chương nếu cần. Không truy vấn Firestore theo từng SV chỉ để tải cùng nội dung bài giảng.
+- Chỉ đọc dữ liệu động khi chức năng thực sự cần, lọc theo lớp/học phần/người dùng, giới hạn/phân trang. Dùng phiên và cache quyền cho giao diện học tập; không dùng cache thay quyền máy chủ đối với nghiệp vụ.
+- Listener chỉ khi cần cập nhật thời gian thực (điểm danh, kiểm tra đang mở); hủy khi rời chức năng. Không tự tạo polling hoặc log tần suất cao.
+- Gộp ghi phù hợp, ghi khi thay đổi, tránh ghi khi render hoặc mở trang. Không cache dữ liệu riêng của người này sang người khác; xóa trạng thái nhạy cảm khi đăng xuất.
+- Đo lượt đọc/ghi, băng thông, dung lượng và độ trễ thực tế trước khi khẳng định mức tiết kiệm/chịu tải; đánh giá cả GitHub Pages, Drive, Firebase.
 
-## 6. Phạm vi áp dụng trước mắt
+## 7. Quy trình bắt buộc cho mỗi yêu cầu phát triển
 
-- Mọi tính năng/nội dung mới: GitHub trước nếu công khai, tĩnh; Firebase chỉ khi có lý do theo bảng trên.
-- Tính năng Zalo hiện tại: giữ đường chờ trong GitHub, không thêm Firebase. Nếu sau này cần cấp quyền trả phí thực sự, thiết kế quyền phía máy chủ và kho nội dung được bảo vệ trước khi mở bán; không chỉ thêm trường quyền trên giao diện.
-- Pháp luật đại cương đang mở công khai và quyền của các lớp hiện có được giữ nguyên cho đến khi có quyết định riêng.
-- Bộ quy tắc này định hướng phát triển, không tự thay đổi dữ liệu, phân quyền, chính sách thương mại hay bản triển khai Firestore hiện hành.
+1. Lập danh sách toàn bộ việc cần làm, luồng dữ liệu, màn hình, tệp/collection và tiêu chí hoàn thành.
+2. Phân loại chế độ MỞ / GIỚI HẠN HỌC PHẦN / BẢO VỆ NGHIỆP VỤ; xác định nguồn chuẩn, nơi xử lý, ai đọc/ghi, có cần tính điểm, đồng bộ, sửa trực tuyến không. Chỉ sử dụng Firebase nếu có lý do nghiệp vụ cụ thể.
+3. Rà mã và dữ liệu hiện hành; tái sử dụng quyền/cổng học phần; không tạo collection hay rules mới cho tài liệu thông thường. Đánh giá chi phí, dữ liệu, chức năng cũ và PNW/PND.
+4. Triển khai tối thiểu đúng yêu cầu; nếu chuyển dữ liệu phải sao lưu riêng, lập bảng đối chiếu, thử phạm vi nhỏ, có phương án quay lui và không xóa nguồn trước khi xác minh.
+5. Test desktop/mobile, khách/đúng quyền/sai quyền, đăng nhập/đăng xuất/hết quyền, kết quả tính điểm; test đường dẫn/API trực tiếp với dữ liệu bảo vệ thật. Kiểm tra GitHub Actions, website và bản rules Firebase nếu có thay đổi.
+6. Báo rõ đã sửa gì, ở đâu, commit, kết quả kiểm tra và việc chưa làm. Không báo đã lên web/đã triển khai rules nếu chưa xác nhận.
+
+Phạm vi: đây là quy tắc phát triển của PNL, không tự thay đổi dữ liệu, quyền hoặc Firestore Security Rules đang chạy. Giữ ngoại lệ Pháp luật đại cương mở công khai và Zalo đường chờ; mọi thay đổi thực tế cần thực hiện theo quy trình trên.
