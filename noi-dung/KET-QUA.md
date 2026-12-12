@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 16:35 12/12/2026
+# Kết quả dựng nội dung — 18:25 12/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,6 +9,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - AGENTS.md
+      - CLAUDE.md
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48958455023 · commit daaa2f4
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/48968453948 · commit 749a4c7
