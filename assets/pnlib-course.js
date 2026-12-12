@@ -120,7 +120,8 @@ const ICON={
  tomtat:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="7" width="30" height="36" rx="3" fill="#e9824a"/><rect x="13" y="12" width="22" height="28" rx="1.5" fill="#fff"/><rect x="18" y="4" width="12" height="7" rx="2" fill="#7a8794"/><path d="M17 19h14M17 25h14M17 31h10" stroke="#e9824a" stroke-width="2.4" stroke-linecap="round"/></svg>',
  vandap:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#fff" stroke="#1f3a5a" stroke-width="2.5"/><path d="M24 26V9a17 17 0 0 1 14.7 8.5z" fill="#e3a23b"/><path d="M24 26l14.7-8.5a17 17 0 0 1 0 17z" fill="#2f6db0"/><path d="M24 26l14.7 8.5A17 17 0 0 1 24 43z" fill="#2e7d4f"/><path d="M24 26v17a17 17 0 0 1-14.7-8.5z" fill="#c0392b"/><path d="M24 26 9.3 34.5a17 17 0 0 1 0-17z" fill="#7a3b6e"/><path d="M24 26 9.3 17.5A17 17 0 0 1 24 9z" fill="#3d6b1f"/><circle cx="24" cy="26" r="4" fill="#1f3a5a"/><path d="M19 3h10l-5 7z" fill="#b3261e"/></svg>',
  lichsu:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="25" cy="25" r="16" fill="#dbe7f3" stroke="#2f6db0" stroke-width="2.5"/><path d="M25 16v10l7 4" stroke="#1f3a5a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M6 22l4 5 5-5" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'};
-const VIEWS=[["thithu","Thi thử"],...(M.vandap?[["vandap","Vấn đáp"]]:[]),["luyentap","Lý thuyết"],["tinhhuong","Tình huống"],["vanban","Văn bản, án lệ"],["tomtat",M.mindmapTitle||"Tóm tắt lý thuyết"],["lichsu","Lịch sử làm bài"]]
+ICON.lotrinh=ICON.tomtat;ICON.daluu=ICON.lichsu;
+const VIEWS=[["lotrinh","Lộ trình học"],["daluu","Câu hỏi đã lưu"],["thithu","Thi thử"],...(M.vandap?[["vandap","Vấn đáp"]]:[]),["luyentap","Lý thuyết"],["tinhhuong","Tình huống"],["vanban","Văn bản, án lệ"],["tomtat",M.mindmapTitle||"Tóm tắt lý thuyết"],["lichsu","Lịch sử làm bài"]]
   .filter(([v])=>v!=="tinhhuong"||(D.th&&D.th.length)).filter(([v])=>v!=="luyentap"||QT.length).filter(([v])=>v!=="tomtat"||D.ly);
 document.title=(M.title||("Tài liệu "+M.name))+" · Phúc Nguyên Library";
 const app=document.getElementById("pn-app");
@@ -135,12 +136,29 @@ app.innerHTML=`<header class="pn-band"><div class="pn-wrap"><img class="pn-logo"
 $("#pn-home").addEventListener("click",e=>{if(window.parent&&window.parent!==window){e.preventDefault();try{window.parent.postMessage({pn:"home"},"*")}catch(err){}}});
 const CTRL=$("#pn-ctrl"),BODY=$("#pn-body");
 let view="";const R={};
+const studyStyle=document.createElement("style");
+studyStyle.textContent=`
+.pn-study-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.pn-study-stat{min-width:0;border:1px solid var(--line,#dbe3ed);border-radius:12px;padding:12px;background:var(--paper,#fff)}
+.pn-study-stat small,.pn-path-card small{display:block;color:var(--muted,#64748b);font-size:12px;line-height:1.5}
+.pn-study-stat b{display:block;font-size:23px;color:var(--head,#254b73);line-height:1.25}
+.pn-path{display:grid;gap:12px}.pn-path-card{border:1px solid var(--line,#dbe3ed);border-radius:12px;padding:15px;background:var(--paper,#fff)}
+.pn-path-title{display:flex;align-items:center;gap:10px;color:var(--head,#254b73)}.pn-path-title>span{flex:none;background:#254b73;color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:800}
+.pn-path-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pn-path-actions .btn{white-space:normal;text-align:left}
+.pn-study-note{color:var(--muted,#64748b);font-size:13px;line-height:1.5}
+.pn-study-meter{height:6px;border-radius:99px;background:var(--tint,#e6edf6);overflow:hidden;margin:10px 0 5px}.pn-study-meter i{height:100%;display:block;background:#327a70;border-radius:99px}
+.pn-bookmark{flex:none;border:1px solid var(--line,#dbe3ed);border-radius:8px;padding:6px 9px;color:var(--head,#254b73);background:var(--paper,#fff);font:600 12px/1.3 var(--f-body);cursor:pointer}.pn-bookmark[aria-pressed="true"]{color:#fff;background:#254b73;border-color:#254b73}
+.pn-saved-list{display:grid;gap:8px;margin:12px 0}.pn-saved-list button{text-align:left;white-space:normal;line-height:1.5}
+.pn-study-alert{padding:12px 14px;border-left:3px solid #b48442;background:var(--tint,#f2f5fa);border-radius:8px;margin:12px 0;line-height:1.6}
+@media(max-width:520px){.pn-study-grid{gap:6px}.pn-study-stat{padding:9px 7px}.pn-study-stat b{font-size:20px}.pn-study-stat small{font-size:11px}.pn-path-card{padding:12px}.pn-path-actions .btn{flex:1 1 42%;min-height:42px}.qmeta{flex-wrap:wrap}.pn-bookmark{min-height:36px}.opt{min-height:50px}}
+`;
+document.head.appendChild(studyStyle);
 /* nhật ký ôn tập (26/11/2026): gửi lên trang chủ (trang chủ ghi vào pnl_nk nếu sinh viên đã đăng nhập tài khoản lớp) */
 const nk=(loai,o,opt)=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({pn:"nk",loai,o:Object.assign({hp:M.id},o||{}),opt},"*")}catch(e){}};
 nk("on-tap",{nd:M.name||M.id},{once:M.id,ms:36e5});
 function show(v,noScroll){if(!R[v])v="thithu";view=v;store.set("tab",v);nk("on-tap-muc",{nd:((VIEWS.find(x=>x[0]===v)||[])[1]||v)+" · "+(M.name||M.id)},{once:M.id+":"+v,ms:36e5});
   $$(".pn-menu [data-pn]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.pn===v)));
-  stopTimer();R[v]();if(!noScroll&&window.innerWidth<820)CTRL.scrollIntoView({behavior:"smooth",block:"start"})}
+  stopTimer();R[v]();studySnapshot();if(!noScroll&&window.innerWidth<820)CTRL.scrollIntoView({behavior:"smooth",block:"start"})}
 $$(".pn-menu [data-pn]").forEach(b=>b.onclick=()=>show(b.dataset.pn));
 function head(v,intro){const t=(VIEWS.find(x=>x[0]===v)||[])[1]||"";return `<div class="pn-vh">${t}</div>${intro?`<p class="intro">${intro}</p>`:""}`}
 
@@ -151,7 +169,7 @@ function head(v,intro){const t=(VIEWS.find(x=>x[0]===v)||[])[1]||"";return `<div
 function qHTML(q,c,mode,num){/* mode: "exam" (chưa chấm) | "practice" | "review" */
   const answered=c!==undefined&&c!==null, reveal=mode==="review"||((mode==="practice"||mode==="case")&&answered);
   const ok=isRight(q,c);
-  let h=`<div class="qmeta"><span class="qnum">${num||("Câu "+esc(q.id))}</span><span class="tag">${esc(GN[q.g]?("Chương "+q.g+". "+GN[q.g]):"")}</span>${q.lv?`<span class="tag lv">${LV[q.lv]}</span>`:""}<span class="sp"></span>${reveal?`<button type="button" class="linkbtn report-btn" data-report="${esc(q.key)}">Báo lỗi câu này</button>`:""}</div>
+  let h=`<div class="qmeta"><span class="qnum">${num||("Câu "+esc(q.id))}</span><span class="tag">${esc(GN[q.g]?("Chương "+q.g+". "+GN[q.g]):"")}</span>${q.lv?`<span class="tag lv">${LV[q.lv]}</span>`:""}<span class="sp"></span>${mode!=="exam"?`<button type="button" class="pn-bookmark" data-bookmark="${esc(q.key)}" aria-pressed="${bookmarks.has(q.key)}">${bookmarks.has(q.key)?"★ Đã lưu":"☆ Lưu câu"}</button>`:""}${reveal?`<button type="button" class="linkbtn report-btn" data-report="${esc(q.key)}">Báo lỗi câu này</button>`:""}</div>
   ${q.cid&&CTX[q.cid]&&mode!=="case"?`<div class="qctx"><b>Tình huống: ${esc(CTX[q.cid].title)}</b><p>${esc(CTX[q.cid].text)}</p></div>`:""}<p class="qtext">${esc(q.q)}</p><div class="opts">`;
   h+=q.o.map((o,i)=>{let cls="opt",mk="";
     if(reveal){if(i===q.a){cls+=" right";mk=i===c?"Bạn chọn · Đúng":"Đáp án đúng"}else if(i===c){cls+=" wrong";mk="Bạn chọn"}}
@@ -260,6 +278,37 @@ function examResult(e,current){
 
 /* ---------- Lý thuyết (luyện tập từng câu) ---------- */
 let ans=store.get("ans",{});
+const bookmarks=new Set((Array.isArray(store.get("bookmarks",[]))?store.get("bookmarks",[]):[]).filter(k=>byKey[k]));
+function studyStats(){const done=Q.filter(q=>Number.isInteger(ans[q.key])&&ans[q.key]>=0&&ans[q.key]<q.o.length),right=done.filter(q=>isRight(q,ans[q.key]));
+  return {total:Q.length,answered:done.length,correct:right.length,wrong:done.length-right.length,saved:bookmarks.size,chapters:GROUPS.map(g=>{const all=Q.filter(q=>+q.g===+g.n),a=done.filter(q=>+q.g===+g.n),r=a.filter(q=>isRight(q,ans[q.key])).length;return {n:g.n,name:g.name,total:all.length,answered:a.length,correct:r,wrong:a.length-r}})}}
+function studySnapshot(){const s=studyStats();if(JSON.stringify(store.get("study-summary",null))!==JSON.stringify(s))store.set("study-summary",s);return s}
+function studyLast(v,n,key){store.set("study-last",{tab:v,chapter:n||0,key:key||"",at:Date.now()})}
+function studyCards(s){return '<div class="pn-study-grid"><div class="pn-study-stat"><small>Câu đã luyện</small><b>'+s.answered+'/'+s.total+'</b></div><div class="pn-study-stat"><small>Tỷ lệ đúng</small><b>'+(s.answered?Math.round(100*s.correct/s.answered)+"%":"—")+'</b></div><div class="pn-study-stat"><small>Câu đã lưu</small><b>'+s.saved+'</b></div></div>'}
+BODY.addEventListener("click",e=>{const b=e.target.closest("[data-bookmark]");if(!b||!byKey[b.dataset.bookmark])return;const key=b.dataset.bookmark;if(bookmarks.has(key))bookmarks.delete(key);else bookmarks.add(key);store.set("bookmarks",[...bookmarks]);studySnapshot();if(view==="daluu"){R.daluu();return}$$("[data-bookmark]",BODY).forEach(x=>{if(x.dataset.bookmark===key){x.setAttribute("aria-pressed",String(bookmarks.has(key)));x.textContent=bookmarks.has(key)?"★ Đã lưu":"☆ Lưu câu"}})});
+let savedKey="";
+R.daluu=function(){
+  const saved=Q.filter(q=>bookmarks.has(q.key));CTRL.innerHTML=head("daluu","Sổ tay ôn tập trên thiết bị này. Lưu câu hỏi cần xem lại bằng nút ☆ Lưu câu trong lúc luyện tập.")+studyCards(studySnapshot());
+  if(!saved.length){BODY.innerHTML='<div class="card empty">Chưa có câu hỏi đã lưu. <button type="button" class="btn primary" id="study-practice">Luyện tập</button></div>';$("#study-practice").onclick=()=>openStudy("luyentap");return}
+  if(!saved.some(q=>q.key===savedKey))savedKey=saved[0].key;const q=byKey[savedKey];
+  BODY.innerHTML='<div class="toolbar"><label class="lab" for="saved-jump">Chọn câu đã lưu</label><select id="saved-jump">'+saved.map((x,i)=>'<option value="'+esc(x.key)+'" '+(x.key===savedKey?"selected":"")+'>'+esc((i+1)+". "+x.q.slice(0,100))+'</option>').join("")+'</select></div><div class="card">'+qHTML(q,ans[q.key],"practice")+'<div class="nav-row"><button type="button" class="btn" id="saved-retry">Làm lại câu</button><button type="button" class="btn primary" id="saved-next">Câu tiếp theo →</button></div></div>';
+  $("#saved-jump").onchange=e=>{savedKey=e.target.value;R.daluu()};$("#saved-retry").onclick=()=>{delete ans[q.key];store.set("ans",ans);R.daluu()};$("#saved-next").onclick=()=>{savedKey=saved[(saved.findIndex(x=>x.key===savedKey)+1)%saved.length].key;R.daluu()};
+  $$(".opt",BODY).forEach(b=>b.onclick=()=>{if(ans[q.key]!==undefined)return;ans[q.key]=+b.dataset.v;store.set("ans",ans);R.daluu()});bindReport(BODY)
+};
+function openStudy(v,n=0,mode="",key=""){if(v==="luyentap"){st.g=n?String(n):"";st.lv="";st.mode=mode==="wrong"?"wrong":"seq";st.resumeKey=key||""}
+  if(v==="tomtat"&&n&&D.ly){const i=D.ly.ch.findIndex((x,j)=>+(String(x.t).match(/^Chương\s*(\d+)/i)||[])[1]===+n);const j=i>=0?i:GROUPS.findIndex(g=>+g.n===+n);if(j>=0&&j<D.ly.ch.length)store.set("ly-last",String(j))}
+  if(v==="tinhhuong"&&n){const i=(D.th||[]).findIndex(x=>+(String(x.name).match(/^Chương\s*(\d+)/i)||[])[1]===+n);cg=String(i>=0?i+1:n)}
+  if(v==="daluu"&&key)savedKey=key;
+  show(v,true)
+}
+function studyGo(v,n=0,mode="",key=""){if(window.parent!==window){try{if(typeof window.parent.route==="function"){if(v==="baigiang"){window.parent.route("bg:"+M.id+(n?":"+n:""));return}if(v==="mindmap"){window.parent.route("tl-"+M.id+(n?"-"+n:""));return}window.parent.route("on:"+M.id+":"+v+(n||mode||key?":"+[n||0,mode,key].map(encodeURIComponent).join(":"):""));return}}catch(e){}}
+  if(v==="baigiang"||v==="mindmap"){location.href="../index.html#"+(v==="baigiang"?"bg:"+M.id+(n?":"+n:""):"tl-"+M.id+(n?"-"+n:""));return}openStudy(v,n,mode,key)}
+R.lotrinh=function(){const s=studySnapshot();CTRL.innerHTML=head("lotrinh","Chọn chương và nội dung cần học. Không bắt buộc hoàn thành chương trước mới được chuyển sang chương sau.")+studyCards(s);
+  const btn=(v,n,t)=>'<button type="button" class="btn sm" data-study-view="'+v+'" data-study-ch="'+n+'">'+t+'</button>';
+  BODY.innerHTML='<p class="pn-study-note">Tiến độ câu hỏi tính từ lần trả lời hiện có trên trình duyệt này, không phải điểm chính thức.</p><div class="pn-path">'+s.chapters.map(x=>{
+    const n=x.n,p=x.total?Math.round(x.answered*100/x.total):0,hasLy=!!(D.ly&&D.ly.ch&&D.ly.ch.length),hasCases=(D.th||[]).some((t,i)=>((+(String(t.name).match(/^Chương\s*(\d+)/i)||[])[1]||i+1)===+n)&&(t.items||[]).length);
+    return '<section class="pn-path-card"><div class="pn-path-title"><span>'+esc(n)+'</span><div><b>'+esc(String(x.name).replace(/^Chương\s*\d+[.:\-–]\s*/i,""))+'</b><small>'+(x.total?x.answered+'/'+x.total+' câu đã luyện · '+(x.answered?Math.round(x.correct*100/x.answered)+'% đúng':'Chưa luyện'):'Chưa có câu hỏi để thống kê')+'</small></div></div><div class="pn-study-meter"><i style="width:'+p+'%"></i></div><div class="pn-path-actions">'+btn("baigiang",n,"Bài giảng")+(hasLy?btn("tomtat",n,"Tóm tắt"): "")+btn("mindmap",n,"Mind map")+(QT.some(q=>+q.g===+n)?btn("luyentap",n,"Luyện lý thuyết"):"")+(hasCases?btn("tinhhuong",n,"Tình huống"):"")+'</div></section>'}).join("")+'</div>';
+  $$("[data-study-view]",BODY).forEach(b=>b.onclick=()=>studyGo(b.dataset.studyView,+b.dataset.studyCh))
+};
 const st={g:"",lv:"",mode:"seq",list:[],i:0};
 R.luyentap=function(){
   CTRL.innerHTML=head("luyentap",`${QT.length} câu trắc nghiệm theo chương và mức độ. Chọn đáp án để xem ngay đúng hay sai, kèm giải thích và căn cứ pháp lý; có thể <b>Làm lại câu này</b>. Kết quả lưu trên trình duyệt của bạn.`)+
@@ -274,13 +323,13 @@ R.luyentap=function(){
 function rebuild(){const p=QT.filter(q=>(!st.g||q.g==st.g)&&(!st.lv||q.lv===st.lv));
   if(st.mode==="wrong"){st.list=p.filter(q=>q.key in ans&&!isRight(q,ans[q.key])).map(q=>q.key);st.i=0}
   else{st.list=p.map(q=>q.key);const k=st.list.findIndex(id=>!(id in ans));st.i=k<0?0:k}
-  practice()}
+  if(st.resumeKey){const j=st.list.indexOf(st.resumeKey);if(j>=0)st.i=j;st.resumeKey=""}practice()}
 function practice(){
-  const Ls=st.list,done=Ls.filter(k=>ans[k]!==undefined),right=done.filter(k=>isRight(byKey[k],ans[k]));
+  studySnapshot();const Ls=st.list,done=Ls.filter(k=>ans[k]!==undefined),right=done.filter(k=>isRight(byKey[k],ans[k]));
   $("#stats").innerHTML=`<span>Đã làm <b>${done.length}</b>/${Ls.length}</span><span>Đúng <b>${right.length}</b></span><span>Tỷ lệ <b>${done.length?Math.round(right.length*100/done.length):0}%</b></span>`;
   $("#pbar").style.width=(Ls.length?done.length*100/Ls.length:0)+"%";
   if(!Ls.length){BODY.innerHTML=`<div class="card empty">${st.mode==="wrong"?"Chưa có câu nào làm sai trong phạm vi đã chọn.":"Không có câu hỏi phù hợp bộ lọc."}</div>`;return}
-  st.i=Math.max(0,Math.min(st.i,Ls.length-1));const q=byKey[Ls[st.i]],c=ans[q.key];
+  st.i=Math.max(0,Math.min(st.i,Ls.length-1));const q=byKey[Ls[st.i]],c=ans[q.key];studyLast("luyentap",st.g||q.g,q.key);
   BODY.innerHTML=`<div class="card">${qHTML(q,c,"practice",`Câu ${st.i+1}/${Ls.length}`)}
   <div class="nav-row"><button type="button" class="btn ghost" id="pprev" ${st.i===0?"disabled":""}>← Câu trước</button>${c!==undefined?`<button type="button" class="btn" id="retry">Làm lại câu này</button>`:""}<button type="button" class="btn primary" id="pnext" ${st.i===Ls.length-1?"disabled":""}>Câu tiếp →</button></div></div>
   <div class="grid-title">Bảng câu hỏi (bấm để chuyển nhanh)</div>
@@ -312,7 +361,7 @@ R.tinhhuong=function(){
   <div class="toolbar"><label class="lab" for="c-jump">Chuyển nhanh</label><select id="c-jump"></select></div><div class="stats" id="c-stats"></div>`;
   $$("#c-group .chip").forEach(b=>b.onclick=()=>{cg=b.dataset.g;$$("#c-group .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));cases()});
   cases()};
-function cases(){const list=CASES.filter(c=>!cg||c.g==cg);
+function cases(){studySnapshot();studyLast("tinhhuong",cg||0);const list=CASES.filter(c=>!cg||c.g==cg);
   const cqk=list.flatMap(c=>(c.mcq||[]).map(id=>byId[id]).filter(Boolean).map(q=>q.key));
   $("#c-stats").innerHTML=`<span>Tình huống <b>${list.length}</b></span>${cqk.length?`<span>Đã làm <b>${cqk.filter(k=>ans[k]!==undefined).length}</b>/${cqk.length} câu, đúng <b>${cqk.filter(k=>isRight(byKey[k],ans[k])).length}</b></span>`:""}${list.some(c=>(c.guide||[]).length)?`<span>Đã xem hướng dẫn <b>${list.filter(c=>opened[c.id]).length}</b>/${list.length}</span>`:""}`;
   $("#c-jump").innerHTML='<option value="">— Chọn tình huống —</option>'+list.map(c=>`<option value="${c.id}">${c.id}. ${esc(c.title)}</option>`).join("");
@@ -325,8 +374,8 @@ function cases(){const list=CASES.filter(c=>!cg||c.g==cg);
     <label class="draft-label" for="d-${k}">Bài làm nháp</label><textarea id="d-${k}" data-id="${c.id}" placeholder="Vấn đề pháp lý → Căn cứ → Áp dụng → Kết luận">${esc(drafts[c.id]||"")}</textarea>`:""}
     <div class="case-actions">${(c.guide||[]).length?`<button type="button" class="btn primary" data-toggle="${c.id}" aria-expanded="false">Xem hướng dẫn giải</button><span class="saved" data-saved="${c.id}"></span>`:""}<span style="flex:1"></span><button type="button" class="linkbtn report-btn" data-report="Tình huống ${c.id}" data-text="${esc(c.title+"\n"+c.text)}">Báo lỗi tình huống</button></div>
     ${(c.guide||[]).length?`<div class="answer" data-ans="${c.id}" hidden><h4>Hướng dẫn giải</h4><ul>${c.guide.map(x=>`<li style="white-space:pre-line">${esc(x)}</li>`).join("")}</ul>${c.basis?`<p class="basis"><b>Căn cứ chính:</b> ${lawHTML(c.basis)}</p>`:""}</div>`:""}</article>`}).join("");
-  const bindCq=box=>{$$(".opt",box).forEach(b=>b.onclick=()=>{const key=box.dataset.qk;if(ans[key]!==undefined)return;ans[key]=+b.dataset.v;store.set("ans",ans);box.innerHTML=qHTML(byKey[key],ans[key],"case",box.dataset.num)+`<p style="margin:8px 0 0"><button type="button" class="linkbtn" data-redo>Làm lại câu này</button></p>`;bindCq(box);bindReport(box)});
-    const rd=$("[data-redo]",box);if(rd)rd.onclick=()=>{delete ans[box.dataset.qk];store.set("ans",ans);box.innerHTML=qHTML(byKey[box.dataset.qk],undefined,"case",box.dataset.num);bindCq(box)}};
+  const bindCq=box=>{$$(".opt",box).forEach(b=>b.onclick=()=>{const key=box.dataset.qk;if(ans[key]!==undefined)return;ans[key]=+b.dataset.v;store.set("ans",ans);studySnapshot();box.innerHTML=qHTML(byKey[key],ans[key],"case",box.dataset.num)+`<p style="margin:8px 0 0"><button type="button" class="linkbtn" data-redo>Làm lại câu này</button></p>`;bindCq(box);bindReport(box)});
+    const rd=$("[data-redo]",box);if(rd)rd.onclick=()=>{delete ans[box.dataset.qk];store.set("ans",ans);studySnapshot();box.innerHTML=qHTML(byKey[box.dataset.qk],undefined,"case",box.dataset.num);bindCq(box)}};
   $$(".cq",BODY).forEach(bindCq);
   $$("textarea",BODY).forEach(t=>{let tm;t.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{drafts[t.dataset.id]=t.value;store.set("drafts",drafts);const s=$(`[data-saved="${t.dataset.id}"]`);if(s)s.textContent="Đã lưu nháp"},400)}});
   $$("[data-toggle]",BODY).forEach(b=>b.onclick=()=>{const id=b.dataset.toggle,a=$(`[data-ans="${id}"]`);a.hidden=!a.hidden;b.setAttribute("aria-expanded",String(!a.hidden));b.textContent=a.hidden?"Xem hướng dẫn giải":"Ẩn hướng dẫn giải";if(!a.hidden&&!opened[id]){opened[id]=1;store.set("opened",opened)}});
@@ -361,7 +410,7 @@ R.tomtat=function(){
     return html+'</section>'}
   const chHTML=x=>x.upd?'<section class="kfull-chapter">'+fullNode(x.n,1)+'</section>':'<section class="kfull-chapter"><h3>'+esc(x.n.t)+'</h3>'+(x.n.b&&x.n.b.length?'<p class="kfull-intro">'+x.n.b.map(esc).join(" ")+'</p>':"")+(x.n.cs?'<p class="kfull-law"><b>Cơ sở pháp lý:</b> '+lawHTML(x.n.cs)+'</p>':"")+(x.n.c||[]).map(node=>fullNode(node,1)).join("")+'</section>';
   const txt=n=>[n.t].concat(n.b||[],n.cs?["Cơ sở pháp lý: "+n.cs]:[],(n.c||[]).map(txt)).join("\n");
-  function show(k,scroll){const sel=$("#k-jump");sel.value=k;store.set("ly-last",k);
+  function show(k,scroll){const sel=$("#k-jump");sel.value=k;store.set("ly-last",k);const x=chs.find(x=>x.k===k);studyLast("tomtat",x&&!x.upd?+(String(x.n.t).match(/^Chương\s*(\d+)/i)||[])[1]||GROUPS[+k]?.n||0:0);
     if(k==="all"){BODY.innerHTML=`<article class="kfull"><h2>${esc(M.name)} — Bản đầy đủ</h2>${chs.map(chHTML).join("")}</article>`}
     else{const i=chs.findIndex(x=>x.k===k),x=chs[i],pv=chs[i-1],nx=chs[i+1];
       BODY.innerHTML=`<article class="kfull">${chHTML(x)}<div class="knav"><button type="button" class="btn sm" data-go="${pv?pv.k:"all"}">← <span>${esc(pv?pv.n.t:"Toàn học phần")}</span></button>${nx?`<button type="button" class="btn sm" data-go="${nx.k}"><span>${esc(nx.n.t)}</span> →</button>`:"<span></span>"}</div>
@@ -466,12 +515,13 @@ R.lichsu=function(){
   const done=Object.keys(ans).filter(k=>byKey[k]),right=done.filter(k=>isRight(byKey[k],ans[k]));
   CTRL.innerHTML=head("lichsu","Lịch sử truy cập và các bài thi thử được lưu trên trình duyệt của thiết bị này (không cần đăng nhập). Bấm <b>Xem lại</b> để mở lại toàn bộ bài làm kèm đáp án, giải thích và căn cứ pháp lý.")+
     `<div class="stats"><span>Số lần truy cập <b>${vs.n||1}</b></span>${vs.prev?`<span>Lần trước <b>${fmtWhen(vs.prev)}</b></span>`:""}<span>Bài thi đã nộp <b>${hist.length}</b></span><span>Luyện tập <b>${done.length}</b>/${Q.length} câu, đúng <b>${right.length}</b></span></div>`;
-  const perG=GROUPS.map(g=>{const ks=Q.filter(q=>q.g===g.n).map(q=>q.key),d=ks.filter(k=>ans[k]!==undefined);return {g,n:ks.length,d:d.length,r:d.filter(k=>isRight(byKey[k],ans[k])).length}});
-  BODY.innerHTML=`<div class="grid-title" style="margin-top:0">Các bài thi thử đã nộp</div>
+  const perG=GROUPS.map(g=>{const ks=Q.filter(q=>q.g===g.n).map(q=>q.key),d=ks.filter(k=>ans[k]!==undefined);return {g,n:ks.length,d:d.length,r:d.filter(k=>isRight(byKey[k],ans[k])).length}});const s=studySnapshot();const weak=s.chapters.filter(x=>x.answered>=5&&x.correct/x.answered<.7).sort((a,b)=>a.correct/a.answered-b.correct/b.answered).slice(0,3);
+  BODY.innerHTML=studyCards(s)+`<p class="pn-study-note">Kết quả tự ôn trên thiết bị, không phải điểm học tập chính thức.</p>${weak.length?`<div class="pn-study-alert"><b>Chương nên ôn thêm</b>${weak.map(x=>`<div style="margin-top:6px">${esc(x.name)} · ${Math.round(x.correct*100/x.answered)}% đúng trên ${x.answered} câu ${QT.some(q=>+q.g===+x.n&&q.key in ans&&!isRight(q,ans[q.key]))?`<button class="btn sm" type="button" data-weak="${x.n}">Ôn câu sai</button>`:""}</div>`).join("")}</div>`:""}<div class="grid-title" style="margin-top:0">Các bài thi thử đã nộp</div>
   ${hist.length?`<div class="tbl"><table><thead><tr><th>Thời điểm</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Phạm vi</th><th></th></tr></thead><tbody>${hist.map((x,i)=>`<tr><td class="date">${fmtWhen(x.t)}</td><td class="num"><b>${grade10(x.r,x.n)}</b></td><td class="num">${x.r}/${x.n}</td><td class="num">${fmtTime(x.used)} / ${x.min} phút</td><td>${x.cfg?esc((x.cfg.lv||[]).map(l=>LV[l]).join(", ")+" · "+(x.cfg.groups||[]).length+" chương"):""}</td><td><button type="button" class="btn sm" data-h="${i}">Xem lại</button></td></tr>`).join("")}</tbody></table></div>
   <div class="nav-row"><span></span><div id="hclr"><button type="button" class="btn ghost sm" id="hc">Xóa lịch sử thi thử</button></div></div>`:'<div class="card empty">Chưa có bài thi thử nào. Vào mục <b>Thi thử</b> để làm bài.</div>'}
   <div class="grid-title">Tiến độ luyện tập theo chương</div>
-  <div class="tbl"><table><thead><tr><th>Chương</th><th>Đã làm</th><th>Đúng</th></tr></thead><tbody>${perG.map(x=>`<tr><td>Chương ${x.g.n}. ${esc(x.g.name)}</td><td class="num">${x.d}/${x.n}<span class="meter"><i style="width:${x.n?x.d*100/x.n:0}%"></i></span></td><td class="num">${x.r}</td></tr>`).join("")}</tbody></table></div>`;
+  <div class="tbl"><table><thead><tr><th>Chương</th><th>Đã làm</th><th>Đúng</th><th>Tỷ lệ đúng</th></tr></thead><tbody>${perG.map(x=>`<tr><td>Chương ${x.g.n}. ${esc(x.g.name)}</td><td class="num">${x.d}/${x.n}<span class="meter"><i style="width:${x.n?x.d*100/x.n:0}%"></i></span></td><td class="num">${x.r}</td><td class="num">${x.d?Math.round(x.r*100/x.d)+"%":"—"}</td></tr>`).join("")}</tbody></table></div>`;
+  $$("[data-weak]",BODY).forEach(b=>b.onclick=()=>studyGo("luyentap",+b.dataset.weak,"wrong"));
   $$("[data-h]",BODY).forEach(b=>b.onclick=()=>{const x=hist[+b.dataset.h];reviewFilter="all";examResult({ids:x.ids,c:x.c,used:x.used,min:x.min,start:x.t,t:x.t},false);scrollTo(0,0)});
   if($("#hc"))$("#hc").onclick=()=>{$("#hclr").innerHTML='<div class="confirm">Xóa toàn bộ lịch sử thi thử? <button type="button" class="btn danger sm" id="hy">Xóa</button><button type="button" class="btn ghost sm" id="hn">Giữ lại</button></div>';$("#hy").onclick=()=>{store.set("hist",[]);R.lichsu()};$("#hn").onclick=R.lichsu}};
 
@@ -504,5 +554,6 @@ function report(ctx){
 $("#pn-report-general").onclick=()=>report({kind:"Mục",ref:(VIEWS.find(v=>v[0]===view)||["","Chung"])[1],text:""});
 
 /* ---------- Khởi động ---------- */
-const h0=(location.hash||"").slice(1);show(R[h0]?h0:store.get("tab","thithu"),true);
+window.PNLStudyOpen=openStudy;
+const hp0=(location.hash||"").slice(1).split(":");const h0=hp0[0];if(R[h0]&&hp0.length>1)openStudy(h0,+hp0[1]||0,decodeURIComponent(hp0[2]||""),decodeURIComponent(hp0[3]||""));else show(R[h0]?h0:store.get("tab","thithu"),true);
 })();
