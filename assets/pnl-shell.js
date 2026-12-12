@@ -198,7 +198,7 @@ function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướ
       <li>Học theo thứ tự: <b>Bài giảng</b> (slide, video, câu hỏi nhanh — hoàn thành bài được cộng điểm Kiểm tra thường xuyên) → <b>Tóm tắt lý thuyết</b> → <b>Mind map</b> → <b>Câu hỏi lý thuyết</b> → <b>Câu hỏi tình huống</b> → <b>Thi thử</b>; tra <b>Văn bản, án lệ</b> khi cần.</li>
       <li>Đọc thêm tài liệu, giáo trình trong từng học phần.</li>
       <li><b>Kiểm tra định kỳ</b>: vào <b>Quản trị → Kiểm tra định kỳ</b> sau khi đăng nhập; bài nào đang mở thì bấm Làm bài.</li></ol>
-      <p class="muted" style="margin:8px 0 0">Thông tin cung cấp vì mục đích học thuật, không có yếu tố thương mại.</p>
+      <p class="muted" style="margin:8px 0 0">Tài liệu phục vụ học tập được cung cấp miễn phí trong phạm vi học phần được cấp quyền hoặc mở công khai. Nhu cầu sử dụng thêm tài nguyên ngoài phạm vi này được đăng ký riêng có trả phí.</p>
       <button type="button" class="sbtn ghost" data-go="gop-y">Gửi góp ý, báo lỗi</button></section>`}
 function shBlockHTML(k){const adm=shAdmin();let h="";
   if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else h=shHomePart(k);
