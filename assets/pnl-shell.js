@@ -741,6 +741,61 @@ function shNextHeading(before,level){
     if(m){counts[1]=romanNum(m[1]);counts.fill(0,2)}else if(d&&(d[1].includes(".")||/^\d+\./.test(line.trim()))){const nums=d[1].split(".").map(Number);nums.forEach((n,i)=>{if(i+2<counts.length)counts[i+2]=n});counts.fill(0,Math.min(5,nums.length+2))}else if(h){const k=h[1].length-1;counts[k]++;counts.fill(0,k+1)}});
   counts[level]++;for(let i=2;i<level;i++)if(!counts[i])counts[i]=1;
   return level===1?roman(counts[1])+". ":counts.slice(2,level+1).join(".")+". "}
+/* Vietnamese dictation: browser recognition; audio is not stored by PNL. */
+function shVoiceCommands(s){
+  return String(s||"").trim().replace(/(?:^|\s+)(dấu chấm phẩy|dấu hai chấm|dấu chấm hỏi|dấu chấm than|dấu phẩy|dấu chấm|xuống dòng|xuống đoạn)(?=$|[\s.,;!?])/giu,(all,cmd)=>({"dấu chấm phẩy":";","dấu hai chấm":":","dấu chấm hỏi":"?","dấu chấm than":"!","dấu phẩy":",","dấu chấm":".","xuống dòng":"\n","xuống đoạn":"\n\n"})[cmd.toLowerCase()]).replace(/ *([,;:!?]) */g,"$1 ").replace(/[ \t]*\n[ \t]*/g,"\n").replace(/ +([.])(?=\s|$)/g,"$1").replace(/([,;:!?])(?=[.,;:!?])/g,"");
+}
+function shVoiceText(value,pos,spoken,mark=""){
+  let t=shVoiceCommands(spoken).replace(/^[ \t]+|[ \t]+$/g,"");if(!t)return {value,pos};
+  let left=value.slice(0,pos),right=value.slice(pos);
+  // Never infer punctuation in heading lines or immediately after an outline marker.
+  const line=left.slice(left.lastIndexOf("\n")+1);
+  const heading=/^\s*(?:#{1,6}\s|[IVXLCDM]+\.\s|\d+(?:\.\d+)*\.?\s)/.test(line);
+  const body=left.trimEnd();
+  if(mark&&!heading&&line.trim().length>12&&/[^\s.,;:!?]$/.test(left)&&!/^[\s.,;:!?]/.test(t)&&!/^[-*+]\s*$/.test(line)){
+    left=body+mark;if(mark===".")t=t.charAt(0).toUpperCase()+t.slice(1);
+  }
+  if(/^[.,;:!?]/.test(t)&&/[.,;:!?]$/.test(left.trimEnd()))left=left.trimEnd().replace(/[.,;:!?]+$/,"");
+  if(/^[.,;:!?]/.test(t))left=left.replace(/[ \t]+$/,"");
+  const before=left&&!/\s$/.test(left)&&!/[.,;:!?\n)]/.test(t[0])&&!/[(]$/.test(left)?" ":"";
+  const after=right&&!/^[\s.,;:!?)]/.test(right)&&!/\s$/.test(t)?" ":"";
+  const chunk=before+t;
+  return {value:left+chunk+after+right,pos:left.length+chunk.length}
+}
+function shBindVoice(ed,src,later){
+  const button=ed.querySelector("[data-voice]"),msg=ed.querySelector("[data-voice-msg]"),preview=ed.querySelector("[data-voice-preview]"),auto=ed.querySelector("[data-voice-auto]");
+  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let active=null;
+  const say=t=>{msg.textContent=t};
+  const lock=()=>{const controls=[...ed.querySelectorAll("[data-ins],[data-level],[data-break],[data-file],[data-tpl],[data-save],[data-del]")];const prev=controls.map(x=>[x,x.disabled]);controls.forEach(x=>x.disabled=true);const read=src.readOnly;src.readOnly=true;return ()=>{prev.forEach(([x,v])=>x.disabled=v);src.readOnly=read}};
+  const finish=(s,t)=>{if(active!==s)return;active=null;clearTimeout(s.timer);s.unlock();button.disabled=false;button.textContent="🎙 Đọc thành văn bản";button.setAttribute("aria-pressed","false");preview.textContent="";say(t||"Đã dừng. Chỉnh sửa hoặc đặt con trỏ rồi đọc tiếp.")};
+  const cancel=()=>{if(!active)return;const s=active;finish(s,"Đã dừng micro.");try{s.rec.abort()}catch(_){}};
+  if(!Engine){button.disabled=true;say("Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Thử Chrome hoặc nhập bằng bàn phím.");return {cancel}}
+  button.onclick=()=>{
+    if(active){const s=active;button.disabled=true;button.textContent="Đang kết thúc…";say("Đang nhận phần lời đọc cuối cùng…");try{s.rec.stop();if(active===s)s.timer=setTimeout(()=>{if(active===s){finish(s,"Đã dừng; phần đã nhận dạng được giữ nguyên.");try{s.rec.abort()}catch(_){}}},5000)}catch(_){finish(s)}return}
+    if(ed.querySelector("[data-save]").disabled)return;
+    let rec;try{rec=new Engine()}catch(_){say("Không khởi tạo được nhận dạng giọng nói.");return}
+    const s={rec,pos:src.selectionStart,seen:new Set(),unlock:lock(),timer:null,error:"",pause:null,mark:"",lastPos:-1};active=s;
+    rec.lang="vi-VN";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    button.textContent="■ Dừng đọc";button.setAttribute("aria-pressed","true");say("Đang mở micro…");
+    rec.onstart=()=>{if(active===s)say("Đang nghe tiếng Việt. Đọc rõ từng câu; bấm Dừng đọc khi xong.")};
+    // Speech events are approximate and may not be emitted for every pause.
+    // Only infer a mark when a finalized chunk precedes an observed silence.
+    rec.onspeechend=()=>{if(active===s)s.pause={at:Date.now(),pos:s.pos,final:s.lastPos===s.pos&&s.seen.size>0}};
+    rec.onspeechstart=()=>{if(active!==s)return;const p=s.pause;s.pause=null;s.mark="";if(auto.checked&&p&&p.final&&p.pos===s.pos){const gap=Date.now()-p.at;s.mark=gap>=1600?".":gap>=650?",":""}};
+    rec.onresult=e=>{if(active!==s||!ed.isConnected)return;let interim=[];
+      for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=r[0]?.transcript||"";
+        if(r.isFinal){if(s.seen.has(i))continue;s.seen.add(i);const out=shVoiceText(src.value,s.pos,t,auto.checked?s.mark:"");s.mark="";src.value=out.value;s.pos=out.pos;s.lastPos=s.pos;src.setSelectionRange(s.pos,s.pos);later()}
+        else interim.push(t)}
+      preview.textContent=interim.join(" ").trim()};
+    rec.onerror=e=>{if(active!==s)return;const why={"not-allowed":"Chưa được cấp quyền micro. Hãy cho phép micro trong trình duyệt.","service-not-allowed":"Dịch vụ nhận dạng bị trình duyệt chặn.","audio-capture":"Không tìm thấy micro hoạt động.","network":"Lỗi kết nối dịch vụ nhận dạng. Kiểm tra mạng rồi thử lại.","no-speech":"Chưa nghe thấy giọng nói. Bấm nút để đọc tiếp.","language-not-supported":"Trình duyệt không hỗ trợ nhận dạng tiếng Việt.","aborted":"Đã dừng micro."};s.error=why[e.error]||"Không nhận dạng được giọng nói. Thử lại.";finish(s,s.error);try{rec.abort()}catch(_){}};
+    rec.onend=()=>finish(s,s.error||"Đã dừng. Văn bản đã nhận dạng được giữ lại; bấm nút để đọc tiếp.");
+    try{rec.start()}catch(e){finish(s,"Chưa mở được micro: "+(e.message||e))}
+  };
+  const observer=new MutationObserver(()=>{if(!ed.isConnected){cancel();observer.disconnect()}});
+  observer.observe(document.body,{childList:true});
+  return {cancel}
+}
 async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   if(ch.has){try{const s=await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).get();if(s.exists)rec=s.data()}catch(e){}}
   const ghost=!!c.src&&!c.dyn&&!rec;let md=rec?rec.md||"":"";if(ghost){shToast("Đang mở bản gốc Chương "+ch.n+"…");md=await shGhMd(c,ch.n)}
@@ -753,7 +808,9 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
         <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--p-line);background:#f8fafc">
           <button type="button" class="b2 sm" data-level="1">＋ I. Mục lớn</button><button type="button" class="b2 sm" data-level="2">＋ 1. Ý nhỏ</button><button type="button" class="b2 sm" data-level="3">＋ 1.1.</button><button type="button" class="b2 sm" data-level="4">＋ 1.1.1.</button><button type="button" class="b2 sm" data-break>＋ Sơ đồ mới</button>
           <button type="button" class="b2 sm" data-ins="- ">＋ Ý nội dung</button><button type="button" class="b2 sm" data-ins="> CS: ">＋ Cơ sở pháp lý</button>
+          <button type="button" class="b2 sm" data-voice aria-pressed="false">🎙 Đọc thành văn bản</button>
           <label class="b2 sm">📂 Mở tệp (.md, .txt, .docx)<input type="file" accept=".md,.txt,.docx,text/plain" hidden data-file></label>${md?"":'<button type="button" class="b2 sm" data-tpl>Mẫu chương</button>'}</div>
+        <div style="padding:6px 14px;border-bottom:1px solid var(--p-line);background:#f8fafc;font-size:12px"><label class="chk2"><input type="checkbox" data-voice-auto checked> Gợi ý dấu câu theo nhịp nghỉ</label><div data-voice-msg role="status" class="muted">Đặt con trỏ rồi bấm Đọc thành văn bản. Có thể đọc “dấu phẩy”, “dấu chấm”, “dấu chấm phẩy”, “dấu hai chấm”, “xuống dòng”. Dấu theo nhịp nghỉ chỉ là gợi ý; kiểm tra trước khi lưu. Âm thanh có thể được dịch vụ trình duyệt xử lý trực tuyến; PNL không lưu bản ghi âm.</div><div data-voice-preview style="color:#1d5677;white-space:pre-wrap;max-height:50px;overflow:auto"></div></div>
         <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="I. Tên mục&#10;1. Ý nhỏ&#10;1.1. Ý nhỏ hơn&#10;1.1.1. Ý nhỏ hơn nữa&#10;- Nội dung&#10;---&#10;II. Mục tiếp theo">${esc(md)}</textarea>
         <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết (số đề mục chỉ hiện trong Tóm tắt) · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
       <div style="display:flex;flex-direction:column;min-height:0">
@@ -772,6 +829,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
     if(tab==="mm")requestAnimationFrame(()=>shFit(p))};
   let tm=null;const later=()=>{dirty=true;clearTimeout(tm);tm=setTimeout(()=>{build();show()},600)};
   src.addEventListener("input",later);
+  const voice=shBindVoice(ed,src,later);
   const insertText=v=>{src.focus();const p=src.selectionStart,end=src.selectionEnd,ls=src.value.lastIndexOf("\n",p-1)+1,lead=src.value.slice(ls,p).trim()?"\n":"";src.setRangeText(lead+v,p,end,"end");later()};
   ed.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>insertText(b.dataset.ins));
   ed.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>insertText(shNextHeading(src.value.slice(0,src.selectionStart),+b.dataset.level)));
@@ -780,7 +838,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   if(q("[data-tpl]"))q("[data-tpl]").onclick=()=>{if(src.value.trim()&&!confirm("Thay nội dung đang soạn bằng mẫu?"))return;src.value=SH_TPL;later()};
   q("[data-tabs]").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.v;ed.querySelectorAll("[data-tabs] button").forEach(x=>x.classList.toggle("on",x===b));show()};
   q("[data-ren]").onclick=()=>shPrompt("Đổi tên chương","Tên chương",title,t=>{title=t;q("[data-t]").textContent=t;later()});
-  const close=(force)=>{if(!force&&dirty&&!confirm("Đóng mà không lưu thay đổi?"))return;ed.remove();document.body.style.overflow="";shRerender()};
+  const close=(force)=>{if(!force&&dirty&&!confirm("Đóng mà không lưu thay đổi?"))return;voice.cancel();ed.remove();document.body.style.overflow="";shRerender()};
   ed.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close());
   if(q("[data-del]"))shArm(q("[data-del]"),"Bấm lần nữa để xóa",async()=>{await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).delete();await shChMeta(c,ch.n,title,null);shToast(isOv?"Đã dùng lại bản gốc Chương "+ch.n:"Đã xóa nội dung Chương "+ch.n);close(true)});
   q("[data-save]").onclick=async()=>{clearTimeout(tm);if(document.fonts&&document.fonts.ready)await document.fonts.ready;const {r,maps}=build();show();
