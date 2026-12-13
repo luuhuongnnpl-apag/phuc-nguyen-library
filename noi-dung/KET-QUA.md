@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 13:49 13/12/2026
+# Kết quả dựng nội dung — 13:58 13/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,4 +13,4 @@
       - index.html
       - tools/kiem_tra_dan_y.cjs
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49078548716 · commit 478aae3
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49079360471 · commit fa251d0
