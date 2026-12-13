@@ -706,7 +706,7 @@ const shBoCham=s=>s.endsWith(".")&&!s.endsWith("..")?s.slice(0,-1):s;
 function shMmData(n){const out={t:n.t};let kids=n.c||[],bs=n.b||[];
   if(!kids.length&&bs.length>=2&&bs.every(x=>SH_Y_CON.test(x))){kids=bs.map(x=>{const m=x.match(SH_Y_CON),v=m[2].trim();return {t:m[1].trim(),b:[v.charAt(0).toUpperCase()+v.slice(1)]}});bs=[]}
   if(kids.length){out.c=kids.map(shMmData);out.l=out.c.some(k=>k.c)?"row":kids.length>=5?"cols2":"stack"}
-  else if(bs.length)out.d=bs.flatMap(x=>shBoCham(x).split(/\s*;\s+/)).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(" · ");
+  if(bs.length)out.d=bs.flatMap(x=>shBoCham(x).split(/\s*;\s+/)).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(" · ");
   return out}
 function shMeasure(sheet){let h=document.getElementById("shMeasure");if(!h){h=document.createElement("div");h.id="shMeasure";h.className="mm-canvas";h.setAttribute("aria-hidden","true");h.style.cssText="position:absolute;left:-99999px;top:0;visibility:hidden;width:max-content";document.body.appendChild(h)}
   h.innerHTML=mmHTML(sheet);const r=[h.scrollWidth,h.scrollHeight];h.innerHTML="";return r}
@@ -717,10 +717,11 @@ function shMaps(root,so,tenCh){const h1="Chương "+so,muc=root.c||[];const W1=1
   if(root.mmMode==="manual"){const groups=shManualGroups(root);
     return groups.map((nodes,i)=>{const content=nodes.map(shMmData);if(i===0&&root.b&&root.b.length)content.unshift(shMmData({t:tenCh,b:root.b}));const sheet=to(content);sheet.k=groups.length===1?"Sơ đồ Chương "+so:"Sơ đồ "+(i+1)+" · "+shTenTo(nodes.map(n=>n.t));return sheet})}
   const dv=[];
+  if(root.b&&root.b.length)dv.push([[shMmData({t:tenCh,b:root.b})],[tenCh],null]);
   muc.forEach(m=>{const top=shMmData(m);if(top.c)top.l="row";const kids=top.c||[];
     if(!kids.length||shMeasure(to([top]))[0]<=W1){dv.push([[top],[m.t],null]);return}
-    const nhom=[];let g=[];kids.forEach(k=>{const thu=g.concat([k]);if(g.length&&shMeasure(to([{t:top.t,l:"row",c:thu}]))[0]>W1){nhom.push(g);g=[k]}else g=thu});if(g.length)nhom.push(g);
-    nhom.forEach((x,p)=>dv.push([[{t:top.t,l:"row",c:x}],[m.t],`(${p+1}/${nhom.length})`]))});
+    const nhom=[];let g=[];kids.forEach(k=>{const thu=g.concat([k]);if(g.length&&shMeasure(to([{...top,l:"row",c:thu}]))[0]>W1){nhom.push(g);g=[k]}else g=thu});if(g.length)nhom.push(g);
+    nhom.forEach((x,p)=>dv.push([[{...top,l:"row",c:x}],[m.t],`(${p+1}/${nhom.length})`]))});
   const maps=[];let i=0;
   while(i<dv.length){let [nodes,ts,phan]=dv[i];nodes=nodes.slice();ts=ts.slice();let j=i+1;
     while(phan===null&&j<dv.length&&dv[j][2]===null){const [w,hh]=shMeasure(to(nodes.concat(dv[j][0])));if(w>W2||hh>H2)break;nodes=nodes.concat(dv[j][0]);ts=ts.concat(dv[j][1]);j++}

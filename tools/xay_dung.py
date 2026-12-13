@@ -223,7 +223,7 @@ def mm_node(n):
             out["l"] = "cols2"
         else:
             out["l"] = "stack"
-    elif bs:
+    if bs:
         out["d"] = " · ".join(bo_cham(x) for x in bs)
     return out
 
@@ -318,6 +318,8 @@ def sinh_maps(ch_node, so, thuoc):
             maps.append(sheet)
         return maps
     don_vi = []  # (danh sách nút gốc, tên, có phải phần tách không)
+    if ch_node.get("b"):
+        don_vi.append(([mm_node({"t": ten_ch, "b": ch_node["b"]})], [ten_ch], None))
     for m in muc:
         top = mm_node(m)
         if top.get("c"):
@@ -329,7 +331,7 @@ def sinh_maps(ch_node, so, thuoc):
         nhom, cur = [], []
         for k in kids:
             thu = cur + [k]
-            if cur and thuoc.do(to([{"t": top["t"], "l": "row", "c": thu}]))[0] > thuoc.RONG_TACH:
+            if cur and thuoc.do(to([{**top, "l": "row", "c": thu}]))[0] > thuoc.RONG_TACH:
                 nhom.append(cur)
                 cur = [k]
             else:
@@ -337,7 +339,7 @@ def sinh_maps(ch_node, so, thuoc):
         if cur:
             nhom.append(cur)
         for p, g in enumerate(nhom, 1):
-            don_vi.append(([{"t": top["t"], "l": "row", "c": g}], [m["t"]], f"({p}/{len(nhom)})"))
+            don_vi.append(([{**top, "l": "row", "c": g}], [m["t"]], f"({p}/{len(nhom)})"))
     # gộp các mục nhỏ liền nhau vào chung một tờ
     maps, i = [], 0
     while i < len(don_vi):

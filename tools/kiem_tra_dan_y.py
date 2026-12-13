@@ -38,3 +38,12 @@ with tempfile.TemporaryDirectory() as t:
     n,old,_=x.doc_chuong(p,"test")
     assert not x.loi and "mmMode" not in old
 print("OK: static builder numbered outline and explicit page breaks.")
+
+node={"t":"Giả định","b":["Là bộ phận quy định địa điểm, thời gian, chủ thể."],"c":[{"t":"Giả định xác định","b":["Nêu rõ hoàn cảnh."]},{"t":"Giả định tương đối","b":["Mô tả tương đối."]}]}
+out=x.mm_node(node)
+assert out["d"]=="Là bộ phận quy định địa điểm, thời gian, chủ thể"
+assert len(out["c"])==2
+maps=x.sinh_maps({"t":"Chương 4. Quy phạm pháp luật","c":[node]},4,Measure())
+assert len(maps)==2
+assert all(m["c"][0]["d"]==out["d"] for m in maps)
+print("OK: parent content survives automatic split.")
