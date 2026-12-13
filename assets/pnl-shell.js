@@ -756,24 +756,79 @@ function shNextHeading(before,level){
   return level===1?roman(counts[1])+". ":counts.slice(2,level+1).join(".")+". "}
 /* Vietnamese dictation: browser recognition; audio is not stored by PNL. */
 function shVoiceCommands(s){
-  return String(s||"").trim().replace(/(?:^|\s+)(dấu chấm phẩy|dấu hai chấm|dấu chấm hỏi|dấu chấm than|dấu phẩy|dấu chấm|xuống dòng|xuống đoạn)(?=$|[\s.,;!?])/giu,(all,cmd)=>({"dấu chấm phẩy":";","dấu hai chấm":":","dấu chấm hỏi":"?","dấu chấm than":"!","dấu phẩy":",","dấu chấm":".","xuống dòng":"\n","xuống đoạn":"\n\n"})[cmd.toLowerCase()]).replace(/ *([,;:!?]) */g,"$1 ").replace(/[ \t]*\n[ \t]*/g,"\n").replace(/ +([.])(?=\s|$)/g,"$1").replace(/([,;:!?])(?=[.,;:!?])/g,"");
+  const marks={"dấu chấm phẩy":";","dấu hai chấm":":","dấu chấm hỏi":"?","dấu chấm than":"!","dấu phẩy":",","dấu chấm":".","xuống dòng":"\n","xuống đoạn":"\n\n"};
+  return String(s||"").trim().replace(/(?:^|[ \t]+)(dấu chấm phẩy|dấu hai chấm|dấu chấm hỏi|dấu chấm than|dấu phẩy|dấu chấm|xuống dòng|xuống đoạn)(?=$|[\s.,;:!?])(?:[ \t]*[.,;:!?](?=\s|$))?/giu,(_,cmd)=>marks[cmd.toLowerCase()]+(marks[cmd.toLowerCase()].includes("\n")?"":" "))
+    .replace(/[ \t]+([,;:!?])/g,"$1").replace(/[ \t]*\n[ \t]*/g,"\n").replace(/[ \t]+([.])(?=\s|$)/g,"$1").replace(/([,;:!?])(?=[.,;:!?])/g,"");
+}
+const shVoiceHeading=/^\s*(?:#{1,6}\s|[IVXLCDM]+\.\s|\d+(?:\.\d+)*\.?\s)/;
+function shVoiceCap(t,start){
+  const cap=s=>s.replace(/\p{L}/u,c=>c.toLocaleUpperCase("vi"));
+  let text=String(t||"");
+  if(start)text=cap(text);
+  return text.replace(/([.!?][ \t]+|\n[ \t]*(?:(?:[-*+]|#{1,6}|[IVXLCDM]+\.|\d+(?:\.\d+)*\.?)\s+)?)([\p{Ll}])/gu,(_,a,c)=>a+c.toLocaleUpperCase("vi"));
 }
 function shVoiceText(value,pos,spoken,mark=""){
   let t=shVoiceCommands(spoken).replace(/^[ \t]+|[ \t]+$/g,"");if(!t)return {value,pos};
   let left=value.slice(0,pos),right=value.slice(pos);
-  // Never infer punctuation in heading lines or immediately after an outline marker.
-  const line=left.slice(left.lastIndexOf("\n")+1);
-  const heading=/^\s*(?:#{1,6}\s|[IVXLCDM]+\.\s|\d+(?:\.\d+)*\.?\s)/.test(line);
-  const body=left.trimEnd();
-  if(mark&&!heading&&line.trim().length>12&&/[^\s.,;:!?]$/.test(left)&&!/^[\s.,;:!?]/.test(t)&&!/^[-*+]\s*$/.test(line)){
-    left=body+mark;if(mark===".")t=t.charAt(0).toUpperCase()+t.slice(1);
+  const line=left.slice(left.lastIndexOf("\n")+1),heading=shVoiceHeading.test(line),body=left.trimEnd();
+  // Do not infer punctuation in outline titles or in the middle of existing text.
+  if(mark&&!heading&&line.trim().length>12&&/[^\s.,;:!?]$/.test(body)&&!/^[\s.,;:!?]/.test(t)&&!/^[-*+]\s*$/.test(line)){
+    left=body+mark;
   }
-  if(/^[.,;:!?]/.test(t)&&/[.,;:!?]$/.test(left.trimEnd()))left=left.trimEnd().replace(/[.,;:!?]+$/,"");
+  if(/^[.,;:!?]/.test(t)&&/[.,;:!?]$/.test(left.trimEnd())&&!/^\s*(?:[IVXLCDM]+\.|\d+(?:\.\d+)*\.)\s*$/.test(line))left=left.trimEnd().replace(/[.,;:!?]+$/,"");
   if(/^[.,;:!?]/.test(t))left=left.replace(/[ \t]+$/,"");
+  const nowLine=left.slice(left.lastIndexOf("\n")+1);
+  const atStart=!nowLine.trim()||/^\s*(?:(?:[-*+•]|#{1,6}|[IVXLCDM]+\.|\d+(?:\.\d+)*\.?)\s*|>?\s*CS\s*:\s*)$/i.test(nowLine)||/[.!?]["”’)]*[ \t]*$/.test(nowLine);
+  t=shVoiceCap(t,atStart&&!/^[.,;:!?]/.test(t));
   const before=left&&!/\s$/.test(left)&&!/[.,;:!?\n)]/.test(t[0])&&!/[(]$/.test(left)?" ":"";
   const after=right&&!/^[\s.,;:!?)]/.test(right)&&!/\s$/.test(t)?" ":"";
   const chunk=before+t;
   return {value:left+chunk+after+right,pos:left.length+chunk.length}
+}
+// Use silence duration as a hint, not a semantic rule for legal punctuation.
+function shVoicePauseMark(ms){return ms>=1450?".":ms>=550?",":""}
+function shVoiceWords(t){return String(t||"").normalize("NFC").toLocaleLowerCase("vi").match(/[\p{L}\p{N}]+/gu)||[]}
+// A pause may occur inside a single recognition result. Anchor it to the exact
+// interim word prefix; never guess a cut when the recognizer revises the words.
+function shVoiceCuts(text,cuts){
+  let t=String(text||"");const words=[...t.matchAll(/[\p{L}\p{N}]+/gu)],norm=shVoiceWords(t);const insert=new Map();
+  for(const c of cuts||[]){const n=c.words.length;if(!n||n>words.length||!c.words.every((w,i)=>w===norm[i]))continue;
+    const at=words[n-1].index+words[n-1][0].length;
+    if(/^\s*[.,;:!?]/.test(t.slice(at)))continue;
+    if(!insert.has(at)||c.mark===".")insert.set(at,c.mark)}
+  for(const [at,mark] of [...insert].sort((a,b)=>b[0]-a[0]))t=t.slice(0,at)+mark+t.slice(at);
+  return t
+}
+function shVoicePause(s,gap,enabled){
+  const mark=enabled?shVoicePauseMark(gap):"";if(!mark)return;
+  if(s.partial&&s.partial.words.length){
+    const key=s.partial.index,cuts=s.cuts.get(key)||[];
+    cuts.push({words:s.partial.words.slice(),mark});s.cuts.set(key,cuts)
+  }else if(s.seen.size)s.mark=mark
+}
+// Measure the real quiet intervals using the microphone level; speech events
+// remain a fallback if the audio API is unavailable. No audio is recorded.
+async function shVoiceMeter(s,isActive,onPause){
+  if(typeof navigator==="undefined"||!navigator.mediaDevices?.getUserMedia)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  let stream,ctx,timer;
+  const release=()=>{if(timer)clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});s.meter=false};
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    if(!isActive()){release();return}
+    s.releaseMeter=release;ctx=new AC();if(ctx.state==="suspended")await ctx.resume();
+    if(!isActive()){release();return}
+    const source=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;source.connect(an);
+    const data=new Float32Array(an.fftSize);let lastVoice=0,started=false,loud=0,noise=.004;
+    s.meter=true;s.pause=null;
+    timer=setInterval(()=>{if(!isActive()){release();return}an.getFloatTimeDomainData(data);
+      const rms=Math.sqrt(data.reduce((sum,v)=>sum+v*v,0)/data.length),now=Date.now();
+      const threshold=Math.max(.009,Math.min(.035,noise*3.2));
+      if(rms>=threshold){
+        if(++loud>=2){if(started&&now-lastVoice>=550)onPause(now-lastVoice);lastVoice=now;started=true}
+      }else{loud=0;noise=noise*.98+Math.min(rms,.016)*.02}
+    },50);
+  }catch(_){release()}
 }
 function shBindVoice(ed,src,later){
   const button=ed.querySelector("[data-voice]"),msg=ed.querySelector("[data-voice-msg]"),preview=ed.querySelector("[data-voice-preview]"),auto=ed.querySelector("[data-voice-auto]");
@@ -781,29 +836,32 @@ function shBindVoice(ed,src,later){
   let active=null;
   const say=t=>{msg.textContent=t};
   const lock=()=>{const controls=[...ed.querySelectorAll("[data-ins],[data-level],[data-break],[data-file],[data-tpl],[data-save],[data-del]")];const prev=controls.map(x=>[x,x.disabled]);controls.forEach(x=>x.disabled=true);const read=src.readOnly;src.readOnly=true;return ()=>{prev.forEach(([x,v])=>x.disabled=v);src.readOnly=read}};
-  const finish=(s,t)=>{if(active!==s)return;active=null;clearTimeout(s.timer);s.unlock();button.disabled=false;button.textContent="🎙 Đọc thành văn bản";button.setAttribute("aria-pressed","false");preview.textContent="";say(t||"Đã dừng. Chỉnh sửa hoặc đặt con trỏ rồi đọc tiếp.")};
+  const finish=(s,t)=>{if(active!==s)return;active=null;clearTimeout(s.timer);s.releaseMeter?.();s.unlock();button.disabled=false;button.textContent="🎙 Đọc thành văn bản";button.setAttribute("aria-pressed","false");preview.textContent="";say(t||"Đã dừng. Chỉnh sửa hoặc đặt con trỏ rồi đọc tiếp.")};
   const cancel=()=>{if(!active)return;const s=active;finish(s,"Đã dừng micro.");try{s.rec.abort()}catch(_){}};
   if(!Engine){button.disabled=true;say("Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Thử Chrome hoặc nhập bằng bàn phím.");return {cancel}}
   button.onclick=()=>{
-    if(active){const s=active;button.disabled=true;button.textContent="Đang kết thúc…";say("Đang nhận phần lời đọc cuối cùng…");try{s.rec.stop();if(active===s)s.timer=setTimeout(()=>{if(active===s){finish(s,"Đã dừng; phần đã nhận dạng được giữ nguyên.");try{s.rec.abort()}catch(_){}}},5000)}catch(_){finish(s)}return}
+    if(active){const s=active;s.stopping=true;button.disabled=true;button.textContent="Đang kết thúc…";say("Đang nhận phần lời đọc cuối cùng…");try{s.rec.stop();if(active===s)s.timer=setTimeout(()=>{if(active===s){finish(s,"Đã dừng; phần đã nhận dạng được giữ nguyên.");try{s.rec.abort()}catch(_){}}},5000)}catch(_){finish(s)}return}
     if(ed.querySelector("[data-save]").disabled)return;
     let rec;try{rec=new Engine()}catch(_){say("Không khởi tạo được nhận dạng giọng nói.");return}
-    const s={rec,pos:src.selectionStart,seen:new Set(),unlock:lock(),timer:null,error:"",pause:null,mark:"",lastPos:-1};active=s;
+    const s={rec,pos:src.selectionStart,seen:new Set(),unlock:lock(),timer:null,error:"",pause:null,mark:"",lastPos:-1,partial:null,cuts:new Map(),meter:false,releaseMeter:null,stopping:false};active=s;
     rec.lang="vi-VN";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
     button.textContent="■ Dừng đọc";button.setAttribute("aria-pressed","true");say("Đang mở micro…");
     rec.onstart=()=>{if(active===s)say("Đang nghe tiếng Việt. Đọc rõ từng câu; bấm Dừng đọc khi xong.")};
-    // Speech events are approximate and may not be emitted for every pause.
-    // Only infer a mark when a finalized chunk precedes an observed silence.
-    rec.onspeechend=()=>{if(active===s)s.pause={at:Date.now(),pos:s.pos,final:s.lastPos===s.pos&&s.seen.size>0}};
-    rec.onspeechstart=()=>{if(active!==s)return;const p=s.pause;s.pause=null;s.mark="";if(auto.checked&&p&&p.final&&p.pos===s.pos){const gap=Date.now()-p.at;s.mark=gap>=1600?".":gap>=650?",":""}};
-    rec.onresult=e=>{if(active!==s||!ed.isConnected)return;let interim=[];
+    const pause=gap=>shVoicePause(s,gap,auto.checked);
+    rec.onspeechend=()=>{if(active===s&&!s.meter)s.pause=Date.now()};
+    rec.onspeechstart=()=>{if(active===s&&!s.meter&&s.pause!=null){pause(Date.now()-s.pause);s.pause=null}};
+    const update=out=>{const top=src.scrollTop,left=src.scrollLeft,follow=src.scrollHeight-src.clientHeight-top<24&&s.pos>=src.value.length;src.value=out.value;s.pos=out.pos;s.lastPos=s.pos;src.setSelectionRange(s.pos,s.pos);src.scrollTop=follow?src.scrollHeight:top;src.scrollLeft=left;later()};
+    rec.onresult=e=>{if(active!==s||!ed.isConnected)return;let interim=[];s.partial=null;
       for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=r[0]?.transcript||"";
-        if(r.isFinal){if(s.seen.has(i))continue;s.seen.add(i);const out=shVoiceText(src.value,s.pos,t,auto.checked?s.mark:"");s.mark="";const top=src.scrollTop,left=src.scrollLeft,follow=src.scrollHeight-src.clientHeight-top<24&&s.pos>=src.value.length;src.value=out.value;s.pos=out.pos;s.lastPos=s.pos;src.setSelectionRange(s.pos,s.pos);src.scrollTop=follow?src.scrollHeight:top;src.scrollLeft=left;later()}
-        else interim.push(t)}
+        if(r.isFinal){if(s.seen.has(i))continue;s.seen.add(i);
+          const line=src.value.slice(0,s.pos).split("\n").pop(),heading=shVoiceHeading.test(line);
+          const spoken=auto.checked&&!heading?shVoiceCuts(t,s.cuts.get(i)):t;
+          s.cuts.delete(i);const out=shVoiceText(src.value,s.pos,spoken,auto.checked?s.mark:"");s.mark="";update(out)}
+        else {interim.push(t);s.partial={index:i,words:shVoiceWords(t)}}}
       preview.textContent=interim.join(" ").trim()};
     rec.onerror=e=>{if(active!==s)return;const why={"not-allowed":"Chưa được cấp quyền micro. Hãy cho phép micro trong trình duyệt.","service-not-allowed":"Dịch vụ nhận dạng bị trình duyệt chặn.","audio-capture":"Không tìm thấy micro hoạt động.","network":"Lỗi kết nối dịch vụ nhận dạng. Kiểm tra mạng rồi thử lại.","no-speech":"Chưa nghe thấy giọng nói. Bấm nút để đọc tiếp.","language-not-supported":"Trình duyệt không hỗ trợ nhận dạng tiếng Việt.","aborted":"Đã dừng micro."};s.error=why[e.error]||"Không nhận dạng được giọng nói. Thử lại.";finish(s,s.error);try{rec.abort()}catch(_){}};
-    rec.onend=()=>finish(s,s.error||"Đã dừng. Văn bản đã nhận dạng được giữ lại; bấm nút để đọc tiếp.");
-    try{rec.start()}catch(e){finish(s,"Chưa mở được micro: "+(e.message||e))}
+    rec.onend=()=>{if(active!==s)return;if(s.stopping&&auto.checked&&s.seen.size){const left=src.value.slice(0,s.pos),right=src.value.slice(s.pos),line=left.split("\n").pop();if(!shVoiceHeading.test(line)&&line.trim().length>12&&/[\p{L}\p{N})”]$/u.test(left.trimEnd())&&(!right||/^\s*\n/.test(right)))update(shVoiceText(src.value,s.pos,"dấu chấm"))}finish(s,s.error||"Đã dừng. Văn bản đã nhận dạng được giữ lại; bấm nút để đọc tiếp.")};
+    try{rec.start();void shVoiceMeter(s,()=>active===s,pause)}catch(e){finish(s,"Chưa mở được micro: "+(e.message||e))}
   };
   const observer=new MutationObserver(()=>{if(!ed.isConnected){cancel();observer.disconnect()}});
   observer.observe(document.body,{childList:true});
@@ -823,7 +881,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
           <button type="button" class="b2 sm" data-ins="- ">＋ Ý nội dung</button><button type="button" class="b2 sm" data-ins="> CS: ">＋ Cơ sở pháp lý</button>
           <button type="button" class="b2 sm" data-voice aria-pressed="false">🎙 Đọc thành văn bản</button>
           <label class="b2 sm">📂 Mở tệp (.md, .txt, .docx)<input type="file" accept=".md,.txt,.docx,text/plain" hidden data-file></label>${md?"":'<button type="button" class="b2 sm" data-tpl>Mẫu chương</button>'}</div>
-        <div style="padding:6px 14px;border-bottom:1px solid var(--p-line);background:#f8fafc;font-size:12px"><label class="chk2"><input type="checkbox" data-voice-auto checked> Gợi ý dấu câu theo nhịp nghỉ</label><div data-voice-msg role="status" class="muted" style="height:3.4em;overflow:auto">Đặt con trỏ rồi bấm Đọc thành văn bản. Có thể đọc “dấu phẩy”, “dấu chấm”, “dấu chấm phẩy”, “dấu hai chấm”, “xuống dòng”. Dấu theo nhịp nghỉ chỉ là gợi ý; kiểm tra trước khi lưu. Âm thanh có thể được dịch vụ trình duyệt xử lý trực tuyến; PNL không lưu bản ghi âm.</div><div data-voice-preview style="color:#1d5677;white-space:pre-wrap;height:1.5em;overflow:hidden"></div></div>
+        <div style="padding:6px 14px;border-bottom:1px solid var(--p-line);background:#f8fafc;font-size:12px"><label class="chk2"><input type="checkbox" data-voice-auto checked> Gợi ý dấu câu theo nhịp nghỉ</label><div data-voice-msg role="status" class="muted" style="height:3.4em;overflow:auto">Đặt con trỏ rồi bấm Đọc thành văn bản. Có thể đọc “dấu phẩy”, “dấu chấm”, “dấu chấm phẩy”, “dấu hai chấm”, “xuống dòng”. Tự viết hoa đầu dòng, đầu câu. Nghỉ ngắn gợi ý dấu phẩy, nghỉ dài gợi ý dấu chấm; đọc “dấu chấm phẩy” khi cần chính xác. Kiểm tra trước khi lưu. Âm thanh có thể được dịch vụ trình duyệt xử lý trực tuyến; PNL không lưu bản ghi âm.</div><div data-voice-preview style="color:#1d5677;white-space:pre-wrap;height:1.5em;overflow:hidden"></div></div>
         <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="I. Tên mục&#10;1. Ý nhỏ&#10;1.1. Ý nhỏ hơn&#10;1.1.1. Ý nhỏ hơn nữa&#10;- Nội dung&#10;---&#10;II. Mục tiếp theo">${esc(md)}</textarea>
         <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết (số đề mục chỉ hiện trong Tóm tắt) · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
       <div style="display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden">
