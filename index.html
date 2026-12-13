@@ -379,7 +379,7 @@ ol.mm-d li{margin:1px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/pnl-nk.js?v=20261130b"></script>
-<script src="assets/pnl-shell.js?v=20261212a"></script>
+<script src="assets/pnl-shell.js?v=20261213hp"></script>
 <script src="assets/pnl-bg.js?v=20261201b"></script>
 <script>
 /* ===== CẤU HÌNH: điền khi đã tạo biểu mẫu góp ý và bộ đếm truy cập ===== */
@@ -777,8 +777,8 @@ function shMobileNav(){
   const adm=shAdmin();
   const current=COURSES.find(c=>c.id===(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||"")));
   const courseItems=COURSES.filter(c=>!c.hidden||adm).map(c=>{
-    const ready=c.src||shHasMaps(c.id)||c.dyn&&c.status==="mo";
-    return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
+    const ready=shCourseReady(c);
+    return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
   }).join("");
   const status=adm?"Quản trị":session&&session.gv?"Giảng viên":session&&session.sv?"Sinh viên":"Tài khoản";
   const accountLabel=adm?"Quản trị":"Tài khoản";
