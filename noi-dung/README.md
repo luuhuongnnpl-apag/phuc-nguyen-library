@@ -48,7 +48,7 @@ II. Ý lớn tiếp theo
 - Nội dung cụ thể.
 ```
 
-- I., II., III. là cấp 1; 1., 2. là cấp 2; 1.1., 1.2. là cấp 3; 1.1.1. là cấp 4. Không nhảy cấp. Có thể bỏ dấu chấm cuối của số nhiều cấp.
+- I., II., III. là cấp 1; 1., 2. là cấp 2; 1.1., 1.2. là cấp 3; 1.1.1. là cấp 4. Không nhảy cấp. Có thể bỏ dấu chấm cuối của số nhiều cấp. Giữ số đề mục trong dàn ý và Tóm tắt lý thuyết; trên mind map chỉ hiện tên đề mục, không hiện số phân cấp.
 - Dòng riêng `---` ngay trước đề mục/tiểu mục tạo sơ đồ tiếp theo, giữ lại nhánh cha để người học nhận biết ngữ cảnh. Không đưa dấu ngắt vào tóm tắt. Không đặt ở đầu/cuối chương hoặc giữa các dòng ý của cùng một đề mục.
 - Với cú pháp đánh số hoặc có dấu ngắt, sơ đồ chỉ chia theo dấu ngắt, không tự chia theo kích thước. Nếu không có dấu ngắt thì một chương có một sơ đồ. Cú pháp Markdown cũ không có dấu ngắt giữ cơ chế chia tự động cũ.
 - Dòng `> CS:` chỉ dùng khi có căn cứ pháp lý phù hợp; không bắt buộc phải tạo căn cứ giả cho nội dung lý luận.

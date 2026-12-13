@@ -703,7 +703,10 @@ function shManualGroups(root){
     if(!own&&!kids.length)return null;const out={t:n.t};if(own&&n.b)out.b=n.b;if(kids.length)out.c=kids;return out};
   return Array.from({length:count},(_,g)=>(root.c||[]).map(n=>pick(n,g)).filter(Boolean))}
 const shBoCham=s=>s.endsWith(".")&&!s.endsWith("..")?s.slice(0,-1):s;
-function shMmData(n){const out={t:n.t};let kids=n.c||[],bs=n.b||[];
+/* Số đề mục dùng để phân cấp dàn ý; không phải tên nhánh mind map. */
+function shMmTitle(t){return String(t||"").trim().replace(/^(?:[IVXLCDM]+\.|\d+\.(?:\d+(?:\.\d+)*\.?)?)\s+/,"")}
+function shMmLabel(t){const s=String(t||"");const m=s.match(/^(Sơ đồ \d+ · )(.+)$/);return m?m[1]+m[2].split(" · ").map(shMmTitle).join(" · "):s}
+function shMmData(n){const out={t:shMmTitle(n.t)};let kids=n.c||[],bs=n.b||[];
   if(!kids.length&&bs.length>=2&&bs.every(x=>SH_Y_CON.test(x))){kids=bs.map(x=>{const m=x.match(SH_Y_CON),v=m[2].trim();return {t:m[1].trim(),b:[v.charAt(0).toUpperCase()+v.slice(1)]}});bs=[]}
   if(kids.length){out.c=kids.map(shMmData);out.l=out.c.some(k=>k.c)?"row":kids.length>=5?"cols2":"stack"}
   if(bs.length)out.d=bs.flatMap(x=>shBoCham(x).split(/\s*;\s+/)).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(" · ");
@@ -715,19 +718,19 @@ function shMaps(root,so,tenCh){const h1="Chương "+so,muc=root.c||[];const W1=1
   if(!muc.length)return [{k:"Sơ đồ Chương "+so,h1,h2:tenCh,c:[shMmData({t:tenCh,b:root.b||[]})]}];
   const to=nodes=>({k:"",h1,h2:tenCh,c:nodes});
   if(root.mmMode==="manual"){const groups=shManualGroups(root);
-    return groups.map((nodes,i)=>{const content=nodes.map(shMmData);if(i===0&&root.b&&root.b.length)content.unshift(shMmData({t:tenCh,b:root.b}));const sheet=to(content);sheet.k=groups.length===1?"Sơ đồ Chương "+so:"Sơ đồ "+(i+1)+" · "+shTenTo(nodes.map(n=>n.t));return sheet})}
+    return groups.map((nodes,i)=>{const content=nodes.map(shMmData);if(i===0&&root.b&&root.b.length)content.unshift(shMmData({t:tenCh,b:root.b}));const sheet=to(content);sheet.k=groups.length===1?"Sơ đồ Chương "+so:"Sơ đồ "+(i+1)+" · "+shTenTo(nodes.map(n=>shMmTitle(n.t)));return sheet})}
   const dv=[];
   if(root.b&&root.b.length)dv.push([[shMmData({t:tenCh,b:root.b})],[tenCh],null]);
   muc.forEach(m=>{const top=shMmData(m);if(top.c)top.l="row";const kids=top.c||[];
-    if(!kids.length||shMeasure(to([top]))[0]<=W1){dv.push([[top],[m.t],null]);return}
+    if(!kids.length||shMeasure(to([top]))[0]<=W1){dv.push([[top],[top.t],null]);return}
     const nhom=[];let g=[];kids.forEach(k=>{const thu=g.concat([k]);if(g.length&&shMeasure(to([{...top,l:"row",c:thu}]))[0]>W1){nhom.push(g);g=[k]}else g=thu});if(g.length)nhom.push(g);
-    nhom.forEach((x,p)=>dv.push([[{...top,l:"row",c:x}],[m.t],`(${p+1}/${nhom.length})`]))});
+    nhom.forEach((x,p)=>dv.push([[{...top,l:"row",c:x}],[top.t],`(${p+1}/${nhom.length})`]))});
   const maps=[];let i=0;
   while(i<dv.length){let [nodes,ts,phan]=dv[i];nodes=nodes.slice();ts=ts.slice();let j=i+1;
     while(phan===null&&j<dv.length&&dv[j][2]===null){const [w,hh]=shMeasure(to(nodes.concat(dv[j][0])));if(w>W2||hh>H2)break;nodes=nodes.concat(dv[j][0]);ts=ts.concat(dv[j][1]);j++}
     const sheet=to(nodes);if(phan)sheet.h3=`${ts[0]} (phần ${phan.slice(1,-1)})`;sheet.k=dv.length>1?`${maps.length+1}. ${shTenTo(ts)}${phan?" "+phan:""}`:"Sơ đồ Chương "+so;maps.push(sheet);i=j}
   if(maps.length===1)maps[0].k="Sơ đồ Chương "+so;return JSON.parse(JSON.stringify(maps))}
-function shSheetHTML(m){return `<p style="font:700 13px var(--p-sans);color:var(--p-navy);margin:0 0 6px">${esc(m.k)}</p><section class="sheet" style="margin:0 0 16px"><div class="sheet-deco" aria-hidden="true"></div><img class="sheet-logo" src="assets/logo.png" alt=""><div class="mm-vp" style="overflow:auto"><div class="mm-sizer"><div class="mm-canvas">${mmHTML(m)}</div></div></div></section>`}
+function shSheetHTML(m){return `<p style="font:700 13px var(--p-sans);color:var(--p-navy);margin:0 0 6px">${esc(shMmLabel(m.k))}</p><section class="sheet" style="margin:0 0 16px"><div class="sheet-deco" aria-hidden="true"></div><img class="sheet-logo" src="assets/logo.png" alt=""><div class="mm-vp" style="overflow:auto"><div class="mm-sizer"><div class="mm-canvas">${mmHTML(m)}</div></div></div></section>`}
 function shFit(root){root.querySelectorAll(".mm-vp").forEach(vp=>{const sz=vp.querySelector(".mm-sizer"),cv=vp.querySelector(".mm-canvas");cv.style.transform="none";cv.style.transformOrigin="0 0";
   const w=cv.scrollWidth,h=cv.scrollHeight,s=Math.max(.35,Math.min(1,(vp.clientWidth-4)/w));cv.style.transform=`scale(${s})`;sz.style.width=Math.ceil(w*s)+"px";sz.style.height=Math.ceil(h*s)+"px"})}
 const SH_TPL="I. Khái niệm và đặc điểm\n1. Khái niệm\n- Nội dung khái niệm.\n1.1. Phân tích khái niệm\n- Ý phân tích.\n1.1.1. Ví dụ\n- Nội dung ví dụ.\n2. Đặc điểm\n- Đặc điểm thứ nhất.\n- Đặc điểm thứ hai.\n\n---\n\nII. Mục tiếp theo\n1. Nội dung\n> CS: Điều … (nếu có)\n- Ý nội dung.";
@@ -752,7 +755,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
           <button type="button" class="b2 sm" data-ins="- ">＋ Ý nội dung</button><button type="button" class="b2 sm" data-ins="> CS: ">＋ Cơ sở pháp lý</button>
           <label class="b2 sm">📂 Mở tệp (.md, .txt, .docx)<input type="file" accept=".md,.txt,.docx,text/plain" hidden data-file></label>${md?"":'<button type="button" class="b2 sm" data-tpl>Mẫu chương</button>'}</div>
         <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="I. Tên mục&#10;1. Ý nhỏ&#10;1.1. Ý nhỏ hơn&#10;1.1.1. Ý nhỏ hơn nữa&#10;- Nội dung&#10;---&#10;II. Mục tiếp theo">${esc(md)}</textarea>
-        <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
+        <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết (số đề mục chỉ hiện trong Tóm tắt) · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
       <div style="display:flex;flex-direction:column;min-height:0">
         <div class="seg2" data-tabs style="margin:8px 12px;align-self:flex-start"><button type="button" data-v="mm" class="on">Mind map</button><button type="button" data-v="ly">Tóm tắt lý thuyết</button><button type="button" data-v="ck">Kiểm tra <span data-ck></span></button></div>
         <div data-pane style="flex:1;min-height:0;overflow:auto;padding:4px 16px 16px"></div></div></div>

@@ -207,8 +207,13 @@ def bo_cham(s):
 Y_CON = re.compile(r"^([^:]{2,70}):\s+(.+)$")
 
 
+def mm_title(t):
+    """Số đề mục chỉ thuộc dàn ý/tóm tắt, không thuộc tên nhánh."""
+    return re.sub(r"^(?:[IVXLCDM]+\.|\d+\.(?:\d+(?:\.\d+)*\.?)?)\s+", "", str(t).strip())
+
+
 def mm_node(n):
-    out = {"t": n["t"]}
+    out = {"t": mm_title(n["t"])}
     kids = n.get("c", [])
     bs = n.get("b", [])
     # Ý dạng "Nhãn: nội dung" (từ 2 ý trở lên, tất cả cùng dạng) → tách thành nhánh con, như mẫu Luật Dân sự
@@ -314,7 +319,7 @@ def sinh_maps(ch_node, so, thuoc):
             if g == 0 and ch_node.get("b"):
                 content.insert(0, mm_node({"t": ten_ch, "b": ch_node["b"]}))
             sheet = to(content)
-            sheet["k"] = f"Sơ đồ Chương {so}" if count == 1 else f"Sơ đồ {g+1} · {ten_to([n['t'] for n in nodes])}"
+            sheet["k"] = f"Sơ đồ Chương {so}" if count == 1 else f"Sơ đồ {g+1} · {ten_to([mm_title(n['t']) for n in nodes])}"
             maps.append(sheet)
         return maps
     don_vi = []  # (danh sách nút gốc, tên, có phải phần tách không)
@@ -326,7 +331,7 @@ def sinh_maps(ch_node, so, thuoc):
             top["l"] = "row"
         kids = top.get("c", [])
         if not kids or thuoc.do(to([top]))[0] <= thuoc.RONG_TACH:
-            don_vi.append(([top], [m["t"]], None))
+            don_vi.append(([top], [top["t"]], None))
             continue
         nhom, cur = [], []
         for k in kids:
@@ -339,7 +344,7 @@ def sinh_maps(ch_node, so, thuoc):
         if cur:
             nhom.append(cur)
         for p, g in enumerate(nhom, 1):
-            don_vi.append(([{**top, "l": "row", "c": g}], [m["t"]], f"({p}/{len(nhom)})"))
+            don_vi.append(([{**top, "l": "row", "c": g}], [top["t"]], f"({p}/{len(nhom)})"))
     # gộp các mục nhỏ liền nhau vào chung một tờ
     maps, i = [], 0
     while i < len(don_vi):

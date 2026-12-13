@@ -29,7 +29,10 @@ with tempfile.TemporaryDirectory() as t:
     assert root["c"][0]["c"][0]["c"][0]["c"][0]["t"]=="1.1.1. Ví dụ"
     maps=x.sinh_maps(root,n,Measure())
     assert len(maps)==3
-    assert maps[1]["c"][0]["c"][0]["c"][0]["t"]=="1.2. Ý khác"
+    assert maps[1]["c"][0]["c"][0]["c"][0]["t"]=="Ý khác"
+    assert maps[0]["c"][0]["t"]=="Khái niệm"
+    assert maps[0]["c"][0]["c"][0]["c"][0]["c"][0]["t"]=="Ví dụ"
+    assert "I. Khái niệm" not in maps[0]["k"]
     p.write_text(sample.replace("\n---\n","\n"),encoding="utf-8")
     n,new,_=x.doc_chuong(p,"test")
     assert len(x.sinh_maps(new,n,Measure()))==1
