@@ -14,3 +14,12 @@
       - tools/kiem_tra_dan_y.cjs
 
 Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49079360471 · commit fa251d0
+
+## Cảnh báo về file bị sửa
+
+    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-shell.js
+      - index.html
+      - tools/kiem_tra_dan_y.cjs
+
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49079989292 · commit 70a1c51
