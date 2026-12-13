@@ -200,9 +200,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-chkall],[d
 window.addEventListener("message",e=>{const d=e.data;if(!d||!d.pnlEmbed)return;const f=$("#dgf");if(f&&d.h)f.style.height=Math.max(520,d.h+24)+"px"});
 
 /* ============ khung trang ============ */
-const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#mo","exam","Mở, đóng, gia hạn bài kiểm tra","mo"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
+const RAIL=[["#home","home","Trang chủ quản trị","home"],["#lop","lop","Lớp","lop"],["#hocphan","hp","Học phần","hocphan"],["#mo","exam","Mở, đóng, gia hạn bài kiểm tra","mo"],["#nganhang","bank","Ngân hàng câu hỏi","nganhang"],["#hethong","cog","Đồng bộ & quy tắc dữ liệu","hethong"],["#sinhvien","users","Sinh viên và tài khoản","sinhvien"],["#thongke","grade","Thống kê sử dụng","thongke"],["#gopy","chat","Góp ý, báo lỗi","gopy"]];
 /* thanh trái theo vai: giảng viên không có Đồng bộ quy tắc, Sinh viên toàn hệ, Góp ý, Giảng viên & phân quyền */
-const GV_AN=["hethong","sinhvien","gopy","giangvien"];
+const GV_AN=["hethong","sinhvien","gopy","giangvien","thongke"];
 const railOf=()=>S.admin?RAIL.concat([["#giangvien","key","Giảng viên & phân quyền","giangvien"]]):RAIL.filter(r=>!GV_AN.includes(r[3])).concat([["#taikhoan","user","Tài khoản của tôi","taikhoan"]]);
 function rail(items,wide,cur){return `<nav class="rail${wide?" wide":""}" aria-label="Điều hướng">
   ${wide?`<div class="brand"><div class="logo"><img src="../assets/logo.png" alt=""></div><div><b>PHÚC NGUYÊN</b><span>LIBRARY</span></div></div>`:`<a class="logo" href="${HOME}" aria-label="Về trang chủ Phúc Nguyên Library"><img src="../assets/logo.png" alt=""></a>`}
@@ -292,6 +292,7 @@ function viewHome(){const nOpen=S.lop.filter(l=>!l.luuTru).length,nSv=S.lop.redu
       ${tile("#hocphan","hp","Học phần ("+nHp+")")}
       ${tile("#nganhang","bank","Ngân hàng câu hỏi")}${S.admin?tile("#hethong","cog","Đồng bộ & quy tắc dữ liệu",typeof RS!=="undefined"&&RS.ok===false?{badge:["cần cập nhật","bad"]}:null):""}
       
+      ${S.admin?tile("#thongke","grade","Thống kê sử dụng"):""}
       ${S.admin?tile("#gopy","chat","Góp ý, báo lỗi"):""}
       ${S.admin?tile(HOME+"#qt-sl","save","Sao lưu dữ liệu"):""}
     </div></section>
@@ -566,6 +567,35 @@ async function viewGopY(){$("#app").innerHTML=shell("gopy",`<div class="page"><d
   $$("[data-del]").forEach(b=>b.onclick=async()=>{if(!await confirmDlg("Xóa góp ý này?","Không khôi phục được.","Xóa"))return;const d=docs.find(x=>x.uid===b.dataset.del);const its=d.items.filter((_,i)=>i!==+b.dataset.i);
     try{if(its.length)await S.fs.doc("pnl_gopy/"+d.uid).set({items:its});else await S.fs.doc("pnl_gopy/"+d.uid).delete();toast("Đã xóa.");render()}catch(x){toast("Chưa xóa được: "+errMsg(x))}})}
 
+/* ============ QUẢN TRỊ: thống kê sử dụng thư viện ============ */
+let statsDays=30,statsRun=0;
+async function viewUsageStats(){
+  if(!S.admin)return;const run=++statsRun,active=()=>run===statsRun&&S.admin&&location.hash==="#thongke";
+  const courses=S.courses.slice(),classes=S.lop.filter(l=>!l.luuTru&&!l.thu);
+  const enroll=classes.reduce((a,l)=>a+(Number(l.siSo)||0),0);
+  const perHp=new Map();for(const l of classes)for(const hp of new Set(lopHps(l)))perHp.set(hp,(perHp.get(hp)||0)+(Number(l.siSo)||0));
+  const fmt=n=>n==null?"—":n.toLocaleString("vi-VN");
+  const desc=statsDays===0?"Từ khi bắt đầu ghi nhận":statsDays+" ngày gần nhất";
+  const layout=(accounts,site,period,totalRows,err,loading)=>`<div class="page"><div class="bar"><div><h1 class="t">Thống kê sử dụng</h1><span class="t-sub">Quy mô người học và mức sử dụng để dự kiến nâng cấp PNL</span></div><div style="display:flex;align-items:center;gap:8px"><select id="stat-days" aria-label="Khoảng thời gian"><option value="7"${statsDays===7?" selected":""}>7 ngày</option><option value="30"${statsDays===30?" selected":""}>30 ngày</option><option value="0"${statsDays===0?" selected":""}>Từ khi bắt đầu</option></select><button class="btn sm" id="stat-refresh">Làm mới</button></div></div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:16px">${[[fmt(accounts),"Tài khoản sinh viên đã tạo"],[fmt(enroll),"Lượt ghi danh ở lớp đang hoạt động"],[fmt(site),"Lượt truy cập tổng từ khi ghi nhận"],[fmt(period),"Lượt truy cập · "+desc]].map(([n,t])=>`<div class="scard" style="padding:16px"><div style="font-size:27px;font-weight:750;color:#1d5677">${n}</div><div class="note">${esc(t)}</div></div>`).join("")}</div>
+    <section class="scard"><h2 class="sec">Mức sử dụng theo học phần</h2><p class="note">${esc(desc)} · ${loading?"Đang tải số liệu…":"Sắp xếp theo lượt sử dụng giảm dần."}</p><div class="tbl"><table><thead><tr><th>Học phần</th><th style="text-align:right">Lượt ghi danh</th><th style="text-align:right">Lượt sử dụng</th><th style="min-width:90px">Mức sử dụng</th></tr></thead><tbody>${totalRows.map(row=>`<tr><td>${esc(row.name)}</td><td style="text-align:right">${fmt(row.enroll)}</td><td style="text-align:right;font-weight:600">${fmt(row.n)}</td><td><div style="height:7px;background:#edf1f5;border-radius:4px;overflow:hidden"><div style="height:100%;background:#1d5677;width:${row.n==null?0:Math.round(100*row.n/Math.max(1,...totalRows.map(x=>x.n||0)))}%"></div></div></td></tr>`).join("")||'<tr><td colspan="4">Chưa có học phần.</td></tr>'}</tbody></table></div></section>
+    ${err?'<p class="err">'+esc(err)+'</p>':""}<section class="scard" style="margin-top:12px"><h2 class="sec">Cách tính và phạm vi</h2><p class="note">Bắt đầu ghi từ 13/12/2026, không hồi tố lượt truy cập trước đó. Một lượt = một trình duyệt/tài khoản Firebase ẩn danh có hoạt động trong một khung 30 phút, tính tối đa một lần cho toàn thư viện và một lần riêng cho từng học phần. Chỉ ghi khi truy cập hợp lệ qua trang thư viện hoặc cổng sinh viên; không tính thao tác quản trị/giảng viên. Một sinh viên có thể dùng nhiều thiết bị. Tổng lượt truy cập không phải tổng số lượt xem trang hay số người duy nhất. Lượt ghi danh có thể trùng sinh viên học nhiều lớp. Không dùng số liệu này để đánh giá cá nhân.</p><p class="note">Dữ liệu thống kê chỉ chứa mã định danh Firebase, khung thời gian và học phần. Không lưu nội dung học tập hay địa chỉ IP trong bộ đếm. Chỉ quản trị xem; số liệu được tổng hợp khi mở trang, không tải nhật ký chi tiết.</p></section></div>`;
+  const rows=courses.map(c=>({id:c.id,name:c.name,enroll:perHp.get(c.id)||0,n:null}));
+  function paint(a,b,c,err,loading){if(!active())return;$("#app").innerHTML=shell("thongke",layout(a,b,c,rows,err,loading));bindOut();$("#stat-days").onchange=e=>{statsDays=+e.target.value;viewUsageStats()};$("#stat-refresh").onclick=()=>viewUsageStats()}
+  paint(null,null,null,"",true);
+  try{
+    if(!window.PNLTraffic)throw Error("Chưa tải được bộ thống kê.");
+    const token=await S.auth.currentUser.getIdToken(),count=(hp,days)=>PNLTraffic.count(FB_CFG.projectId,token,hp,days);
+    const safe=p=>p.catch(()=>null);
+    const [accounts,site,period]=await Promise.all([safe(count(null,0)),safe(count("_site",0)),statsDays===0?Promise.resolve(null):safe(count("_site",statsDays))]);
+    if(!active())return;
+    for(let i=0;i<rows.length;i+=6){await Promise.all(rows.slice(i,i+6).map(async row=>{row.n=await safe(count(row.id,statsDays))}));if(!active())return}
+    rows.sort((a,b)=>(b.n??-1)-(a.n??-1)||a.name.localeCompare(b.name,"vi"));
+    const chosen=statsDays===0?site:period,failed=accounts==null||site==null||chosen==null||rows.some(x=>x.n==null);
+    paint(accounts,site,chosen,failed?"Một phần số liệu chưa đọc được. Kiểm tra quy tắc Firestore và bấm Làm mới. Dấu — không có nghĩa là 0.":"",false)
+  }catch(e){paint(null,null,null,e.message||"Chưa tải được thống kê.",false)}
+}
+
 /* ============ QUẢN TRỊ: sinh viên & tài khoản (tìm toàn hệ) ============ */
 async function viewSinhVien(){$("#app").innerHTML=shell("sinhvien",`<div class="page"><div class="empty">Đang tải…</div></div>`);bindOut();
   const act=S.lop.filter(l=>!l.luuTru);for(const l of act)await loadDs(l.id);
@@ -681,8 +711,8 @@ function render(){closeMenu();const h=decodeURIComponent((location.hash||"").sli
     if(p[0]==="lop"&&p[1]&&p[1]!=="luu-tru"&&!gvLop(p[1]))return viewLop();
     if((p[0]==="hocphan"||p[0]==="nganhang")&&p[1]&&!gvHp(p[1])){location.hash="#"+p[0];return}
     if(p[0]==="lop"&&p[1]&&p[1]!=="luu-tru")return viewLopDetail(p[1],p[2],p[3]);if(p[0]==="lop")return viewLop();
-    if(p[0]==="hocphan")return viewHocPhan(p[1]);if(p[0]==="nganhang"&&p[1]&&p[2]==="de")return viewDeNh(p[1],p[3]);if(p[0]==="nganhang")return viewNganHang(p[1]);if(p[0]==="hethong")return viewHeThong();if(p[0]==="dg"||p[0]==="mo")return viewMo();if(p[0]==="sinhvien")return viewSinhVien();if(p[0]==="gopy")return viewGopY();return viewHome()}
-  if(S.sv){try{sessionStorage.removeItem("pnl-dn")}catch(e){}if(new URLSearchParams(location.search).get("ve")==="dg"){location.href=DG;return}if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);return svRoute(p)}
+    if(p[0]==="hocphan")return viewHocPhan(p[1]);if(p[0]==="nganhang"&&p[1]&&p[2]==="de")return viewDeNh(p[1],p[3]);if(p[0]==="nganhang")return viewNganHang(p[1]);if(p[0]==="hethong")return viewHeThong();if(p[0]==="dg"||p[0]==="mo")return viewMo();if(p[0]==="thongke"&&S.admin)return viewUsageStats();if(p[0]==="sinhvien")return viewSinhVien();if(p[0]==="gopy")return viewGopY();return viewHome()}
+  if(S.sv){if(window.PNLTraffic)void PNLTraffic.record("_site");try{sessionStorage.removeItem("pnl-dn")}catch(e){}if(new URLSearchParams(location.search).get("ve")==="dg"){location.href=DG;return}if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);return svRoute(p)}
   if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);
   viewLogin()}
 function svRoute(p){if(p[1]!=="phatbieu"&&typeof SVPB_NGHE!=="undefined"&&SVPB_NGHE){SVPB_NGHE();SVPB_NGHE=null}return p[1]==="phatbieu"?viewSvPhatBieu():p[1]==="lichsu"?viewSvLichSu():p[1]==="diem"?viewSvDiem():p[1]==="kiemtra"?viewSvKiemTra():p[1]==="hoctap"?viewSvHocTap():p[1]==="taikhoan"?viewSvTaiKhoan():p[1]==="diemdanh"?viewSvDiemDanh():p[1]==="baitap"?viewSvBaiTap():viewSvHome()}

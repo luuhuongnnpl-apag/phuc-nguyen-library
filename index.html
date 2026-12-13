@@ -379,6 +379,7 @@ ol.mm-d li{margin:1px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/pnl-nk.js?v=20261130b"></script>
+<script src="assets/pnl-traffic.js?v=20261213a"></script>
 <script src="assets/pnl-shell.js?v=20261213voicecap"></script>
 <script src="assets/pnl-bg.js?v=20261201b"></script>
 <script>
@@ -522,6 +523,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#gate").hidden)
 
 
 let cur="home";
+let TRAFFIC_READY=false;
+function countLibraryRoute(id){if(!TRAFFIC_READY||isOwner||session?.admin||session?.gv||!window.PNLTraffic)return;void PNLTraffic.record("_site");if(/^qt[:\-]/.test(id))return;const hp=scopeForRoute(id);if(hp&&course(hp)&&!needsCode(id))void PNLTraffic.record(hp)}
 let ROUTE_POP=false;
 window.addEventListener("popstate",()=>{const h=decodeURIComponent((location.hash||"").slice(1))||"home";ROUTE_POP=true;try{route(h)}finally{ROUTE_POP=false}});
 function route(id){if(needsCode(id)){pending=id;showGate("");return}
@@ -546,7 +549,7 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   m.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   m.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>sendFeedback(b));
   if(id==="home"){$("#layout").classList.remove("no-tools");shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
-  shNav();shSide();shMobileNav();window.scrollTo(0,0)}
+  shNav();shSide();shMobileNav();window.scrollTo(0,0);countLibraryRoute(id)}
 
 /* Ô trên trang chủ (18/11/2026): đăng nhập tài khoản lớp (mã SV + mật khẩu). 27/11/2026: bỏ mã lớp ôn tập; khách chỉ thấy danh mục. */
 function bindDg(){const f=$("#dg-form");const go=$("[data-dg-go]");if(go)go.onclick=()=>{location.href="lop/#sv/kiemtra"};
@@ -823,12 +826,12 @@ document.addEventListener("keydown",event=>{
     DB={doc:p=>fs.doc("pnl_"+p),collection:p=>fs.collection("pnl_"+p)};FBW=true;
     let u=await new Promise(res=>{const off=fbAuth.onAuthStateChanged(x=>{off();res(x)})});
     if(!u)u=(await fbAuth.signInAnonymously()).user;
-    UID=u.uid;isOwner=fbIsAdmin(u);if(isOwner)grantAdmin();else dropAdmin();
+    UID=u.uid;isOwner=fbIsAdmin(u);if(isOwner)grantAdmin();else dropAdmin();TRAFFIC_READY=true;countLibraryRoute(cur||"home");
     /* Đăng nhập/đăng xuất ở trang PN khác (cùng máy) được cập nhật ngay */
     fbAuth.onAuthStateChanged(async x=>{if(!x){try{x=(await fbAuth.signInAnonymously()).user}catch(e){return}}
       const was=isOwner;UID=x.uid;isOwner=fbIsAdmin(x);if(isOwner!==was){if(isOwner)grantAdmin();else dropAdmin();renderWho();if(isOwner)await shLoadAdmin();shRefresh()}});
     loadDyn(fs).then(()=>shLoad(fs)).then(()=>{const h=decodeURIComponent((location.hash||"").slice(1));
-      if(h&&h!=="home"&&(cur==="home"||cur===h)&&(course(h)||tlParse(h)||shKnown(h))){ROUTE_POP=true;try{route(h)}finally{ROUTE_POP=false}}}).catch(e=>console.warn(e))}
+      if(h&&h!=="home"&&(cur==="home"||cur===h)&&(course(h)||tlParse(h)||shKnown(h))){ROUTE_POP=true;try{route(h)}finally{ROUTE_POP=false}}countLibraryRoute(cur||"home")}).catch(e=>console.warn(e))}
   catch(e){console.warn("Firebase",e);DB=null;FBW=false;isOwner=false}}
   if(isOwner){grantAdmin();renderWho()}
   await Promise.all([loadFeedback(),loadVisits()]);

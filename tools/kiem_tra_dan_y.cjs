@@ -121,3 +121,12 @@ ctx.pause(pstate,1700,true);assert.equal(pstate.cuts.get(0)[0].mark,".");
 textarea.value="";textarea.selectionStart=0;btn.onclick();rec.onresult({resultIndex:0,results:[result("quy phạm pháp luật là quy tắc xử sự chung",true)]});btn.onclick();
 assert.equal(textarea.value,"Quy phạm pháp luật là quy tắc xử sự chung.");
 console.log("OK: Vietnamese sentence/line capitalization, audio-pause mapping, safe punctuation insertion and ending sentence.");
+
+const statsSource=fs.readFileSync("assets/pnl-traffic.js","utf8");
+const statsCtx=vm.createContext({window:{},Date,console});
+vm.runInContext(statsSource,statsCtx);
+assert.equal(statsCtx.window.PNLTraffic.slot(1800000),1);
+assert.equal(statsCtx.window.PNLTraffic.scopeOk("_site"),true);
+assert.equal(statsCtx.window.PNLTraffic.scopeOk("luat-dat-dai"),true);
+assert.equal(statsCtx.window.PNLTraffic.scopeOk("../pnl_tk"),false);
+console.log("OK: traffic aggregation scope and 30-minute bucket.");

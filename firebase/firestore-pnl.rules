@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261211c'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261213traffic'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -365,5 +365,24 @@
         && request.resource.data.ch is map && request.resource.data.ch.size() <= 60
         && request.resource.data.lop is list && request.resource.data.lop.size() <= 10;
       allow delete: if isAdmin() || pnlGvHp(resource.data.hp);
+    }
+    // Thống kê sử dụng: tối đa một bản ghi theo UID/khung 30 phút/phạm vi.
+    // Không mở quyền đọc cho khách; dữ liệu chỉ phục vụ thống kê quản trị.
+    match /pnl_traffic/{scope}/slots/{id} {
+      allow get, list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && scope.matches('^(_site|[a-z0-9][a-z0-9-]{0,79})$')
+        && request.resource.data.keys().hasOnly(['uid','slot','at'])
+        && request.resource.data.keys().hasAll(['uid','slot','at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slot is int
+        && request.resource.data.slot >= 0
+        && id == request.auth.uid + '__' + string(request.resource.data.slot)
+        && request.resource.data.at == request.time
+        && request.resource.data.slot * 1800000 <= request.time.toMillis() + 120000
+        && (request.resource.data.slot + 1) * 1800000 > request.time.toMillis() - 120000;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
     // Hết khối PNL
