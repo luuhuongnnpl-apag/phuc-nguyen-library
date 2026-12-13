@@ -87,7 +87,7 @@ async function shLoadAdmin(){if(!shAdmin()||!SH.fs)return;
   try{(await SH.fs.collection("pnl_hp").get()).docs.forEach(d=>{SH.hp[d.id]=shNormHp(Object.assign({id:d.id},d.data()||{}))})}catch(e){}
   Object.values(SH.hp).forEach(h=>{shApplyHp(h,true);shGhApply(h)});if(SH.loaded)shApplyOrder()}
 /* Vẽ lại trang hiện tại, không đổi lịch sử duyệt; trang chủ mà đường dẫn đang trỏ tới trang khác (mở thẳng link) thì đi tới trang đó */
-function shRerender(){if(typeof cur==="undefined")return;const h=decodeURIComponent((location.hash||"").slice(1));let t=cur;
+function shRerender(){if(typeof cur==="undefined"||document.querySelector("[data-chapter-editor]"))return;const h=decodeURIComponent((location.hash||"").slice(1));let t=cur;
   if(cur==="home"&&h&&h!=="home"&&(course(h)||tlParse(h)||shKnown(h)))t=h;
   ROUTE_POP=true;try{route(t)}finally{ROUTE_POP=false}}
 function shRefresh(){shNav();shSide();if(typeof cur==="undefined")return;
@@ -733,6 +733,19 @@ function shMaps(root,so,tenCh){const h1="Chương "+so,muc=root.c||[];const W1=1
 function shSheetHTML(m){return `<p style="font:700 13px var(--p-sans);color:var(--p-navy);margin:0 0 6px">${esc(shMmLabel(m.k))}</p><section class="sheet" style="margin:0 0 16px"><div class="sheet-deco" aria-hidden="true"></div><img class="sheet-logo" src="assets/logo.png" alt=""><div class="mm-vp" style="overflow:auto"><div class="mm-sizer"><div class="mm-canvas">${mmHTML(m)}</div></div></div></section>`}
 function shFit(root){root.querySelectorAll(".mm-vp").forEach(vp=>{const sz=vp.querySelector(".mm-sizer"),cv=vp.querySelector(".mm-canvas");cv.style.transform="none";cv.style.transformOrigin="0 0";
   const w=cv.scrollWidth,h=cv.scrollHeight,s=Math.max(.35,Math.min(1,(vp.clientWidth-4)/w));cv.style.transform=`scale(${s})`;sz.style.width=Math.ceil(w*s)+"px";sz.style.height=Math.ceil(h*s)+"px"})}
+/* Keep preview state independent from typing and speech recognition. */
+function shPreviewState(){
+  return {page:0,valid:[],hasValid:false,offsets:new Map(),key:"",html:null,
+    accept(r,maps){if(!r.loi.length){this.valid=maps;this.hasValid=true}return this.valid},
+    choose(i){this.page=Math.max(0,Math.min(Math.max(0,this.valid.length-1),Number(i)||0));return this.page},
+    remember(p){if(!this.key)return;const vp=p.querySelector(".mm-vp");this.offsets.set(this.key,{top:p.scrollTop,left:p.scrollLeft,x:vp?.scrollLeft||0,y:vp?.scrollTop||0})},
+    paint(p,key,html,fit){if(this.key===key&&this.html===html)return false;
+      this.remember(p);const saved=this.offsets.get(key)||{top:0,left:0,x:0,y:0};
+      p.innerHTML=html;this.key=key;this.html=html;
+      if(fit)fit(p);const vp=p.querySelector(".mm-vp");if(vp){vp.scrollLeft=saved.x;vp.scrollTop=saved.y}
+      p.scrollTop=saved.top;p.scrollLeft=saved.left;return true}
+  }
+}
 const SH_TPL="I. Khái niệm và đặc điểm\n1. Khái niệm\n- Nội dung khái niệm.\n1.1. Phân tích khái niệm\n- Ý phân tích.\n1.1.1. Ví dụ\n- Nội dung ví dụ.\n2. Đặc điểm\n- Đặc điểm thứ nhất.\n- Đặc điểm thứ hai.\n\n---\n\nII. Mục tiếp theo\n1. Nội dung\n> CS: Điều … (nếu có)\n- Ý nội dung.";
 function shNextHeading(before,level){
   const counts=[0,0,0,0,0];const roman=n=>{let out="";for(const [v,s] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){out+=s;n-=v}return out||"I"};
@@ -785,7 +798,7 @@ function shBindVoice(ed,src,later){
     rec.onspeechstart=()=>{if(active!==s)return;const p=s.pause;s.pause=null;s.mark="";if(auto.checked&&p&&p.final&&p.pos===s.pos){const gap=Date.now()-p.at;s.mark=gap>=1600?".":gap>=650?",":""}};
     rec.onresult=e=>{if(active!==s||!ed.isConnected)return;let interim=[];
       for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=r[0]?.transcript||"";
-        if(r.isFinal){if(s.seen.has(i))continue;s.seen.add(i);const out=shVoiceText(src.value,s.pos,t,auto.checked?s.mark:"");s.mark="";src.value=out.value;s.pos=out.pos;s.lastPos=s.pos;src.setSelectionRange(s.pos,s.pos);later()}
+        if(r.isFinal){if(s.seen.has(i))continue;s.seen.add(i);const out=shVoiceText(src.value,s.pos,t,auto.checked?s.mark:"");s.mark="";const top=src.scrollTop,left=src.scrollLeft,follow=src.scrollHeight-src.clientHeight-top<24&&s.pos>=src.value.length;src.value=out.value;s.pos=out.pos;s.lastPos=s.pos;src.setSelectionRange(s.pos,s.pos);src.scrollTop=follow?src.scrollHeight:top;src.scrollLeft=left;later()}
         else interim.push(t)}
       preview.textContent=interim.join(" ").trim()};
     rec.onerror=e=>{if(active!==s)return;const why={"not-allowed":"Chưa được cấp quyền micro. Hãy cho phép micro trong trình duyệt.","service-not-allowed":"Dịch vụ nhận dạng bị trình duyệt chặn.","audio-capture":"Không tìm thấy micro hoạt động.","network":"Lỗi kết nối dịch vụ nhận dạng. Kiểm tra mạng rồi thử lại.","no-speech":"Chưa nghe thấy giọng nói. Bấm nút để đọc tiếp.","language-not-supported":"Trình duyệt không hỗ trợ nhận dạng tiếng Việt.","aborted":"Đã dừng micro."};s.error=why[e.error]||"Không nhận dạng được giọng nói. Thử lại.";finish(s,s.error);try{rec.abort()}catch(_){}};
@@ -799,35 +812,50 @@ function shBindVoice(ed,src,later){
 async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   if(ch.has){try{const s=await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).get();if(s.exists)rec=s.data()}catch(e){}}
   const ghost=!!c.src&&!c.dyn&&!rec;let md=rec?rec.md||"":"";if(ghost){shToast("Đang mở bản gốc Chương "+ch.n+"…");md=await shGhMd(c,ch.n)}
-  const isOv=!c.dyn&&!!rec;let title=ch.t,dirty=false,last=null,tab="mm";
-  const ed=document.createElement("div");ed.className="dlg";ed.style.cssText="padding:0;align-items:stretch";
-  ed.innerHTML=`<div style="background:var(--p-bg);width:100%;display:flex;flex-direction:column;height:100vh">
+  const isOv=!c.dyn&&!!rec;let title=ch.t,dirty=false,last=null,tab="mm";const view=shPreviewState();
+  const ed=document.createElement("div");ed.className="dlg";ed.dataset.chapterEditor="true";ed.style.cssText="padding:0;align-items:stretch;overflow:hidden";
+  ed.innerHTML=`<div style="background:var(--p-bg);width:100%;display:flex;flex-direction:column;height:100dvh;max-height:100vh;overflow:hidden">
     <div class="dview-top"><b>Chương ${ch.n}. <span data-t>${esc(title)}</span> <span style="font-weight:400;color:#cfe0ea">· ${esc(c.name)} · soạn dàn ý bên trái, xem trước bên phải</span></b><button type="button" class="tbtn" data-ren>Đổi tên chương</button><button type="button" class="tbtn" data-close>✕ Đóng</button></div>
-    <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,42%) minmax(0,1fr)" class="ed-grid">
-      <div style="display:flex;flex-direction:column;min-height:0;background:#fff;border-right:1px solid var(--p-line)">
+    <div style="flex:1;min-height:0;min-width:0;overflow:hidden;display:grid;grid-template-columns:minmax(320px,42%) minmax(0,1fr)" class="ed-grid">
+      <div style="display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:#fff;border-right:1px solid var(--p-line)">
         <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--p-line);background:#f8fafc">
           <button type="button" class="b2 sm" data-level="1">＋ I. Mục lớn</button><button type="button" class="b2 sm" data-level="2">＋ 1. Ý nhỏ</button><button type="button" class="b2 sm" data-level="3">＋ 1.1.</button><button type="button" class="b2 sm" data-level="4">＋ 1.1.1.</button><button type="button" class="b2 sm" data-break>＋ Sơ đồ mới</button>
           <button type="button" class="b2 sm" data-ins="- ">＋ Ý nội dung</button><button type="button" class="b2 sm" data-ins="> CS: ">＋ Cơ sở pháp lý</button>
           <button type="button" class="b2 sm" data-voice aria-pressed="false">🎙 Đọc thành văn bản</button>
           <label class="b2 sm">📂 Mở tệp (.md, .txt, .docx)<input type="file" accept=".md,.txt,.docx,text/plain" hidden data-file></label>${md?"":'<button type="button" class="b2 sm" data-tpl>Mẫu chương</button>'}</div>
-        <div style="padding:6px 14px;border-bottom:1px solid var(--p-line);background:#f8fafc;font-size:12px"><label class="chk2"><input type="checkbox" data-voice-auto checked> Gợi ý dấu câu theo nhịp nghỉ</label><div data-voice-msg role="status" class="muted">Đặt con trỏ rồi bấm Đọc thành văn bản. Có thể đọc “dấu phẩy”, “dấu chấm”, “dấu chấm phẩy”, “dấu hai chấm”, “xuống dòng”. Dấu theo nhịp nghỉ chỉ là gợi ý; kiểm tra trước khi lưu. Âm thanh có thể được dịch vụ trình duyệt xử lý trực tuyến; PNL không lưu bản ghi âm.</div><div data-voice-preview style="color:#1d5677;white-space:pre-wrap;max-height:50px;overflow:auto"></div></div>
+        <div style="padding:6px 14px;border-bottom:1px solid var(--p-line);background:#f8fafc;font-size:12px"><label class="chk2"><input type="checkbox" data-voice-auto checked> Gợi ý dấu câu theo nhịp nghỉ</label><div data-voice-msg role="status" class="muted" style="height:3.4em;overflow:auto">Đặt con trỏ rồi bấm Đọc thành văn bản. Có thể đọc “dấu phẩy”, “dấu chấm”, “dấu chấm phẩy”, “dấu hai chấm”, “xuống dòng”. Dấu theo nhịp nghỉ chỉ là gợi ý; kiểm tra trước khi lưu. Âm thanh có thể được dịch vụ trình duyệt xử lý trực tuyến; PNL không lưu bản ghi âm.</div><div data-voice-preview style="color:#1d5677;white-space:pre-wrap;height:1.5em;overflow:hidden"></div></div>
         <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="I. Tên mục&#10;1. Ý nhỏ&#10;1.1. Ý nhỏ hơn&#10;1.1.1. Ý nhỏ hơn nữa&#10;- Nội dung&#10;---&#10;II. Mục tiếp theo">${esc(md)}</textarea>
         <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết (số đề mục chỉ hiện trong Tóm tắt) · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
-      <div style="display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden">
         <div class="seg2" data-tabs style="margin:8px 12px;align-self:flex-start"><button type="button" data-v="mm" class="on">Mind map</button><button type="button" data-v="ly">Tóm tắt lý thuyết</button><button type="button" data-v="ck">Kiểm tra <span data-ck></span></button></div>
-        <div data-pane style="flex:1;min-height:0;overflow:auto;padding:4px 16px 16px"></div></div></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 12px 6px;min-height:36px;flex-shrink:0"><div data-mapnav style="display:flex;align-items:center;gap:5px;min-width:0;flex:1"><button type="button" class="b2 sm" data-prev-map aria-label="Sơ đồ trước">‹</button><select data-map-select aria-label="Chọn sơ đồ" style="min-width:0;max-width:260px;flex:1;padding:5px;border:1px solid #cbd5e1;border-radius:5px;background:white;color:var(--p-navy)"></select><button type="button" class="b2 sm" data-next-map aria-label="Sơ đồ sau">›</button></div><label class="chk2" style="font-size:12px"><input type="checkbox" data-live checked> Tự cập nhật</label><button type="button" class="b2 sm" data-preview-refresh>Cập nhật</button></div>
+        <div data-preview-note role="status" class="muted" style="min-height:1.5em;max-height:2.8em;overflow:auto;padding:0 16px;font-size:12px"></div>
+        <div data-pane style="flex:1;min-height:0;min-width:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;padding:4px 16px 16px"></div></div></div>
     <div class="dlg-foot"><span class="muted" data-msg>${ghost&&md?"Đang sửa từ bản gốc. Lưu xong, bản sửa thay bản gốc trên Tóm tắt và Mind map.":isOv?"Bản đã sửa (bản gốc vẫn giữ, có thể dùng lại).":""}</span><span class="sp"></span><label class="chk2"><input type="checkbox" data-draft ${ch.draft?"checked":""}> Lưu nháp (chưa hiện cho sinh viên)</label>
       ${ch.has?`<button type="button" class="b2 danger" data-del>${isOv?"Bỏ bản sửa, dùng lại bản gốc":"Xóa nội dung chương"}</button>`:""}<button type="button" class="b2" data-close>Hủy</button><button type="button" class="b2 pri" data-save>Lưu</button></div></div>`;
   document.body.appendChild(ed);document.body.style.overflow="hidden";
-  if(innerWidth<860)ed.querySelector(".ed-grid").style.gridTemplateColumns="minmax(0,1fr)";
+  if(innerWidth<860){const grid=ed.querySelector(".ed-grid");grid.style.gridTemplateColumns="minmax(0,1fr)";grid.style.gridTemplateRows="minmax(0,1fr) minmax(0,1fr)"}
   const q=s=>ed.querySelector(s),src=q("[data-src]");
   const build=()=>{const r=shOutline(src.value,ch.n,title);let maps=[];if(!r.loi.length&&(r.root.c||r.root.b)){try{maps=shMaps(r.root,ch.n,title);if(r.root.mmMode==="manual")maps.forEach((m,i)=>{const [w,h]=shMeasure(m);if(w>1720||h>1150)r.cb.push("Sơ đồ "+(i+1)+" khá lớn; có thể đặt --- trước đề mục phù hợp để chia sơ đồ. Hệ thống không tự ngắt.")})}catch(e){r.loi.push("Chưa dựng được mind map: "+e.message)}}last={r,maps};return last};
-  const show=()=>{const {r,maps}=last||build(),p=q("[data-pane]");q("[data-ck]").textContent=r.loi.length?`(${r.loi.length} lỗi)`:r.cb.length?`(${r.cb.length})`:"✓";
-    if(tab==="mm")p.innerHTML=r.loi.length?'<p class="err2">Sửa lỗi ở mục Kiểm tra trước khi xem mind map.</p>':maps.length?maps.map(shSheetHTML).join(""):'<p class="empty">Soạn dàn ý bên trái, mind map hiện ở đây.</p>';
-    else if(tab==="ly")p.innerHTML=`<section class="frame"><div class="ftitle">${esc(r.root.t)}</div>${lyHTML(r.root)}</section>`;
-    else p.innerHTML=`${r.loi.length?`<h4 style="color:var(--p-err);margin:6px 0">Lỗi phải sửa</h4><ul>${r.loi.map(x=>`<li class="err2">${esc(x)}</li>`).join("")}</ul>`:'<p class="ok2" style="font-weight:700">Không có lỗi.</p>'}${r.cb.length?`<h4 style="color:#8a5a00;margin:12px 0 6px">Nên xem lại</h4><ul>${r.cb.map(x=>`<li style="color:#8a5a00;font-size:13px">${esc(x)}</li>`).join("")}</ul>`:""}<p class="muted">Chuẩn chung: mỗi đề mục có dòng CS và ít nhất một ý; nhánh cuối có ý cụ thể; đề mục cùng cấp nên từ 2 đến 7.</p>`;
-    if(tab==="mm")requestAnimationFrame(()=>shFit(p))};
-  let tm=null;const later=()=>{dirty=true;clearTimeout(tm);tm=setTimeout(()=>{build();show()},600)};
+  const show=()=>{if(!ed.isConnected)return;const {r,maps}=last||build(),p=q("[data-pane]");q("[data-ck]").textContent=r.loi.length?`(${r.loi.length} lỗi)`:r.cb.length?`(${r.cb.length})`:"✓";
+    const current=view.accept(r,maps),i=view.choose(view.page),sel=q("[data-map-select]"),nav=q("[data-mapnav]"),note=q("[data-preview-note]");
+    nav.style.display=tab==="mm"?"flex":"none";
+    const options=current.map((m,j)=>`<option value="${j}">Sơ đồ ${j+1}/${current.length} · ${esc(shMmLabel(m.k))}</option>`).join("");
+    if(sel.dataset.options!==options){sel.innerHTML=options;sel.dataset.options=options}sel.value=String(i);sel.disabled=!current.length;
+    q("[data-prev-map]").disabled=i===0||!current.length;q("[data-next-map]").disabled=i>=current.length-1;
+    note.textContent=r.loi.length?(view.hasValid?"Dàn ý đang có lỗi tạm thời; giữ bản sơ đồ hợp lệ gần nhất. Xem mục Kiểm tra.":"Dàn ý đang có lỗi. Xem mục Kiểm tra."):(tab==="mm"?current.length+" sơ đồ · giữ nguyên vị trí đang xem.":"");
+    if(tab==="mm"){
+      const html=current[i]?shSheetHTML(current[i]):'<p class="empty">Soạn dàn ý bên trái, mind map hiện ở đây.</p>';
+      view.paint(p,"mm:"+i,html,current[i]?shFit:null)
+    }else if(tab==="ly")view.paint(p,"ly",`<section class="frame"><div class="ftitle">${esc(r.root.t)}</div>${lyHTML(r.root)}</section>`);
+    else view.paint(p,"ck",`${r.loi.length?`<h4 style="color:var(--p-err);margin:6px 0">Lỗi phải sửa</h4><ul>${r.loi.map(x=>`<li class="err2">${esc(x)}</li>`).join("")}</ul>`:'<p class="ok2" style="font-weight:700">Không có lỗi.</p>'}${r.cb.length?`<h4 style="color:#8a5a00;margin:12px 0 6px">Nên xem lại</h4><ul>${r.cb.map(x=>`<li style="color:#8a5a00;font-size:13px">${esc(x)}</li>`).join("")}</ul>`:""}<p class="muted">Mỗi đề mục cần có nội dung; bổ sung cơ sở pháp lý nếu có.</p>`)};
+  let tm=null;const refreshPreview=()=>{clearTimeout(tm);if(ed.isConnected){build();show()}};
+  const later=()=>{dirty=true;clearTimeout(tm);if(q("[data-live]").checked)tm=setTimeout(refreshPreview,850);else q("[data-preview-note]").textContent="Có nội dung mới. Bấm Cập nhật để xem; vị trí hiện tại được giữ."};
+  q("[data-preview-refresh]").onclick=refreshPreview;
+  q("[data-live]").onchange=()=>{if(q("[data-live]").checked)refreshPreview();else{clearTimeout(tm);q("[data-preview-note]").textContent="Đã tạm dừng cập nhật tự động."}};
+  q("[data-map-select]").onchange=e=>{view.choose(e.target.value);show()};
+  q("[data-prev-map]").onclick=()=>{view.choose(view.page-1);show()};
+  q("[data-next-map]").onclick=()=>{view.choose(view.page+1);show()};
   src.addEventListener("input",later);
   const voice=shBindVoice(ed,src,later);
   const insertText=v=>{src.focus();const p=src.selectionStart,end=src.selectionEnd,ls=src.value.lastIndexOf("\n",p-1)+1,lead=src.value.slice(ls,p).trim()?"\n":"";src.setRangeText(lead+v,p,end,"end");later()};
@@ -838,7 +866,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   if(q("[data-tpl]"))q("[data-tpl]").onclick=()=>{if(src.value.trim()&&!confirm("Thay nội dung đang soạn bằng mẫu?"))return;src.value=SH_TPL;later()};
   q("[data-tabs]").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.v;ed.querySelectorAll("[data-tabs] button").forEach(x=>x.classList.toggle("on",x===b));show()};
   q("[data-ren]").onclick=()=>shPrompt("Đổi tên chương","Tên chương",title,t=>{title=t;q("[data-t]").textContent=t;later()});
-  const close=(force)=>{if(!force&&dirty&&!confirm("Đóng mà không lưu thay đổi?"))return;voice.cancel();ed.remove();document.body.style.overflow="";shRerender()};
+  const close=(force)=>{if(!force&&dirty&&!confirm("Đóng mà không lưu thay đổi?"))return;clearTimeout(tm);voice.cancel();ed.remove();document.body.style.overflow="";shRerender()};
   ed.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close());
   if(q("[data-del]"))shArm(q("[data-del]"),"Bấm lần nữa để xóa",async()=>{await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).delete();await shChMeta(c,ch.n,title,null);shToast(isOv?"Đã dùng lại bản gốc Chương "+ch.n:"Đã xóa nội dung Chương "+ch.n);close(true)});
   q("[data-save]").onclick=async()=>{clearTimeout(tm);if(document.fonts&&document.fonts.ready)await document.fonts.ready;const {r,maps}=build();show();

@@ -88,3 +88,17 @@ btn.onclick();assert.equal(textarea.readOnly,false);assert.equal(save.disabled,f
 btn.onclick();rec.onerror({error:"not-allowed"});assert.equal(save.disabled,false);assert.ok(msg.textContent.includes("quyền micro"));
 btn.onclick();voice.cancel();assert.equal(textarea.readOnly,false);
 console.log("OK: Vietnamese dictation, punctuation commands, pause heuristic, deduplication and microphone lifecycle.");
+
+const stateBlock=s.slice(s.indexOf("function shPreviewState("),s.indexOf("const SH_TPL="));
+vm.runInContext(stateBlock+";this.makePreview=shPreviewState;",ctx);
+const st=ctx.makePreview(),valid=[{k:"Sơ đồ 1"},{k:"Sơ đồ 2"}];
+st.accept({loi:[]},valid);st.choose(1);assert.equal(st.page,1);
+assert.equal(st.accept({loi:["đang gõ dở"]},[]).length,2);assert.equal(st.choose(st.page),1);
+let writes=0;const vp={scrollLeft:0,scrollTop:0};const pane={scrollLeft:0,scrollTop:0,querySelector(){return vp},set innerHTML(v){writes++;this.scrollLeft=0;this.scrollTop=0;vp.scrollLeft=0;vp.scrollTop=0}};
+st.paint(pane,"mm:1","page two");pane.scrollTop=180;vp.scrollLeft=70;
+assert.equal(st.paint(pane,"mm:1","page two"),false);assert.equal(writes,1);
+st.paint(pane,"mm:1","updated two");assert.equal(pane.scrollTop,180);assert.equal(vp.scrollLeft,70);
+st.paint(pane,"ly","summary");pane.scrollTop=90;
+st.paint(pane,"mm:1","updated two");assert.equal(pane.scrollTop,180);assert.equal(vp.scrollLeft,70);
+st.accept({loi:[]},[{k:"One"}]);assert.equal(st.choose(st.page),0);
+console.log("OK: stable preview, per-page scroll, retained valid maps during temporary errors.");
