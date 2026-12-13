@@ -53,15 +53,37 @@ def _doc_chuong(path, hp_id, ten):
     lines = path.read_text(encoding="utf-8").splitlines()
     root, stack, cur = None, [], None
     kiem = []
+    group, pending, numbered, split, seen = 0, False, False, False, False
     for i, raw in enumerate(lines, 1):
         line = raw.rstrip()
         if not line.strip() or line.strip().startswith("<!--"):
             continue
         if line.strip().startswith("===TỰ KIỂM") or line.strip().startswith("===TU KIEM"):
             break
+        if line.strip() == "---":
+            if not seen or pending:
+                loi.append(f"{ten} dòng {i}: dấu --- phải nằm giữa hai đề mục")
+                continue
+            pending, split = True, True
+            continue
+        if root is None:
+            plain = re.match(r"^Chương\s+\d+\s*[.,:–—-]\s*.+$", line.strip(), re.I)
+            if plain:
+                line = "# " + line.strip().replace(",", ".", 1)
         h = re.match(r"^(#{1,6})\s+(.*)$", line)
-        if h:
-            cap, title = len(h.group(1)), sach(h.group(2))
+        roman = None if h else re.match(r"^([IVXLCDM]+)\.\s+(.+)$", line.strip())
+        arabic = None if h or roman else re.match(r"^(\d+(?:\.\d+){0,3})(\.)?\s+(.+)$", line.strip())
+        if arabic and not (arabic.group(2) or "." in arabic.group(1)):
+            arabic = None
+        if h or roman or arabic:
+            if h:
+                cap, title = len(h.group(1)), sach(h.group(2))
+            elif roman:
+                cap, title = 2, sach(roman.group(1) + ". " + roman.group(2))
+                numbered = True
+            else:
+                cap, title = 2 + len(arabic.group(1).split(".")), sach(arabic.group(1) + ". " + arabic.group(3))
+                numbered = True
             if not title:
                 loi.append(f"{ten} dòng {i}: đề mục trống")
                 continue
@@ -85,12 +107,17 @@ def _doc_chuong(path, hp_id, ten):
             if cap - 1 > len(stack):
                 loi.append(f"{ten} dòng {i}: nhảy cấp đề mục (từ {'#' * len(stack)} sang {'#' * cap}) ở '{title}'")
                 continue
-            title = SO_MUC.sub("", title)
+            if h:
+                title = SO_MUC.sub("", title)
+            if pending:
+                group += 1
+                pending = False
+            seen = True
             if DIEU.search(title):
                 canh_bao.append(f"{ten} dòng {i}: tên đề mục có số điều luật — nên chuyển sang dòng CS: '{title}'")
             if len(title.split()) > 14:
                 canh_bao.append(f"{ten} dòng {i}: tên đề mục dài ({len(title.split())} chữ), mind map sẽ khó đọc: '{title}'")
-            node = {"t": title}
+            node = {"t": title, "mmGroup": group}
             del stack[cap - 1:]
             stack[-1].setdefault("c", []).append(node)
             stack.append(node)
@@ -99,6 +126,9 @@ def _doc_chuong(path, hp_id, ten):
         if cur is None:
             loi.append(f"{ten} dòng {i}: có nội dung trước đề mục '# Chương …'")
             return None, None
+        if pending:
+            loi.append(f"{ten} dòng {i}: sau --- cần một đề mục")
+            continue
         cs = re.match(r"^\s*>?\s*CS\s*:\s*(.*)$", line)
         if cs:
             val = sach(cs.group(1))
@@ -123,6 +153,16 @@ def _doc_chuong(path, hp_id, ten):
         loi.append(f"{ten}: không có đề mục '# Chương N. Tên chương'")
         return None, None
 
+    if pending:
+        loi.append(f"{ten}: sau dấu --- cuối chương chưa có đề mục")
+    if numbered or split:
+        root["mmMode"] = "manual"
+    else:
+        def clean_groups(n):
+            n.pop("mmGroup", None)
+            for k in n.get("c", []):
+                clean_groups(k)
+        clean_groups(root)
     def soat(n, path_t):
         if not n.get("b") and not n.get("c"):
             canh_bao.append(f"{ten}: '{' › '.join(path_t)}' chưa có ý nội dung nào")
@@ -146,7 +186,11 @@ def ten_chuong(t):
 
 def chuan(n, goc=True):
     """Dạng chuẩn để so sánh hai nút: bỏ danh sách rỗng, bỏ khác biệt tiền tố tên chương."""
-    out = {"t": (ten_chuong(n.get("t", "")) if goc else SO_MUC.sub("", sach(n.get("t", "")))).lower()}
+    out = {"t": (ten_chuong(n.get("t", "")) if goc else (sach(n.get("t", "")) if "mmGroup" in n else SO_MUC.sub("", sach(n.get("t", ""))))).lower()}
+    if "mmMode" in n:
+        out["mmMode"] = n["mmMode"]
+    if "mmGroup" in n:
+        out["mmGroup"] = n["mmGroup"]
     if n.get("cs"):
         out["cs"] = sach(n["cs"])
     if n.get("b"):
@@ -248,6 +292,31 @@ def sinh_maps(ch_node, so, thuoc):
         return [{"k": f"Sơ đồ Chương {so}", "h1": h1, "h2": ten_ch,
                  "c": [mm_node({"t": ten_ch, "b": ch_node.get("b", [])})]}]
     to = lambda nodes: {"k": "", "h1": h1, "h2": ten_ch, "c": nodes}
+    if ch_node.get("mmMode") == "manual":
+        def scan(n):
+            return max([n.get("mmGroup", 0)] + [scan(k) for k in n.get("c", [])])
+        def pick(n, g):
+            kids = [p for k in n.get("c", []) if (p := pick(k, g)) is not None]
+            own = n.get("mmGroup", 0) == g
+            if not own and not kids:
+                return None
+            out = {"t": n["t"]}
+            if own and n.get("b"):
+                out["b"] = n["b"]
+            if kids:
+                out["c"] = kids
+            return out
+        count = scan(ch_node) + 1
+        maps = []
+        for g in range(count):
+            nodes = [p for n in muc if (p := pick(n, g)) is not None]
+            content = [mm_node(n) for n in nodes]
+            if g == 0 and ch_node.get("b"):
+                content.insert(0, mm_node({"t": ten_ch, "b": ch_node["b"]}))
+            sheet = to(content)
+            sheet["k"] = f"Sơ đồ Chương {so}" if count == 1 else f"Sơ đồ {g+1} · {ten_to([n['t'] for n in nodes])}"
+            maps.append(sheet)
+        return maps
     don_vi = []  # (danh sách nút gốc, tên, có phải phần tách không)
     for m in muc:
         top = mm_node(m)

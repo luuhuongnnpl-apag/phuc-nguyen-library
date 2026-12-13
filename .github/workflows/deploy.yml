@@ -50,6 +50,12 @@ jobs:
             cat /tmp/canh-bao-file.txt
           fi
 
+      - name: Kiểm tra dàn ý đánh số và ngắt sơ đồ
+        run: |
+          node --check assets/pnl-shell.js
+          node tools/kiem_tra_dan_y.cjs
+          python3 tools/kiem_tra_dan_y.py
+
       - name: Bước 1 — Dựng nội dung
         id: dung
         run: python3 tools/xay_dung.py

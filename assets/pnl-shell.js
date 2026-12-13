@@ -353,8 +353,8 @@ function shGhLoad(c){if(!c||c.dyn||!c.src)return Promise.resolve(null);if(SH.ghc
     Object.keys(G.ly).forEach(k=>{const n=+k;if(!seen[n]){seen[n]=1;G.chapters.push({n,t:shChName(G.ly[n].t)})}});G.chapters.sort((a,b)=>a.n-b.n);return G})
     .catch(e=>{console.warn("Chưa đọc được trang học phần",e);return G}).then(g=>{G.done=true;if(typeof cur!=="undefined"&&(cur===c.id||cur==="qt:"+c.id+":chuong"))shRerender();return g});
   return G.p}
-function shLyToMd(n){const out=[];const cs=x=>{if(x.cs)out.push("> CS: "+x.cs)},bs=x=>(x.b||[]).forEach(v=>out.push("- "+v));
-  cs(n);bs(n);(function kids(x,lv){(x.c||[]).forEach(k=>{out.push("");out.push("#".repeat(Math.min(6,lv))+" "+k.t);cs(k);bs(k);kids(k,lv+1)})})(n,2);
+function shLyToMd(n){const out=[];const cs=x=>{if(x.cs)out.push("> CS: "+x.cs)},bs=x=>(x.b||[]).forEach(v=>out.push("- "+v));let group=0;
+  cs(n);bs(n);(function kids(x,lv){(x.c||[]).forEach(k=>{out.push("");if(n.mmMode==="manual"&&(k.mmGroup||0)>group){out.push("---","");group=k.mmGroup}out.push(n.mmMode==="manual"&&shNumberHeading(k.t)?k.t:"#".repeat(Math.min(6,lv))+" "+k.t);cs(k);bs(k);kids(k,lv+1)})})(n,2);
   return out.join("\n").replace(/^\n+/,"")}
 async function shGhMd(c,n){const nn=shPad(n);
   try{const r=await fetch("noi-dung/"+encodeURIComponent(c.id)+"/chuong-"+nn+".md",{cache:"no-store"});if(r.ok){const t=await r.text();if(/^#\s/m.test(t)&&!/<html/i.test(t))return t.replace(/^#\s[^\n]*\n?/,"").replace(/^\s+/,"")}}catch(e){}
@@ -656,26 +656,52 @@ const shDriveShare=id=>shDrive("https://www.googleapis.com/drive/v3/files/"+enco
 /* ================= Soạn Tóm tắt & Mind map của một chương ================= */
 const SH_SO_MUC=/^(?:\d+(?:\.\d+)*\.?|[a-zđ]\)|[IVXLC]+\.)\s+/,SH_DIEU=/\bĐiều\s+\d+/i,SH_Y_CON=/^([^:]{2,70}):\s+(.+)$/;
 const shClean=s=>String(s).trim().replace(/\*\*|__/g,"").replace(/\s+/g," ");
-function shOutline(md,so,tenCh){const loi=[],cb=[],root={t:"Chương "+so+". "+tenCh};let stack=[root],cur0=root;
-  String(md||"").split(/\r?\n/).forEach((raw,i)=>{const line=raw.replace(/\s+$/,"");const L=i+1;
-    if(!line.trim()||line.trim().startsWith("<!--"))return;
+function shNumberHeading(line){
+  const m=String(line).trim().match(/^([IVXLCDM]+)\.\s+(.+)$/);
+  if(m)return {cap:2,title:shClean(m[1]+". "+m[2]),numbered:true};
+  const n=String(line).trim().match(/^(\d+(?:\.\d+){0,3})(\.)?\s+(.+)$/);
+  if(n&&(n[2]||n[1].includes(".")))return {cap:2+n[1].split(".").length,title:shClean(n[1]+". "+n[3]),numbered:true};
+  return null}
+function shOutline(md,so,tenCh){const loi=[],cb=[],root={t:"Chương "+so+". "+tenCh};let stack=[root],cur0=root,group=0,pending=false,numbered=false,split=false,seen=false;
+  String(md||"").split(/\r?\n/).forEach((raw,i)=>{const line=raw.trim(),L=i+1;
+    if(!line||line.startsWith("<!--"))return;
+    if(/^===TỰ KIỂM|^===TU KIEM/i.test(line))return;
+    if(/^---$/.test(line)){
+      if(!seen||pending){loi.push("Dòng "+L+": dấu --- phải nằm giữa hai đề mục.");return}
+      pending=true;split=true;return}
+    const chapter=line.match(/^(?:#\s+)?Chương\s+(\d+)\s*[.,:–—-]\s*(.+)$/i);
+    if(chapter&&!seen&&!root.b&&!root.cs){if(+chapter[1]!==+so)loi.push("Dòng "+L+": số chương không khớp Chương "+so);return}
     const h=line.match(/^(#{1,6})\s+(.*)$/);
-    if(h){const cap=h[1].length;let title=shClean(h[2]);if(!title){loi.push(`Dòng ${L}: đề mục trống`);return}
+    const nh=!h&&shNumberHeading(line);
+    if(h||nh){const cap=h?h[1].length:nh.cap;let title=h?shClean(h[2]):nh.title;
+      if(!title){loi.push("Dòng "+L+": đề mục trống");return}
       if(cap===1)return;
-      if(cap-1>stack.length){loi.push(`Dòng ${L}: nhảy cấp đề mục (từ ${"#".repeat(stack.length)} sang ${"#".repeat(cap)}) ở "${title}"`);return}
-      title=title.replace(SH_SO_MUC,"");
-      if(SH_DIEU.test(title))cb.push(`Dòng ${L}: tên đề mục có số điều luật — nên chuyển sang dòng CS: "${title}"`);
-      if(title.split(/\s+/).length>14)cb.push(`Dòng ${L}: tên đề mục dài, mind map sẽ khó đọc: "${title}"`);
-      const node={t:title};stack.length=cap-1;(stack[stack.length-1].c=stack[stack.length-1].c||[]).push(node);stack.push(node);cur0=node;return}
+      if(cap-1>stack.length){loi.push("Dòng "+L+": nhảy cấp đề mục ở \""+title+"\" — bổ sung cấp cha trước.");return}
+      if(h)title=title.replace(SH_SO_MUC,"");
+      if(nh)numbered=true;
+      if(pending){group++;pending=false}
+      seen=true;
+      if(SH_DIEU.test(title))cb.push("Dòng "+L+": tên đề mục có số điều luật — nên chuyển sang dòng CS: \""+title+"\"");
+      if(title.split(/\s+/).length>14)cb.push("Dòng "+L+": tên đề mục dài, mind map sẽ khó đọc: \""+title+"\"");
+      const node={t:title,mmGroup:group};stack.length=cap-1;(stack[stack.length-1].c=stack[stack.length-1].c||[]).push(node);stack.push(node);cur0=node;return}
+    if(pending){loi.push("Dòng "+L+": sau --- cần một đề mục (I., 1., 1.1. hoặc ##).");return}
     const cs=line.match(/^\s*>?\s*CS\s*:\s*(.*)$/i);
-    if(cs){const v=shClean(cs[1]);if(cur0.cs){cb.push(`Dòng ${L}: "${cur0.t}" có hơn một dòng CS — đã nối lại`);cur0.cs+="; "+v}else cur0.cs=v;return}
+    if(cs){const v=shClean(cs[1]);if(cur0.cs){cb.push("Dòng "+L+": \""+cur0.t+"\" có hơn một dòng CS — đã nối lại");cur0.cs+="; "+v}else cur0.cs=v;return}
     const b=line.match(/^\s*[-*+•]\s+(.*)$/);let v;
-    if(b)v=shClean(b[1]);else{v=shClean(line);cb.push(`Dòng ${L}: dòng không có dấu "- " ở đầu, đã coi là một ý`)}
-    if(/\[(KIỂM TRA|KIEM TRA)\]/i.test(v)){cb.push(`Dòng ${L}: còn nhãn [KIỂM TRA] (ẩn trên web, cần tra lại)`);v=v.replace(/\s*\[(KIỂM TRA|KIEM TRA)\]\s*/ig," ").trim()}
+    if(b)v=shClean(b[1]);else{v=shClean(line);cb.push("Dòng "+L+": dòng không có dấu \"- \" ở đầu, đã coi là một ý")}
+    if(/\[(KIỂM TRA|KIEM TRA)\]/i.test(v)){cb.push("Dòng "+L+": còn nhãn [KIỂM TRA] (ẩn trên web, cần tra lại)");v=v.replace(/\s*\[(KIỂM TRA|KIEM TRA)\]\s*/ig," ").trim()}
     if(v)(cur0.b=cur0.b||[]).push(v)});
-  (function soat(n,path){if(!n.b&&!n.c)cb.push(`"${path.join(" › ")}" chưa có ý nội dung nào`);if(n!==root&&!n.cs)cb.push(`"${path.join(" › ")}" thiếu dòng CS (cơ sở pháp lý)`);(n.c||[]).forEach(k=>soat(k,path.concat(k.t)))})(root,["Chương "+so]);
-  if(!root.c&&!root.b)loi.push("Chưa có nội dung. Bắt đầu bằng một mục ## rồi các ý - …");
+  if(pending)loi.push("Sau dấu --- cuối chương chưa có đề mục.");
+  (function soat(n,path){if(!n.b&&!n.c)cb.push("\""+path.join(" › ")+"\" chưa có ý nội dung nào");if(n!==root&&!n.cs)cb.push("\""+path.join(" › ")+"\" thiếu dòng CS (cơ sở pháp lý, nếu có)");(n.c||[]).forEach(k=>soat(k,path.concat(k.t)))})(root,["Chương "+so]);
+  if(!root.c&&!root.b)loi.push("Chưa có nội dung. Bắt đầu bằng I. Tên mục hoặc ## Tên mục, rồi các ý - …");
+  if(numbered||split)root.mmMode="manual";
+  else (function clean(n){delete n.mmGroup;(n.c||[]).forEach(clean)})(root);
   return {root,loi,cb}}
+function shManualGroups(root){
+  let count=1;function scan(n){count=Math.max(count,(n.mmGroup||0)+1);(n.c||[]).forEach(scan)}scan(root);
+  const pick=(n,g)=>{const kids=(n.c||[]).map(k=>pick(k,g)).filter(Boolean),own=(n.mmGroup||0)===g;
+    if(!own&&!kids.length)return null;const out={t:n.t};if(own&&n.b)out.b=n.b;if(kids.length)out.c=kids;return out};
+  return Array.from({length:count},(_,g)=>(root.c||[]).map(n=>pick(n,g)).filter(Boolean))}
 const shBoCham=s=>s.endsWith(".")&&!s.endsWith("..")?s.slice(0,-1):s;
 function shMmData(n){const out={t:n.t};let kids=n.c||[],bs=n.b||[];
   if(!kids.length&&bs.length>=2&&bs.every(x=>SH_Y_CON.test(x))){kids=bs.map(x=>{const m=x.match(SH_Y_CON),v=m[2].trim();return {t:m[1].trim(),b:[v.charAt(0).toUpperCase()+v.slice(1)]}});bs=[]}
@@ -687,7 +713,10 @@ function shMeasure(sheet){let h=document.getElementById("shMeasure");if(!h){h=do
 function shTenTo(ts){let s=ts.join(" · ");if(ts.length>1&&s.length>48)s=s.slice(0,46).replace(/\s+\S*$/,"").replace(/[ ·]+$/,"")+" …";return s}
 function shMaps(root,so,tenCh){const h1="Chương "+so,muc=root.c||[];const W1=1500,W2=1720,H2=1150;
   if(!muc.length)return [{k:"Sơ đồ Chương "+so,h1,h2:tenCh,c:[shMmData({t:tenCh,b:root.b||[]})]}];
-  const to=nodes=>({k:"",h1,h2:tenCh,c:nodes});const dv=[];
+  const to=nodes=>({k:"",h1,h2:tenCh,c:nodes});
+  if(root.mmMode==="manual"){const groups=shManualGroups(root);
+    return groups.map((nodes,i)=>{const content=nodes.map(shMmData);if(i===0&&root.b&&root.b.length)content.unshift(shMmData({t:tenCh,b:root.b}));const sheet=to(content);sheet.k=groups.length===1?"Sơ đồ Chương "+so:"Sơ đồ "+(i+1)+" · "+shTenTo(nodes.map(n=>n.t));return sheet})}
+  const dv=[];
   muc.forEach(m=>{const top=shMmData(m);if(top.c)top.l="row";const kids=top.c||[];
     if(!kids.length||shMeasure(to([top]))[0]<=W1){dv.push([[top],[m.t],null]);return}
     const nhom=[];let g=[];kids.forEach(k=>{const thu=g.concat([k]);if(g.length&&shMeasure(to([{t:top.t,l:"row",c:thu}]))[0]>W1){nhom.push(g);g=[k]}else g=thu});if(g.length)nhom.push(g);
@@ -700,7 +729,14 @@ function shMaps(root,so,tenCh){const h1="Chương "+so,muc=root.c||[];const W1=1
 function shSheetHTML(m){return `<p style="font:700 13px var(--p-sans);color:var(--p-navy);margin:0 0 6px">${esc(m.k)}</p><section class="sheet" style="margin:0 0 16px"><div class="sheet-deco" aria-hidden="true"></div><img class="sheet-logo" src="assets/logo.png" alt=""><div class="mm-vp" style="overflow:auto"><div class="mm-sizer"><div class="mm-canvas">${mmHTML(m)}</div></div></div></section>`}
 function shFit(root){root.querySelectorAll(".mm-vp").forEach(vp=>{const sz=vp.querySelector(".mm-sizer"),cv=vp.querySelector(".mm-canvas");cv.style.transform="none";cv.style.transformOrigin="0 0";
   const w=cv.scrollWidth,h=cv.scrollHeight,s=Math.max(.35,Math.min(1,(vp.clientWidth-4)/w));cv.style.transform=`scale(${s})`;sz.style.width=Math.ceil(w*s)+"px";sz.style.height=Math.ceil(h*s)+"px"})}
-const SH_TPL="## Khái niệm\n> CS: Điều … Bộ luật/Luật …\n- Ý thứ nhất, một câu.\n- Ý thứ hai.\n\n### Đặc điểm\n> CS: Điều …\n- Nhãn A: nội dung (từ 2 ý cùng dạng \"Nhãn: nội dung\" sẽ tự tách nhánh con).\n- Nhãn B: nội dung.\n\n## Mục tiếp theo\n> CS: …\n- …";
+const SH_TPL="I. Khái niệm và đặc điểm\n1. Khái niệm\n- Nội dung khái niệm.\n1.1. Phân tích khái niệm\n- Ý phân tích.\n1.1.1. Ví dụ\n- Nội dung ví dụ.\n2. Đặc điểm\n- Đặc điểm thứ nhất.\n- Đặc điểm thứ hai.\n\n---\n\nII. Mục tiếp theo\n1. Nội dung\n> CS: Điều … (nếu có)\n- Ý nội dung.";
+function shNextHeading(before,level){
+  const counts=[0,0,0,0,0];const roman=n=>{let out="";for(const [v,s] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){out+=s;n-=v}return out||"I"};
+  const romanNum=s=>{const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};return [...s].reduce((n,c,i)=>n+(v[c]<(v[s[i+1]]||0)?-v[c]:v[c]),0)};
+  String(before).split(/\r?\n/).forEach(line=>{const m=line.trim().match(/^([IVXLCDM]+)\.\s+\S/),d=line.trim().match(/^(\d+(?:\.\d+){0,3})\.?\s+\S/),h=line.trim().match(/^(#{2,5})\s+\S/);
+    if(m){counts[1]=romanNum(m[1]);counts.fill(0,2)}else if(d&&(d[1].includes(".")||/^\d+\./.test(line.trim()))){const nums=d[1].split(".").map(Number);nums.forEach((n,i)=>{if(i+2<counts.length)counts[i+2]=n});counts.fill(0,Math.min(5,nums.length+2))}else if(h){const k=h[1].length-1;counts[k]++;counts.fill(0,k+1)}});
+  counts[level]++;for(let i=2;i<level;i++)if(!counts[i])counts[i]=1;
+  return level===1?roman(counts[1])+". ":counts.slice(2,level+1).join(".")+". "}
 async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   if(ch.has){try{const s=await SH.fs.doc("pnl_hp_ch/"+shChId(c.id,ch.n)).get();if(s.exists)rec=s.data()}catch(e){}}
   const ghost=!!c.src&&!c.dyn&&!rec;let md=rec?rec.md||"":"";if(ghost){shToast("Đang mở bản gốc Chương "+ch.n+"…");md=await shGhMd(c,ch.n)}
@@ -711,11 +747,11 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
     <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,42%) minmax(0,1fr)" class="ed-grid">
       <div style="display:flex;flex-direction:column;min-height:0;background:#fff;border-right:1px solid var(--p-line)">
         <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--p-line);background:#f8fafc">
-          <button type="button" class="b2 sm" data-ins="## ">＋ Mục ##</button><button type="button" class="b2 sm" data-ins="### ">＋ Tiểu mục ###</button><button type="button" class="b2 sm" data-ins="#### ">＋ Ý con ####</button>
+          <button type="button" class="b2 sm" data-level="1">＋ I. Mục lớn</button><button type="button" class="b2 sm" data-level="2">＋ 1. Ý nhỏ</button><button type="button" class="b2 sm" data-level="3">＋ 1.1.</button><button type="button" class="b2 sm" data-level="4">＋ 1.1.1.</button><button type="button" class="b2 sm" data-break>＋ Sơ đồ mới</button>
           <button type="button" class="b2 sm" data-ins="- ">＋ Ý nội dung</button><button type="button" class="b2 sm" data-ins="> CS: ">＋ Cơ sở pháp lý</button>
           <label class="b2 sm">📂 Mở tệp (.md, .txt, .docx)<input type="file" accept=".md,.txt,.docx,text/plain" hidden data-file></label>${md?"":'<button type="button" class="b2 sm" data-tpl>Mẫu chương</button>'}</div>
-        <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="## Tên mục&#10;> CS: Điều … Luật …&#10;- Ý nội dung, một câu.">${esc(md)}</textarea>
-        <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">## mục · ### tiểu mục · #### ý con · "- " một ý · "&gt; CS:" căn cứ pháp lý (hiện ở Tóm tắt) · đề mục ngắn, không ghi số điều.</div></div>
+        <textarea data-src spellcheck="false" style="flex:1;min-height:0;border:0;resize:none;padding:14px 16px;font:14px/1.65 var(--p-sans);outline:none" placeholder="I. Tên mục&#10;1. Ý nhỏ&#10;1.1. Ý nhỏ hơn&#10;1.1.1. Ý nhỏ hơn nữa&#10;- Nội dung&#10;---&#10;II. Mục tiếp theo">${esc(md)}</textarea>
+        <div class="muted" style="border-top:1px solid var(--p-line);padding:8px 14px;background:#f8fafc">I. Mục lớn · 1. Ý nhỏ · 1.1. Ý nhỏ hơn · 1.1.1. Ý chi tiết · <b>---</b> trước đề mục để sang sơ đồ mới · "- " một ý · "&gt; CS:" cơ sở pháp lý nếu có. Cú pháp ## cũ vẫn dùng được.</div></div>
       <div style="display:flex;flex-direction:column;min-height:0">
         <div class="seg2" data-tabs style="margin:8px 12px;align-self:flex-start"><button type="button" data-v="mm" class="on">Mind map</button><button type="button" data-v="ly">Tóm tắt lý thuyết</button><button type="button" data-v="ck">Kiểm tra <span data-ck></span></button></div>
         <div data-pane style="flex:1;min-height:0;overflow:auto;padding:4px 16px 16px"></div></div></div>
@@ -724,7 +760,7 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
   document.body.appendChild(ed);document.body.style.overflow="hidden";
   if(innerWidth<860)ed.querySelector(".ed-grid").style.gridTemplateColumns="minmax(0,1fr)";
   const q=s=>ed.querySelector(s),src=q("[data-src]");
-  const build=()=>{const r=shOutline(src.value,ch.n,title);let maps=[];if(!r.loi.length&&(r.root.c||r.root.b)){try{maps=shMaps(r.root,ch.n,title)}catch(e){r.loi.push("Chưa dựng được mind map: "+e.message)}}last={r,maps};return last};
+  const build=()=>{const r=shOutline(src.value,ch.n,title);let maps=[];if(!r.loi.length&&(r.root.c||r.root.b)){try{maps=shMaps(r.root,ch.n,title);if(r.root.mmMode==="manual")maps.forEach((m,i)=>{const [w,h]=shMeasure(m);if(w>1720||h>1150)r.cb.push("Sơ đồ "+(i+1)+" khá lớn; có thể đặt --- trước đề mục phù hợp để chia sơ đồ. Hệ thống không tự ngắt.")})}catch(e){r.loi.push("Chưa dựng được mind map: "+e.message)}}last={r,maps};return last};
   const show=()=>{const {r,maps}=last||build(),p=q("[data-pane]");q("[data-ck]").textContent=r.loi.length?`(${r.loi.length} lỗi)`:r.cb.length?`(${r.cb.length})`:"✓";
     if(tab==="mm")p.innerHTML=r.loi.length?'<p class="err2">Sửa lỗi ở mục Kiểm tra trước khi xem mind map.</p>':maps.length?maps.map(shSheetHTML).join(""):'<p class="empty">Soạn dàn ý bên trái, mind map hiện ở đây.</p>';
     else if(tab==="ly")p.innerHTML=`<section class="frame"><div class="ftitle">${esc(r.root.t)}</div>${lyHTML(r.root)}</section>`;
@@ -732,7 +768,10 @@ async function shEditor(c,ch){if(!c||!ch||!shEdit(c.id))return;let rec=null;
     if(tab==="mm")requestAnimationFrame(()=>shFit(p))};
   let tm=null;const later=()=>{dirty=true;clearTimeout(tm);tm=setTimeout(()=>{build();show()},600)};
   src.addEventListener("input",later);
-  ed.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>{const v=src.value,p=src.selectionStart,ls=v.lastIndexOf("\n",p-1)+1;const ins=(v.slice(ls,p).trim()?"\n":"")+b.dataset.ins;src.focus();src.setSelectionRange(p,p);document.execCommand("insertText",false,ins);later()});
+  const insertText=v=>{src.focus();const p=src.selectionStart,end=src.selectionEnd,ls=src.value.lastIndexOf("\n",p-1)+1,lead=src.value.slice(ls,p).trim()?"\n":"";src.setRangeText(lead+v,p,end,"end");later()};
+  ed.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>insertText(b.dataset.ins));
+  ed.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>insertText(shNextHeading(src.value.slice(0,src.selectionStart),+b.dataset.level)));
+  q("[data-break]").onclick=()=>insertText("---\n");
   q("[data-file]").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const t=await shReadText(f);if(src.value.trim()&&!confirm("Thay toàn bộ dàn ý đang soạn bằng nội dung tệp?"))return;src.value=t;later()}catch(ex){shToast(ex.message)}};
   if(q("[data-tpl]"))q("[data-tpl]").onclick=()=>{if(src.value.trim()&&!confirm("Thay nội dung đang soạn bằng mẫu?"))return;src.value=SH_TPL;later()};
   q("[data-tabs]").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.v;ed.querySelectorAll("[data-tabs] button").forEach(x=>x.classList.toggle("on",x===b));show()};

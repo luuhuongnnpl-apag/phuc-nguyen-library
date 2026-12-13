@@ -32,6 +32,29 @@ Học phần chưa có trong bảng (Luật Hiến pháp, Pháp luật lao độ
 
 ## Định dạng file chương
 
+Từ 13/12/2026, trình soạn trực tuyến và bộ dựng GitHub cùng hỗ trợ đề mục đánh số theo kiểu giáo trình. Khuyến nghị cho nội dung mới:
+
+```
+# Chương 1. Tên chương
+I. Ý lớn
+1. Ý nhỏ
+1.1. Ý nhỏ hơn
+1.1.1. Ý chi tiết
+- Nội dung cụ thể.
+---
+II. Ý lớn tiếp theo
+1. Ý nhỏ
+> CS: Điều … (nếu có)
+- Nội dung cụ thể.
+```
+
+- I., II., III. là cấp 1; 1., 2. là cấp 2; 1.1., 1.2. là cấp 3; 1.1.1. là cấp 4. Không nhảy cấp. Có thể bỏ dấu chấm cuối của số nhiều cấp.
+- Dòng riêng `---` ngay trước đề mục/tiểu mục tạo sơ đồ tiếp theo, giữ lại nhánh cha để người học nhận biết ngữ cảnh. Không đưa dấu ngắt vào tóm tắt. Không đặt ở đầu/cuối chương hoặc giữa các dòng ý của cùng một đề mục.
+- Với cú pháp đánh số hoặc có dấu ngắt, sơ đồ chỉ chia theo dấu ngắt, không tự chia theo kích thước. Nếu không có dấu ngắt thì một chương có một sơ đồ. Cú pháp Markdown cũ không có dấu ngắt giữ cơ chế chia tự động cũ.
+- Dòng `> CS:` chỉ dùng khi có căn cứ pháp lý phù hợp; không bắt buộc phải tạo căn cứ giả cho nội dung lý luận.
+
+### Cú pháp Markdown cũ (vẫn tương thích)
+
 ```
 # Chương 2. Chủ thể của quan hệ pháp luật dân sự
 > CS: Phần thứ nhất, Chương III – Chương VI BLDS 2015 (Điều 16 – Điều 104)
@@ -63,7 +86,7 @@ Quy tắc để mind map đẹp và đủ sâu (theo mẫu Chương 2 Luật Dâ
 - Mỗi đề mục có ít nhất một ý. Nhánh cuối phải có ý cụ thể (điều kiện, các loại, chủ thể, quyền, nghĩa vụ, thời hạn, hậu quả…).
 - Các ý dạng `Nhãn: nội dung` (từ 2 ý trở lên, tất cả cùng dạng) sẽ tự tách thành nhánh con trên mind map, ví dụ `- Dưới 6 tuổi: giao dịch do người đại diện xác lập, thực hiện.`
 - Ý chưa chắc căn cứ thì thêm `[KIỂM TRA]` cuối dòng: nhãn được ẩn trên web và liệt kê trong KET-QUA.md để tra lại.
-- Đề mục cùng cấp nên từ 2 đến 7; mục quá rộng hệ thống tự chia thành nhiều tờ mind map (1/2), (2/2).
+- Đề mục cùng cấp nên từ 2 đến 7; mục quá rộng chỉ tự chia trong cú pháp Markdown cũ không có dấu ngắt. Cú pháp mới dùng dấu --- để chủ động chia.
 
 ## Không được sửa
 

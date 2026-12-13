@@ -1,0 +1,40 @@
+import pathlib
+import tempfile
+import xay_dung as x
+sample = """# Chương 1. Nhà nước
+I. Khái niệm
+1. Đặc điểm
+1.1. Nội dung
+1.1.1. Ví dụ
+- Ý một
+---
+1.2. Ý khác
+- Ý hai
+---
+II. Nguồn gốc
+1. Nội dung
+- Ý ba
+"""
+class Measure:
+    RONG_TACH = 1500
+    RONG_TOI_DA = 1720
+    CAO_GOP_TOI_DA = 1150
+    def do(self, sheet):
+        return (10000, 10000)
+with tempfile.TemporaryDirectory() as t:
+    p=pathlib.Path(t)/"chuong-01.md"
+    p.write_text(sample, encoding="utf-8")
+    n,root,_=x.doc_chuong(p,"test")
+    assert not x.loi, x.loi
+    assert root["c"][0]["c"][0]["c"][0]["c"][0]["t"]=="1.1.1. Ví dụ"
+    maps=x.sinh_maps(root,n,Measure())
+    assert len(maps)==3
+    assert maps[1]["c"][0]["c"][0]["c"][0]["t"]=="1.2. Ý khác"
+    p.write_text(sample.replace("\n---\n","\n"),encoding="utf-8")
+    n,new,_=x.doc_chuong(p,"test")
+    assert len(x.sinh_maps(new,n,Measure()))==1
+    assert x.chuan(root)!=x.chuan(new)
+    p.write_text("# Chương 1. Cũ\n## Mục\n### Tiểu mục\n- Nội dung",encoding="utf-8")
+    n,old,_=x.doc_chuong(p,"test")
+    assert not x.loi and "mmMode" not in old
+print("OK: static builder numbered outline and explicit page breaks.")
