@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 13:39 13/12/2026
+# Kết quả dựng nội dung — 13:49 13/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,7 +12,5 @@
       - assets/pnl-shell.js
       - index.html
       - tools/kiem_tra_dan_y.cjs
-      - tools/kiem_tra_dan_y.py
-      - tools/xay_dung.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49077714362 · commit fed0014
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49078548716 · commit 478aae3
