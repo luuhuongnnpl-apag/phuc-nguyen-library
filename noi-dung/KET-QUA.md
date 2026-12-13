@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:28 13/12/2026
+# Kết quả dựng nội dung — 13:08 13/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -9,9 +9,11 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - .github/workflows/deploy.yml
       - assets/pnl-shell.js
       - index.html
-      - lop/app.js
-      - lop/index.html
+      - tools/kiem_tra_dan_y.cjs
+      - tools/kiem_tra_dan_y.py
+      - tools/xay_dung.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49066743408 · commit ddf4565
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49075137575 · commit 0a29cca
