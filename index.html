@@ -380,7 +380,9 @@ ol.mm-d li{margin:1px 0}
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/pnl-nk.js?v=20261130b"></script>
 <script src="assets/pnl-traffic.js?v=20261213a"></script>
-<script src="assets/pnl-shell.js?v=20261213voicecap"></script>
+<link rel="stylesheet" href="assets/pnl-audio.css?v=20261216a">
+<script src="assets/pnl-shell.js?v=20261216audio"></script>
+<script src="assets/pnl-audio.js?v=20261216a"></script>
 <script src="assets/pnl-bg.js?v=20261201b"></script>
 <script>
 /* ===== CẤU HÌNH: điền khi đã tạo biểu mẫu góp ý và bộ đếm truy cập ===== */
@@ -495,7 +497,7 @@ function fbApiBind(){
 
 
 /* Trang chủ mở tự do; lần đầu bấm vào nội dung (học phần, tài liệu, chương) mới hỏi mã */
-const FREE=["home","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
+const FREE=["home","audio-library","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
 /* 02/12/2026: học phần mở công khai, sinh viên ôn tập không cần tài khoản (Kiểm tra định kỳ vẫn cần tài khoản) */
 const FREE_HP=["phap-luat-dai-cuong"];
 /* Số Zalo đăng ký mở rộng: để trống cho đến khi quản trị có tài khoản liên hệ chính thức. */
@@ -529,6 +531,7 @@ let ROUTE_POP=false;
 window.addEventListener("popstate",()=>{const h=decodeURIComponent((location.hash||"").slice(1))||"home";ROUTE_POP=true;try{route(h)}finally{ROUTE_POP=false}});
 function route(id){if(needsCode(id)){pending=id;showGate("");return}
   if(!$("#gate").hidden)hideGate();
+  if(window.PNLAudio)PNLAudio.leave(id);
   document.body.classList.remove("in-course");
   cur=id;const m=$("#main");
   $("#layout").classList.toggle("mobile-home",id==="home");
@@ -787,7 +790,7 @@ function shMobileNav(){
   const accountLabel=adm?"Quản trị":"Tài khoản";
   const adminTools=adm?'<div class="mobile-tool-list"><button type="button" class="cat" data-newcourse><span class="nm">＋ Thêm học phần</span></button><a class="cat" href="lop/#home"><span>🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong"><span>🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><button type="button" class="cat" data-go="qt-sl"><span>💾</span><span class="nm">Sao lưu dữ liệu</span></button></div>':"";
   const accountActions=[...document.querySelectorAll("#topAct [data-dyn]")].filter(x=>!(adm&&x.matches('a[href^="lop/#home"]'))).map(x=>x.outerHTML).join("");
-  nav.innerHTML='<details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button>'+courseItems+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>'+accountLabel+'</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
+  nav.innerHTML='<details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button><button type="button" class="cat" data-go="audio-library"><span class="nm">Sách nói · Bài nghe</span></button>'+courseItems+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>'+accountLabel+'</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
   nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
     b.closest("details").open=false;
     route(b.dataset.go);
