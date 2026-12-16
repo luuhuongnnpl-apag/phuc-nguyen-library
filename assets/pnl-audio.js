@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 const CATALOG="data/audio/catalog.json";
-const DEMO={id:"pnl-demo",course:"",title:"Nghe thử trình phát PNL",url:"data/audio/demo.mp3",kind:"demo",version:"1",chapter:0};
+const DEMO={id:"pnl-demo",course:"",title:"Nghe thử trình phát PNL",url:"data/audio/demo.mp3?v=2",kind:"demo",version:"2",chapter:0};
 const KEY="pnl.audio.v1.";
 let active=null,request=0,cache=null;
 function html(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -16,7 +16,7 @@ function mediaURL(s){
     return u.href
   }catch(e){return ""}
 }
-function allowed(cid){return !!(safeId(cid)&&course(cid)&&!needsCode("aud:"+cid))}
+function allowed(cid){const c=safeId(cid)&&course(cid);return !!(c&&(!c.hidden||shAdmin())&&!needsCode("aud:"+cid)&&(FREE_HP.includes(cid)||!session?.han||todayISO()<=session.han))}
 function owner(){
   const raw=okSession(session)?String(session.code||"account"):"guest";
   let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
@@ -24,7 +24,7 @@ function owner(){
 }
 function key(item){return KEY+owner()+"."+item.id+"."+String(item.version||"1")}
 function getProgress(item){try{const p=JSON.parse(localStorage.getItem(key(item))||"null");return p&&Number.isFinite(p.seconds)?Math.max(0,p.seconds):0}catch(e){return 0}}
-function save(a,finished=false){if(!a||!a.item||a.local||!a.progressKey)return;const t=a.audio.currentTime;if(!Number.isFinite(t))return;
+function save(a,finished=false){if(!a||!a.item||a.local||!a.progressKey||a.audio.readyState<1)return;finished=finished||a.audio.ended;const t=a.audio.currentTime;if(!Number.isFinite(t))return;
   try{localStorage.setItem(a.progressKey,JSON.stringify({seconds:finished?0:Math.floor(t),completed:finished,at:Date.now()}))}catch(e){}
 }
 function time(s){s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -66,7 +66,7 @@ function choose(a,item,local=false,objectURL=""){
   a.root.querySelector("[data-audio-player]").hidden=false;
   a.root.querySelectorAll("[data-episode]").forEach(b=>b.classList.toggle("current",b.dataset.episode===item.id));
   setState(a,"Đang tải âm thanh…");mediaSession(a);
-  a.audio.play().catch(()=>{if(active===a&&a.item===item)setState(a,"Bấm nút phát để bắt đầu nghe.")})
+  a.audio.play().catch(()=>{if(active===a&&a.item===item&&!a.audio.error)setState(a,"Bấm nút phát để bắt đầu nghe.")})
 }
 function bindPlayer(a){
   const au=a.audio;
@@ -74,7 +74,7 @@ function bindPlayer(a){
   a.root.querySelector("[data-back]").onclick=()=>seek(au,-15);
   a.root.querySelector("[data-forward]").onclick=()=>seek(au,15);
   au.addEventListener("loadedmetadata",()=>{if(active!==a)return;if(a.resume>0&&a.resume<au.duration-0.25)au.currentTime=a.resume;setState(a,au.paused?"Sẵn sàng phát":"Đang phát");a.resume=0});
-  au.addEventListener("timeupdate",()=>{if(active!==a)return;if(Date.now()-a.lastSave>10000){save(a);a.lastSave=Date.now()}});
+  au.addEventListener("timeupdate",()=>{if(active!==a)return;if(a.item?.course&&!allowed(a.item.course)){au.pause();setState(a,"Không còn quyền truy cập học phần.");return}if(Date.now()-a.lastSave>10000){save(a);a.lastSave=Date.now()}});
   au.addEventListener("seeked",()=>{if(active===a)save(a)});
   au.addEventListener("play",()=>{if(active!==a)return;if(a.item&&a.item.course&&!allowed(a.item.course)){au.pause();setState(a,"Không còn quyền truy cập học phần.");return}setState(a,"Đang phát");try{navigator.mediaSession.playbackState="playing"}catch(e){}});
   au.addEventListener("pause",()=>{if(active!==a)return;save(a,au.ended);if(!au.ended&&!au.error)setState(a,"Đã tạm dừng");try{navigator.mediaSession.playbackState="paused"}catch(e){}});
@@ -106,12 +106,14 @@ function draw(a,items){
 }
 function open(id,m){
   const cid=id==="audio-library"?"":id.split(":")[1];
+  if(id!=="audio-library"&&(!safeId(cid)||id!=="aud:"+cid)){route("audio-library");return true}
   if(cid&&(!allowed(cid))){if(course(cid)){pending=id;showGate("");}else route("home");return true}
-  if(active&&active.route===id&&active.root.isConnected&&active.owner===owner())return true;
+  const editor=!!(cid?shEdit(cid):shAdmin());
+  if(active&&active.route===id&&active.root.isConnected&&active.owner===owner()&&active.editor===editor){if(!cid){const old=active;load().then(items=>{if(active===old&&old.root.isConnected)draw(old,items)}).catch(()=>{})}return true}
   if(active){const old=active;active=null;dispose(old)}
   const token=++request;
-  m.innerHTML=(cid?shCourseHead(cid,"audio"):shCrumbs([["Sách nói & bài nghe",""]]))+'<section class="box pnl-audio" data-pnl-audio><header class="pnl-audio-header"><div><h2>'+html(cid?"Bài nghe":"Sách nói & bài nghe")+'</h2><p>'+html(cid?course(cid).name:"Phúc Nguyên Library · Audio Library")+'</p></div>'+(cid?'<button type="button" class="b2 sm" data-go="audio-library">Thư viện âm thanh</button>':"")+'</header>'+playerHTML()+'<div class="pnl-audio-demo"><div><strong>Nghe thử trình phát</strong><small>Đoạn giọng máy ngắn để kiểm tra âm thanh, không phải bài giảng.</small></div><button type="button" data-audio-demo>▶ Nghe thử</button></div><div data-audio-list><p class="pnl-audio-note">Đang tải danh mục…</p></div>'+((cid?shEdit(cid):shAdmin())?previewHTML():"")+'</section>';
-  shBindPage(m);const root=m.querySelector("[data-pnl-audio]");const a={route:id,cid,root,audio:root.querySelector("audio"),speed:root.querySelector("select"),owner:owner(),item:null,lastSave:0};active=a;
+  m.innerHTML=(cid?shCourseHead(cid,"audio"):shCrumbs([["Sách nói & bài nghe",""]]))+'<section class="box pnl-audio" data-pnl-audio><header class="pnl-audio-header"><div><h2>'+html(cid?"Bài nghe":"Sách nói & bài nghe")+'</h2><p>'+html(cid?course(cid).name:"Phúc Nguyên Library · Audio Library")+'</p></div>'+(cid?'<button type="button" class="b2 sm" data-go="audio-library">Thư viện âm thanh</button>':"")+'</header>'+playerHTML()+'<div class="pnl-audio-demo"><div><strong>Nghe thử trình phát</strong><small>Đoạn giọng máy ngắn để kiểm tra âm thanh, không phải bài giảng.</small></div><button type="button" data-audio-demo>▶ Nghe thử</button></div><div data-audio-list><p class="pnl-audio-note">Đang tải danh mục…</p></div>'+(editor?previewHTML():"")+'</section>';
+  shBindPage(m);const root=m.querySelector("[data-pnl-audio]");const a={route:id,cid,root,audio:root.querySelector("audio"),speed:root.querySelector("select"),owner:owner(),editor,item:null,lastSave:0};active=a;
   bindPlayer(a);bindPreview(a);root.querySelector("[data-audio-demo]").onclick=()=>choose(a,DEMO);
   load().then(items=>{if(active===a&&request===token&&root.isConnected)draw(a,items)}).catch(()=>{if(active!==a)return;const p=root.querySelector("[data-audio-list]");p.textContent="Không tải được danh mục âm thanh. ";const b=document.createElement("button");b.type="button";b.textContent="Thử lại";b.onclick=()=>{const old=active;active=null;dispose(old);open(id,m)};p.append(b)});
   return true

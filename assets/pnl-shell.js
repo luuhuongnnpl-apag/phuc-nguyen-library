@@ -92,7 +92,7 @@ function shRerender(){if(typeof cur==="undefined"||document.querySelector("[data
   if(cur==="home"&&h&&h!=="home"&&(course(h)||tlParse(h)||shKnown(h)))t=h;
   ROUTE_POP=true;try{route(t)}finally{ROUTE_POP=false}}
 function shRefresh(){shNav();shSide();if(typeof cur==="undefined")return;
-  if(cur==="home"||course(cur)||/^tm:|^qt-|^tim:|^bg:/.test(cur))shRerender()}
+  if(cur==="home"||cur==="audio-library"||course(cur)||/^tm:|^qt-|^tim:|^bg:|^aud:/.test(cur))shRerender()}
 /* Ghép một học phần (Firestore) vào danh mục đang chạy */
 /* 02/12/2026: học phần tạo trên Quản trị (kind "moi") nay đã có trang GitHub (có src) → coi là phần bổ sung, nội dung GitHub là gốc */
 function shNormHp(h){if(h&&h.kind==="moi"&&COURSES.some(c=>c.id===h.id&&c.src))h.kind="bo-sung";return h}
@@ -186,7 +186,7 @@ function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COU
     h+=`<button type="button" class="cat${curC===c.id?" on":""}${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><span class="nm">${esc(c.name)}</span>${c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':n?`<span class="n">${n}</span>`:""}</button>`});
   if(adm){h+=`<button type="button" class="cat add" data-newcourse><span class="nm">＋ Thêm học phần</span></button>`}
   nav.innerHTML=h;
-  const audioNav=document.createElement("button");audioNav.type="button";audioNav.className="cat"+(cur==="audio-library"?" on":"");audioNav.innerHTML=shSvg("audio")+'<span class="nm">SÁCH NÓI · BÀI NGHE</span>';audioNav.onclick=()=>route("audio-library");nav.insertBefore(audioNav,nav.children[1]||null);
+  const audioNav=document.createElement("button");audioNav.type="button";audioNav.className="cat pnl-audio-nav"+(cur==="audio-library"?" on":"");audioNav.innerHTML=shSvg("audio")+'<span class="nm">SÁCH NÓI · BÀI NGHE</span>';audioNav.onclick=()=>route("audio-library");nav.insertBefore(audioNav,nav.children[1]||null);
   const adminNav=document.getElementById("adminNav");
   if(adminNav){adminNav.hidden=!adm;if(adm)adminNav.querySelector(".catnav").innerHTML='<div class="nav-h">Quản trị</div><a class="cat" href="lop/#home" style="text-decoration:none"><span style="width:18px;text-align:center">🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong" style="text-decoration:none"><span style="width:18px;text-align:center">🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><p class="muted" style="margin:4px 10px 0;font-size:12px">Lớp, sinh viên, mã lớp, kiểm tra định kỳ, góp ý — tất cả ở một nơi. Sửa nội dung thì bấm nút sửa ngay trên trang.</p>'+[["qt-sl","💾","Sao lưu dữ liệu"]].map(([k,ic,t])=>`<button type="button" class="cat${cur===k?" on":""}" data-go="${k}"><span style="width:18px;text-align:center">${ic}</span><span class="nm">${t}</span></button>`).join("")}
   shBindNav();

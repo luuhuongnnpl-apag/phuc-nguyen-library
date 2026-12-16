@@ -2,7 +2,7 @@
 
 - Trang chủ: `#audio-library`; học phần: `#aud:<id-hoc-phan>`. Mục Bài nghe có trong menu học phần desktop/mobile.
 - Dùng trình phát HTMLAudio native, tốc độ 0,75–2×, tua 15 giây, Media Session nếu trình duyệt hỗ trợ. Tiến độ tự học lưu localStorage theo tài khoản/thiết bị và mã phiên bản audio, không tính điểm, không ghi Firestore.
-- Demo MP3 ngắn chỉ để kiểm tra kỹ thuật; tạo bằng giọng máy eSpeak tiếng Việt, không phải bài giảng. Chưa có bài giảng chính thức.
+- Demo MP3 2,8 giây chỉ để kiểm tra kỹ thuật; tạo bằng giọng máy eSpeak tiếng Việt (nội dung chào mừng), không phải bài giảng. Chưa có bài giảng chính thức.
 - Quản trị có thể xem trước tệp âm thanh trên máy hoặc URL HTTPS trực tiếp; xem trước không tải tệp lên hay xuất bản.
 - Xuất bản: chuẩn bị file MP3/M4A đã duyệt, dùng kho file được phép chia sẻ có HTTPS, hỗ trợ Content-Type âm thanh, HTTP Range và link trực tiếp. Có thể để file demo/nội dung nhỏ công khai trong GitHub, không để hàng loạt sách nói dung lượng lớn trong repo. Không dùng link xem trang Drive làm URL audio.
 - Thêm một mục vào `data/audio/catalog.json`, ví dụ (thay URL, tên, mã và thời lượng bằng dữ liệu thật):

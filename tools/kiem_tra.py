@@ -147,27 +147,42 @@ def chay_trinh_duyet(loi, ghi_chu):
           return {n,hong}}""")
         for h in kq["hong"]:
             loi.append(f"Mind map không vẽ được: {h}")
-        # Audio Library: real demo metadata, course gate and mobile navigation.
-        pg.evaluate("()=>route('audio-library')")
+        # Audio Library: kiểm tra MP3 thật, tiến độ, cổng quyền và mobile.
+        pg.evaluate("()=>{session=null;route('audio-library')}")
         pg.wait_for_selector("[data-audio-demo]", timeout=10000)
+        pg.wait_for_selector(".pnl-audio-course", timeout=10000)
         pg.click("[data-audio-demo]")
-        pg.wait_for_function("document.querySelector('[data-pnl-audio] audio').readyState >= 1", timeout=10000)
-        if not pg.evaluate("document.querySelector('[data-pnl-audio] audio').duration > 1"):
+        pg.wait_for_function("document.querySelector('[data-pnl-audio] audio').readyState >= 2", timeout=10000)
+        if not pg.evaluate("document.querySelector('[data-pnl-audio] audio').duration > 2"):
             loi.append("Audio Library: demo MP3 không đọc được")
+        pg.evaluate("()=>document.querySelector('[data-pnl-audio] audio').pause()")
         pg.select_option("[data-pnl-audio] select", "1.5")
         if not pg.evaluate("document.querySelector('[data-pnl-audio] audio').playbackRate === 1.5"):
             loi.append("Audio Library: tốc độ phát không đổi")
+        pg.evaluate("()=>{document.querySelector('[data-pnl-audio] audio').currentTime=1.25}")
+        pg.wait_for_function("Object.keys(localStorage).some(k=>k.startsWith('pnl.audio.v1.')&&JSON.parse(localStorage.getItem(k)).seconds>=1)", timeout=5000)
+        pg.evaluate("()=>route('home')")
+        pg.evaluate("()=>route('audio-library')")
+        pg.click("[data-audio-demo]")
+        pg.wait_for_function("document.querySelector('[data-pnl-audio] audio').currentTime >= 1", timeout=5000)
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")
-        pg.evaluate("()=>{hideGate();route('aud:phap-luat-dai-cuong')}")
-        if not pg.query_selector("[data-pnl-audio]"):
+        pg.evaluate("()=>{hideGate();session={code:'AUDIO-TEST',sv:true,han:'2099-12-31',courses:['luat-dan-su']};route('aud:luat-dat-dai')}")
+        if pg.evaluate("document.getElementById('gate').hidden"):
+            loi.append("Audio Library: sinh viên sai học phần vượt cổng quyền")
+        pg.evaluate("()=>{hideGate();session={code:'AUDIO-TEST',sv:true,han:'2099-12-31',courses:['luat-dat-dai']};route('aud:luat-dat-dai')}")
+        if not pg.evaluate("cur==='aud:luat-dat-dai' && !!document.querySelector('[data-pnl-audio]')"):
+            loi.append("Audio Library: sinh viên đúng học phần không vào được")
+        pg.evaluate("()=>{session=null;route('aud:phap-luat-dai-cuong')}")
+        if not pg.evaluate("cur==='aud:phap-luat-dai-cuong' && !!document.querySelector('[data-pnl-audio]')"):
             loi.append("Audio Library: không mở được học phần công khai")
         pg.set_viewport_size({"width": 390, "height": 844})
+        pg.wait_for_selector("[data-pnl-audio]")
         if not pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"):
             loi.append("Audio Library: tràn chiều ngang mobile")
         pg.set_viewport_size({"width": 1366, "height": 900})
-        ghi_chu.append("Đã kiểm tra Audio Library: MP3, tốc độ, cổng học phần, mobile.")
+        ghi_chu.append("Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile.")
         # mở thử một trang mind map như người dùng
         pg.evaluate("()=>{needsCode=()=>false;route('tl-luat-dan-su-1')}")
         time.sleep(0.6)
