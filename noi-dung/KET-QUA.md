@@ -35,3 +35,16 @@ Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/r
       - tools/kiem_tra_dan_y.cjs
 
 Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49105432945 · commit 035bd41
+
+## Cảnh báo về file bị sửa
+
+    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-audio.css
+      - assets/pnl-audio.js
+      - assets/pnl-shell.js
+      - data/audio/README.md
+      - data/audio/demo.mp3
+      - index.html
+      - tools/kiem_tra.py
+
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49687524647 · commit f04b135
