@@ -54,7 +54,9 @@ def source_bytes(item):
 
 def validate(item, approved=False):
     require(item.get("schema") == 1 and valid_id(item.get("id")), "Invalid draft schema/id")
-    require(item.get("kind") == "lesson", "Unsupported content kind")
+    require(item.get("kind") in ("lesson","book","podcast"), "Unsupported content kind")
+    if item["kind"] != "lesson":
+        require(isinstance(item.get("rights_note"),str) and 1<=len(item["rights_note"].strip())<=500, "Document the right to adapt and publish")
     require(isinstance(item.get("title"), str) and 1 <= len(item["title"].strip()) <= 180, "Invalid title")
     require(isinstance(item.get("script"), str) and 80 <= len(item["script"].strip()) <= 25000, "Invalid script length")
     require(item.get("source_sha256") == sha(source_bytes(item)), "Source changed; prepare and review again")
@@ -67,6 +69,8 @@ def validate(item, approved=False):
 
 def review_digest(item):
     fields = {k:item[k] for k in ("schema","id","course","chapter","title","kind","source","source_sha256","script")}
+    if item.get("rights_note"):
+        fields["rights_note"]=item["rights_note"]
     return sha(json.dumps(fields, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
 
 def ai_script(source, title):
@@ -85,8 +89,9 @@ def ai_script(source, title):
 def prepare(args):
     path = source_path(args.course,args.chapter)
     raw = (ROOT/path).read_bytes()
+    require(not args.ai or args.kind=="lesson","Use reviewed --script for books/podcasts")
     script = ai_script(raw.decode("utf-8"),args.title) if args.ai else Path(args.script).read_text(encoding="utf-8").strip()
-    item = {"schema":1,"id":args.id,"course":args.course,"chapter":args.chapter,"title":args.title,"kind":"lesson","source":path,"source_sha256":sha(raw),"script":script,"status":"draft"}
+    item = {"schema":1,"id":args.id,"course":args.course,"chapter":args.chapter,"title":args.title,"kind":args.kind,"rights_note":args.rights_note,"source":path,"source_sha256":sha(raw),"script":script,"status":"draft"}
     validate(item)
     write_json(args.out,item)
     print("DRAFT:",args.out)
@@ -156,24 +161,70 @@ def publish(args):
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_bytes(data)
     entry={k:item[k] for k in ("id","course","chapter","title","kind","source","source_sha256")}
-    entry.update(url=url,duration=meta["duration"],version=version,access="course",published=True,order=args.order,review_digest=meta["digest"],audio_sha256=meta["audio_sha256"])
+    transcript=f"data/audio/transcripts/{item['id']}-{version}.json"
+    cues=read_json(args.cues) if args.cues else []
+    require(isinstance(cues,list) and len(cues)<=1000,"Invalid transcript cues")
+    prev=-1
+    for cue in cues:
+        require(isinstance(cue,dict) and type(cue.get("start")) in (int,float) and prev<cue["start"]<meta["duration"] and cue["start"]>=0 and isinstance(cue.get("text"),str) and 1<=len(cue["text"])<=3000,"Invalid transcript timestamp/text")
+        prev=cue["start"]
+    write_json(ROOT/transcript,{"version":1,"text":item["script"],"cues":cues})
+    entry.update(url=url,duration=meta["duration"],version=version,access="course",published=True,order=args.order,review_digest=meta["digest"],audio_sha256=meta["audio_sha256"],transcript=transcript,transcript_sha256=sha((ROOT/transcript).read_bytes()))
+    if item.get("rights_note"):
+        entry["rights_note"]=item["rights_note"]
     catalog=read_json(CATALOG)
     require(catalog.get("version")==1 and isinstance(catalog.get("items"),list),"Invalid catalog")
     catalog["items"]=[x for x in catalog["items"] if x["id"]!=item["id"]]+[entry]
     write_json(CATALOG,catalog)
+    audit(None)
     print("STAGED LOCALLY ONLY:",url,"and",CATALOG,"— review diff and commit to GitHub.")
+
+def audit(args):
+    catalog=read_json(CATALOG)
+    require(catalog.get("version")==1 and isinstance(catalog.get("items"),list),"Invalid catalog")
+    result=[]
+    seen=set()
+    for x in catalog["items"]:
+        require(isinstance(x,dict) and valid_id(x.get("id")) and x["id"] not in seen,"Invalid or duplicate audio id")
+        seen.add(x["id"])
+        if x.get("published") is not True:
+            continue
+        state,reason="ready",""
+        try:
+            require(x.get("access")=="course" and x.get("kind") in ("lesson","book","podcast"),"Sai loại hoặc phạm vi")
+            require(x["kind"]=="lesson" or bool(str(x.get("rights_note","")).strip()),"Thiếu căn cứ quyền chuyển thể")
+            require(x.get("source_sha256")==sha(source_bytes(x)),"Tài liệu nguồn đã đổi; cần duyệt lại")
+            digest=x.get("review_digest","")
+            audio_hash=x.get("audio_sha256","")
+            require(isinstance(digest,str) and bool(re.fullmatch(r"[0-9a-f]{64}",digest)) and isinstance(audio_hash,str) and bool(re.fullmatch(r"[0-9a-f]{64}",audio_hash)),"Thiếu hash hồ sơ/audio")
+            version=sha((digest+audio_hash).encode())[:12]
+            require(x.get("version")==version,"Phiên bản không khớp")
+            require(x.get("url")==f"data/audio/media/{x['id']}-{version}.mp3","Đường dẫn audio ngoài phạm vi kiểm tra")
+            f=(ROOT/x["url"]).resolve()
+            require(f.is_relative_to(ROOT/"data/audio/media") and sha(f.read_bytes())==audio_hash,"Tệp MP3 đã đổi")
+            tr=x.get("transcript")
+            if tr:
+                require(tr==f"data/audio/transcripts/{x['id']}-{version}.json","Sai đường dẫn bản lời")
+                f=(ROOT/tr).resolve()
+                require(f.is_relative_to(ROOT/"data/audio/transcripts") and sha(f.read_bytes())==x.get("transcript_sha256"),"Bản lời đã đổi")
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            state,reason="review",str(exc)
+        result.append({"id":x["id"],"version":x.get("version"),"state":state,"reason":reason})
+    write_json(ROOT/"data/audio/status.json",{"version":1,"items":result})
+    print("Audio audit:",sum(x["state"]=="ready" for x in result),"ready,",sum(x["state"]=="review" for x in result),"require review")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     subs=p.add_subparsers(dest="cmd",required=True)
     q=subs.add_parser("prepare")
     q.add_argument("--course",required=True);q.add_argument("--chapter",type=int,required=True)
-    q.add_argument("--id",required=True);q.add_argument("--title",required=True);q.add_argument("--out",required=True)
+    q.add_argument("--id",required=True);q.add_argument("--title",required=True);q.add_argument("--out",required=True);q.add_argument("--kind",choices=["lesson","book","podcast"],default="lesson");q.add_argument("--rights-note",default="")
     g=q.add_mutually_exclusive_group(required=True);g.add_argument("--script");g.add_argument("--ai",action="store_true")
     q.set_defaults(fn=prepare)
     q=subs.add_parser("approve");q.add_argument("--draft",required=True);q.add_argument("--reviewer",required=True);q.add_argument("--out",required=True);q.set_defaults(fn=approve)
     q=subs.add_parser("render");q.add_argument("--draft",required=True);q.add_argument("--out",required=True);q.add_argument("--preview",action="store_true");q.add_argument("--import-mp3");q.set_defaults(fn=render)
-    q=subs.add_parser("publish");q.add_argument("--draft",required=True);q.add_argument("--mp3",required=True);q.add_argument("--order",type=int,default=1);q.add_argument("--confirm-audio-review",action="store_true");q.set_defaults(fn=publish)
+    q=subs.add_parser("publish");q.add_argument("--draft",required=True);q.add_argument("--mp3",required=True);q.add_argument("--order",type=int,default=1);q.add_argument("--confirm-audio-review",action="store_true");q.add_argument("--cues",help="Reviewed JSON list of actual timestamped cues");q.set_defaults(fn=publish)
+    q=subs.add_parser("audit");q.set_defaults(fn=audit)
     args=p.parse_args()
     try: args.fn(args)
     except (ValueError,KeyError,OSError,subprocess.CalledProcessError) as exc: p.exit(1,f"Audio pipeline: {exc}\n")

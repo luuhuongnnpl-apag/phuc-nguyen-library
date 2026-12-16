@@ -29,20 +29,21 @@ function save(a,finished=false){if(!a||!a.item||a.local||!a.progressKey||a.audio
 }
 function time(s){s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function load(){
-  if(!cache)cache=fetch(CATALOG).then(r=>{if(!r.ok)throw Error("catalog "+r.status);return r.json()}).then(x=>{
+  if(!cache)cache=Promise.all([CATALOG,"data/audio/status.json"].map(url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalog "+r.status);return r.json()}))).then(([x,status])=>{
+    if(status?.version!==1||!Array.isArray(status.items))throw Error("catalog status");const states=new Map(status.items.map(z=>[z.id+"@"+z.version,z]));
     if(!x||x.version!==1||!Array.isArray(x.items))throw Error("catalog format");
     const ids=new Set();return x.items.filter(p=>{
       if(!p||!safeId(p.id)||ids.has(p.id)||!safeId(p.course)||p.published!==true||p.access!=="course"||
         !["lesson","book","podcast"].includes(p.kind)||typeof p.title!=="string"||!p.title.trim()||!mediaURL(p.url))return false;
       ids.add(p.id);return true
-    })
+    }).map(p=>{const z=states.get(p.id+"@"+p.version);return {...p,reviewState:z?.state==="ready"?"ready":"review",reviewReason:z?.reason||"Thiếu kiểm tra phiên bản"}})
   }).catch(e=>{cache=null;throw e});return cache
 }
 function resetMedia(){
   if(!("mediaSession" in navigator))return;
   try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none";["play","pause","seekbackward","seekforward","seekto"].forEach(k=>{try{navigator.mediaSession.setActionHandler(k,null)}catch(e){}})}catch(e){}
 }
-function dispose(a){if(!a)return;if(a.workbench)a.workbench.dispose();save(a);a.audio.pause();a.audio.removeAttribute("src");a.audio.load();if(a.objectURL)URL.revokeObjectURL(a.objectURL);resetMedia()}
+function dispose(a){if(!a)return;if(a.workbench)a.workbench.dispose();if(a.ux)a.ux.dispose();save(a);a.audio.pause();a.audio.removeAttribute("src");a.audio.load();if(a.objectURL)URL.revokeObjectURL(a.objectURL);resetMedia()}
 function leave(id){
   if(active&&active.route!==id){const old=active;active=null;dispose(old)}
   if(!active||active.route!==id)request++
@@ -56,7 +57,7 @@ function mediaSession(a){
 }
 function setState(a,msg){a.root.querySelector("[data-audio-state]").textContent=msg}
 function choose(a,item,local=false,objectURL=""){
-  if(!a||active!==a||(!local&&item.course&&!allowed(item.course)))return;
+  if(!a||active!==a||(!local&&item.course&&(!allowed(item.course)||item.reviewState!=="ready")))return;
   save(a);a.audio.pause();if(a.objectURL)URL.revokeObjectURL(a.objectURL);
   a.objectURL=objectURL;a.item=item;a.local=local;a.progressKey=local?"":key(item);a.resume=local?0:getProgress(item);a.lastSave=0;a.loading=true;
   a.root.querySelector("[data-audio-title]").textContent=item.title;
@@ -65,7 +66,7 @@ function choose(a,item,local=false,objectURL=""){
   a.audio.load();a.audio.playbackRate=Number(a.speed.value)||1;
   a.root.querySelector("[data-audio-player]").hidden=false;
   a.root.querySelectorAll("[data-episode]").forEach(b=>b.classList.toggle("current",b.dataset.episode===item.id));
-  setState(a,"Đang tải âm thanh…");mediaSession(a);
+  setState(a,"Đang tải âm thanh…");mediaSession(a);if(a.ux)a.ux.chosen(item);
   a.audio.play().catch(()=>{if(active===a&&a.item===item&&!a.audio.error)setState(a,"Bấm nút phát để bắt đầu nghe.")})
 }
 function bindPlayer(a){
@@ -78,7 +79,7 @@ function bindPlayer(a){
   au.addEventListener("seeked",()=>{if(active===a){a.loading=false;save(a)}});
   au.addEventListener("play",()=>{if(active!==a)return;if(a.item&&a.item.course&&!allowed(a.item.course)){au.pause();setState(a,"Không còn quyền truy cập học phần.");return}setState(a,"Đang phát");try{navigator.mediaSession.playbackState="playing"}catch(e){}});
   au.addEventListener("pause",()=>{if(active!==a)return;save(a,au.ended);if(!au.ended&&!au.error)setState(a,"Đã tạm dừng");try{navigator.mediaSession.playbackState="paused"}catch(e){}});
-  au.addEventListener("ended",()=>{if(active!==a)return;save(a,true);setState(a,"Đã nghe xong.");try{navigator.mediaSession.playbackState="paused"}catch(e){}});
+  au.addEventListener("ended",()=>{if(active!==a)return;save(a,true);setState(a,"Đã nghe xong.");if(a.ux)a.ux.ended();try{navigator.mediaSession.playbackState="paused"}catch(e){}});
   au.addEventListener("error",()=>{if(active===a&&a.item)setState(a,"Không phát được tệp. Kiểm tra URL âm thanh trực tiếp, quyền chia sẻ hoặc định dạng.")});
 }
 function playerHTML(){return '<section class="pnl-audio-player" data-audio-player hidden><div class="pnl-audio-kicker">ĐANG NGHE</div><h3 data-audio-title></h3><p data-audio-detail></p><audio controls preload="metadata" playsinline aria-label="Trình phát bài nghe"></audio><div class="pnl-audio-actions"><button type="button" data-back>− 15 giây</button><button type="button" data-forward>+ 15 giây</button><label>Tốc độ <select aria-label="Tốc độ phát"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label></div><p class="pnl-audio-state" data-audio-state role="status"></p><small>Tiến độ nghe lưu trên trình duyệt này; không tính điểm học phần.</small></section>'}
@@ -88,6 +89,8 @@ function bindPreview(a){const file=a.root.querySelector('input[type="file"]');if
   a.root.querySelector("[data-preview-url]").onclick=()=>{const u=mediaURL(a.root.querySelector('input[type="url"]').value);if(!u){status.textContent="Nhập URL HTTPS âm thanh trực tiếp hợp lệ.";return}choose(a,{id:"preview",title:"Tệp từ URL",url:u,course:a.cid||"",kind:"preview"},true);status.textContent="Đang xem trước; chưa xuất bản."}
 }
 function draw(a,items){
+  if(a.ux){a.ux.draw(items);return}
+  items=items.filter(x=>x.reviewState==="ready"&&allowed(x.course));
   const panel=a.root.querySelector("[data-audio-list]");panel.replaceChildren();
   if(!a.cid){
     const p=document.createElement("p");p.className="pnl-audio-note";p.textContent="Chọn học phần để xem danh sách bài nghe. Quyền truy cập kế thừa tài khoản PNL.";panel.append(p);
@@ -114,7 +117,7 @@ function open(id,m){
   const token=++request;
   m.innerHTML=(cid?shCourseHead(cid,"audio"):shCrumbs([["Sách nói & bài nghe",""]]))+'<section class="box pnl-audio" data-pnl-audio><header class="pnl-audio-header"><div><h2>'+html(cid?"Bài nghe":"Sách nói & bài nghe")+'</h2><p>'+html(cid?course(cid).name:"Phúc Nguyên Library · Audio Library")+'</p></div>'+(cid?'<button type="button" class="b2 sm" data-go="audio-library">Thư viện âm thanh</button>':"")+'</header>'+playerHTML()+'<div class="pnl-audio-demo"><div><strong>Nghe thử trình phát</strong><small>Đoạn giọng máy ngắn để kiểm tra âm thanh, không phải bài giảng.</small></div><button type="button" data-audio-demo>▶ Nghe thử</button></div><div data-audio-list><p class="pnl-audio-note">Đang tải danh mục…</p></div>'+(editor?previewHTML():"")+'</section>';
   shBindPage(m);const root=m.querySelector("[data-pnl-audio]");const a={route:id,cid,root,audio:root.querySelector("audio"),speed:root.querySelector("select"),owner:owner(),editor,item:null,lastSave:0};active=a;
-  bindPlayer(a);bindPreview(a);if(editor&&cid&&window.PNLAudioWorkbench)a.workbench=PNLAudioWorkbench.mount(root,cid,a.audio);root.querySelector("[data-audio-demo]").onclick=()=>choose(a,DEMO);
+  bindPlayer(a);if(window.PNLAudioUX)a.ux=PNLAudioUX.mount(a,{allowed,key,getProgress,time,html,choose:x=>choose(a,x)});bindPreview(a);if(editor&&cid&&window.PNLAudioWorkbench)a.workbench=PNLAudioWorkbench.mount(root,cid,a.audio);root.querySelector("[data-audio-demo]").onclick=()=>choose(a,DEMO);
   load().then(items=>{if(active===a&&request===token&&root.isConnected)draw(a,items)}).catch(()=>{if(active!==a)return;const p=root.querySelector("[data-audio-list]");p.textContent="Không tải được danh mục âm thanh. ";const b=document.createElement("button");b.type="button";b.textContent="Thử lại";b.onclick=()=>{const old=active;active=null;dispose(old);open(id,m)};p.append(b)});
   return true
 }

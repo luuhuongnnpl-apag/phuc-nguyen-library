@@ -60,6 +60,9 @@ jobs:
         id: dung
         run: python3 tools/xay_dung.py
 
+      - name: Rà soát phiên bản học liệu âm thanh
+        run: python3 tools/audio_pipeline.py audit
+
       - name: Bước 2 — Chạy thử hiển thị
         id: kiem
         run: python3 tools/kiem_tra.py

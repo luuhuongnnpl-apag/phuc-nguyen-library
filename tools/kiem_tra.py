@@ -180,6 +180,16 @@ def chay_trinh_duyet(loi, ghi_chu):
             except Exception as exc:
                 state=pg.evaluate("""()=>{const a=document.querySelector('[data-pnl-audio] audio');return a?{src:a.currentSrc,duration:a.duration,currentTime:a.currentTime,readyState:a.readyState,paused:a.paused,seeking:a.seeking,error:a.error?.message}:null}""")
                 raise RuntimeError(f"Audio Library: {label}; state={state}") from exc
+        # Audio test records exist only in the intercepted test response.
+        fixture=[
+            dict(id="qa-lesson",course="phap-luat-dai-cuong",title="Bài giảng kiểm thử",kind="lesson",published=True,access="course",version="qa1",chapter=1,order=1,duration=12,url="data/audio/demo.mp3?v=2",transcript="data/audio/transcripts/qa-lesson.json"),
+            dict(id="qa-book",course="phap-luat-dai-cuong",title="Sách nói kiểm thử",kind="book",published=True,access="course",version="qa1",chapter=1,order=2,duration=12,url="data/audio/demo.mp3?v=2"),
+            dict(id="qa-private",course="luat-dat-dai",title="Bài hạn chế",kind="podcast",published=True,access="course",version="qa1",chapter=3,order=1,duration=12,url="data/audio/demo.mp3?v=2"),
+            dict(id="qa-stale",course="phap-luat-dai-cuong",title="Bản cũ",kind="lesson",published=True,access="course",version="qa1",chapter=1,order=3,duration=12,url="data/audio/demo.mp3?v=2")
+        ]
+        pg.route("**/data/audio/catalog.json",lambda r:r.fulfill(json={"version":1,"items":fixture}))
+        pg.route("**/data/audio/status.json",lambda r:r.fulfill(json={"version":1,"items":[{"id":x["id"],"version":"qa1","state":"review" if x["id"]=="qa-stale" else "ready"} for x in fixture]}))
+        pg.route("**/data/audio/transcripts/qa-lesson.json",lambda r:r.fulfill(json={"version":1,"text":"Bản lời kiểm thử","cues":[{"start":0,"text":"Đoạn một"},{"start":4,"text":"Đoạn hai"}]}))
         pg.evaluate("()=>{session=null;route('audio-library')}")
         pg.wait_for_selector("[data-audio-demo]",timeout=10000)
         pg.wait_for_selector(".pnl-audio-course",timeout=10000)
@@ -190,7 +200,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         pg.evaluate("()=>{Object.keys(localStorage).filter(k=>k.startsWith('pnl.audio.v1.')).forEach(k=>localStorage.removeItem(k));route('audio-library')}")
         pg.click("[data-audio-demo]")
         audio_wait("WAV 12 giây","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelector('[data-pnl-audio] audio').duration>11")
-        pg.select_option("[data-pnl-audio] select","1.5")
+        pg.select_option("[data-pnl-audio] select[aria-label='Tốc độ phát']","1.5")
         assert pg.evaluate("document.querySelector('[data-pnl-audio] audio').playbackRate===1.5"),"Audio playback rate"
         audio_wait("phát thực tế","document.querySelector('[data-pnl-audio] audio').currentTime>=1.5")
         pg.evaluate("()=>document.querySelector('[data-pnl-audio] audio').pause()")
@@ -199,6 +209,27 @@ def chay_trinh_duyet(loi, ghi_chu):
         pg.evaluate("()=>route('audio-library')")
         pg.click("[data-audio-demo]")
         audio_wait("khôi phục vị trí","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelector('[data-pnl-audio] audio').currentTime>=1")
+        assert pg.locator("[data-episode='qa-private'],[data-episode='qa-stale']").count()==0,"Unauthorized/stale audio visible"
+        pg.select_option("[data-au-kind]","book")
+        assert pg.locator("[data-episode='qa-book']").count()==1 and not pg.locator("[data-episode='qa-lesson']").count(),"Category filter"
+        pg.select_option("[data-au-kind]","all")
+        pg.fill("[data-au-query]","bai giang")
+        assert pg.locator("[data-episode='qa-lesson']").count()==1 and not pg.locator("[data-episode='qa-book']").count(),"Accent-insensitive search"
+        pg.fill("[data-au-query]","")
+        pg.locator(".pnl-audio-line").filter(has=pg.locator("[data-episode='qa-lesson']")).locator(".pnl-audio-fav").click()
+        pg.select_option("[data-au-kind]","fav")
+        assert pg.locator("[data-episode='qa-lesson']").count()==1 and not pg.locator("[data-episode='qa-book']").count(),"Favorites"
+        pg.select_option("[data-au-kind]","all")
+        pg.click("[data-episode='qa-lesson']")
+        audio_wait("bản lời và phát bài","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelectorAll('.pnl-audio-cue').length===2")
+        pg.evaluate("()=>{const a=document.querySelector('[data-pnl-audio] audio');a.pause();a.currentTime=5}")
+        audio_wait("đồng bộ mốc lời","document.querySelector('.pnl-audio-cue.on')?.textContent.includes('Đoạn hai')")
+        pg.click("[data-au-mark]")
+        assert "0:05" in pg.locator("[data-au-marks]").inner_text(),"Bookmark"
+        pg.select_option("[data-au-sleep]","15")
+        assert "15 phút" in pg.locator("[data-au-sleep-note]").inner_text(),"Sleep timer"
+        pg.select_option("[data-au-sleep]","0")
+        print("PASS audio: bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ",flush=True)
         pg.evaluate("()=>route('home')")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
@@ -224,7 +255,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         if not pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"):
             loi.append("Audio Library: tràn chiều ngang mobile")
         pg.set_viewport_size({"width": 1366, "height": 900})
-        ghi_chu.append("Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile.")
+        ghi_chu.append("Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile; bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ.")
         # mở thử một trang mind map như người dùng
         pg.evaluate("()=>{needsCode=()=>false;route('tl-luat-dan-su-1')}")
         time.sleep(0.6)

@@ -38,6 +38,32 @@ class PipelineTest(unittest.TestCase):
         meta["preview"]=False
         p.check_publish(self.item,meta,data)
         with self.assertRaises(ValueError):p.check_publish(self.item,meta,b"changed")
+    def test_rights_for_book_podcast(self):
+        for kind in ("book","podcast"):
+            self.item["kind"]=kind
+            self.item.pop("rights_note",None)
+            with self.assertRaises(ValueError):p.validate(self.item)
+            self.item["rights_note"]="Authorized adaptation"
+            p.validate(self.item)
+    def test_audit_source_change(self):
+        self.approve()
+        digest=p.review_digest(self.item)
+        data=b"unit-test audio bytes"
+        ah=p.sha(data)
+        ver=p.sha((digest+ah).encode())[:12]
+        url=f"data/audio/media/test-{ver}.mp3"
+        f=p.ROOT/url
+        f.parent.mkdir(parents=True)
+        f.write_bytes(data)
+        catalog=p.ROOT/"data/audio/catalog.json"
+        patch.object(p,"CATALOG",catalog).start()
+        entry={**self.item,"access":"course","published":True,"version":ver,"review_digest":digest,"url":url,"audio_sha256":ah}
+        p.write_json(catalog,{"version":1,"items":[entry]})
+        p.audit(None)
+        self.assertEqual(p.read_json(p.ROOT/"data/audio/status.json")["items"][0]["state"],"ready")
+        self.source.write_text("Changed",encoding="utf-8")
+        p.audit(None)
+        self.assertEqual(p.read_json(p.ROOT/"data/audio/status.json")["items"][0]["state"],"review")
     def test_invalid_path_rejected(self):
         self.item["course"]="../private"
         with self.assertRaises(ValueError):p.validate(self.item)

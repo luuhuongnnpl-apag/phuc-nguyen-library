@@ -49,3 +49,17 @@
 .pnl-awb button:disabled{opacity:.5;cursor:not-allowed}
 .pnl-awb details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:white;padding:10px;border-radius:6px;font-size:12px}
 .pnl-awb .awb-steps{font-size:12px;font-weight:600;color:#24586a}
+
+.pnl-audio-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.pnl-audio-filters label{font-size:12px;font-weight:600;color:#576e7e;min-width:0}
+.pnl-audio-filters input,.pnl-audio-filters select{display:block;width:100%;box-sizing:border-box;border:1px solid #c6d6df;border-radius:7px;background:white;color:#193b51;padding:10px;margin-top:4px;min-height:42px;font:inherit}
+.pnl-audio-line{display:flex;gap:6px;margin-bottom:8px}.pnl-audio-line .pnl-audio-episode{flex:1;min-width:0;margin:0}
+.pnl-audio-fav{flex:none;width:42px;border:1px solid #d9e4eb;border-radius:8px;background:white;color:#24586a;font-size:23px!important}
+.pnl-audio-fav[aria-pressed=true]{color:#aa3e52;background:#fff4f6}
+.pnl-audio-extra{padding:10px 0}.pnl-audio-extra .pnl-audio-actions{margin:8px 0}.pnl-audio-extra [hidden]{display:none!important}
+[data-au-marks]{display:flex;flex-wrap:wrap;gap:6px}.pnl-audio-mark{display:inline-flex;border:1px solid #c6d6df;border-radius:7px;overflow:hidden}.pnl-audio-mark button{border:0;background:white;padding:8px;color:#193b51}
+[data-au-transcript]{margin-top:12px;border-top:1px solid #d9e4eb;padding-top:8px;font-size:13px}[data-au-transcript] summary{cursor:pointer;font-weight:600}
+[data-au-text]{max-height:340px;overflow:auto}.pnl-audio-transcript{white-space:pre-wrap;line-height:1.8;padding:8px 0}
+.pnl-audio-cue{display:block;text-align:left;width:100%;background:white;border:0;border-bottom:1px solid #d9e4eb;padding:10px;line-height:1.5;color:#193b51}.pnl-audio-cue.on{background:#cce3eb}
+.pnl-audio-review{margin:12px 0;padding:12px;border:1px solid #e1cb9e;border-radius:8px;background:#fff9ee;color:#715b28;font-size:13px}
+@media(max-width:620px){.pnl-audio-filters{grid-template-columns:1fr}.pnl-audio-fav{width:38px}.pnl-audio-actions label{max-width:100%}}
