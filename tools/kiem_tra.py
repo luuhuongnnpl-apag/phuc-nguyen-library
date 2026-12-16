@@ -153,24 +153,53 @@ def chay_trinh_duyet(loi, ghi_chu):
           return {n,hong}}""")
         for h in kq["hong"]:
             loi.append(f"Mind map không vẽ được: {h}")
-        # Audio Library: kiểm tra MP3 thật, tiến độ, cổng quyền và mobile.
+        # Decode the real MP3, then use a 12-second seekable PCM fixture.
+        # Python SimpleHTTPRequestHandler has no HTTP Range implementation.
+        import io, wave
+        buf=io.BytesIO()
+        with wave.open(buf,"wb") as wav:
+            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(8000)
+            wav.writeframes(b"\x00\x00"*8000*12)
+        pcm=buf.getvalue()
+        def serve_media(route):
+            hdr=route.request.headers.get("range","")
+            match=re.fullmatch(r"bytes=(\d+)-(\d*)",hdr)
+            if match:
+                start=int(match.group(1))
+                end=min(len(pcm)-1,int(match.group(2)) if match.group(2) else len(pcm)-1)
+                if start>end:
+                    route.fulfill(status=416,headers={"Content-Range":f"bytes */{len(pcm)}"})
+                else:
+                    route.fulfill(status=206,content_type="audio/wav",headers={"Accept-Ranges":"bytes","Content-Range":f"bytes {start}-{end}/{len(pcm)}"},body=pcm[start:end+1])
+            else:
+                route.fulfill(status=200,content_type="audio/wav",headers={"Accept-Ranges":"bytes"},body=pcm)
+        def audio_wait(label,expression,timeout=10000):
+            try:
+                pg.wait_for_function(expression,timeout=timeout)
+                print("PASS audio:",label,flush=True)
+            except Exception as exc:
+                state=pg.evaluate("""()=>{const a=document.querySelector('[data-pnl-audio] audio');return a?{src:a.currentSrc,duration:a.duration,currentTime:a.currentTime,readyState:a.readyState,paused:a.paused,seeking:a.seeking,error:a.error?.message}:null}""")
+                raise RuntimeError(f"Audio Library: {label}; state={state}") from exc
         pg.evaluate("()=>{session=null;route('audio-library')}")
-        pg.wait_for_selector("[data-audio-demo]", timeout=10000)
-        pg.wait_for_selector(".pnl-audio-course", timeout=10000)
+        pg.wait_for_selector("[data-audio-demo]",timeout=10000)
+        pg.wait_for_selector(".pnl-audio-course",timeout=10000)
         pg.click("[data-audio-demo]")
-        pg.wait_for_function("document.querySelector('[data-pnl-audio] audio').readyState >= 2", timeout=10000)
-        if not pg.evaluate("document.querySelector('[data-pnl-audio] audio').duration > 2"):
-            loi.append("Audio Library: demo MP3 không đọc được")
+        audio_wait("MP3 giải mã","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelector('[data-pnl-audio] audio').duration>1")
+        pg.evaluate("()=>route('home')")
+        pg.route("**/data/audio/demo.mp3*",serve_media)
+        pg.evaluate("()=>{Object.keys(localStorage).filter(k=>k.startsWith('pnl.audio.v1.')).forEach(k=>localStorage.removeItem(k));route('audio-library')}")
+        pg.click("[data-audio-demo]")
+        audio_wait("WAV 12 giây","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelector('[data-pnl-audio] audio').duration>11")
+        pg.select_option("[data-pnl-audio] select","1.5")
+        assert pg.evaluate("document.querySelector('[data-pnl-audio] audio').playbackRate===1.5"),"Audio playback rate"
+        audio_wait("phát thực tế","document.querySelector('[data-pnl-audio] audio').currentTime>=1.5")
         pg.evaluate("()=>document.querySelector('[data-pnl-audio] audio').pause()")
-        pg.select_option("[data-pnl-audio] select", "1.5")
-        if not pg.evaluate("document.querySelector('[data-pnl-audio] audio').playbackRate === 1.5"):
-            loi.append("Audio Library: tốc độ phát không đổi")
-        pg.evaluate("()=>{document.querySelector('[data-pnl-audio] audio').currentTime=1.25}")
-        pg.wait_for_function("Object.keys(localStorage).some(k=>k.startsWith('pnl.audio.v1.')&&JSON.parse(localStorage.getItem(k)).seconds>=1)", timeout=5000)
+        audio_wait("lưu vị trí","Object.keys(localStorage).some(k=>k.startsWith('pnl.audio.v1.')&&JSON.parse(localStorage.getItem(k)).seconds>=1)")
         pg.evaluate("()=>route('home')")
         pg.evaluate("()=>route('audio-library')")
         pg.click("[data-audio-demo]")
-        pg.wait_for_function("document.querySelector('[data-pnl-audio] audio').currentTime >= 1", timeout=5000)
+        audio_wait("khôi phục vị trí","document.querySelector('[data-pnl-audio] audio').readyState>=2 && document.querySelector('[data-pnl-audio] audio').currentTime>=1")
+        pg.evaluate("()=>route('home')")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")
