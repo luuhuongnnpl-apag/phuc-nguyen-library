@@ -48,3 +48,10 @@ Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/r
       - tools/kiem_tra.py
 
 Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49687524647 · commit f04b135
+
+## Cảnh báo về file bị sửa
+
+    Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - tools/kiem_tra_dan_y.cjs
+
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49688817123 · commit 7c910e3
