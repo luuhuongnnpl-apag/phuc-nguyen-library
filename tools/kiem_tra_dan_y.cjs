@@ -1,7 +1,7 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const s=fs.readFileSync("assets/pnl-shell.js","utf8");
 const block=s.slice(s.indexOf("const SH_SO_MUC="),s.indexOf("function shSheetHTML("));
-const next=s.slice(s.indexOf("function shNextHeading("),s.indexOf("async function shEditor("));
+const next=s.slice(s.indexOf("function shNextHeading("),s.indexOf("function shVoiceCommands("));
 const ctx=vm.createContext({});
 vm.runInContext(block+"\n"+next+"\nshMeasure=()=>[10000,10000];this.api={shOutline,shMaps,shNextHeading};",ctx);
 const {shOutline,shMaps,shNextHeading}=ctx.api;
