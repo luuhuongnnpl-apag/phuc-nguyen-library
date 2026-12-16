@@ -1,18 +1,26 @@
-# Kết quả dựng nội dung — 08:21 16/12/2026
+# Kết quả dựng nội dung — 13:41 16/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
 ## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
 
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
-- Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile.
+- Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile; bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ.
 - Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - .github/workflows/deploy.yml
+      - assets/pnl-audio-ux.js
+      - assets/pnl-audio-workbench.js
+      - assets/pnl-audio.css
       - assets/pnl-audio.js
+      - data/audio/README.md
+      - data/audio/status.json
       - index.html
+      - tools/audio_pipeline.py
       - tools/kiem_tra.py
+      - tools/kiem_tra_audio.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49691949602 · commit a3347de
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/49737073748 · commit ca8f607
