@@ -36,3 +36,16 @@
 @media(max-width:620px){.pnl-audio-grid{grid-template-columns:1fr}.pnl-audio-header h2{font-size:20px}.pnl-audio-player{padding:12px}.pnl-audio-actions label{margin-left:0}.pnl-audio-demo{align-items:flex-start}.pnl-audio-demo button{font-size:12px}.pnl-audio{overflow-wrap:anywhere}}
 
 .pnl-audio-nav svg{width:19px;height:19px;flex:0 0 19px;color:#24586a}
+
+.pnl-awb{margin-top:18px;border:1px solid #c6d6df;border-radius:10px;padding:15px;background:#f8fafb;min-width:0}
+.pnl-awb h3{font-size:17px;margin:0 0 8px;color:#193b51}
+.pnl-awb p,.pnl-awb small{color:#526979;font-size:13px;line-height:1.6}
+.pnl-awb label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.pnl-awb input,.pnl-awb select,.pnl-awb textarea{display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid #c6d6df;border-radius:7px;padding:9px;background:white;color:#193b51;margin-top:5px}
+.pnl-awb textarea{min-height:160px;resize:vertical;line-height:1.6}
+.pnl-awb .awb-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pnl-awb button{border:1px solid #b7cad4;border-radius:7px;background:white;color:#193b51;padding:9px 13px;min-height:40px;font-size:13px}
+.pnl-awb button.awb-primary{background:#24586a;color:white;border-color:#24586a}
+.pnl-awb button:disabled{opacity:.5;cursor:not-allowed}
+.pnl-awb details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:white;padding:10px;border-radius:6px;font-size:12px}
+.pnl-awb .awb-steps{font-size:12px;font-weight:600;color:#24586a}

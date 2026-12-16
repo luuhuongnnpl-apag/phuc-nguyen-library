@@ -1,0 +1,32 @@
+name: PNL Audio - tạo bản nghe thử
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'audio-workbench/pilot/dat-dai-tai-chinh.txt'
+      - 'tools/audio_pipeline.py'
+      - '.github/workflows/audio-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra quy trình duyệt
+        run: python3 tools/kiem_tra_audio.py
+      - name: Cài công cụ tạo MP3 tiếng Việt
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - name: Tạo bản nháp và MP3 nghe thử
+        run: |
+          mkdir -p /tmp/pnl-audio-preview
+          python3 tools/audio_pipeline.py prepare --course luat-dat-dai --chapter 3 --id dat-dai-tai-chinh-01 --title "Khái quát chế độ tài chính về đất đai" --script audio-workbench/pilot/dat-dai-tai-chinh.txt --out /tmp/pnl-audio-preview/draft.json
+          python3 tools/audio_pipeline.py render --preview --draft /tmp/pnl-audio-preview/draft.json --out /tmp/pnl-audio-preview/preview.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pnl-audio-dat-dai-draft-preview
+          path: /tmp/pnl-audio-preview
+          retention-days: 14
+          if-no-files-found: error

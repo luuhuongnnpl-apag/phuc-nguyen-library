@@ -73,6 +73,12 @@ def main():
         loi.append(f"danh-gia tự luận: lỗi kiểm tra: {e}")
 
     # 2. chạy thử trên trình duyệt
+    # Audio production approval and source-integrity checks.
+    audio_test = subprocess.run([sys.executable, str(ROOT / "tools/kiem_tra_audio.py")], capture_output=True, text=True)
+    if audio_test.returncode:
+        loi.append("Audio pipeline: " + (audio_test.stderr or audio_test.stdout)[-600:])
+    else:
+        ghi_chu.append("Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.")
     if not loi:
         try:
             chay_trinh_duyet(loi, ghi_chu)
@@ -174,6 +180,13 @@ def chay_trinh_duyet(loi, ghi_chu):
         pg.evaluate("()=>{hideGate();session={code:'AUDIO-TEST',sv:true,han:'2099-12-31',courses:['luat-dat-dai']};route('aud:luat-dat-dai')}")
         if not pg.evaluate("cur==='aud:luat-dat-dai' && !!document.querySelector('[data-pnl-audio]')"):
             loi.append("Audio Library: sinh viên đúng học phần không vào được")
+        pg.evaluate("()=>{session={code:'AUDIO-GV-TEST',gv:true,gvHp:['luat-dat-dai'],han:'2099-12-31',courses:['luat-dat-dai']};route('aud:luat-dat-dai')}")
+        if pg.evaluate("shEdit('luat-dat-dai')"):
+            pg.wait_for_selector(".pnl-awb", timeout=5000)
+            pg.click("[data-awb-pilot]")
+            pg.wait_for_function("document.querySelector('[data-awb-script]').value.length > 100", timeout=10000)
+            if pg.evaluate("document.querySelector('[data-awb-export]').disabled"):
+                loi.append("Audio workbench: không tải được nguồn nháp")
         pg.evaluate("()=>{session=null;route('aud:phap-luat-dai-cuong')}")
         if not pg.evaluate("cur==='aud:phap-luat-dai-cuong' && !!document.querySelector('[data-pnl-audio]')"):
             loi.append("Audio Library: không mở được học phần công khai")

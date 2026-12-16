@@ -762,7 +762,7 @@ function shNextHeading(before,level){
 function shVoiceCommands(s){
   const marks={"dấu chấm phẩy":";","dấu hai chấm":":","dấu chấm hỏi":"?","dấu chấm than":"!","dấu phẩy":",","dấu chấm":".","xuống dòng":"\n","xuống đoạn":"\n\n"};
   return String(s||"").trim().replace(/(?:^|[ \t]+)(dấu chấm phẩy|dấu hai chấm|dấu chấm hỏi|dấu chấm than|dấu phẩy|dấu chấm|xuống dòng|xuống đoạn)(?=$|[\s.,;:!?])(?:[ \t]*[.,;:!?](?=\s|$))?/giu,(_,cmd)=>marks[cmd.toLowerCase()]+(marks[cmd.toLowerCase()].includes("\n")?"":" "))
-    .replace(/[ \t]+([,;:!?])/g,"$1").replace(/[ \t]*\n[ \t]*/g,"\n").replace(/[ \t]+([.])(?=\s|$)/g,"$1").replace(/([,;:!?])(?=[.,;:!?])/g,"");
+    .replace(/[ \t]+([,;:!?])/g,"$1").replace(/[ \t]*\n[ \t]*/g,"\n").replace(/[ \t]+([.])(?=\s|$)/g,"$1").replace(/([,;:!?])(?=[.,;:!?])/g,"").replace(/[ \t]{2,}/g," ");
 }
 const shVoiceHeading=/^\s*(?:#{1,6}\s|[IVXLCDM]+\.\s|\d+(?:\.\d+)*\.?\s)/;
 function shVoiceCap(t,start){

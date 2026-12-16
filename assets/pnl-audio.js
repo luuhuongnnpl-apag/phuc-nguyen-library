@@ -42,7 +42,7 @@ function resetMedia(){
   if(!("mediaSession" in navigator))return;
   try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none";["play","pause","seekbackward","seekforward","seekto"].forEach(k=>{try{navigator.mediaSession.setActionHandler(k,null)}catch(e){}})}catch(e){}
 }
-function dispose(a){if(!a)return;save(a);a.audio.pause();a.audio.removeAttribute("src");a.audio.load();if(a.objectURL)URL.revokeObjectURL(a.objectURL);resetMedia()}
+function dispose(a){if(!a)return;if(a.workbench)a.workbench.dispose();save(a);a.audio.pause();a.audio.removeAttribute("src");a.audio.load();if(a.objectURL)URL.revokeObjectURL(a.objectURL);resetMedia()}
 function leave(id){
   if(active&&active.route!==id){const old=active;active=null;dispose(old)}
   if(!active||active.route!==id)request++
@@ -114,7 +114,7 @@ function open(id,m){
   const token=++request;
   m.innerHTML=(cid?shCourseHead(cid,"audio"):shCrumbs([["Sách nói & bài nghe",""]]))+'<section class="box pnl-audio" data-pnl-audio><header class="pnl-audio-header"><div><h2>'+html(cid?"Bài nghe":"Sách nói & bài nghe")+'</h2><p>'+html(cid?course(cid).name:"Phúc Nguyên Library · Audio Library")+'</p></div>'+(cid?'<button type="button" class="b2 sm" data-go="audio-library">Thư viện âm thanh</button>':"")+'</header>'+playerHTML()+'<div class="pnl-audio-demo"><div><strong>Nghe thử trình phát</strong><small>Đoạn giọng máy ngắn để kiểm tra âm thanh, không phải bài giảng.</small></div><button type="button" data-audio-demo>▶ Nghe thử</button></div><div data-audio-list><p class="pnl-audio-note">Đang tải danh mục…</p></div>'+(editor?previewHTML():"")+'</section>';
   shBindPage(m);const root=m.querySelector("[data-pnl-audio]");const a={route:id,cid,root,audio:root.querySelector("audio"),speed:root.querySelector("select"),owner:owner(),editor,item:null,lastSave:0};active=a;
-  bindPlayer(a);bindPreview(a);root.querySelector("[data-audio-demo]").onclick=()=>choose(a,DEMO);
+  bindPlayer(a);bindPreview(a);if(editor&&cid&&window.PNLAudioWorkbench)a.workbench=PNLAudioWorkbench.mount(root,cid,a.audio);root.querySelector("[data-audio-demo]").onclick=()=>choose(a,DEMO);
   load().then(items=>{if(active===a&&request===token&&root.isConnected)draw(a,items)}).catch(()=>{if(active!==a)return;const p=root.querySelector("[data-audio-list]");p.textContent="Không tải được danh mục âm thanh. ";const b=document.createElement("button");b.type="button";b.textContent="Thử lại";b.onclick=()=>{const old=active;active=null;dispose(old);open(id,m)};p.append(b)});
   return true
 }
