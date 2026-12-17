@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:37 17/12/2026
+# Kết quả dựng nội dung — 00:53 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,9 +11,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-audio-ux.js
-      - assets/pnl-audio.js
-      - index.html
-      - tools/kiem_tra.py
+      - hanh-trinh-nghe-luat-3d.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50065779420 · commit 887befb
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50119193462 · commit 1690e5b
