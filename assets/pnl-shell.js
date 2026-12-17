@@ -186,6 +186,7 @@ function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COU
     h+=`<button type="button" class="cat${curC===c.id?" on":""}${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><span class="nm">${esc(c.name)}</span>${c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':n?`<span class="n">${n}</span>`:""}</button>`});
   if(adm){h+=`<button type="button" class="cat add" data-newcourse><span class="nm">＋ Thêm học phần</span></button>`}
   nav.innerHTML=h;
+  const clinicNav=document.createElement("button");clinicNav.type="button";clinicNav.className="cat";clinicNav.innerHTML=shSvg("tree")+'<span class="nm">PHÒNG THỰC HÀNH NGHỀ LUẬT</span>';clinicNav.onclick=()=>location.assign("phong-thuc-hanh.html");nav.insertBefore(clinicNav,nav.children[1]||null);
   const audioNav=document.createElement("button");audioNav.type="button";audioNav.className="cat pnl-audio-nav"+(cur==="audio-library"?" on":"");audioNav.innerHTML=shSvg("audio")+'<span class="nm">SÁCH NÓI · BÀI NGHE</span>';audioNav.onclick=()=>route("audio-library");nav.insertBefore(audioNav,nav.children[1]||null);
   const adminNav=document.getElementById("adminNav");
   if(adminNav){adminNav.hidden=!adm;if(adm)adminNav.querySelector(".catnav").innerHTML='<div class="nav-h">Quản trị</div><a class="cat" href="lop/#home" style="text-decoration:none"><span style="width:18px;text-align:center">🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong" style="text-decoration:none"><span style="width:18px;text-align:center">🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><p class="muted" style="margin:4px 10px 0;font-size:12px">Lớp, sinh viên, mã lớp, kiểm tra định kỳ, góp ý — tất cả ở một nơi. Sửa nội dung thì bấm nút sửa ngay trên trang.</p>'+[["qt-sl","💾","Sao lưu dữ liệu"]].map(([k,ic,t])=>`<button type="button" class="cat${cur===k?" on":""}" data-go="${k}"><span style="width:18px;text-align:center">${ic}</span><span class="nm">${t}</span></button>`).join("")}
@@ -210,6 +211,7 @@ function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướ
       <button type="button" class="sbtn ghost" data-go="gop-y">Gửi góp ý, báo lỗi</button></section>`}
 function shBlockHTML(k){const adm=shAdmin();let h="";
   if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else h=shHomePart(k);
+  if(k==="hocphan")h+='<section class="box"><h2 class="box-title">Phòng thực hành nghề luật</h2><p>Tiếp khách hàng, kiểm tra chứng cứ và viết ý kiến tư vấn.</p><a class="b2" href="phong-thuc-hanh.html">Thực hành tư vấn · Bản thử</a></section>';
   return `<div class="blk" data-blk="${k}">${adm?'<button type="button" class="dh" title="Giữ và kéo để chuyển khung sang vị trí khác">⠿</button>':""}${h}</div>`}
 function shSide(){const s=document.getElementById("sideExtra");if(!s)return;
   if(typeof cur!=="undefined"&&cur!=="home"){s.innerHTML="";return}
