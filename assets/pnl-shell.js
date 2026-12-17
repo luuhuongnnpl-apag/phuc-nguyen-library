@@ -17,7 +17,7 @@ const SH_PALETTE=["#1d5677","#3d7fc1","#6fa8d6","#2e7d6b","#7aa62e","#e3b928","#
 const SH_STATUS={an:["Ẩn","Chỉ quản trị thấy"],sap:["Sắp có","Hiện trong danh mục, ghi Sắp có"],mo:["Đã ban hành","Hiện là học phần đã ban hành; giữ nguyên quyền theo lớp/học phần"]};
 /* Thứ tự học trong mỗi học phần (14/11/2026): Tóm tắt → Mind map → Câu hỏi lý thuyết → Câu hỏi tình huống → Thi thử → Văn bản */
 /* 30/11/2026: thêm "Bài giảng" (e-learning: slide, video, câu hỏi nhanh — assets/pnl-bg.js) đứng đầu */
-const SH_TASKS=[["lotrinh","Lộ trình học","Học và luyện tập theo chương",["#254b73","#537899"],"tree"],["baigiang","Bài giảng","Slide, video, câu hỏi nhanh",["#8e2c3f","#c4566a"],"play"],["audio","Bài nghe","Nghe bài giảng theo chương",["#24586a","#4b8295"],"audio"],["tomtat","Tóm tắt lý thuyết","Cây kiến thức có cơ sở pháp lý",["#6a3fa0","#9a73c9"],"tree"],["mindmap","Mind map","Sơ đồ tư duy từng chương",["#a5402d","#d36d52"],"map"],
+const SH_TASKS=[["lotrinh","Lộ trình học","Học và luyện tập theo chương",["#254b73","#537899"],"tree"],["baigiang","Bài giảng","Slide, video, câu hỏi nhanh",["#8e2c3f","#c4566a"],"play"],["tomtat","Tóm tắt lý thuyết","Cây kiến thức có cơ sở pháp lý",["#6a3fa0","#9a73c9"],"tree"],["mindmap","Mind map","Sơ đồ tư duy từng chương",["#a5402d","#d36d52"],"map"],
   ["luyentap","Câu hỏi lý thuyết","Theo chương, mức độ",["#1f527d","#5c8fbf"],"q"],["tinhhuong","Câu hỏi tình huống","Vận dụng giải quyết vụ việc",["#2f6f4f","#58a37a"],"case"],
   ["thithu","Thi thử","Đề trộn ngẫu nhiên, chấm điểm",["#173f66","#3c6ea3"],"exam"],["vandap","Vấn đáp","Vòng quay câu hỏi, gợi ý trả lời",["#7a3b6e","#a8679b"],"wheel"],["vanban","Văn bản, án lệ","Văn bản hiện hành, án lệ",["#8a5a1e","#c08a45"],"law"],["daluu","Câu hỏi đã lưu","Sổ tay ôn tập trên thiết bị",["#254b73","#537899"],"bookmark"],["lichsu","Tiến trình tự ôn","Kết quả luyện tập và thi thử",["#254b73","#537899"],"chart"]];
 const SH_ICON={play:'<rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.7"/>',exam:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 11l2 2 4-4M9 17h7" stroke="currentColor" stroke-width="1.7" fill="none"/>',
@@ -92,7 +92,7 @@ function shRerender(){if(typeof cur==="undefined"||document.querySelector("[data
   if(cur==="home"&&h&&h!=="home"&&(course(h)||tlParse(h)||shKnown(h)))t=h;
   ROUTE_POP=true;try{route(t)}finally{ROUTE_POP=false}}
 function shRefresh(){shNav();shSide();if(typeof cur==="undefined")return;
-  if(cur==="home"||cur==="audio-library"||course(cur)||/^tm:|^qt-|^tim:|^bg:|^aud:/.test(cur))shRerender()}
+  if(cur==="home"||shAudioRoute(cur)||course(cur)||/^tm:|^qt-|^tim:|^bg:|^aud:/.test(cur))shRerender()}
 /* Ghép một học phần (Firestore) vào danh mục đang chạy */
 /* 02/12/2026: học phần tạo trên Quản trị (kind "moi") nay đã có trang GitHub (có src) → coi là phần bổ sung, nội dung GitHub là gốc */
 function shNormHp(h){if(h&&h.kind==="moi"&&COURSES.some(c=>c.id===h.id&&c.src))h.kind="bo-sung";return h}
@@ -117,17 +117,19 @@ function shCourseReady(c){return shCourseStatus(c)==="mo"}
 function shFrameTab(fr,tab,chapter=0,mode="",key=""){const go=()=>{try{const d=fr.contentDocument;if(!d)return false;d.documentElement.classList.add("pn-embed");if(typeof fr.contentWindow.PNLStudyOpen==="function"){if(!d.querySelector('.pn-menu [data-pn="'+tab+'"]'))return true;fr.contentWindow.PNLStudyOpen(tab,chapter,mode,key);return true}const b=d.querySelector('.pn-menu [data-pn="'+tab+'"]');if(b&&!chapter&&!mode&&!key){b.click();return true}}catch(e){}return false};
   if(!go()){let n=0;const t=setInterval(()=>{if(!fr.isConnected||go()||++n>50)clearInterval(t)},150)}}
 function shScope(id){if(/^tim:/.test(id)||id==="tu-hoc"||id==="tien-trinh")return "";if(/^(on|qt|bg|aud):/.test(id))return id.split(":")[1];if(/^tm:/.test(id)){const f=SH.folders.find(x=>x.id===id.slice(3));return f?f.course:""}if(/^qt-/.test(id))return "";return null}
-function shKnown(id){return !!(id&&(id==="tu-hoc"||id==="tien-trinh"||id==="audio-library"||/^(on|tm|tim|qt|bg|aud):/.test(id)||/^qt-(ma|dg|sl|gy)$/.test(id)))}
+function shAudioRoute(id){return ["audio-library","audio-books","audio-lessons"].includes(id)||/^aud:/.test(id)}
+function shKnown(id){return !!(id&&(id==="tu-hoc"||id==="tien-trinh"||shAudioRoute(id)||/^(on|tm|tim|qt|bg):/.test(id)||/^qt-(ma|dg|sl|gy)$/.test(id)))}
 function shRoute(id,m){
   const lay=document.getElementById("layout");if(lay)lay.classList.toggle("no-tools",id!=="home");
   if(id==="tu-hoc"||id==="tien-trinh"){m.innerHTML=shStudyHTML(id==="tien-trinh");shBindPage(m);return true}
   if(/^on:/.test(id)){const [,cid,tab,n,mode0,key0]=id.split(":");const chapter=+n||0,mode=mode0||"",key=key0||"";const c=course(cid);if(!c){route("home");return true}
     if(tab==="mindmap"){route("tl-"+cid);return true}
+    if(tab==="audio"){route("aud:"+cid);return true}
     const old=m.querySelector("iframe.pnl-frame[data-cid='"+cid+"']");
     if(old){m.querySelector(".chead").outerHTML=shCourseHead(cid,tab);shBindPage(m);shFrameTab(old,tab,chapter,mode,key);return true}
     m.innerHTML=shCourseHead(cid,tab)+`<iframe class="pnl-frame" data-cid="${esc(cid)}" src="${shSrc(c).split("#")[0]}${tab?"#"+tab:""}" title="Ôn tập ${esc(c.name)}"></iframe>`;
     const fr=m.querySelector("iframe.pnl-frame");fr.addEventListener("load",()=>{try{fr.contentDocument.documentElement.classList.add("pn-embed")}catch(e){}shFrameTab(fr,tab,chapter,mode,key)});shBindPage(m);return true}
-  if((id==="audio-library"||/^aud:/.test(id))&&window.PNLAudio)return PNLAudio.route(id,m);
+  if(shAudioRoute(id)){if(window.PNLAudio)return PNLAudio.route(id,m);m.innerHTML='<section class="box"><h2 class="box-title">Thư viện âm thanh</h2><p class="empty">Không tải được trình phát. Hãy tải lại trang.</p><button class="b2" data-home>Về trang chủ</button></section>';return true}
   if(/^bg:/.test(id)&&typeof bgRoute==="function")return bgRoute(id,m);
   if(/^qt:/.test(id)){const [,cid,k]=id.split(":");const c=course(cid);if(!c||!shEdit(cid)){m.innerHTML='<section class="box"><p class="empty">Đang xác định quyền quản trị học phần. Nếu chưa đăng nhập, hãy đăng nhập tài khoản được cấp quyền.</p></section>';return true}
     if(k==="chuong"){m.innerHTML=shCourseHead(cid,"qt-chuong")+`<section class="box"><h2 class="box-title">${esc(c.name)} · Biên soạn<span class="sp"></span>${shAdmin()?`<button type="button" class="b2 sm" data-editcourse="${esc(cid)}">Thiết lập học phần</button>`:""}</h2>${shChapterAdminHTML(c)}</section>`;shBindPage(m);shGhLoad(c);return true}
@@ -168,7 +170,7 @@ async function shLogout(){if(!confirm("Đăng xuất quản trị trên máy nà
 /* 11/12/2026 (sếp yêu cầu): vào một học phần thì thanh bên đổi thành mục lục của học phần đó (nội dung học tập + quản trị),
    bấm mục nào mở ngay ở khung nội dung bên phải — bỏ danh sách học phần, ô thẻ và thanh tab ngang lặp lại. */
 function shTaskOn(cid){if(typeof cur==="undefined")return "";if(cur===cid)return "home";const p=String(cur).split(":");
-  if(p[0]==="on"&&p[1]===cid)return p[2]||"";if(p[0]==="bg"&&p[1]===cid)return "baigiang";if(p[0]==="aud"&&p[1]===cid)return "audio";if(p[0]==="qt"&&p[1]===cid)return "qt-"+p[2];const t=tlParse(cur);if(t&&t.k===cid)return "mindmap";return ""}
+  if(p[0]==="on"&&p[1]===cid)return p[2]||"";if(p[0]==="bg"&&p[1]===cid)return "baigiang";if(p[0]==="qt"&&p[1]===cid)return "qt-"+p[2];const t=tlParse(cur);if(t&&t.k===cid)return "mindmap";return ""}
 function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=shHasMaps(cid),on=shTaskOn(cid),ed=shEdit(cid);
   const it=(k,go,ic,t,off,col)=>`<button type="button" class="cat ctask${on===k?" on":""}${off?" soon":""}" ${off?"disabled":`data-go="${esc(go)}"`}>${ic?`<span class="tic" style="--c1:${col||"#1d5677"}">${ic}</span>`:""}<span class="nm">${t}</span>${off?'<span class="tag">Đang soạn</span>':""}</button>`;
   let h=`<button type="button" class="cat back" data-home>← Tất cả học phần</button>
@@ -179,29 +181,32 @@ function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=s
   nav.innerHTML=h;nav.classList.add("incourse");const an=document.getElementById("adminNav");if(an)an.hidden=true;
   shBindNav();nav.querySelectorAll("[data-editcourse]").forEach(b=>b.onclick=()=>shCourseDlg(SH.hp[b.dataset.editcourse]||null,b.dataset.editcourse))}
 function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COURSES==="undefined")return;const adm=shAdmin();
-  const curC=typeof cur==="undefined"?"":(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||""));
+  const curC=typeof cur==="undefined"||shAudioRoute(cur)?"":(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||""));
   if(curC&&course(curC)&&cur!=="home"&&!/^tim:/.test(cur)){shCourseNav(nav,curC);return}nav.classList.remove("incourse");
   let h=`<button type="button" class="cat home${cur==="home"?" on":""}" data-home>${SH_HOME_IC}<span class="nm">TRANG CHỦ</span></button>`;
+  h+='<div class="nav-h">Học phần</div>';
   COURSES.forEach(c=>{if(c.hidden&&!adm)return;const n=SH.docs.filter(d=>d.course===c.id).length,ready=shCourseReady(c);
     h+=`<button type="button" class="cat${curC===c.id?" on":""}${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><span class="nm">${esc(c.name)}</span>${c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':n?`<span class="n">${n}</span>`:""}</button>`});
   if(adm){h+=`<button type="button" class="cat add" data-newcourse><span class="nm">＋ Thêm học phần</span></button>`}
+  h+='<div class="nav-h">Học liệu &amp; thực hành</div>'+shModuleLinks();
   nav.innerHTML=h;
-  const clinicNav=document.createElement("button");clinicNav.type="button";clinicNav.className="cat";clinicNav.innerHTML=shSvg("tree")+'<span class="nm">PHÒNG THỰC HÀNH NGHỀ LUẬT</span>';clinicNav.onclick=()=>location.assign("phong-thuc-hanh.html");nav.insertBefore(clinicNav,nav.children[1]||null);
-  const audioNav=document.createElement("button");audioNav.type="button";audioNav.className="cat pnl-audio-nav"+(cur==="audio-library"?" on":"");audioNav.innerHTML=shSvg("audio")+'<span class="nm">SÁCH NÓI · BÀI NGHE</span>';audioNav.onclick=()=>route("audio-library");nav.insertBefore(audioNav,nav.children[1]||null);
   const adminNav=document.getElementById("adminNav");
   if(adminNav){adminNav.hidden=!adm;if(adm)adminNav.querySelector(".catnav").innerHTML='<div class="nav-h">Quản trị</div><a class="cat" href="lop/#home" style="text-decoration:none"><span style="width:18px;text-align:center">🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong" style="text-decoration:none"><span style="width:18px;text-align:center">🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><p class="muted" style="margin:4px 10px 0;font-size:12px">Lớp, sinh viên, mã lớp, kiểm tra định kỳ, góp ý — tất cả ở một nơi. Sửa nội dung thì bấm nút sửa ngay trên trang.</p>'+[["qt-sl","💾","Sao lưu dữ liệu"]].map(([k,ic,t])=>`<button type="button" class="cat${cur===k?" on":""}" data-go="${k}"><span style="width:18px;text-align:center">${ic}</span><span class="nm">${t}</span></button>`).join("")}
   shBindNav();
-  shSortable([nav],".cat[data-go]",()=>shSaveCourseOrder([...nav.querySelectorAll(".cat[data-go]")].map(b=>b.dataset.go)),{axis:"y"})}
-function shSaveCourseOrder(ids){const rest=COURSES.map(c=>c.id).filter(id=>!ids.includes(id));ids=ids.concat(rest);
+  shSortable([nav],".cat[data-go]:not(.pnl-module)",()=>shSaveCourseOrder([...nav.querySelectorAll(".cat[data-go]:not(.pnl-module)")].map(b=>b.dataset.go)),{axis:"y"})}
+function shSaveCourseOrder(ids){ids=ids.filter(id=>COURSES.some(c=>c.id===id));const rest=COURSES.map(c=>c.id).filter(id=>!ids.includes(id));ids=ids.concat(rest);
   SH.layout.courses=ids;shApplyOrder();shSaveLayout({courses:ids});shNav();if(cur==="home")route("home")}
 function shBindNav(){document.querySelectorAll(".side-nav [data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   document.querySelectorAll(".side-nav [data-home]").forEach(b=>b.onclick=()=>route("home"));
   document.querySelectorAll(".side-nav [data-newcourse]").forEach(b=>b.onclick=()=>shCourseDlg(null))}
-const SH_BLK_DEF={main:["dg","hocphan","clinic","audio","tailieu","lienket"],side:["huongdan"]};
-function shBlocks(){const L=(SH.layout&&SH.layout.home)||{};const all=["dg","hocphan","clinic","audio","tailieu","lienket","huongdan"];
-  let main=Array.isArray(L.main)?L.main.filter(k=>all.includes(k)):SH_BLK_DEF.main.slice(),side=Array.isArray(L.side)?L.side.filter(k=>all.includes(k)&&!main.includes(k)):SH_BLK_DEF.side.slice();
-  if(!main.includes("clinic")&&!side.includes("clinic"))main.splice(main.includes("hocphan")?main.indexOf("hocphan")+1:0,0,"clinic");
-  all.forEach(k=>{if(!main.includes(k)&&!side.includes(k))(SH_BLK_DEF.side.includes(k)?side:main).push(k)});return {main,side}}
+const SH_MODULES=[["audio-books","Sách nói","Sách và giáo trình dạng âm thanh","audio"],["audio-lessons","Bài nghe","Nghe nội dung học tập theo chủ đề","play"],["clinic","Phòng thực hành nghề luật","Mô phỏng tiếp khách hàng và tư vấn","case"]];
+function shModuleLinks(){return SH_MODULES.map(([id,label,,ic])=>id==="clinic"?`<a class="cat pnl-module" href="phong-thuc-hanh.html">${shSvg(ic)}<span class="nm">${label}</span></a>`:`<button type="button" class="cat pnl-module${(cur===id||(/^aud:/.test(cur)&&(id==="audio-books")===cur.endsWith(":book"))||cur==="audio-library"&&id==="audio-lessons")?" on":""}" data-go="${id}">${shSvg(ic)}<span class="nm">${label}</span></button>`).join("")}
+const SH_BLK_DEF={main:["dg","hocphan","tailieu","audio","lienket"],side:["huongdan"]};
+function shBlocks(){const L=(SH.layout&&SH.layout.home)||{};const all=["dg","hocphan","audio","tailieu","lienket","huongdan"];
+  let main=Array.isArray(L.main)?L.main.filter(k=>all.includes(k)&&k!=="audio"):SH_BLK_DEF.main.filter(k=>k!=="audio"),side=Array.isArray(L.side)?L.side.filter(k=>all.includes(k)&&k!=="audio"&&!main.includes(k)):SH_BLK_DEF.side.slice();
+  all.filter(k=>k!=="audio").forEach(k=>{if(!main.includes(k)&&!side.includes(k))(SH_BLK_DEF.side.includes(k)?side:main).push(k)});
+  main.splice(main.includes("tailieu")?main.indexOf("tailieu")+1:main.includes("hocphan")?main.indexOf("hocphan")+1:main.length,0,"audio");
+  return {main,side}}
 function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướng dẫn sử dụng</h2><ol class="guide2">
       <li>Bấm <b>Đăng nhập</b> trên cùng, đăng nhập <b>tài khoản</b> giảng viên cấp (ID là mã sinh viên). Các học phần của lớp mở ngay.</li>
       <li>Chọn <b>học phần</b> ở danh mục bên trái hoặc ô học phần ở trang chủ.</li>
@@ -211,7 +216,7 @@ function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướ
       <p class="muted" style="margin:8px 0 0">Tài liệu phục vụ học tập được cung cấp miễn phí trong phạm vi học phần được cấp quyền hoặc mở công khai. Nhu cầu sử dụng thêm tài nguyên ngoài phạm vi này được đăng ký riêng có trả phí.</p>
       <button type="button" class="sbtn ghost" data-go="gop-y">Gửi góp ý, báo lỗi</button></section>`}
 function shBlockHTML(k){const adm=shAdmin();let h="";
-  if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else if(k==="clinic")h='<section class="box"><h2 class="box-title">Phòng thực hành nghề luật</h2><p>Tiếp khách hàng, kiểm tra chứng cứ và viết ý kiến tư vấn.</p><a class="b2" href="phong-thuc-hanh.html">Thực hành tư vấn · Bản thử</a></section>';else h=shHomePart(k);
+  if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else h=shHomePart(k);
   return `<div class="blk" data-blk="${k}">${adm?'<button type="button" class="dh" title="Giữ và kéo để chuyển khung sang vị trí khác">⠿</button>':""}${h}</div>`}
 function shSide(){const s=document.getElementById("sideExtra");if(!s)return;
   if(typeof cur!=="undefined"&&cur!=="home"){s.innerHTML="";return}
@@ -260,7 +265,8 @@ function shHomePart(k){const adm=shAdmin();
   if(k==="hocphan"){const tiles=COURSES.filter(c=>!c.hidden||adm).map(c=>{const d=DOCS.find(x=>x.id===c.id),img=(d&&d.img)||coverSVG(c.name,c.c||"#1d5677"),ready=shCourseReady(c);
       return `<button type="button" class="htile${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="im"><img src="${esc(img)}" alt="" loading="lazy" draggable="false">${c.hidden?'<span class="tg">Ẩn</span>':ready?"":'<span class="tg">Sắp có</span>'}</span><span class="nm"><i style="background:${esc(c.c||"#1d5677")}"></i>${esc(c.name)}</span></button>`}).join("");
     return `<section class="box"><h2 class="box-title">Học phần<span class="sp"></span>${adm?'<button type="button" class="b2 sm" data-newcourse>＋ Thêm học phần</button>':""}</h2><div class="htiles">${tiles}</div></section>`}
-  if(k==="audio")return '<section class="box pnl-audio-home"><h2 class="box-title">Sách nói &amp; bài nghe<span class="sp"></span><button type="button" class="b2 sm" data-go="audio-library">Mở thư viện ›</button></h2><p>Nghe bài giảng theo học phần, sách nói và các nội dung học tập bằng âm thanh. Nghe tiếp từ vị trí đã dừng trên thiết bị này.</p></section>';
+  if(k==="audio")return `<section class="box pnl-audio-home"><h2 class="box-title">Học liệu &amp; thực hành</h2><div class="pnl-module-grid">${SH_MODULES.map(([id,label,desc,ic])=>id==="clinic"?`<a class="pnl-module-card" href="phong-thuc-hanh.html"><span class="pnl-module-icon">${shSvg(ic)}</span><strong>${label}</strong><small>${desc}</small></a>`:`<button type="button" class="pnl-module-card" data-go="${id}"><span class="pnl-module-icon">${shSvg(ic)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("")}</div></section>`;
+
   if(k==="tailieu"){const stars=SH.docs.filter(d=>d.star).sort((a,b)=>String(b.added||"").localeCompare(String(a.added||"")));
     return `<section class="box"><h2 class="box-title">Tài liệu, giáo trình ★<span class="sp"></span>${adm?'<button type="button" class="b2 sm" data-adddoc="">⤒ Thêm tài liệu</button>':""}</h2>
     ${stars.length?`<div class="docs-grid">${stars.map(shDocCard).join("")}</div>`:`<p class="empty">${SH.loaded?"Tài liệu, giáo trình được đánh dấu ★ sẽ hiện ở đây."+(adm?" (Đánh dấu ★ khi thêm tài liệu hoặc ở bảng tài liệu của học phần.)":""):"Đang tải…"}</p>`}</section>`}
@@ -282,7 +288,7 @@ function shFmt(d){const u=String(d.url||""),m=String(d.mime||""),n=String(d.titl
 function shDocCard(d){const [f,c]=shFmt(d);const hp=course(d.course);return `<button type="button" class="dcard" data-open="${esc(d.id)}" title="${esc(d.title)}"><span class="bk" style="--c1:${c[0]};--c2:${c[1]}"><span class="fmt">${f}</span><span class="tt">${esc(d.title)}</span><span class="hp">${esc(hp?hp.name:"Phúc Nguyên Library")}</span></span><span class="t">${esc(d.title)}</span></button>`}
 
 /* ================= Trang học phần ================= */
-function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:k==="baigiang"?"bg:"+cid:k==="audio"?"aud:"+cid:"on:"+cid+":"+k}
+function shTaskHref(cid,k){return k==="mindmap"?"tl-"+cid:k==="baigiang"?"bg:"+cid:"on:"+cid+":"+k}
 /* Đầu trang học phần: tên, đường dẫn, thanh task theo thứ tự học — dùng cho trang học phần và các trang mind map */
 function shCourseHead(cid,active,sub){const c=course(cid)||{id:cid,name:(TL[cid]||{}).name||cid};const has=shHasMaps(cid);
   if(sub===" "){const pp=typeof cur!=="undefined"&&tlParse(cur);sub=pp&&pp.ch?"Chương "+pp.ch:""}
