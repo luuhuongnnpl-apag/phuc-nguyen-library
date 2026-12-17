@@ -63,3 +63,25 @@
 .pnl-audio-cue{display:block;text-align:left;width:100%;background:white;border:0;border-bottom:1px solid #d9e4eb;padding:10px;line-height:1.5;color:#193b51}.pnl-audio-cue.on{background:#cce3eb}
 .pnl-audio-review{margin:12px 0;padding:12px;border:1px solid #e1cb9e;border-radius:8px;background:#fff9ee;color:#715b28;font-size:13px}
 @media(max-width:620px){.pnl-audio-filters{grid-template-columns:1fr}.pnl-audio-fav{width:38px}.pnl-audio-actions label{max-width:100%}}
+
+/* Standalone modules on the same level as the materials collection. */
+.pnl-module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pnl-module-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px;text-align:left;text-decoration:none;color:var(--p-navy,#1d5677);background:var(--p-card,#fff);border:1px solid var(--p-line,#dfe3ec);border-radius:9px;cursor:pointer}
+.pnl-module-card:hover{border-color:#7898b2;background:var(--tint,#eef2f9)}
+.pnl-module-card strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.pnl-module-card small{font-size:12px;color:var(--p-muted,#526779);line-height:1.5;overflow-wrap:anywhere}
+.pnl-module-icon{display:grid;place-items:center;width:36px;height:36px;background:#e5eff3;color:#24586a;border-radius:8px}
+.pnl-module-icon svg{width:23px;height:23px}
+.pnl-module svg{width:19px;height:19px;flex:0 0 19px}
+a.pnl-module{text-decoration:none}
+.pnl-audio-tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.pnl-audio-tabs button{padding:9px 16px;min-height:40px;border:1px solid #c6d6df;border-radius:7px;background:white;color:#193b51}
+.pnl-audio-tabs [aria-current=page]{background:#24586a;color:#fff;border-color:#24586a;font-weight:600}
+.pnl-audio-reader{margin-top:18px;padding:15px;border:1px solid var(--a-line);border-radius:9px;background:var(--a-bg);min-width:0}
+.pnl-audio-reader h3{font-size:18px;margin:0 0 8px}
+.pnl-audio-reader p{font-size:13px;color:var(--a-muted)}
+.pnl-audio-reader label{display:block;margin:10px 0;font-size:13px}
+.pnl-audio-reader select{display:block;width:100%;min-height:40px;margin-top:5px;background:white;border:1px solid #c6d6df;border-radius:6px;padding:8px;color:#193b51}
+.pnl-audio-reader button:disabled{opacity:.5;cursor:not-allowed}
+.pnl-audio-reader pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto;background:#fff;padding:10px;border-radius:6px;font:inherit;font-size:13px}
+@media(max-width:620px){.pnl-module-grid{grid-template-columns:1fr;gap:8px}.pnl-module-card{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;align-items:center}.pnl-module-icon{grid-row:span 2}.pnl-module-card small{grid-column:2}}
