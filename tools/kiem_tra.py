@@ -230,7 +230,17 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert "15 phút" in pg.locator("[data-au-sleep-note]").inner_text(),"Sleep timer"
         pg.select_option("[data-au-sleep]","0")
         print("PASS audio: bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ",flush=True)
+        # Verify standalone entry points and keep the legacy combined audio route.
+        pg.evaluate("()=>route('audio-books')")
+        pg.wait_for_selector("[data-episode='qa-book']")
+        assert pg.locator("[data-episode='qa-lesson']").count()==0,"Sách nói phải độc lập"
+        pg.evaluate("()=>route('audio-lessons')")
+        pg.wait_for_selector("[data-episode='qa-lesson']")
+        assert pg.locator("[data-episode='qa-book']").count()==0,"Bài nghe phải độc lập"
+        pg.evaluate("()=>route('phap-luat-dai-cuong')")
+        assert pg.locator("#catNav [data-go^='aud:'],#main [data-go^='aud:']").count()==0,"Bài nghe còn nằm trong Học phần"
         pg.evaluate("()=>route('home')")
+        assert pg.locator("#main .pnl-module-card").count()==3,"Thiếu lối vào Học liệu & thực hành"
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")
