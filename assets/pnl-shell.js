@@ -197,9 +197,10 @@ function shSaveCourseOrder(ids){const rest=COURSES.map(c=>c.id).filter(id=>!ids.
 function shBindNav(){document.querySelectorAll(".side-nav [data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   document.querySelectorAll(".side-nav [data-home]").forEach(b=>b.onclick=()=>route("home"));
   document.querySelectorAll(".side-nav [data-newcourse]").forEach(b=>b.onclick=()=>shCourseDlg(null))}
-const SH_BLK_DEF={main:["dg","hocphan","audio","tailieu","lienket"],side:["huongdan"]};
-function shBlocks(){const L=(SH.layout&&SH.layout.home)||{};const all=["dg","hocphan","audio","tailieu","lienket","huongdan"];
+const SH_BLK_DEF={main:["dg","hocphan","clinic","audio","tailieu","lienket"],side:["huongdan"]};
+function shBlocks(){const L=(SH.layout&&SH.layout.home)||{};const all=["dg","hocphan","clinic","audio","tailieu","lienket","huongdan"];
   let main=Array.isArray(L.main)?L.main.filter(k=>all.includes(k)):SH_BLK_DEF.main.slice(),side=Array.isArray(L.side)?L.side.filter(k=>all.includes(k)&&!main.includes(k)):SH_BLK_DEF.side.slice();
+  if(!main.includes("clinic")&&!side.includes("clinic"))main.splice(main.includes("hocphan")?main.indexOf("hocphan")+1:0,0,"clinic");
   all.forEach(k=>{if(!main.includes(k)&&!side.includes(k))(SH_BLK_DEF.side.includes(k)?side:main).push(k)});return {main,side}}
 function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướng dẫn sử dụng</h2><ol class="guide2">
       <li>Bấm <b>Đăng nhập</b> trên cùng, đăng nhập <b>tài khoản</b> giảng viên cấp (ID là mã sinh viên). Các học phần của lớp mở ngay.</li>
@@ -210,8 +211,7 @@ function shGuideHTML(){return `<section class="box"><h2 class="box-title">Hướ
       <p class="muted" style="margin:8px 0 0">Tài liệu phục vụ học tập được cung cấp miễn phí trong phạm vi học phần được cấp quyền hoặc mở công khai. Nhu cầu sử dụng thêm tài nguyên ngoài phạm vi này được đăng ký riêng có trả phí.</p>
       <button type="button" class="sbtn ghost" data-go="gop-y">Gửi góp ý, báo lỗi</button></section>`}
 function shBlockHTML(k){const adm=shAdmin();let h="";
-  if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else h=shHomePart(k);
-  if(k==="hocphan")h+='<section class="box"><h2 class="box-title">Phòng thực hành nghề luật</h2><p>Tiếp khách hàng, kiểm tra chứng cứ và viết ý kiến tư vấn.</p><a class="b2" href="phong-thuc-hanh.html">Thực hành tư vấn · Bản thử</a></section>';
+  if(k==="dg")h=SH._dg||"";else if(k==="huongdan")h=shGuideHTML();else if(k==="clinic")h='<section class="box"><h2 class="box-title">Phòng thực hành nghề luật</h2><p>Tiếp khách hàng, kiểm tra chứng cứ và viết ý kiến tư vấn.</p><a class="b2" href="phong-thuc-hanh.html">Thực hành tư vấn · Bản thử</a></section>';else h=shHomePart(k);
   return `<div class="blk" data-blk="${k}">${adm?'<button type="button" class="dh" title="Giữ và kéo để chuyển khung sang vị trí khác">⠿</button>':""}${h}</div>`}
 function shSide(){const s=document.getElementById("sideExtra");if(!s)return;
   if(typeof cur!=="undefined"&&cur!=="home"){s.innerHTML="";return}
