@@ -380,11 +380,12 @@ ol.mm-d li{margin:1px 0}
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/pnl-nk.js?v=20261130b"></script>
 <script src="assets/pnl-traffic.js?v=20261213a"></script>
-<link rel="stylesheet" href="assets/pnl-audio.css?v=20261216qa2">
-<script src="assets/pnl-shell.js?v=20261216audio3"></script>
-<script src="assets/pnl-audio.js?v=20261216qa2"></script>
-<script src="assets/pnl-audio-ux.js?v=20261216qa2"></script>
-<script src="assets/pnl-audio-workbench.js?v=20261216qa2"></script>
+<link rel="stylesheet" href="assets/pnl-audio.css?v=20261217modules1">
+<script src="assets/pnl-shell.js?v=20261217modules1"></script>
+<script src="assets/pnl-audio-reader.js?v=20261217modules1"></script>
+<script src="assets/pnl-audio.js?v=20261217modules1"></script>
+<script src="assets/pnl-audio-ux.js?v=20261217modules1"></script>
+<script src="assets/pnl-audio-workbench.js?v=20261217modules1"></script>
 <script src="assets/pnl-bg.js?v=20261201b"></script>
 <script>
 /* ===== CẤU HÌNH: điền khi đã tạo biểu mẫu góp ý và bộ đếm truy cập ===== */
@@ -499,7 +500,7 @@ function fbApiBind(){
 
 
 /* Trang chủ mở tự do; lần đầu bấm vào nội dung (học phần, tài liệu, chương) mới hỏi mã */
-const FREE=["home","audio-library","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
+const FREE=["home","audio-library","audio-books","audio-lessons","gop-y","quan-ly-ma","qt-ma","qt-dg","qt-sl"];
 /* 02/12/2026: học phần mở công khai, sinh viên ôn tập không cần tài khoản (Kiểm tra định kỳ vẫn cần tài khoản) */
 const FREE_HP=["phap-luat-dai-cuong"];
 /* Số Zalo đăng ký mở rộng: để trống cho đến khi quản trị có tài khoản liên hệ chính thức. */
@@ -533,6 +534,7 @@ let ROUTE_POP=false;
 window.addEventListener("popstate",()=>{const h=decodeURIComponent((location.hash||"").slice(1))||"home";ROUTE_POP=true;try{route(h)}finally{ROUTE_POP=false}});
 function route(id){if(needsCode(id)){pending=id;showGate("");return}
   if(!$("#gate").hidden)hideGate();
+  const sameAudio=cur===id&&shAudioRoute(id);
   if(window.PNLAudio)PNLAudio.leave(id);
   document.body.classList.remove("in-course");
   cur=id;const m=$("#main");
@@ -554,7 +556,7 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   m.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   m.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>sendFeedback(b));
   if(id==="home"){$("#layout").classList.remove("no-tools");shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
-  shNav();shSide();shMobileNav();window.scrollTo(0,0);countLibraryRoute(id)}
+  shNav();shSide();shMobileNav();if(!sameAudio)window.scrollTo(0,0);countLibraryRoute(id)}
 
 /* Ô trên trang chủ (18/11/2026): đăng nhập tài khoản lớp (mã SV + mật khẩu). 27/11/2026: bỏ mã lớp ôn tập; khách chỉ thấy danh mục. */
 function bindDg(){const f=$("#dg-form");const go=$("[data-dg-go]");if(go)go.onclick=()=>{location.href="lop/#sv/kiemtra"};
@@ -783,7 +785,7 @@ function shMobileNav(){
   const nav=document.getElementById("mobileNav");
   if(!nav)return;
   const adm=shAdmin();
-  const current=COURSES.find(c=>c.id===(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||"")));
+  const current=shAudioRoute(cur)?null:COURSES.find(c=>c.id===(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||"")));
   const courseItems=COURSES.filter(c=>!c.hidden||adm).map(c=>{
     const ready=shCourseReady(c);
     return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
@@ -792,7 +794,7 @@ function shMobileNav(){
   const accountLabel=adm?"Quản trị":"Tài khoản";
   const adminTools=adm?'<div class="mobile-tool-list"><button type="button" class="cat" data-newcourse><span class="nm">＋ Thêm học phần</span></button><a class="cat" href="lop/#home"><span>🏫</span><span class="nm">Không gian quản trị</span></a><a class="cat" href="lop/#hethong"><span>🔄</span><span class="nm">Đồng bộ &amp; quy tắc dữ liệu</span></a><button type="button" class="cat" data-go="qt-sl"><span>💾</span><span class="nm">Sao lưu dữ liệu</span></button></div>':"";
   const accountActions=[...document.querySelectorAll("#topAct [data-dyn]")].filter(x=>!(adm&&x.matches('a[href^="lop/#home"]'))).map(x=>x.outerHTML).join("");
-  nav.innerHTML='<details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button><button type="button" class="cat" data-go="audio-library"><span class="nm">Sách nói · Bài nghe</span></button>'+courseItems+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>'+accountLabel+'</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
+  nav.innerHTML='<details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học phần</span><b>'+(current?esc(current.name):"Chọn học phần")+'</b></summary><div class="mobile-panel mobile-course-list"><button type="button" class="cat home" data-home><span class="nm">⌂ Trang chủ</span></button>'+courseItems+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>Học liệu</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-tool-list">'+shModuleLinks()+'</div></details><details class="mobile-menu" name="pnl-mobile-nav"><summary><span>'+accountLabel+'</span><b aria-hidden="true">⌄</b></summary><div class="mobile-panel mobile-account-panel"><div class="mobile-account-title">'+status+(adm&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email?' · '+esc(fbAuth.currentUser.email):session&&session.label?' · '+esc(session.label):'')+'</div>'+adminTools+(accountActions||'<button type="button" class="tbtn hl" data-in>Đăng nhập</button>')+'</div></details>';
   nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
     b.closest("details").open=false;
     route(b.dataset.go);
