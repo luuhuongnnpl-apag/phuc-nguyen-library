@@ -131,3 +131,7 @@ button{font-size:14px;min-height:42px}
 .home-action{border-top:1px solid #dce6de;padding-top:8px}.home-action h3{margin:0 0 5px;font-size:17px;color:#244b50}.home-action p{font-size:13px;min-height:38px}.home-action button[hidden]{display:none}
 @media(max-width:750px){.home-layout{grid-template-columns:1fr}.home-stage{min-height:270px;aspect-ratio:4/3}.home-panel{border-left:0;border-top:1px solid #dde5dd;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:8px}.home-owner,.home-action{grid-column:1/-1}.home-point{font-size:10px;padding:5px 6px}.home-stat strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.home-actor{transition:none}}
+
+/* Keep interior scene inside its grid track; prevent stretched aspect-ratio overlap. */
+.home-stage{width:100%;min-width:0;max-width:100%;aspect-ratio:auto;min-height:460px}.home-panel{min-width:0;position:relative;z-index:1;background:#fcfdfb}
+@media(max-width:750px){.home-stage{min-height:270px;aspect-ratio:4/3;align-self:start}}
