@@ -77,10 +77,10 @@ const PNLLife=(()=>{
     + '<img class="home-v2-bg" decoding="async" src="' + art('home-v2.webp') + '" alt="Nhà phối cảnh: phòng ngủ, tủ quần áo, phòng tắm, bếp, phòng khách và góc học tập">'
     + '<div class="home-tv" data-on="false" aria-hidden="true"><img alt=""><i></i></div><div class="home-water" hidden></div><div class="home-blanket" aria-hidden="true"></div><div class="home-glass" aria-hidden="true"></div><div class="home-screen" aria-hidden="true"><i></i><i></i><i></i></div><div class="home-zzz" aria-hidden="true">z<b>z</b></div>'
     + Object.entries(stations).map(([z, p]) => '<button class="home-v2-point" data-zone="' + z + '" style="left:' + p.label[0] + '%;top:' + p.label[1] + '%">' + p.name + '</button>').join('')
-    + '<div class="home-v2-shadow"></div><img class="home-v2-actor" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div>'
+    + '<div class="home-v2-shadow"></div><img class="home-v2-actor" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div><p id="homeStatus" class="home-scene-notice" role="status" aria-live="polite"></p></div>'
     + '<aside class="home-v2-side" id="homePanel" data-sheet="peek" aria-label="Bảng tác vụ"><div class="home-panel-bar"><button type="button" class="home-panel-handle" aria-label="Kéo lên hoặc thu gọn bảng tác vụ"><span></span></button>'
     + '<h3 id="homeActionTitle"></h3><button type="button" class="home-panel-toggle" aria-expanded="true" aria-label="Thu gọn bảng tác vụ">⟩</button></div>'
-    + '<div class="home-panel-body"><section id="homeActivity"><p id="homeStatus" role="status"></p><div id="homeGame"></div></section>'
+    + '<div class="home-panel-body"><section id="homeActivity"><div id="homeGame"></div></section>'
     + '<details class="home-panel-today"><summary>Hoạt động hôm nay</summary><div id="lifeTasks"></div><div class="home-v2-inventory" id="homeInventory"></div></details></div></aside></section>'
     + '<dialog class="city-place-dialog home-wardrobe" id="homeWardrobe"><div class="city-place-head"><h2>Tủ quần áo</h2><button id="wardrobeClose" aria-label="Đóng">×</button></div><div id="wardrobeBody"></div></dialog></section>';
   const root = app, $r = s => root.querySelector(s), scene = $r('.home-v2-scene'), card = $r('.home-v2-card'), panel = $r('#homePanel'),
@@ -121,9 +121,9 @@ const PNLLife=(()=>{
   }
   const ok = () => alive() && scene.isConnected;
   function finishLife(k) {
-    income = PNLDaily.lifeAction(id, k, income.day);
+    const already=done(income,k); income = PNLDaily.lifeAction(id, k, income.day);
     renderHUD();
-    return names[k] + ' hoàn thành' + (PNLDaily.lifeDefs[k].reward ? ' · +' + PNLDaily.lifeDefs[k].reward + ' PN' : '');
+    return names[k] + ' hoàn thành' + (!already&&PNLDaily.lifeDefs[k].reward ? ' · +' + PNLDaily.lifeDefs[k].reward + ' PN' : '');
   }
   const btn = (label, fn, disable = false, cls = '') => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'life-action-btn ' + cls; b.textContent = label; b.disabled = disable; b.onclick = fn; game.append(b); return b;
@@ -282,7 +282,7 @@ const PNLLife=(()=>{
     if (z === 'tv') {
       if (mode !== 'sofa') { btn('Ngồi xuống sofa', () => run(async () => { place(SPOT.sofa, 420); await wait(440); setPose('sit'); mode = 'sofa'; status.textContent = 'Đã ngồi trên sofa.'; showActions('tv', true); }), slept); return; }
       btn(tvOn ? 'Tắt tivi' : 'Bật tivi', () => run(async () => { setPose('reach'); await wait(800); setTv(!tvOn); setPose('sit'); status.textContent = tvOn ? 'Tivi đã bật.' : 'Tivi đã tắt.'; showActions('tv', true); }));
-      btn(done(income, 'tv') ? 'Đã xem chương trình hôm nay' : 'Xem chương trình · 30 phút', () => run(watchTv), !tvOn || done(income, 'tv'));
+      btn(done(income, 'tv') ? 'Xem lại · 30 phút' : 'Xem chương trình · 30 phút', () => run(watchTv), !tvOn || slept);
       btn('Đứng dậy', () => run(async () => { await standUp(); showActions('tv'); }), false, 'ghost');
       return;
     }
@@ -309,7 +309,7 @@ const PNLLife=(()=>{
       return;
     }
     if (z === 'shelf') {
-      btn('Đọc sách · +2 PN', () => launch('read', reading), done(income, 'read') || slept);
+      btn(done(income,'read')?'Đọc tiếp · không cộng thưởng lại':'Đọc sách · +2 PN', () => launch('read', reading), slept);
       btn('Xem đồ đã mua', () => { status.textContent = 'Kệ nhà có ' + income.items + ' vật lưu niệm; tủ đồ có ' + income.kits + ' bộ sơ cứu ảo.' });
       return;
     }
@@ -319,12 +319,12 @@ const PNLLife=(()=>{
         try { income = PNLDaily.eat(id, meal, income.day); showActions(z); status.textContent = 'Đã ghi nhận ' + PNLDaily.meals[meal].name.toLowerCase() + ' đúng giờ · ' + PNLDaily.mealCount(income.life) + '/3 bữa.' } catch (err) { status.textContent = err.message }
       });
       else if (!keepStatus) status.textContent = 'Bữa sáng 06:00–08:00 · trưa 12:00–13:30 · tối 17:30–19:30.';
-      btn('Bắt đầu nấu ăn · 35 phút', () => launch('cook', (r, f) => seq(r, [['serve', 'Bày bữa tối'], ['prep', 'Chuẩn bị nguyên liệu'], ['cook', 'Nấu món ăn']], ['prep', 'cook', 'serve'], f)), done(income, 'cook') || slept);
+      btn('Bắt đầu nấu ăn · 35 phút', () => launch('cook', (r, f) => seq(r, [['serve', 'Bày bữa tối'], ['prep', 'Chuẩn bị nguyên liệu'], ['cook', 'Nấu món ăn']], ['prep', 'cook', 'serve'], f)), slept);
       return;
     }
     if (z === 'bath') {
-      btn('Bắt đầu tắm', () => run(bathSequence), done(income, 'bath') || slept);
-      if (done(income, 'bath') && !keepStatus) status.textContent = 'Đã tắm hôm nay.';
+      btn('Bắt đầu tắm', () => run(bathSequence), slept);
+      if (done(income, 'bath') && !keepStatus) status.textContent = 'Đã tắm hôm nay. Có thể tắm lại.';
     }
   }
   async function watchTv() {
