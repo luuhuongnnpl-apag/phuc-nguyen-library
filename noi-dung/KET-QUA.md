@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:22 18/12/2026
+# Kết quả dựng nội dung — 20:25 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,8 +11,11 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-city/city-merged-mobile.webp
+      - assets/pnl-city/city-merged-v1.webp
+      - assets/pnl-city/city.css
       - assets/pnl-city/city.js
-      - assets/pnl-city/pnl-citymap.js
+      - assets/pnl-city/life-world.js
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50304048995 · commit 434c2cc
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50304472400 · commit f0c445b
