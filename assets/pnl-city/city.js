@@ -36,7 +36,7 @@ const PNCity = (() => {
  function status(s){let e=document.querySelector('#cityStatus');if(e)e.textContent=s}
  function refresh(){const box=document.querySelector('#cityWallet');if(!box)return;try{const d=PNLDaily.touch(profile.characterId);box.textContent=(d.c.hired?'Nhân viên văn phòng':'Ứng viên')+' · '+d.total+' EXP tích lũy · '+d.balance+' EXP khả dụng · '+d.completed+'/5 việc hôm nay'}catch(e){box.textContent=e.message}
  const enter=document.querySelector('#cityEnterPlace');if(enter){enter.hidden=moving||!destinations.includes(at);enter.disabled=moving;enter.textContent='Vào '+titles[at]}
- document.querySelectorAll('[data-dest]').forEach(b=>{b.disabled=moving;b.setAttribute('aria-current',String(at===b.dataset.dest))});
+ document.querySelectorAll('[data-dest]').forEach(b=>{b.disabled=moving;b.setAttribute('aria-current',String(at===b.dataset.dest));if(b.closest('.city-travel-list'))b.textContent=(at===b.dataset.dest&&!moving?'Vào ':'Đi ')+titles[b.dataset.dest]});
  }
   function create(){
   frame++;moving=false;selected=profile?.artIndex??0;setNav('city');
@@ -74,11 +74,11 @@ const PNCity = (() => {
   let html='';
   if(at==='cafe'&&d.today.tasks.coffee==='assigned')html+='<section class="city-service-action"><b>Đơn của văn phòng</b><p>Trưởng VPCC nhờ mua 01 ly cà phê theo phiếu. Văn phòng chi trả, không trừ EXP cá nhân.</p><label><input type="radio" name="cafeOrder" value="one"> 01 ly cà phê theo phiếu</label><label><input type="radio" name="cafeOrder" value="two"> 02 ly không theo phiếu</label><button id="performErrand">Nhận đơn của văn phòng</button></section>';
   if(at==='post'){html+=d.today.tasks.mail==='assigned'?'<section class="city-service-action"><b>Gửi thư bảo đảm</b><p>Phong bì niêm kín H-002, địa chỉ đã ghi trên phiếu gửi. Kiểm tra loại dịch vụ, không mở phong bì.</p><label><input type="radio" name="postOrder" value="registered"> Gửi bảo đảm, nhận biên nhận</label><label><input type="radio" name="postOrder" value="ordinary"> Gửi thư thường, không lấy biên nhận</label><button id="performErrand">Gửi thư</button></section>':'<p>Quầy bưu điện. Nếu có nhiệm vụ gửi thư từ nhân viên lưu trữ, hãy mang phong bì tới đây.</p>'}
-  const l=PNLDaily.leisure[at];if(l){const copy={cafe:'Thưởng thức một ly cà phê sau giờ làm. Giới hạn 1 ly mỗi ngày.',shop:'Chọn một vật dụng lưu niệm ảo. Giới hạn một lượt mỗi ngày.',cinema:'Đổi một vé xem phim giả lập. Giới hạn một lượt mỗi ngày.'}[at];html+='<section class="city-service-action"><b>'+l.name+'</b><p>'+copy+'</p><p><strong>'+l.cost+' EXP</strong> · Bạn có '+d.balance+' EXP khả dụng</p><button id="purchaseLeisure" '+(d.today.spent[at]||d.balance<l.cost?'disabled':'')+'>'+(d.today.spent[at]?'Đã sử dụng hôm nay':d.balance<l.cost?'Chưa đủ EXP':'Đổi trải nghiệm')+'</button></section>'}
+  const l=PNLDaily.leisure[at];if(l){const copy={cafe:'Thưởng thức một ly cà phê sau giờ làm. Giới hạn 1 ly mỗi ngày.',shop:'Chọn một vật dụng lưu niệm ảo. Giới hạn một lượt mỗi ngày.',cinema:'Đổi một vé xem phim giả lập. Giới hạn một lượt mỗi ngày.'}[at];html+='<section class="city-service-action"><b>'+l.name+'</b><p>'+copy+'</p><p><strong>'+l.cost+' EXP</strong> · Bạn có <span id="leisureBalance">'+d.balance+'</span> EXP khả dụng</p><button id="purchaseLeisure" '+(d.today.spent[at]||d.balance<l.cost?'disabled':'')+'>'+(d.today.spent[at]?'Đã sử dụng hôm nay':d.balance<l.cost?'Chưa đủ EXP':'Đổi trải nghiệm')+'</button></section>'}
   body.innerHTML=html+'<p id="placeFeedback" role="status"></p>';const place=at,expectedDay=d.day;
   const feedback=s=>{document.querySelector('#placeFeedback').textContent=s};let errand=document.querySelector('#performErrand');
   if(errand)errand.onclick=()=>{try{const value=document.querySelector('input[name="'+(place==='cafe'?'cafeOrder':'postOrder')+'"]:checked')?.value;if(value!==(place==='cafe'?'one':'registered')){feedback('Chưa đúng yêu cầu. Kiểm tra lại phiếu giao việc.');return}PNLDaily.advance(profile.characterId,place==='cafe'?'coffee':'mail','assigned',place==='cafe'?'picked':'sent',expectedDay);errand.disabled=true;refresh();feedback(place==='cafe'?'Đã nhận 01 ly. Quay về Trưởng VPCC để bàn giao.':'Đã nhận biên nhận. Quay về nhân viên lưu trữ để bàn giao.')}catch(e){feedback(e.message)}};
-  const buy=document.querySelector('#purchaseLeisure');if(buy)buy.onclick=()=>{try{const r=PNLDaily.buy(profile.characterId,place,expectedDay);buy.disabled=true;buy.textContent='Đã sử dụng hôm nay';refresh();feedback('Đã đổi thành công. Còn '+r.balance+' EXP khả dụng; EXP nghề nghiệp không thay đổi.')}catch(e){feedback(e.message)}};
+  const buy=document.querySelector('#purchaseLeisure');if(buy)buy.onclick=()=>{try{const r=PNLDaily.buy(profile.characterId,place,expectedDay);buy.disabled=true;buy.textContent='Đã sử dụng hôm nay';document.querySelector('#leisureBalance').textContent=r.balance;refresh();feedback('Đã đổi thành công. Còn '+r.balance+' EXP khả dụng; EXP nghề nghiệp không thay đổi.')}catch(e){feedback(e.message)}};
   if(!dialog.open)dialog.showModal();
  }
  function show(message){
@@ -98,7 +98,7 @@ const PNCity = (() => {
   world.parentElement.onkeydown=e=>{const map={ArrowLeft:dirs.left,ArrowRight:dirs.right,ArrowUp:dirs.up,ArrowDown:dirs.down,a:dirs.left,d:dirs.right,w:dirs.up,s:dirs.down};if(map[e.key]&&!document.querySelector('#cityPlaceDialog').open){e.preventDefault();direction(...map[e.key])}};
   pos(at);refresh();scrollTo(0,0);requestAnimationFrame(()=>centerView())
  }
- load();if(profile){at=PNLDaily.readPosition(profile.characterId);if(new URLSearchParams(location.search).get('from')==='office'){at='notary';PNLDaily.position(profile.characterId,at)}}
+ load();if(profile){at=PNLDaily.readPosition(profile.characterId)}
  return {home:()=>show(),creator:create,walkOffice:()=>{if(!document.querySelector('.city-map-world'))show();if(profile)move('notary')}};
 })();
 function cityHome(){PNCity.home()}
