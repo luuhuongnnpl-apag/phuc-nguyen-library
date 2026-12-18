@@ -1,9 +1,8 @@
 'use strict';
 // City module only: no mutation of practice scenarios, progress, or PNL access.
 const PNCity = (() => {
- const KEY='pnl.city.profile.v1',PREVIEW_KEY='pnl.city.preview.profile.v1',PREVIEW_ACTIVE='pnl.city.preview.active';
- const previewActive=()=>{try{return sessionStorage.getItem(PREVIEW_ACTIVE)==='1'}catch{return false}};
- const profileKey=()=>previewActive()?PREVIEW_KEY:KEY;
+ const PREVIEW_ACTIVE='pnl.city.preview.active',previewActive=PNLProfile.active;
+ PNLProfile.enterCity();
  const ASSET='assets/pnl-city/';
  const looks=['An','Minh','Linh','Nam','Hương','Khánh'];
  const ROLE='NVVP'; // Fixed initial career track: office employee. Recruitment approval is not simulated by avatar creation.
@@ -48,12 +47,11 @@ const PNCity = (() => {
  function loadDistrict(){const image=document.querySelector('.city-district-bg[data-src]');if(image){image.src=image.dataset.src;delete image.dataset.src}disconnectDistrict()}
  function watchDistrict(){disconnectDistrict();const image=document.querySelector('.city-district-bg[data-src]');if(!image)return;if(!('IntersectionObserver' in window)){loadDistrict();return}districtObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadDistrict()},{root:document.querySelector('.city-map-scroll'),rootMargin:'20px'});districtObserver.observe(image)}
 
-  function load(){
-  profile=null;try {const raw=JSON.parse(localStorage.getItem(profileKey())||'null');
-   if(raw&&Number.isInteger(raw.artIndex)&&raw.artIndex>=0&&raw.artIndex<looks.length&&typeof raw.nickname==='string')profile={characterId:typeof raw.characterId==='string' && raw.characterId.startsWith('city-')?raw.characterId:newId(),artIndex:raw.artIndex,nickname:raw.nickname.trim().slice(0,40)||looks[raw.artIndex],roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};
-  } catch{}
+ function load(){
+  profile=PNLProfile.read(previewActive(),newId);
+  if(profile)profile.nickname=profile.nickname.trim().slice(0,40)||looks[profile.artIndex];
  }
- function write(){try{localStorage.setItem(profileKey(),JSON.stringify(profile));return true}catch{return false}}
+ function write(){return PNLProfile.save(profile)}
  function tryCharacter(){
   try{sessionStorage.setItem(PREVIEW_ACTIVE,'1');load();if(!profile){profile={characterId:'city-preview-'+newId().slice(5),artIndex:0,nickname:'Nhân vật thử nghiệm',roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};if(!write())throw Error('Không lưu được nhân vật thử.');const k='pnl.nvvp.v1.'+profile.characterId;localStorage.setItem(k,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}));PNLDaily.position(profile.characterId,'center')}at=PNLDaily.readPosition(profile.characterId);if(at==='homeInterior')at='homes';show('Chế độ trải nghiệm độc lập: không ảnh hưởng nhân vật chính.')}catch(e){status(e.message)}
  }
@@ -97,7 +95,7 @@ const PNCity = (() => {
   }
   document.querySelectorAll('.city-avatar-choice').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.art);update()}));
   inp.addEventListener('input',update);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.querySelector('#cityEnter').click()}});
-  document.querySelector('#cityEnter').onclick=()=>{profile={characterId:profile?.characterId??newId(),artIndex:selected,nickname:inp.value.trim().slice(0,40)||looks[selected],roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};at='center';PNLDaily.position(profile.characterId,at);const persisted=write();show(!persisted?'Không lưu được nhân vật trên trình duyệt. Bạn vẫn có thể thử bản đồ.':'Bạn đã đến công viên trung tâm.');};
+  document.querySelector('#cityEnter').onclick=()=>{if(!profile&&PNLProfile.read(previewActive())){load();at=PNLDaily.readPosition(profile.characterId);show('Đã tìm thấy nhân vật đã lưu.');return}profile={...profile,characterId:profile?.characterId??newId(),artIndex:selected,nickname:inp.value.trim().slice(0,40)||looks[selected],roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};at='center';PNLDaily.position(profile.characterId,at);const persisted=write();show(!persisted?'Không lưu được nhân vật trên trình duyệt. Bạn vẫn có thể thử bản đồ.':'Đã lưu nhân vật trên trình duyệt này. Lần sau bạn có thể chơi tiếp.');};
   document.querySelector('#cityTry').onclick=tryCharacter;update();scrollTo(0,0)
  }
 
@@ -166,6 +164,9 @@ if(at==='notary'){try{const d=PNLDaily.touch(profile.characterId);if(d.life.cloc
   const D=PNLDaily;
   body.innerHTML='<section class="city-service-action"><h3>Hồ sơ cá nhân</h3><p>Văn bằng trong trò chơi · lưu theo nhân vật trên trình duyệt này.</p><div class="pnl-life-xp"><b>'+d.total+' EXP</b><small> Nghề nghiệp '+d.careerExp+' · Đời sống '+d.lifeExp+'</small><p>Hôm nay +'+d.todayLifeExp+' EXP đời sống</p>'+(d.lifeExpAwards.map(a=>'<div>'+a.name+' <b>+'+a.exp+' EXP</b></div>').join('')||'<small>Chưa có hoạt động được ghi nhận hôm nay.</small>')+'</div><div id="certList"></div><button id="certBack">Quay lại</button></section>';
   const list=body.querySelector('#certList');
+  const saved=document.createElement('p');
+  saved.textContent=previewActive()?'Đang dùng nhân vật thử. Chọn Về nhân vật chính để chơi tiếp.':PNLProfile.read(false)?.characterId===profile.characterId?'Đã lưu nhân vật trên trình duyệt này. Khi cập nhật, hãy mở lại bằng cùng trình duyệt và giữ dữ liệu trang web.':'Chưa lưu được nhân vật trên trình duyệt này.';
+  list.before(saved);
   if(!d.certificates.length)list.textContent='Chưa có giấy chứng nhận tốt nghiệp. Hãy hoàn thành 3 lớp của một khóa tại Học viện.';
   d.certificates.forEach(cert=>{const item=document.createElement('article');item.className='academy-cert';const title=document.createElement('b');title.textContent=cert.title;const name=document.createElement('p');name.textContent=profile.nickname+' · '+cert.issuedOn;const code=document.createElement('small');code.textContent=cert.id;const download=document.createElement('button');download.type='button';download.textContent='Lưu giấy chứng nhận';download.onclick=()=>{const blob=new Blob([cert.title+'\nNhân vật: '+profile.nickname+'\nNgày cấp mô phỏng: '+cert.issuedOn+'\nMã hồ sơ: '+cert.id+'\nĐã hoàn thành 3 lớp và đạt sát hạch.\nChỉ dùng trong PNL, không có giá trị pháp lý.'],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=cert.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};item.append(title,name,code,download);list.append(item)});
   body.querySelector('#certBack').onclick=back;

@@ -1,11 +1,11 @@
 'use strict';
 (() => {
-const $=id=>document.getElementById(id), profileKey=(()=>{try{return sessionStorage.getItem('pnl.city.preview.active')==='1'?'pnl.city.preview.profile.v1':'pnl.city.profile.v1'}catch{return 'pnl.city.profile.v1'}})();
+const $=id=>document.getElementById(id);
 let profile=null,state=null,key='',scene=null,modalOpen=false;
 const blank=()=>({version:1,hired:false,score:null,stage:'new',bonus:false,done:false});
 const stages=['new','assigned','received','copied','done'];
 function showEmpty(msg){$('game').hidden=true;$('noProfile').hidden=false;if(msg)$('emptyMessage').textContent=msg}
-try{profile=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{}
+profile=PNLProfile.read();
 if(!profile||typeof profile.characterId!=='string'||!profile.characterId.startsWith('city-')||!Number.isInteger(profile.artIndex)||profile.artIndex<0||profile.artIndex>5||typeof profile.nickname!=='string'||profile.roleId!=='NVVP'){showEmpty();return}
 key='pnl.nvvp.v1.'+profile.characterId;
 function valid(o){return o&&o.version===1&&typeof o.hired==='boolean'&&typeof o.bonus==='boolean'&&typeof o.done==='boolean'&&stages.includes(o.stage)&&((o.hired&&Number.isInteger(o.score)&&o.score>=3&&o.score<=5&&o.bonus===(o.score===5))||(!o.hired&&o.score===null&&!o.bonus&&o.stage==='new'))&&(o.done===(o.stage==='done'))}
