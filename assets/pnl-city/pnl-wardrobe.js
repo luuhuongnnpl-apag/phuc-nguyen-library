@@ -24,6 +24,10 @@ const PNLWardrobe = (() => {
         ,{id:'denim-jacket',name:'Áo khoác denim · jeans đen',group:'casual',own:'shop',layers:{top:'blazer',jacket:'#375d89',shirt:'#f4f4f1',bottom:'trousers',pants:'#343333',shoes:'#fff'}}
         ,{id:'sport-coral',name:'Bộ thể thao cam',group:'casual',own:'shop',layers:{top:'sweater',color:'#db7254',bottom:'trousers',pants:'#db7254',shoes:'#fff'}}
         ,{id:'smart-green',name:'Bộ xanh ngọc thanh lịch',group:'casual',own:'shop',layers:{top:'shirt',color:'#235948',bottom:'trousers',pants:'#494039',shoes:'#3c3029'}}
+        ,{id:'autumn-cardigan',name:'Cardigan nâu · quần be',group:'casual',own:'shop',layers:{top:'sweater',color:'#886a53',bottom:'trousers',pants:'#c8b59b',shoes:'#594431'}}
+        ,{id:'navy-suit',name:'Blazer navy · quần tây',group:'work',own:'shop',layers:{top:'blazer',jacket:'#263449',shirt:'#fff9e9',bottom:'trousers',pants:'#29292e',shoes:'#222'}}
+        ,{id:'lavender-hoodie',name:'Hoodie tím · jogger trắng',group:'casual',own:'shop',layers:{top:'sweater',color:'#afa0ce',bottom:'trousers',pants:'#f9f6ee',shoes:'#c2b0d2'}}
+        ,{id:'cream-skirt',name:'Sơ mi kem · chân váy navy',group:'study',own:'shop',layers:{top:'shirt',color:'#f4e7d4',bottom:'skirt',pants:'#26354c',shoes:'#111'}}
     ];
     // Áo choàng tắm: trạng thái tạm sau khi tắm, không nằm trong tủ, không được chọn để ra ngoài.
     const ROBE = { id: 'ao-choang-tam', name: 'Áo choàng tắm', group: 'robe', layers: { top: 'robe', color: '#f4f1ea', trim: '#9ccfd8', bottom: 'shorts', pants: '#f4f1ea', shoes: '#f4f1ea' } };

@@ -1,0 +1,22 @@
+/* Scoped visual treatment shared by city and office. */
+.pnl-cine{margin:8px 0 12px;border:1px solid #c7d5c6;border-radius:12px;overflow:hidden;background:#142e30;color:white;box-shadow:0 3px 8px #152b2b18}
+.pnl-cine-shot{position:relative;aspect-ratio:16/9;overflow:hidden;background-size:cover;background-position:center;isolation:isolate}
+.pnl-cine-shot::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#132b34a6,transparent 70%),#1e343a2a;backdrop-filter:blur(1px)}
+.pnl-cine-person{position:absolute;z-index:1;bottom:0;overflow:hidden;transition:transform .46s ease,opacity .35s ease;transform-origin:bottom center;height:100%;width:50%;display:flex;justify-content:center}
+.pnl-cine-person img{position:absolute;top:0;max-width:none;width:auto;height:225%;object-fit:contain;filter:drop-shadow(0 2px 3px #12282e77);user-select:none}
+.pnl-cine-player{left:0;transform:translateX(-5%) scale(.89);opacity:.82}
+.pnl-cine-npc{right:0;transform:translateX(-3%) scale(1.07)}
+.pnl-cine-npc.pnl-cine-portrait img{height:114%;top:0}
+.pnl-cine-shot[data-speaker=player] .pnl-cine-player{transform:translateX(6%) scale(1.06);opacity:1}
+.pnl-cine-shot[data-speaker=player] .pnl-cine-npc{transform:translateX(4%) scale(.88);opacity:.76}
+.pnl-cine-beat[data-speaker=npc] .pnl-cine-npc img,.pnl-cine-beat[data-speaker=player] .pnl-cine-player img{animation:pnl-talk-beat .65s ease-in-out 2;transform-origin:bottom center}
+.pnl-cine-shot[data-mood=serious] .pnl-cine-npc img{animation:pnl-serious .65s ease-out 1}
+@keyframes pnl-talk-beat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.8%) rotate(-1.4deg)}}
+@keyframes pnl-serious{0%,100%{transform:translateY(0)}50%{transform:translateY(1.2%) rotate(.6deg)}}
+.pnl-cine-dialog{padding:10px 10px 9px;min-height:58px;background:#152f34}
+.pnl-cine-speaker{display:block;color:#dfe5b6;font-size:12px;margin-bottom:4px}
+.pnl-cine-line{font-size:12px!important;line-height:1.48!important;margin:0!important;color:#f1f7f4}
+.pnl-cine-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px;background:#e9f1e7;color:#2c5549}
+.pnl-cine-controls button{background:#f9fcf8!important;color:#255747!important;border:1px solid #b1c7b6!important;border-radius:6px!important;min-height:32px!important;padding:4px 7px!important;font-size:11px!important;cursor:pointer;line-height:1.2}
+.pnl-cine-status{font-size:10px;line-height:1.35;color:#496959}
+@media(prefers-reduced-motion:reduce){.pnl-cine-person{transition:none}.pnl-cine-person img{animation:none!important}}

@@ -34,9 +34,9 @@ const PNLLife=(()=>{
  function service(root,place,profile,refresh){
   let d=PNLDaily.touch(profile.characterId),day=d.day;
   const reload=()=>{d=PNLDaily.touch(profile.characterId);refresh()};
-  function finishActivity(k){const next=PNLDaily.lifeAction(profile.characterId,k,day);reload();success(root,k==='read'?'Đã đọc sách · +2 PN':'Đã hoàn thành hoạt động vận động.');return next}
-  if(place==='library'){root.innerHTML='<section class="life-venue"><b>Thư viện thành phố</b><p>'+(done(d,'read')?'Hôm nay đã đọc sách. Có thể đọc lại nhưng không được thưởng thêm.':'Đọc một trang và trả lời câu hỏi · +2 PN mỗi ngày (dùng chung với đọc tại nhà).')+'</p><div id="venueGame"></div></section>';reading($(root,'#venueGame'),()=>{if(done(d,'read'))success($(root,'#venueGame'),'Đã đọc lại.');else finishActivity('read')});return}
-  if(place==='gym'){root.innerHTML='<section class="life-venue"><b>Khu vận động</b><p>Hoàn thành chuỗi thao tác mô phỏng vận động trong game. Không tính EXP nghề nghiệp.</p><div id="venueGame"></div></section>';if(done(d,'gym'))success($(root,'#venueGame'),'Đã vận động hôm nay.');else seq($(root,'#venueGame'),[['cool','Kết thúc'],['warm','Chuẩn bị'],['move','Vận động']],['warm','move','cool'],()=>finishActivity('gym'));return}
+  function finishActivity(k){const next=PNLDaily.lifeAction(profile.characterId,k,day);reload();success(root,k==='read'?'Đã đọc sách · +2 PN · +2 EXP':'Đã hoàn thành vận động · +2 EXP');return next}
+  if(place==='library'){root.innerHTML='<section class="life-venue"><b>Thư viện thành phố</b><p>'+(done(d,'read')?'Hôm nay đã đọc sách. Có thể đọc lại nhưng không được thưởng thêm.':'Đọc một trang và trả lời câu hỏi · +2 PN và +2 EXP mỗi ngày (dùng chung với đọc tại nhà).')+'</p><div id="venueGame"></div></section>';reading($(root,'#venueGame'),()=>{if(done(d,'read'))success($(root,'#venueGame'),'Đã đọc lại.');else finishActivity('read')});return}
+  if(place==='gym'){root.innerHTML='<section class="life-venue"><b>Khu vận động</b><p>Hoàn thành chuỗi thao tác mô phỏng vận động trong game. Hoàn thành · +2 EXP đời sống mỗi ngày.</p><div id="venueGame"></div></section>';if(done(d,'gym'))success($(root,'#venueGame'),'Đã vận động hôm nay.');else seq($(root,'#venueGame'),[['cool','Kết thúc'],['warm','Chuẩn bị'],['move','Vận động']],['warm','move','cool'],()=>finishActivity('gym'));return}
   const p=PNLDaily.leisure[place];if(!p)return;
   root.innerHTML='<section class="life-venue"><div class="life-pay"><span>'+p.name+'</span><b>'+money(p.cost)+'</b></div><p>Ví hiện có: <b id="venueCash">'+money(d.cash)+'</b></p><div id="venueGame"></div><p class="life-feedback" id="venueFeedback" role="status"></p></section>';
   const game=$(root,'#venueGame'),fb=$(root,'#venueFeedback');
@@ -99,14 +99,14 @@ const PNLLife=(()=>{
   const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on);
   function renderHUD() {
     $r('#homeClock').textContent = '◷ ' + PNLDaily.clockText(income.life.clock) + ' · Giờ mô phỏng' + (PNLDaily.TEST_MODE ? ' · Chế độ thử: mở khóa giờ' : '') + (done(income, 'sleep') ? ' · Đã ngủ' : '');
-    $r('#homeCareer').textContent = (income.level ? 'Lv ' + income.level + ' · ' : '') + income.total + ' EXP';
+    $r('#homeCareer').textContent = (income.level ? 'Lv ' + income.level + ' · ' : '') + income.total + ' EXP · đời sống '+income.lifeExp;
     $r('#homeWallet').textContent = 'Ví ' + money(income.cash);
     $r('#homeIncome').textContent = 'Thu hôm nay ' + money(income.todayIncome);
     const cur = W.current(id), st = W.read(id);
     $r('#homeOutfit').textContent = 'Đang mặc: ' + cur.name + (st.needChange ? ' · cần thay đồ' : '');
     $r('#homeOutfit').classList.toggle('warn', st.needChange);
     $r('#lifeTasks').innerHTML = Object.entries(PNLDaily.meals).map(([k, v]) => '<div class="home-v2-task ' + (income.life.plan.meals[k] ? 'complete' : '') + '"><span>' + (income.life.plan.meals[k] ? '✓' : '○') + ' ' + v.name + '</span><small>' + PNLDaily.clockText(v.start) + '–' + PNLDaily.clockText(v.end) + '</small></div>').join('')
-      + ['cook', 'bath', 'tv', 'read', 'overtime', 'sleep'].map(k => '<div class="home-v2-task ' + (done(income, k) ? 'complete' : '') + '"><span>' + (done(income, k) ? '✓' : '○') + ' ' + names[k] + '</span><small>' + (k === 'overtime' && !income.hasOvertime ? 'Không có ca' : k === 'read' ? '+2 PN' : k === 'overtime' ? '+5 PN' : k === 'sleep' ? '23:00' : '') + '</small></div>').join('');
+      + ['cook', 'bath', 'tv', 'read', 'overtime', 'sleep'].map(k => '<div class="home-v2-task ' + (done(income, k) ? 'complete' : '') + '"><span>' + (done(income, k) ? '✓' : '○') + ' ' + names[k] + '</span><small>' + (k === 'overtime' && !income.hasOvertime ? 'Không có ca' : k === 'read' ? '+2 PN · +2 EXP' : k === 'overtime' ? '+5 PN' : k === 'sleep' ? '23:00 · +1 EXP đúng giờ' : ['cook','bath','tv'].includes(k)?'+1 EXP':'') + '</small></div>').join('');
     $r('#homeInventory').textContent = 'Nguyên liệu: ' + income.groceries + ' · Vật lưu niệm: ' + income.items + ' · Bộ sơ cứu: ' + income.kits;
     $r('#sleepOverlay').hidden = !done(income, 'sleep');
     scheduleRefresh?.();

@@ -392,3 +392,37 @@ button{font-size:14px;min-height:42px}
 .wd-hair-choice{display:flex!important;flex-direction:column;align-items:center;gap:4px}
 @media(max-width:760px){.city-play-layout.task-open{grid-template-columns:1fr}.city-task-panel{border-left:0;border-top:1px solid #d5dfd6;max-height:220px}.indoor-head{flex-wrap:wrap;gap:7px;padding:8px}.indoor-head h2{font-size:15px}.indoor-head button{font-size:11px;padding:5px 7px;min-height:36px}.indoor-layout{display:flex;flex-direction:column}.indoor-scroll,.indoor-panel{width:100%}.indoor-scroll{max-height:46vh}.indoor-world{min-width:520px}.indoor-panel{max-height:42vh;border-left:0;border-top:1px solid #d7e4d7}.indoor-marker span{font-size:10px}.wd-preview img{height:200px}.wd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wd-item img{height:92px}.wd-item span{font-size:11px}.city-map-actions{gap:3px}.city-map-actions button{white-space:normal;min-height:34px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.indoor-walking,.film-projection img{animation:none}#indoorActor,#indoorShadow,#indoorName{transition:none}}
+
+/* CITY-LIFE-06: distinct floors, shared cart and visible life XP. */
+.indoor-floors{display:flex;gap:6px;padding:8px 10px;background:#f4f8f2;overflow:auto;border-bottom:1px solid #d4dfd2}
+.indoor-floors button{flex:1;white-space:nowrap;background:white;border:1px solid #c4d6c7;border-radius:8px;padding:7px 9px;min-height:36px;color:#2e584c;font-size:12px;font-weight:650;cursor:pointer}
+.indoor-floors button[aria-current=page]{background:#245d4a;color:white;border-color:#245d4a;opacity:1}
+.indoor-floor-options{display:grid;gap:8px}.indoor-floor-options button{text-align:left}
+.indoor-exp{display:block;color:#216849!important;font-weight:650}
+.pnl-life-xp{border:1px solid #c5d9c8;background:#edf5eb;border-radius:10px;padding:12px;margin:8px 0}
+.pnl-life-xp>b{color:#1e634a;font-size:21px}.pnl-life-xp small{display:block;color:#577268}
+.pnl-life-xp>div{display:flex;justify-content:space-between;border-top:1px solid #d8e4d9;padding:5px 0;font-size:12px;color:#275a4b}
+.city-character:not(.city-walking),.indoor-actor:not(.indoor-walking):not(.indoor-seated){animation:pnl-idle-breath 3.4s ease-in-out infinite}
+.city-character.city-walking,.indoor-actor.indoor-walking{animation:pnl-motion .35s ease-in-out infinite alternate}
+@keyframes pnl-motion{from{margin-top:0;rotate:calc(var(--walk-lean,1) * -1.8deg)}to{margin-top:-.45%;rotate:calc(var(--walk-lean,1) * 2.2deg)}}
+@keyframes pnl-idle-breath{50%{scale:1 1.018}}
+@media(max-width:760px){.indoor-floors{padding:6px;gap:4px}.indoor-floors button{flex:none;font-size:10px;min-height:35px}.indoor-exp{font-size:10px}.indoor-panel{max-height:52vh}}
+@media(prefers-reduced-motion:reduce){.city-character,.indoor-actor{animation:none!important;rotate:none!important;scale:none!important}}
+/* Feet are anchored once; staff stand near counters, visitors walk along room lanes. */
+.indoor-npc{height:17%;transform:translate(-50%,-100%);z-index:5}
+.indoor-npc-label{font-size:10px;transform:translate(-50%,-100%);z-index:7}
+.indoor-guest{position:absolute;transform:translate(-50%,-100%);height:16%;width:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 2px #30211950);transition:left 1.75s linear,top 1.75s linear}
+.guest-walking{animation:pnl-motion .4s alternate infinite ease-in-out}
+.city-plan-v4 .city-visitor{position:absolute;transform:translate(-50%,-100%);height:5.6%;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 2px #0003)}
+.pnl-product-zoom{aspect-ratio:4/3;position:relative;border-radius:9px;overflow:hidden;background-size:230%;background-color:#e9e6db;display:flex;align-items:center;padding:8px}
+.pnl-product-zoom::before{content:'';position:absolute;inset:0;background:#fff9e8a0;backdrop-filter:blur(2px)}
+.pnl-product-zoom>span{position:relative;z-index:1;background:#fff9e8e6;border:1px solid #c9b99e;box-shadow:0 3px 9px #675b4d30;font-size:58px;padding:9px;border-radius:13px;margin-left:7px}
+.pnl-product-zoom>img{position:absolute;height:115%;right:4%;top:3%;filter:drop-shadow(0 3px 3px #0003)}
+.indoor-book{width:100%;display:block;text-align:left;margin-bottom:6px}
+.indoor-actor[data-action=gym]{animation:pnl-exercise .6s ease-in-out infinite alternate!important;transform-origin:center bottom}
+.indoor-actor[data-action=yoga]{animation:pnl-yoga 1.6s ease-in-out infinite alternate!important;transform-origin:center bottom}
+.indoor-actor[data-action=read]{animation:pnl-read 1s ease-in-out infinite alternate!important;height:19%;clip-path:inset(0 0 15% 0)}
+@keyframes pnl-exercise{from{scale:1 1;rotate:-2deg}to{scale:1.06 .82;rotate:2deg}}
+@keyframes pnl-yoga{from{scale:1 .91;rotate:-4deg}to{scale:1 1.05;rotate:4deg}}
+@keyframes pnl-read{from{rotate:0}to{rotate:-4deg}}
+@media(prefers-reduced-motion:reduce){.indoor-guest,.indoor-actor[data-action]{animation:none!important;transition:none}}
