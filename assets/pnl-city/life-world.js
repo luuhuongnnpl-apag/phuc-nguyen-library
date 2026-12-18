@@ -1,5 +1,5 @@
 'use strict';
-/* Side activities and original illustrated home: uses the same per-character PN ledger. */
+/* Side activities and illustrated home with SVG avatar poses, wardrobe and side task panel: uses the same per-character PN ledger. */
 const PNLLife=(()=>{
  const A='assets/pnl-city/';
  // Select lighter scene textures for phones/tablets or explicit data-saver mode.
@@ -52,46 +52,371 @@ const PNLLife=(()=>{
   if(place==='shop'){game.innerHTML='<p>Chọn một món trang trí cho nhà.</p><div class="life-basket"><label><input type="radio" name="souvenir" value="gift"> Hộp lưu niệm</label><label><input type="radio" name="souvenir" value="book"> Sổ trang trí</label><label><input type="radio" name="souvenir" value="plant"> Chậu cây nhỏ</label></div><button id="venueBuy">Thanh toán '+money(p.cost)+'</button>';e(game,'#venueBuy',()=>{if(!game.querySelector('input:checked')){fb.textContent='Chọn một món trước khi thanh toán.';return}try{pay()}catch(err){fb.textContent=err.message}});return}
   game.innerHTML='<p>Phim ngắn: Phố nhỏ thức giấc · ba cảnh minh họa có lời dẫn.</p><button id="venueBuy">Mua vé '+money(p.cost)+'</button>';e(game,'#venueBuy',()=>{try{pay()}catch(err){fb.textContent=err.message}});
  }
- function mountHome({app,profile,asset,exit,alive}){
-  const id=profile.characterId,key='pnl.city.home.v1.'+id;let income=PNLDaily.touch(id),scheduleRefresh=null;
-  const stations={bed:{name:'Phòng ngủ',point:[35,42],label:[27,36],action:'sleep'},bath:{name:'Phòng tắm',point:[52,37],label:[51,30],action:'bath'},kitchen:{name:'Bếp',point:[69,43],label:[79,35],action:'cook'},tv:{name:'Phòng khách',point:[28,84],label:[16,66],action:'tv'},desk:{name:'Bàn làm việc',point:[74,82],label:[87,74],action:'overtime'},shelf:{name:'Kệ sách',point:[68,78],label:[70,60],action:'read'},door:{name:'Cửa ra',point:[52,71],label:[52,80]}};
-  let spot='door',walking=false;try{const z=localStorage.getItem(key);if(Object.hasOwn(stations,z))spot=z}catch{}
-  app.innerHTML='<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div><div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span></div><section class="home-v2-card"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà 3D phối cảnh. Chọn địa điểm để đi bộ."><img class="home-v2-bg" decoding="async" src="'+art('home-v2.webp')+'" alt="Nhà 3D phối cảnh, phòng ngủ, phòng tắm, bếp, phòng khách và góc học tập">'+Object.entries(stations).map(([z,p])=>'<button class="home-v2-point" data-zone="'+z+'" style="left:'+p.label[0]+'%;top:'+p.label[1]+'%">'+p.name+'</button>').join('')+'<div class="home-v2-shadow"></div><img class="home-v2-actor" src="'+asset(profile.artIndex)+'" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div><aside class="home-v2-side"><h3>Hoạt động hôm nay</h3><div id="lifeTasks"></div><div class="home-v2-inventory" id="homeInventory"></div><section id="homeActivity"><h3 id="homeActionTitle"></h3><p id="homeStatus" role="status"></p><div id="homeGame"></div></section></aside></section><dialog class="city-place-dialog" id="homeDialog"><div class="city-place-head"><h2 id="homeDialogTitle"></h2><button id="homeDialogClose" aria-label="Đóng">×</button></div><div id="homeDialogGame"></div></dialog></section>';
-  const root=app,scene=$(root,'.home-v2-scene'),actor=$(root,'.home-v2-actor'),shadow=$(root,'.home-v2-shadow'),tag=$(root,'.home-v2-tag'),game=$(root,'#homeGame'),status=$(root,'#homeStatus'),title=$(root,'#homeActionTitle'),dialog=$(root,'#homeDialog');
-  $(root,'#homeTitle').textContent='Nhà của '+profile.nickname;tag.textContent=profile.nickname;
-  const reload=()=>{income=PNLDaily.touch(id);renderHUD()};
-  const renderHUD=()=>{
-   $(root,'#homeClock').textContent='◷ '+PNLDaily.clockText(income.life.clock)+' · Giờ mô phỏng'+(done(income,'sleep')?' · Đã ngủ':'');
-   $(root,'#homeCareer').textContent=(income.level?'Lv '+income.level+' · ':'')+income.total+' EXP';
-   $(root,'#homeWallet').textContent='Ví '+money(income.cash);$(root,'#homeIncome').textContent='Thu hôm nay '+money(income.todayIncome);
-   $(root,'#lifeTasks').innerHTML=Object.entries(PNLDaily.meals).map(([k,v])=>'<div class="home-v2-task '+(income.life.plan.meals[k]?'complete':'')+'"><span>'+(income.life.plan.meals[k]?'✓':'○')+' '+v.name+'</span><small>'+PNLDaily.clockText(v.start)+'–'+PNLDaily.clockText(v.end)+'</small></div>').join('')+['cook','bath','tv','read','overtime','sleep'].map(k=>'<div class="home-v2-task '+(done(income,k)?'complete':'')+'"><span>'+(done(income,k)?'✓':'○')+' '+names[k]+'</span><small>'+(k==='overtime'&&!income.hasOvertime?'Không có ca':k==='read'?'+2 PN':k==='overtime'?'+5 PN':k==='sleep'?'23:00':'')+'</small></div>').join('');
-   $(root,'#homeInventory').textContent='Nguyên liệu: '+income.groceries+' · Vật lưu niệm: '+income.items+' · Bộ sơ cứu: '+income.kits;
-   $(root,'#sleepOverlay').hidden=!done(income,'sleep');scheduleRefresh?.();
+ function mountHome({ app, profile, asset, exit, alive }) {
+  const id = profile.characterId, key = 'pnl.city.home.v1.' + id, W = PNLWardrobe;
+  let income = PNLDaily.touch(id), scheduleRefresh = null;
+  const stations = {
+    bed: { name: 'Phòng ngủ', point: [35, 42], label: [24, 34], action: 'sleep' },
+    wardrobe: { name: 'Tủ quần áo', point: [37, 34.5], label: [36, 19] },
+    bath: { name: 'Phòng tắm', point: [52, 37], label: [51, 30], action: 'bath' },
+    kitchen: { name: 'Bếp', point: [69, 43], label: [79, 35], action: 'cook' },
+    tv: { name: 'Phòng khách', point: [28, 84], label: [12, 77], action: 'tv' },
+    desk: { name: 'Bàn làm việc', point: [74, 82], label: [87, 74], action: 'overtime' },
+    shelf: { name: 'Kệ sách', point: [68, 78], label: [70, 60], action: 'read' },
+    door: { name: 'Cửa ra', point: [52, 71], label: [52, 80] }
   };
-  function mark(p,duration=0){for(const el of [actor,tag,shadow]){el.style.transitionDuration=duration+'ms';el.style.left=p[0]+'%';el.style.top=(p[1]-(el===tag?14:0))+'%'}}
-  function finish(k){const r=PNLDaily.lifeAction(id,k,income.day);income=r;renderHUD();dialog.close();success(game,names[k]+' hoàn thành'+(PNLDaily.lifeDefs[k].reward?' · +'+PNLDaily.lifeDefs[k].reward+' PN':''));status.textContent=k==='sleep'?'Đã nghỉ. Các nhiệm vụ mới xuất hiện ngày mai.':'Hoạt động đã ghi vào nhật ký hôm nay.'}
-  function launch(k,fun){reload();const error=PNLDaily.activityBlocked(income,k);if(error){status.textContent=error;return}
-   $(root,'#homeDialogTitle').textContent=names[k];fun($(root,'#homeDialogGame'),()=>finish(k));dialog.showModal()}
-  function setAction(z){
-   reload();const st=stations[z];title.textContent=st.name;game.replaceChildren();const descriptions={bed:'Bật chế độ ngủ từ 22:30. Khi đồng hồ đến 23:00, nhân vật tự đi ngủ và nhận 2 PN.',bath:'Vào phòng tắm, thực hiện các thao tác theo thứ tự.',kitchen:'Dùng một giỏ nguyên liệu để chuẩn bị bữa tối.',tv:'Bật TV và xem một phim ngắn minh họa.',desk:'Kiểm tra nhiệm vụ tăng ca và nhật ký thu nhập.',shelf:'Đọc sách, nhận 2 PN một lần/ngày; xem vật dụng đã mua.',door:'Ra ngoài và trở lại khu dân cư.'};
-   status.textContent=descriptions[z];let b=(label,fn,disable=false)=>{const button=document.createElement('button');button.className='life-action-btn';button.textContent=label;button.disabled=disable;button.onclick=fn;game.append(button);return button};
-   if(z==='door'){b('Ra thành phố',exit);return}
-   if(z==='bed'){const m=income.life.clock,p=income.life.plan;const action=fn=>{try{income=fn();setAction(z)}catch(err){status.textContent=err.message}};if(done(income,'sleep')){status.textContent=p.onTimeSleep?'Đã ngủ đúng giờ · +2 PN.':'Đã nghỉ hôm nay.';return}if(m<1350)b('Chờ đến 22:30',()=>action(()=>PNLDaily.waitUntil(id,1350,income.day)));else if(m<1380){b(p.armed?'Tắt chế độ ngủ':'Bật chế độ đi ngủ',()=>action(()=>PNLDaily.armSleep(id,income.day,!p.armed)));if(p.armed)status.textContent='Đã bật chế độ ngủ. Đúng 23:00 sẽ tự ngủ và cộng 2 PN.';b('Chờ đến 23:00',()=>action(()=>PNLDaily.waitUntil(id,1380,income.day)))}else{status.textContent='Đã 23:00. Các hoạt động đã khóa. Chưa bật chế độ ngủ trước giờ nên không có thưởng đúng giờ.';b('Đi ngủ',()=>{try{finish('sleep')}catch(err){status.textContent=err.message}})}return}
-   if(z==='desk'){b('Xem nhật ký thu nhập',()=>{status.textContent='Đã nhận lương '+money(income.salary)+' · Thưởng '+money(income.bonus)+' · Chi tiêu '+money(income.spent)+'.'});b(income.hasOvertime?'Làm việc tăng ca · +5 PN':'Hôm nay không có tăng ca',()=>launch('overtime',(r,f)=>seq(r,[['b','Xếp phiếu VP-02'],['c','Xếp phiếu VP-03'],['a','Xếp phiếu VP-01']],['a','b','c'],f)),!income.hasOvertime||done(income,'overtime')||done(income,'sleep'));return}
-   if(z==='shelf'){b('Đọc sách · +2 PN',()=>launch('read',reading),done(income,'read')||done(income,'sleep'));b('Xem đồ đã mua',()=>{status.textContent='Kệ nhà có '+income.items+' vật lưu niệm; tủ đồ có '+income.kits+' bộ sơ cứu ảo.'});return}
-   if(z==='kitchen'){const meal=PNLDaily.mealNow(income);if(meal&&!done(income,'sleep'))b(PNLDaily.meals[meal].name+' · 15 phút',()=>{try{income=PNLDaily.eat(id,meal,income.day);setAction(z);status.textContent='Đã ghi nhận '+PNLDaily.meals[meal].name.toLowerCase()+' đúng giờ · '+PNLDaily.mealCount(income.life)+'/3 bữa.'}catch(err){status.textContent=err.message}});else status.textContent='Bữa sáng 06:00–08:00 · trưa 12:00–13:30 · tối 17:30–19:30.';b('Bắt đầu nấu ăn · 35 phút',()=>launch('cook',(r,f)=>seq(r,[['serve','Bày bữa tối'],['prep','Chuẩn bị nguyên liệu'],['cook','Nấu món ăn']],['prep','cook','serve'],f)),done(income,'cook')||done(income,'sleep'));}
-   if(z==='bath')b('Bắt đầu tắm',()=>launch('bath',(r,f)=>seq(r,[['dry','Lau khô và kết thúc'],['shower','Tắm'],['prepare','Chuẩn bị khăn và đồ tắm']],['prepare','shower','dry'],f)),done(income,'bath')||done(income,'sleep'));
-   if(z==='tv')b('Bật TV',()=>launch('tv',film),done(income,'tv')||done(income,'sleep'));
-   if(z!=='kitchen'&&done(income,st.action))status.textContent='Đã hoàn thành '+names[st.action]+' hôm nay.';
+  // Vị trí đặt nhân vật trên đồ vật (tọa độ % theo ảnh nhà, điểm neo ở chân/đáy hình).
+  const SPOT = { sofa: [33.2, 76.5], bedEdge: [31.2, 37.5], bedLie: [23.2, 39], shower: [45.4, 29.5] };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
+  let spot = 'door', walking = false, busy = false, mode = null, pose = 'stand', tvOn = false, filmTimer = null, at = null;
+  try { const z = localStorage.getItem(key); if (Object.hasOwn(stations, z)) spot = z } catch { }
+  app.innerHTML = '<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div>'
+    + '<div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span><span id="homeOutfit"></span></div>'
+    + '<section class="home-v2-card" data-panel="open"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà phối cảnh. Chọn địa điểm để đi bộ.">'
+    + '<img class="home-v2-bg" decoding="async" src="' + art('home-v2.webp') + '" alt="Nhà phối cảnh: phòng ngủ, tủ quần áo, phòng tắm, bếp, phòng khách và góc học tập">'
+    + '<div class="home-tv" data-on="false" aria-hidden="true"><img alt=""><i></i></div><div class="home-water" hidden></div>'
+    + Object.entries(stations).map(([z, p]) => '<button class="home-v2-point" data-zone="' + z + '" style="left:' + p.label[0] + '%;top:' + p.label[1] + '%">' + p.name + '</button>').join('')
+    + '<div class="home-v2-shadow"></div><img class="home-v2-actor" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div>'
+    + '<aside class="home-v2-side" id="homePanel" data-sheet="peek" aria-label="Bảng tác vụ"><div class="home-panel-bar"><button type="button" class="home-panel-handle" aria-label="Kéo lên hoặc thu gọn bảng tác vụ"><span></span></button>'
+    + '<h3 id="homeActionTitle"></h3><button type="button" class="home-panel-toggle" aria-expanded="true" aria-label="Thu gọn bảng tác vụ">⟩</button></div>'
+    + '<div class="home-panel-body"><section id="homeActivity"><p id="homeStatus" role="status"></p><div id="homeGame"></div></section>'
+    + '<details class="home-panel-today"><summary>Hoạt động hôm nay</summary><div id="lifeTasks"></div><div class="home-v2-inventory" id="homeInventory"></div></details></div></aside></section>'
+    + '<dialog class="city-place-dialog home-wardrobe" id="homeWardrobe"><div class="city-place-head"><h2>Tủ quần áo</h2><button id="wardrobeClose" aria-label="Đóng">×</button></div><div id="wardrobeBody"></div></dialog></section>';
+  const root = app, $r = s => root.querySelector(s), scene = $r('.home-v2-scene'), card = $r('.home-v2-card'), panel = $r('#homePanel'),
+    actor = $r('.home-v2-actor'), shadow = $r('.home-v2-shadow'), tag = $r('.home-v2-tag'), game = $r('#homeGame'), status = $r('#homeStatus'),
+    title = $r('#homeActionTitle'), tv = $r('.home-tv'), water = $r('.home-water'), wdlg = $r('#homeWardrobe');
+  $r('#homeTitle').textContent = 'Nhà của ' + profile.nickname;
+  tag.textContent = profile.nickname;
+  const look = () => PNLAvatar.url(profile.artIndex, W.layers(id), pose, W.hair(id));
+  function setPose(p) { pose = p; actor.src = look(); actor.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
+  function place(p, duration = 0) {
+    for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 14) : 0)) + '%' }
+    at = p;
   }
-  function route(from,to){const center=[52,56],door=[52,71];if(from===to)return [];let arr=[];if(['tv','desk','shelf'].includes(from))arr.push(door);else if(from!=='door')arr.push(center);if(['tv','desk','shelf'].includes(to))arr.push(door);else if(to!=='door')arr.push(center);arr.push(stations[to].point);return arr.filter((p,i)=>!i||p[0]!==arr[i-1][0]||p[1]!==arr[i-1][1])}
-  function go(z,after){if(walking||!Object.hasOwn(stations,z))return;if(z===spot){setAction(z);if(after)after();return}walking=true;game.replaceChildren();status.textContent='Đang đi đến '+stations[z].name.toLowerCase()+'…';scene.querySelectorAll('[data-zone]').forEach(b=>b.disabled=true);let path=route(spot,z);const step=()=>{if(!alive()||!scene.isConnected)return;if(path.length){mark(path.shift(),360);setTimeout(step,390);return}walking=false;spot=z;try{localStorage.setItem(key,z)}catch{}scene.querySelectorAll('[data-zone]').forEach(b=>{b.disabled=false;b.setAttribute('aria-current',String(b.dataset.zone===z))});setAction(z);if(after)after()};step()}
-  scene.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>go(b.dataset.zone));
-  scene.onclick=ev=>{if(ev.target.closest('button')||walking)return;const b=scene.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100,y=(ev.clientY-b.top)/b.height*100;const nearest=Object.entries(stations).map(([id,s])=>[id,Math.hypot(x-s.point[0],y-s.point[1])]).sort((a,b)=>a[1]-b[1])[0];if(nearest[1]<22)go(nearest[0])};
-  e(root,'#homeExit',()=>go('door',exit));e(root,'#homeDialogClose',()=>dialog.close());
-  const clockHost=document.createElement('div');$(root,'.home-v2-hud').after(clockHost);scheduleRefresh=PNLSchedule.mount(clockHost,id,()=>spot==='kitchen'&&!walking?'homeKitchen':'home',()=>setAction(spot));
-  mark(stations[spot].point);scene.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.zone===spot)));renderHUD();setAction(spot);
- }
+  const reload = () => { income = PNLDaily.touch(id); renderHUD() };
+  const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on);
+  function renderHUD() {
+    $r('#homeClock').textContent = '◷ ' + PNLDaily.clockText(income.life.clock) + ' · Giờ mô phỏng' + (done(income, 'sleep') ? ' · Đã ngủ' : '');
+    $r('#homeCareer').textContent = (income.level ? 'Lv ' + income.level + ' · ' : '') + income.total + ' EXP';
+    $r('#homeWallet').textContent = 'Ví ' + money(income.cash);
+    $r('#homeIncome').textContent = 'Thu hôm nay ' + money(income.todayIncome);
+    const cur = W.current(id), st = W.read(id);
+    $r('#homeOutfit').textContent = 'Đang mặc: ' + cur.name + (st.needChange ? ' · cần thay đồ' : '');
+    $r('#homeOutfit').classList.toggle('warn', st.needChange);
+    $r('#lifeTasks').innerHTML = Object.entries(PNLDaily.meals).map(([k, v]) => '<div class="home-v2-task ' + (income.life.plan.meals[k] ? 'complete' : '') + '"><span>' + (income.life.plan.meals[k] ? '✓' : '○') + ' ' + v.name + '</span><small>' + PNLDaily.clockText(v.start) + '–' + PNLDaily.clockText(v.end) + '</small></div>').join('')
+      + ['cook', 'bath', 'tv', 'read', 'overtime', 'sleep'].map(k => '<div class="home-v2-task ' + (done(income, k) ? 'complete' : '') + '"><span>' + (done(income, k) ? '✓' : '○') + ' ' + names[k] + '</span><small>' + (k === 'overtime' && !income.hasOvertime ? 'Không có ca' : k === 'read' ? '+2 PN' : k === 'overtime' ? '+5 PN' : k === 'sleep' ? '23:00' : '') + '</small></div>').join('');
+    $r('#homeInventory').textContent = 'Nguyên liệu: ' + income.groceries + ' · Vật lưu niệm: ' + income.items + ' · Bộ sơ cứu: ' + income.kits;
+    $r('#sleepOverlay').hidden = !done(income, 'sleep');
+    scheduleRefresh?.();
+    if (done(income, 'sleep') && !busy && !walking && pose !== 'sleep') run(sleepSequence);
+  }
+  // Chạy một chuỗi hành động: khóa khu vực, chống chạy chồng, giải phóng trạng thái khi xong hoặc lỗi.
+  async function run(fn) {
+    if (busy) return;
+    busy = true; lockZones(true); $r('#homeExit').disabled = true;
+    try { await fn() } catch (err) { status.textContent = err.message }
+    finally { if (scene.isConnected) { busy = false; lockZones(false); $r('#homeExit').disabled = false; } }
+  }
+  const ok = () => alive() && scene.isConnected;
+  function finishLife(k) {
+    income = PNLDaily.lifeAction(id, k, income.day);
+    renderHUD();
+    return names[k] + ' hoàn thành' + (PNLDaily.lifeDefs[k].reward ? ' · +' + PNLDaily.lifeDefs[k].reward + ' PN' : '');
+  }
+  const btn = (label, fn, disable = false, cls = '') => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'life-action-btn ' + cls; b.textContent = label; b.disabled = disable; b.onclick = fn; game.append(b); return b;
+  };
+  // ---------- Tivi ----------
+  const scenes = [['city-map-v1.webp', 'Phố nhỏ thức giấc'], ['district-v1.webp', 'Những người bạn'], ['home-v2.webp', 'Về nhà']];
+  function setTv(on, frame = 0) {
+    tvOn = on; tv.dataset.on = String(on);
+    const img = tv.querySelector('img');
+    if (on) { const f = scenes[frame % scenes.length]; img.src = art(f[0]); } else { clearTimeout(filmTimer); img.removeAttribute('src'); }
+  }
+  async function standUp() {
+    if (mode !== 'sofa') return;
+    if (tvOn) { setPose('reach'); await wait(700); setTv(false); }
+    setPose('stand'); await wait(250); place(stations.tv.point, 380); await wait(400); mode = null;
+  }
+  // ---------- Ngủ / thức ----------
+  async function sleepSequence() {
+    if (spot !== 'bed') { await walkTo('bed'); if (!ok()) return; }
+    title.textContent = 'Phòng ngủ'; game.replaceChildren();
+    status.textContent = 'Nhân vật đi ngủ…';
+    place(SPOT.bedEdge, 380); await wait(420); setPose('sit'); await wait(650); if (!ok()) return;
+    setPose('lie'); place(SPOT.bedLie, 0); await wait(650); if (!ok()) return;
+    setPose('cover'); await wait(1450); if (!ok()) return;
+    setPose('sleep'); mode = 'bed';
+    W.markSleep(id, income.day);
+    const g = W.current(id).group;
+    status.textContent = (income.life.plan.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN. ' : 'Đã nghỉ đêm. ') + (g === 'sleep' ? '' : 'Lần sau nhớ thay đồ ngủ trước khi lên giường. ') + 'Ngày mới bắt đầu lúc 06:30 hôm sau.';
+  }
+  async function wakeSequence() {
+    spot = 'bed'; mode = 'bed'; setPose('sleep'); place(SPOT.bedLie);
+    title.textContent = 'Phòng ngủ'; status.textContent = 'Trời sáng rồi…';
+    await wait(900); if (!ok()) return;
+    setPose('wake'); await wait(1250); if (!ok()) return;
+    setPose('sit'); place(SPOT.bedEdge); await wait(650); if (!ok()) return;
+    setPose('stand'); place(stations.bed.point, 380); await wait(400);
+    W.clearSleep(id); mode = null;
+    status.textContent = 'Chào buổi sáng! Nhân vật đã thức dậy. Hãy thay trang phục phù hợp cho kế hoạch hôm nay.';
+    showActions('bed', true);
+  }
+  // ---------- Tắm ----------
+  async function bathSequence() {
+    reload();
+    const error = PNLDaily.activityBlocked(income, 'bath');
+    if (error) { status.textContent = error; return; }
+    mode = 'bath';
+    place(SPOT.shower, 420); await wait(450); if (!ok()) return;
+    setPose('shower'); water.hidden = false;
+    status.textContent = 'Đang tắm. Thực hiện các thao tác theo thứ tự hợp lý.';
+    await new Promise((resolve) => {
+      seq(game, [['dry', 'Lau khô và kết thúc'], ['shower', 'Tắm'], ['prepare', 'Chuẩn bị khăn và đồ tắm']], ['prepare', 'shower', 'dry'], () => resolve(true));
+      btn('Dừng tắm', () => resolve(false), false, 'ghost');
+    }).then(async (completed) => {
+      water.hidden = true;
+      if (!ok()) return;
+      if (completed) {
+        const msg = finishLife('bath');
+        W.afterBath(id);
+        setPose('stand'); place(stations.bath.point, 380); await wait(400); mode = null;
+        game.replaceChildren();
+        success(game, msg);
+        status.textContent = 'Tắm xong, nhân vật đang mặc áo choàng tắm. Hãy đến tủ quần áo chọn trang phục mới.';
+        btn('Đến tủ quần áo', () => go('wardrobe', openWardrobe));
+      } else {
+        setPose('stand'); place(stations.bath.point, 380); await wait(400); mode = null;
+        status.textContent = 'Đã dừng tắm, chưa ghi nhận hoạt động.'; showActions('bath', true);
+      }
+      renderHUD();
+    });
+  }
+  // ---------- Tủ quần áo ----------
+  let pick = null, tab = 'home', hairPick = null;
+  function openWardrobe() {
+    if (done(income, 'sleep')) { status.textContent = 'Nhân vật đã ngủ.'; return; }
+    const st = W.read(id), cur = W.current(id);
+    pick = st.needChange ? null : cur.id; tab = cur.group === 'robe' ? 'home' : cur.group; hairPick = W.hair(id) || { style: PNLAvatar.looks[profile.artIndex].style, hair: PNLAvatar.looks[profile.artIndex].hair };
+    renderWardrobe(); wdlg.showModal();
+  }
+  function renderWardrobe() {
+    const body = $r('#wardrobeBody'), st = W.read(id);
+    const sel = pick ? W.byId(pick) : W.current(id);
+    const preview = PNLAvatar.url(profile.artIndex, sel.layers, 'stand', hairPick);
+    const tabs = Object.entries(W.groups).map(([g, v]) => '<button type="button" role="tab" data-tab="' + g + '" aria-selected="' + (tab === g) + '">' + v.name + '</button>').join('') + '<button type="button" role="tab" data-tab="hair" aria-selected="' + (tab === 'hair') + '">Kiểu tóc</button>';
+    let list;
+    if (tab === 'hair') {
+      list = '<div class="wd-hair"><p>Kiểu tóc</p><div class="wd-chips">' + PNLAvatar.hairStyles.map(([k, n]) => '<button type="button" data-style="' + k + '" aria-pressed="' + (hairPick.style === k) + '">' + n + '</button>').join('') + '</div><p>Màu tóc</p><div class="wd-chips">'
+        + PNLAvatar.hairColors.map(([c, n]) => '<button type="button" data-color="' + c + '" aria-pressed="' + (hairPick.hair === c) + '"><i style="background:' + c + '"></i>' + n + '</button>').join('') + '</div></div>';
+    } else {
+      list = '<div class="wd-grid">' + W.catalog.filter(o => o.group === tab).map(o => {
+        const own = st.owned.includes(o.id);
+        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '" ' + (own ? '' : 'disabled') + '><img alt="" loading="lazy" src="' + PNLAvatar.url(profile.artIndex, o.layers, 'stand', hairPick) + '"><span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Chưa sở hữu') + '</small></button>';
+      }).join('') + '</div><p class="wd-use">' + W.groups[tab].use + '</p>';
+    }
+    body.innerHTML = '<div class="wd-layout"><figure class="wd-preview"><img alt="Xem trước trên nhân vật" src="' + preview + '"><figcaption>' + (tab === 'hair' ? 'Xem trước kiểu tóc' : sel.name) + '</figcaption></figure><div class="wd-main"><div class="wd-tabs" role="tablist">' + tabs + '</div>' + list
+      + '<p class="life-feedback" id="wdMsg" role="status">' + (st.needChange ? 'Vừa tắm xong: hãy chọn một bộ trang phục mới.' : '') + '</p><div class="wd-actions"><button type="button" id="wdApply" class="life-action-btn">' + (tab === 'hair' ? 'Làm tóc' : 'Thay bộ này') + '</button></div></div></div>';
+    body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderWardrobe(); });
+    body.querySelectorAll('[data-outfit]').forEach(b => b.onclick = () => { pick = b.dataset.outfit; renderWardrobe(); });
+    body.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { hairPick = { ...hairPick, style: b.dataset.style }; renderWardrobe(); });
+    body.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { hairPick = { ...hairPick, hair: b.dataset.color }; renderWardrobe(); });
+    body.querySelector('#wdApply').onclick = () => {
+      const msg = body.querySelector('#wdMsg');
+      if (tab === 'hair') {
+        try { W.setHair(id, hairPick.style, hairPick.hair); } catch (e) { msg.textContent = e.message; return; }
+        wdlg.close(); run(async () => { setPose('change'); await wait(900); setPose('stand'); status.textContent = 'Đã đổi kiểu tóc.'; renderHUD(); });
+        return;
+      }
+      if (!pick) { msg.textContent = 'Chọn một bộ trang phục trước.'; return; }
+      if (pick === W.read(id).current) { msg.textContent = 'Nhân vật đang mặc bộ này.'; return; }
+      const chosen = pick;
+      wdlg.close();
+      run(async () => {
+        setPose('change'); status.textContent = 'Đang thay đồ…'; game.replaceChildren();
+        await wait(1500); if (!ok()) return;
+        W.wear(id, chosen);
+        setPose('stand'); renderHUD();
+        const g = W.byId(chosen).group;
+        status.textContent = 'Đã thay: ' + W.byId(chosen).name + '. ' + (g === 'work' ? 'Đủ điều kiện đi làm tại Văn phòng công chứng.' : g === 'study' ? 'Đủ điều kiện đến Học viện Tư pháp.' : g === 'sleep' ? 'Sẵn sàng đi ngủ; không ra ngoài khi mặc đồ ngủ.' : 'Trang phục sinh hoạt ở nhà.');
+        showActions('wardrobe', true);
+      });
+    };
+  }
+  // ---------- Bảng tác vụ theo khu vực ----------
+  const descriptions = {
+    bed: 'Bật chế độ ngủ từ 22:30. Đến 23:00 nhân vật tự lên giường, đắp chăn và nhận 2 PN.',
+    wardrobe: 'Xem, xem trước và thay trang phục, đổi kiểu tóc.',
+    bath: 'Vào phòng tắm, thực hiện các thao tác theo thứ tự. Tắm xong cần thay trang phục mới.',
+    kitchen: 'Dùng một giỏ nguyên liệu để chuẩn bị bữa tối.',
+    tv: 'Ngồi sofa, bật tivi và xem chương trình.',
+    desk: 'Kiểm tra nhiệm vụ tăng ca và nhật ký thu nhập.',
+    shelf: 'Đọc sách, nhận 2 PN một lần/ngày; xem vật dụng đã mua.',
+    door: 'Ra ngoài và trở lại khu dân cư.'
+  };
+  function showActions(z, keepStatus = false) {
+    reload();
+    const st = stations[z];
+    title.textContent = st.name;
+    game.replaceChildren();
+    if (!keepStatus) status.textContent = descriptions[z];
+    const slept = done(income, 'sleep');
+    if (z === 'door') { btn('Ra thành phố', leave); return; }
+    if (z === 'wardrobe') {
+      const s = W.read(id);
+      if (!keepStatus && s.needChange) status.textContent = 'Nhân vật vừa tắm xong. Hãy chọn trang phục mới.';
+      btn('Mở tủ quần áo', openWardrobe, slept);
+      return;
+    }
+    if (z === 'tv') {
+      if (mode !== 'sofa') { btn('Ngồi xuống sofa', () => run(async () => { place(SPOT.sofa, 420); await wait(440); setPose('sit'); mode = 'sofa'; status.textContent = 'Đã ngồi trên sofa.'; showActions('tv', true); }), slept); return; }
+      btn(tvOn ? 'Tắt tivi' : 'Bật tivi', () => run(async () => { setPose('reach'); await wait(800); setTv(!tvOn); setPose('sit'); status.textContent = tvOn ? 'Tivi đã bật.' : 'Tivi đã tắt.'; showActions('tv', true); }));
+      btn(done(income, 'tv') ? 'Đã xem chương trình hôm nay' : 'Xem chương trình · 30 phút', () => run(watchTv), !tvOn || done(income, 'tv'));
+      btn('Đứng dậy', () => run(async () => { await standUp(); showActions('tv'); }), false, 'ghost');
+      return;
+    }
+    if (z === 'bed') {
+      const m = income.life.clock, p = income.life.plan;
+      const action = fn => { try { income = fn(); renderHUD(); if (!done(income, 'sleep')) showActions(z) } catch (err) { status.textContent = err.message } };
+      if (slept) { status.textContent = p.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN.' : 'Đã nghỉ hôm nay.'; return; }
+      if (W.current(id).group !== 'sleep') { const h = document.createElement('p'); h.className = 'home-hint'; h.textContent = 'Gợi ý: thay đồ ngủ ở tủ quần áo trước khi ngủ.'; game.append(h); btn('Đến tủ quần áo', () => go('wardrobe', openWardrobe), false, 'ghost'); }
+      if (m < 1350) btn('Chờ đến 22:30', () => action(() => PNLDaily.waitUntil(id, 1350, income.day)));
+      else if (m < 1380) {
+        btn(p.armed ? 'Tắt chế độ ngủ' : 'Bật chế độ đi ngủ', () => action(() => PNLDaily.armSleep(id, income.day, !p.armed)));
+        if (p.armed) status.textContent = 'Đã bật chế độ ngủ. Đúng 23:00 nhân vật sẽ lên giường và nhận 2 PN.';
+        btn('Chờ đến 23:00', () => action(() => PNLDaily.waitUntil(id, 1380, income.day)));
+      } else {
+        status.textContent = 'Đã 23:00. Các hoạt động đã khóa. Chưa bật chế độ ngủ trước giờ nên không có thưởng đúng giờ.';
+        btn('Lên giường đi ngủ', () => { try { finishLife('sleep') } catch (err) { status.textContent = err.message } });
+      }
+      return;
+    }
+    if (z === 'desk') {
+      btn('Xem nhật ký thu nhập', () => { status.textContent = 'Đã nhận lương ' + money(income.salary) + ' · Thưởng ' + money(income.bonus) + ' · Chi tiêu ' + money(income.spent) + '.' });
+      btn(income.hasOvertime ? 'Làm việc tăng ca · +5 PN' : 'Hôm nay không có tăng ca', () => launch('overtime', (r, f) => seq(r, [['b', 'Xếp phiếu VP-02'], ['c', 'Xếp phiếu VP-03'], ['a', 'Xếp phiếu VP-01']], ['a', 'b', 'c'], f)), !income.hasOvertime || done(income, 'overtime') || slept);
+      return;
+    }
+    if (z === 'shelf') {
+      btn('Đọc sách · +2 PN', () => launch('read', reading), done(income, 'read') || slept);
+      btn('Xem đồ đã mua', () => { status.textContent = 'Kệ nhà có ' + income.items + ' vật lưu niệm; tủ đồ có ' + income.kits + ' bộ sơ cứu ảo.' });
+      return;
+    }
+    if (z === 'kitchen') {
+      const meal = PNLDaily.mealNow(income);
+      if (meal && !slept) btn(PNLDaily.meals[meal].name + ' · 15 phút', () => {
+        try { income = PNLDaily.eat(id, meal, income.day); showActions(z); status.textContent = 'Đã ghi nhận ' + PNLDaily.meals[meal].name.toLowerCase() + ' đúng giờ · ' + PNLDaily.mealCount(income.life) + '/3 bữa.' } catch (err) { status.textContent = err.message }
+      });
+      else if (!keepStatus) status.textContent = 'Bữa sáng 06:00–08:00 · trưa 12:00–13:30 · tối 17:30–19:30.';
+      btn('Bắt đầu nấu ăn · 35 phút', () => launch('cook', (r, f) => seq(r, [['serve', 'Bày bữa tối'], ['prep', 'Chuẩn bị nguyên liệu'], ['cook', 'Nấu món ăn']], ['prep', 'cook', 'serve'], f)), done(income, 'cook') || slept);
+      return;
+    }
+    if (z === 'bath') {
+      btn('Bắt đầu tắm', () => run(bathSequence), done(income, 'bath') || slept);
+      if (done(income, 'bath') && !keepStatus) status.textContent = 'Đã tắm hôm nay.';
+    }
+  }
+  async function watchTv() {
+    reload();
+    const error = PNLDaily.activityBlocked(income, 'tv');
+    if (error) { status.textContent = error; return; }
+    game.replaceChildren();
+    for (let i = 0; i < scenes.length; i++) {
+      if (!ok() || !tvOn) return;
+      setTv(true, i); status.textContent = 'Đang xem: ' + scenes[i][1] + ' (' + (i + 1) + '/' + scenes.length + ')';
+      await wait(2600);
+    }
+    const msg = finishLife('tv');
+    success(game, msg);
+    status.textContent = 'Đã xem xong chương trình. Có thể tắt tivi hoặc tiếp tục ngồi.';
+    const box = game.firstChild; showActions('tv', true); game.prepend(box);
+  }
+  // Hoạt động mini trong bảng tác vụ (thay cho cửa sổ toàn màn hình cũ).
+  function launch(k, fun) {
+    reload();
+    const error = PNLDaily.activityBlocked(income, k);
+    if (error) { status.textContent = error; return; }
+    title.textContent = names[k];
+    status.textContent = '';
+    fun(game, () => { const msg = finishLife(k); success(game, msg); status.textContent = 'Hoạt động đã ghi vào nhật ký hôm nay.'; });
+    openSheet('peek');
+  }
+  function leave() {
+    const wb = W.blockFor(id, 'outside');
+    if (wb) { status.textContent = wb; if (!W.read(id).needChange) return; btn('Đến tủ quần áo', () => go('wardrobe', openWardrobe)); return; }
+    exit();
+  }
+  // ---------- Di chuyển trong nhà ----------
+  function route(from, to) {
+    const center = [52, 56], door = [52, 71];
+    if (from === to) return [];
+    let arr = [];
+    if (['tv', 'desk', 'shelf'].includes(from)) arr.push(door); else if (from !== 'door') arr.push(center);
+    if (['tv', 'desk', 'shelf'].includes(to)) arr.push(door); else if (to !== 'door') arr.push(center);
+    arr.push(stations[to].point);
+    return arr.filter((p, i) => !i || p[0] !== arr[i - 1][0] || p[1] !== arr[i - 1][1]);
+  }
+  async function walkTo(z) {
+    if (mode === 'sofa') await standUp();
+    if (tvOn) setTv(false);
+    const path = route(spot, z);
+    if (!path.length) return;
+    walking = true; status.textContent = 'Đang đi đến ' + stations[z].name.toLowerCase() + '…';
+    setPose('walk');
+    const from = stations[spot].point;
+    for (const p of path) {
+      if (!ok()) return;
+      actor.classList.toggle('flip', p[0] > (at || from)[0] + .5);
+      place(p, 360); await wait(390);
+    }
+    actor.classList.remove('flip');
+    walking = false; spot = z; setPose('stand');
+    try { localStorage.setItem(key, z) } catch { }
+    scene.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-current', String(b.dataset.zone === z)));
+  }
+  function go(z, after) {
+    if (busy || walking || !Object.hasOwn(stations, z)) return;
+    if (mode === 'bed' && pose === 'sleep') { status.textContent = 'Nhân vật đang ngủ.'; return; }
+    if (z === spot && mode !== 'sofa') { showActions(z); openSheet('peek'); if (after) after(); return; }
+    run(async () => { await walkTo(z); if (!ok()) return; showActions(z); openSheet('peek'); if (after) after(); });
+  }
+  scene.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => go(b.dataset.zone));
+  scene.onclick = ev => {
+    if (ev.target.closest('button') || walking || busy) return;
+    const b = scene.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 100, y = (ev.clientY - b.top) / b.height * 100;
+    const nearest = Object.entries(stations).map(([k, s]) => [k, Math.hypot(x - s.point[0], y - s.point[1])]).sort((a, c) => a[1] - c[1])[0];
+    if (nearest[1] < 22) go(nearest[0]);
+  };
+  // ---------- Bảng tác vụ: cạnh bên (máy tính) / bottom sheet (điện thoại) ----------
+  const mobile = matchMedia('(max-width: 800px)');
+  function openSheet(state) { if (mobile.matches && panel.dataset.sheet !== 'full') panel.dataset.sheet = state; if (!mobile.matches && card.dataset.panel === 'closed') togglePanel(true); }
+  function togglePanel(open) {
+    card.dataset.panel = open ? 'open' : 'closed';
+    const t = $r('.home-panel-toggle'); t.setAttribute('aria-expanded', String(open)); t.textContent = open ? '⟩' : '⟨'; t.setAttribute('aria-label', open ? 'Thu gọn bảng tác vụ' : 'Mở bảng tác vụ');
+  }
+  $r('.home-panel-toggle').onclick = () => togglePanel(card.dataset.panel !== 'open');
+  const handle = $r('.home-panel-handle'), order = ['min', 'peek', 'full'];
+  let y0 = null;
+  handle.onpointerdown = e => { y0 = e.clientY; handle.setPointerCapture(e.pointerId); };
+  handle.onpointerup = e => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0, i = order.indexOf(panel.dataset.sheet);
+    y0 = null;
+    panel.dataset.sheet = Math.abs(dy) < 12 ? (i === 0 ? 'peek' : 'min') : dy < 0 ? order[Math.min(2, i + 1)] : order[Math.max(0, i - 1)];
+  };
+  $r('#homeExit').onclick = () => { if (busy) return; const wb = W.blockFor(id, 'outside'); if (wb) { status.textContent = wb; openSheet('peek'); return; } go('door', leave); };
+  $r('#wardrobeClose').onclick = () => wdlg.close();
+  const clockHost = document.createElement('div');
+  $r('.home-v2-hud').after(clockHost);
+  scheduleRefresh = PNLSchedule.mount(clockHost, id, () => spot === 'kitchen' && !walking ? 'homeKitchen' : 'home', () => { if (!busy) showActions(spot) });
+  // ---------- Khởi tạo ----------
+  setPose('stand'); place(stations[spot].point);
+  scene.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-current', String(b.dataset.zone === spot)));
+  const ws = W.read(id);
+  if (done(income, 'sleep')) { spot = 'bed'; mode = 'bed'; setPose('sleep'); place(SPOT.bedLie); renderHUD(); showActions('bed'); }
+  else if (ws.sleptOn && ws.sleptOn !== income.day) { renderHUD(); run(wakeSequence); }
+  else { renderHUD(); showActions(spot); }
+}
  return {mountHome,service,lite,art};
 })();
 
