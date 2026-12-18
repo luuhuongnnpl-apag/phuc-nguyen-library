@@ -2,6 +2,10 @@
 /* Side activities and original illustrated home: uses the same per-character PN ledger. */
 const PNLLife=(()=>{
  const A='assets/pnl-city/';
+ // Select lighter scene textures for phones/tablets or explicit data-saver mode.
+ const lite=()=>matchMedia('(max-width: 800px), (pointer: coarse)').matches||navigator.connection?.saveData===true;
+ const lightImages={'city-map-v1.webp':'city-map-mobile.webp','district-v1.webp':'district-mobile.webp','home-v2.webp':'home-mobile.webp'};
+ const art=name=>A+(lite()&&lightImages[name]||name);
  const $=(root,sel)=>root.querySelector(sel);
  const e=(root,sel,fn)=>{const b=$(root,sel);if(b)b.onclick=fn};
  const names={cook:'Nấu ăn',bath:'Tắm rửa',tv:'Xem TV',read:'Đọc sách',overtime:'Tăng ca',gym:'Vận động',sleep:'Ngủ đúng 23:00'};
@@ -21,7 +25,7 @@ const PNLLife=(()=>{
   const scenes=[['city-map-v1.webp','Phố nhỏ thức giấc','Một ngày mới bắt đầu tại Công viên Phúc Nguyên.'],['district-v1.webp','Những người bạn','Sau giờ làm, cả nhóm gặp nhau tại phố thương mại.'],['home-v2.webp','Về nhà','Khi ánh đèn lên, mỗi người lại trở về mái nhà ấm áp.']];
   let scene=0,playing=false,timer=null,ended=false;
   root.innerHTML='<div class="life-film"><div class="life-film-screen"><img id="filmFrame" alt="Cảnh phim minh họa"><div class="life-film-shade"><strong id="filmTitle"></strong><p id="filmCaption"></p></div></div><div class="life-film-controls"><button id="filmPlay" type="button">Bật phim</button><span id="filmCounter"></span><button id="filmNext" type="button" disabled>Cảnh tiếp theo</button></div><p class="life-feedback" role="status"></p></div>';
-  const show=()=>{if(!root.isConnected){clearTimeout(timer);return}const f=scenes[scene];$(root,'#filmFrame').src=A+f[0];$(root,'#filmTitle').textContent=f[1];$(root,'#filmCaption').textContent=f[2];$(root,'#filmCounter').textContent='Cảnh '+(scene+1)+'/'+scenes.length};
+  const show=()=>{if(!root.isConnected){clearTimeout(timer);return}const f=scenes[scene];$(root,'#filmFrame').src=art(f[0]);$(root,'#filmTitle').textContent=f[1];$(root,'#filmCaption').textContent=f[2];$(root,'#filmCounter').textContent='Cảnh '+(scene+1)+'/'+scenes.length};
   const step=()=>{clearTimeout(timer);if(!root.isConnected||!playing||ended||root.closest('dialog')&&!root.closest('dialog').open){playing=false;return}if(scene<scenes.length-1){scene++;show();timer=setTimeout(step,4000)}else{ended=true;playing=false;$(root,'#filmPlay').textContent='Đã xem xong';$(root,'#filmPlay').disabled=true;$(root,'#filmNext').disabled=true;try{finish()}catch(err){$(root,'.life-feedback').textContent=err.message}}};
   e(root,'#filmPlay',()=>{if(ended)return;playing=!playing;$(root,'#filmPlay').textContent=playing?'Tạm dừng':'Tiếp tục';$(root,'#filmNext').disabled=!playing;if(playing)timer=setTimeout(step,4000);else clearTimeout(timer)});
   e(root,'#filmNext',()=>{if(playing)step()});show();
@@ -52,7 +56,7 @@ const PNLLife=(()=>{
   const id=profile.characterId,key='pnl.city.home.v1.'+id;let income=PNLDaily.touch(id);
   const stations={bed:{name:'Phòng ngủ',point:[35,42],label:[27,36],action:'sleep'},bath:{name:'Phòng tắm',point:[52,37],label:[51,30],action:'bath'},kitchen:{name:'Bếp',point:[69,43],label:[79,35],action:'cook'},tv:{name:'Phòng khách',point:[28,84],label:[16,66],action:'tv'},desk:{name:'Bàn làm việc',point:[74,82],label:[87,74],action:'overtime'},shelf:{name:'Kệ sách',point:[68,78],label:[70,60],action:'read'},door:{name:'Cửa ra',point:[52,71],label:[52,80]}};
   let spot='door',walking=false;try{const z=localStorage.getItem(key);if(Object.hasOwn(stations,z))spot=z}catch{}
-  app.innerHTML='<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div><div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span></div><section class="home-v2-card"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà 3D phối cảnh. Chọn địa điểm để đi bộ."><img class="home-v2-bg" src="'+A+'home-v2.webp" alt="Nhà 3D phối cảnh, phòng ngủ, phòng tắm, bếp, phòng khách và góc học tập">'+Object.entries(stations).map(([z,p])=>'<button class="home-v2-point" data-zone="'+z+'" style="left:'+p.label[0]+'%;top:'+p.label[1]+'%">'+p.name+'</button>').join('')+'<div class="home-v2-shadow"></div><img class="home-v2-actor" src="'+asset(profile.artIndex)+'" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div><aside class="home-v2-side"><h3>Hoạt động hôm nay</h3><div id="lifeTasks"></div><div class="home-v2-inventory" id="homeInventory"></div><section id="homeActivity"><h3 id="homeActionTitle"></h3><p id="homeStatus" role="status"></p><div id="homeGame"></div></section></aside></section><dialog class="city-place-dialog" id="homeDialog"><div class="city-place-head"><h2 id="homeDialogTitle"></h2><button id="homeDialogClose" aria-label="Đóng">×</button></div><div id="homeDialogGame"></div></dialog></section>';
+  app.innerHTML='<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div><div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span></div><section class="home-v2-card"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà 3D phối cảnh. Chọn địa điểm để đi bộ."><img class="home-v2-bg" decoding="async" src="'+art('home-v2.webp')+'" alt="Nhà 3D phối cảnh, phòng ngủ, phòng tắm, bếp, phòng khách và góc học tập">'+Object.entries(stations).map(([z,p])=>'<button class="home-v2-point" data-zone="'+z+'" style="left:'+p.label[0]+'%;top:'+p.label[1]+'%">'+p.name+'</button>').join('')+'<div class="home-v2-shadow"></div><img class="home-v2-actor" src="'+asset(profile.artIndex)+'" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div><aside class="home-v2-side"><h3>Hoạt động hôm nay</h3><div id="lifeTasks"></div><div class="home-v2-inventory" id="homeInventory"></div><section id="homeActivity"><h3 id="homeActionTitle"></h3><p id="homeStatus" role="status"></p><div id="homeGame"></div></section></aside></section><dialog class="city-place-dialog" id="homeDialog"><div class="city-place-head"><h2 id="homeDialogTitle"></h2><button id="homeDialogClose" aria-label="Đóng">×</button></div><div id="homeDialogGame"></div></dialog></section>';
   const root=app,scene=$(root,'.home-v2-scene'),actor=$(root,'.home-v2-actor'),shadow=$(root,'.home-v2-shadow'),tag=$(root,'.home-v2-tag'),game=$(root,'#homeGame'),status=$(root,'#homeStatus'),title=$(root,'#homeActionTitle'),dialog=$(root,'#homeDialog');
   $(root,'#homeTitle').textContent='Nhà của '+profile.nickname;tag.textContent=profile.nickname;
   const reload=()=>{income=PNLDaily.touch(id);renderHUD()};
@@ -87,5 +91,6 @@ const PNLLife=(()=>{
   e(root,'#homeExit',()=>go('door',exit));e(root,'#homeDialogClose',()=>dialog.close());
   mark(stations[spot].point);scene.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.zone===spot)));renderHUD();setAction(spot);
  }
- return {mountHome,service};
+ return {mountHome,service,lite,art};
 })();
+

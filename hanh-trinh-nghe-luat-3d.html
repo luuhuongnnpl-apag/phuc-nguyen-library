@@ -101,6 +101,7 @@ const ART_DATA=["data:image/webp;base64,UklGRjhxAABXRUJQVlA4WAoAAAAQAAAA3QAAlAEA
 </script><script>
 'use strict';
 /* Original illustrated raster sprites created for this project; the atlas is embedded for offline play. */
+const PNL_MOBILE_RENDER=matchMedia('(max-width: 800px), (pointer: coarse)').matches||navigator.connection?.saveData===true;
 const ART_LABELS=['An · Blazer trắng','Minh · Vest xanh','Linh · Blazer xanh ngọc','Nam · Ghi-lê công sở','Hương · Vest và kính','Khánh · Vest công chứng'];
 const ART_ROLE=[0,1,4,2,3];
 const NPC_LOOKS=ART_ROLE.map(artIndex=>({artIndex}));
@@ -112,19 +113,19 @@ function spriteFor(look={},direction='front',walk=0){
  i=Math.max(0,Math.min(7,i));
  let key=i+'|'+direction+'|'+walk;
  if(ILLUSTRATED_CACHE.has(key))return ILLUSTRATED_CACHE.get(key);
- let im=ART_IMAGES[i],cv=document.createElement('canvas');cv.width=320;cv.height=500;
+ let im=ART_IMAGES[i],cv=document.createElement('canvas'),resolution=PNL_MOBILE_RENDER?0.5:1;cv.width=320*resolution;cv.height=500*resolution;
  if(!im?.naturalWidth)return cv;
- let c=cv.getContext('2d'),height=482,width=height*im.naturalWidth/im.naturalHeight;
+ let c=cv.getContext('2d'),height=482,width=height*im.naturalWidth/im.naturalHeight;c.scale(resolution,resolution);
  // Subtle bounce, roll and facing flip for movement; same original art in every UI.
  let roll=walk?Math.sin(walk*Math.PI/3)*.026:0,dy=walk?Math.abs(Math.sin(walk*Math.PI/3))*8:0;
  c.translate(160,492-dy);c.rotate(roll);c.scale(direction==='left'?-1:1,(direction==='back'?.985:1));let squeeze=direction==='left'||direction==='right'?.96:1;
  c.drawImage(im,-width*squeeze/2,-height,width*squeeze,height);
- ILLUSTRATED_CACHE.set(key,cv);return cv
+ if(PNL_MOBILE_RENDER&&ILLUSTRATED_CACHE.size>=40)ILLUSTRATED_CACHE.delete(ILLUSTRATED_CACHE.keys().next().value);ILLUSTRATED_CACHE.set(key,cv);return cv
 }
 function renderAvatar(cv,look={},angle=0,portrait=false){
  if(!cv)return;
  let i=Number.isInteger(look.artIndex)?look.artIndex:ART_ROLE[look.role??2]??0,im=ART_IMAGES[Math.max(0,Math.min(7,i))];
- let b=cv.getBoundingClientRect(),w=Math.max(1,b.width),h=Math.max(1,b.height),dpr=Math.min(2,devicePixelRatio||1);
+ let b=cv.getBoundingClientRect(),w=Math.max(1,b.width),h=Math.max(1,b.height),dpr=Math.min(PNL_MOBILE_RENDER?1:2,devicePixelRatio||1);
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);let c=cv.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);
  if(!im?.naturalWidth){artReady.then(()=>renderAvatar(cv,look,angle,portrait)).catch(()=>{});return}
  if(portrait){let sw=im.naturalWidth,sh=Math.min(im.naturalHeight*.49,sw*1.08),ratio=Math.min(w/sw,h/sh);let dw=sw*ratio,dh=sh*ratio;c.drawImage(im,0,0,sw,sh,(w-dw)/2,(h-dh)/2,dw,dh)}
@@ -280,7 +281,7 @@ const ZONES=[
 class OfficeScene{
  constructor(canvas,labelRoot){
   this.canvas=canvas;this.labelRoot=labelRoot;this.ctx=canvas.getContext('2d',{alpha:false});this.yaw=.24;this.elev=.37;this.zoom=1;this.viewMode=0;this.overview=false;this.width=1;this.height=1;this.scale=1;this.camera();
-  this.player={x:-.15,z:4.93,angle:Math.PI};this.workRole=-1;this.customer=null;this.look={color:'#324b6b',hair:'short',gear:'briefcase'};this.path=[];this.goal=null;this.arrive=null;this.last=0;this.walking=false;this.keys=new Set();this.camX=0;this.camY=0;this.camReady=false;this.baseScale=112;this.scratch=document.createElement('canvas');this.world=null;
+  this.player={x:-.15,z:4.93,angle:Math.PI};this.workRole=-1;this.customer=null;this.look={color:'#324b6b',hair:'short',gear:'briefcase'};this.path=[];this.goal=null;this.arrive=null;this.last=0;this.walking=false;this.keys=new Set();this.camX=0;this.camY=0;this.camReady=false;this.baseScale=PNL_MOBILE_RENDER?72:112;this.scratch=document.createElement('canvas');this.world=null;
   this.createLabels();this.resize();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);
   this.canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0&&e.pointerType==='mouse')return;
@@ -291,7 +292,7 @@ class OfficeScene{
   this.frame=this.frame.bind(this);requestAnimationFrame(this.frame)
  }
  camera(){let c=Math.cos(this.elev),s=Math.sin(this.elev),a=this.yaw;this.fwd=[-Math.sin(a)*c,-s,-Math.cos(a)*c];this.right=[Math.cos(a),0,-Math.sin(a)];this.up=V3.cross(this.right,this.fwd)}
- resize(){let b=this.canvas.getBoundingClientRect();this.width=Math.max(1,b.width);this.height=Math.max(1,b.height);this.dpr=Math.min(1.5,devicePixelRatio||1);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.scale=this.overview?Math.min(this.width/20.5,this.height/12.5):Math.min(this.width/(this.viewMode===2?11.5:15.4),this.height/7.7)*this.zoom;if(this.width<650&&!this.overview)this.scale=Math.max(60,this.scale);this.camReady=false}
+ resize(){let b=this.canvas.getBoundingClientRect();this.width=Math.max(1,b.width);this.height=Math.max(1,b.height);this.dpr=Math.min(PNL_MOBILE_RENDER?1:1.5,devicePixelRatio||1);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.scale=this.overview?Math.min(this.width/20.5,this.height/12.5):Math.min(this.width/(this.viewMode===2?11.5:15.4),this.height/7.7)*this.zoom;if(this.width<650&&!this.overview)this.scale=Math.max(60,this.scale);this.camReady=false}
  worldProject(p){return{x:this.originX+V3.dot(p,this.right)*this.baseScale,y:this.originY-V3.dot(p,this.up)*this.baseScale,z:V3.dot(p,this.fwd)}}
  project(p){let q=V3.dot(p,this.right),u=V3.dot(p,this.up);return {x:this.width*.50+(q-this.camX)*this.scale,y:this.height*(this.overview?.51:.57)-(u-this.camY)*this.scale,z:V3.dot(p,this.fwd)}}
  floorPoint(px,py){let X=(px-this.width*.5)/this.scale+this.camX,Y=(this.height*(this.overview?.51:.57)-py)/this.scale+this.camY,r=this.right,u=this.up,det=r[0]*u[2]-r[2]*u[0];if(Math.abs(det)<.001)return null;return[(X*u[2]-Y*r[2])/det,(r[0]*Y-u[0]*X)/det]}
@@ -374,8 +375,10 @@ class OfficeScene{
   this.arrive=null;this.path=[];this.goal=null;let a=Math.hypot(dx,dz);let X=(dx*this.right[0]-dz*this.up[0])*dt*3.5/a,Z=(dx*this.right[2]-dz*this.up[2])*dt*3.5/a;let l=Math.hypot(X,Z);if(l>0){X=X/l*dt*3.5;Z=Z/l*dt*3.5}let p=this.player;if(this.line(p.x,p.z,p.x+X,p.z))p.x+=X;if(this.line(p.x,p.z,p.x,p.z+Z))p.z+=Z;p.angle=Math.atan2(X,Z);return true}
  tick(dt){this.walking=this.keyboard(Math.min(dt,.12));if(this.walking||!this.path.length)return;let p=this.player,budget=dt*5.3;while(this.path.length&&budget>=0){let t=this.path[0],dx=t[0]-p.x,dz=t[1]-p.z,l=Math.hypot(dx,dz);if(l<=Math.max(.04,budget)){p.x=t[0];p.z=t[1];this.path.shift();budget-=l;if(!this.path.length){let f=this.arrive;this.arrive=null;this.goal=null;f?.();return}}else{p.x+=dx/l*budget;p.z+=dz/l*budget;p.angle=Math.atan2(dx,dz);this.walking=true;return}}}
  frame(now){
+  if(document.hidden){this.last=now;requestAnimationFrame(this.frame);return}
+  const moving=this.walking||this.path.length||this.keys.size||this.customer?.walking||!this.camReady;
+  if(now-this.last<(PNL_MOBILE_RENDER?(moving?50:100):28)){requestAnimationFrame(this.frame);return}
   if(this.canvas.getBoundingClientRect().width<2){this.last=now;requestAnimationFrame(this.frame);return}
-  if(now-this.last<28){requestAnimationFrame(this.frame);return}
   let dt=Math.min(.24,(now-(this.last||now))/1000);this.last=now;this.tick(dt);this.tickCustomer(dt);this.updateCamera(dt);this.prepWorld();
   let c=this.ctx,W=this.width,H=this.height,ratio=this.scale/this.baseScale,dx=W*.50-(this.originX+this.camX*this.baseScale)*ratio,dy=H*(this.overview?.51:.57)-(this.originY-this.camY*this.baseScale)*ratio;c.setTransform(this.dpr,0,0,this.dpr,0,0);
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#263c40');g.addColorStop(1,'#142b31');c.fillStyle=g;c.fillRect(0,0,W,H);c.drawImage(this.world,dx,dy,this.world.width*ratio,this.world.height*ratio);
