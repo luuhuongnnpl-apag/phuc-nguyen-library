@@ -15,36 +15,56 @@ const PNLAvatar = (() => {
     const FALLBACK = { top: 'blazer', jacket: '#2f3f63', shirt: '#f3efe6', tie: '#3b5aa0', bottom: 'trousers', bottomF: 'skirt', pants: '#2f3f63', shoes: '#2c2420', item: 'folder' };
     const cache = new Map();
 
-    const hairBack = (l) => ({
+    const hairBack = (l) => '<g transform="' + HEAD + '">' + (({
         long: '<path fill="' + l.hair + '" d="M24,60C20,30 40,17 60,17C82,17 100,30 96,60C101,92 104,122 95,142C89,133 88,121 89,104L31,104C32,121 31,133 25,142C16,122 19,92 24,60Z"/>',
         bob: '<path fill="' + l.hair + '" d="M25,60C22,30 40,19 60,19C80,19 98,30 95,60C98,77 99,92 93,101L27,101C21,92 22,77 25,60Z"/>',
         bun: '<circle cx="60" cy="19" r="12" fill="' + l.hair + '"/>',
         ponytail: '<path fill="' + l.hair + '" d="M82,28C106,30 112,66 100,104C96,86 92,62 82,44Z"/><circle cx="86" cy="30" r="5" fill="#c4544c"/>'
-    })[l.style] || '';
+    })[l.style] || '').replace(/fill="#[0-9a-fA-F]{6}"/, 'fill="url(#hg)"') + '</g>';
 
     const hairFront = (l) => ({
-        short: 'M27,60C24,30 42,21 60,21C80,21 96,30 93,60C90,50 86,44 80,42C74,46 64,47 56,44C48,48 40,48 34,46C31,50 29,55 27,60Z',
-        spiky: 'M27,58C24,34 36,22 46,22L50,13L56,21L62,11L68,21L76,14L78,24C90,28 96,38 93,58C90,48 84,42 76,40C66,46 50,46 38,44C33,48 30,52 27,58Z',
-        side: 'M27,60C24,32 42,22 60,22C80,22 96,31 93,60C91,49 86,42 78,39C70,43 58,44 48,40C40,44 33,50 27,60Z'
-    })[l.style] || 'M26,64C22,32 42,21 60,21C80,21 98,32 94,64C90,52 84,44 76,40C70,48 56,52 44,46C38,52 32,58 26,64Z';
+        short: 'M26,62C22,32 42,20 60,20C80,20 98,32 94,62C92,54 89,49 86,46C84,52 82,55 80,56C78,48 74,44 68,42C64,48 58,50 50,50C52,47 53,44 52,41C46,46 40,48 33,49C31,53 28,57 26,62Z',
+        spiky: 'M26,60C23,36 34,24 44,22L48,12L55,20L61,9L67,20L75,12L77,23C90,28 97,38 94,60C92,53 89,48 86,45C84,51 82,54 80,55C78,47 73,43 67,41C63,47 57,49 49,49C51,46 52,43 51,40C45,45 39,47 32,48C30,52 28,56 26,60Z',
+        side: 'M26,60C24,30 44,20 62,20C82,20 97,32 94,60C92,50 88,44 82,41C72,46 58,46 46,40C40,46 32,52 26,60Z'
+    })[l.style] || 'M24,66C20,34 40,20 60,20C82,20 100,34 96,66C94,58 91,52 88,48C86,56 84,60 82,62C80,52 76,46 70,42C66,50 60,54 52,55C56,50 57,46 56,42C50,48 42,52 34,54C36,50 37,47 36,44C32,50 28,58 24,66Z';
+    // Lọn tóc hai bên má cho kiểu tóc nữ.
+    const sideLocks = l => ['long', 'bob', 'bun', 'ponytail'].includes(l.style) ? '<path fill="url(#hg)" d="M26,58C21,74 23,90 31,99C30,86 31,72 33,62Z"/><path fill="url(#hg)" d="M94,58C99,74 97,90 89,99C90,86 89,72 87,62Z"/>' : '';
+
+    const hex = c => c.replace('#', '').match(/../g).map(x => parseInt(x, 16));
+    const tone = (c, k) => '#' + hex(c).map(v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))).toString(16).padStart(2, '0')).join('');
+    // Bảng màu chuyển sắc dùng chung cho mỗi hình (tóc, da, mống mắt, bóng vải).
+    const defs = l => '<defs><linearGradient id="hg" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="' + tone(l.hair, .22) + '"/><stop offset="1" stop-color="' + tone(l.hair, -.28) + '"/></linearGradient>'
+        + '<radialGradient id="sk" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#fde6d6"/><stop offset="1" stop-color="#f0c3a9"/></radialGradient>'
+        + '<linearGradient id="ir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1810"/><stop offset=".55" stop-color="#5a3423"/><stop offset="1" stop-color="#a8704a"/></linearGradient>'
+        + '<radialGradient id="ch"><stop offset="0" stop-color="#f28f88" stop-opacity=".7"/><stop offset="1" stop-color="#f28f88" stop-opacity="0"/></radialGradient>'
+        + '<linearGradient id="cs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>';
+    const HEAD = 'translate(60 94) scale(1.17) translate(-60 -94)';
 
     function head(l, o = {}) {
         const dx = o.look || 0, closed = o.closed;
-        const eye = x => closed
-            ? '<path d="M' + (x - 5) + ',65Q' + x + ',69 ' + (x + 5) + ',65" stroke="' + EYE + '" stroke-width="2" fill="none" stroke-linecap="round"/>'
-            : '<ellipse cx="' + x + '" cy="64" rx="5.2" ry="6.6" fill="' + EYE + '"/><ellipse cx="' + x + '" cy="65.5" rx="3.4" ry="4.3" fill="#7a4b33"/><circle cx="' + (x - 1.6) + '" cy="61.6" r="1.9" fill="#fff"/>';
-        let s = '<circle cx="27" cy="64" r="6" fill="' + SKIN + '"/><circle cx="93" cy="64" r="6" fill="' + SKIN + '"/>'
-            + '<ellipse cx="60" cy="60" rx="33" ry="31" fill="' + SKIN + '"/>'
-            + '<ellipse cx="' + (41 + dx) + '" cy="74" rx="5" ry="2.8" fill="#f3a39b" opacity=".55"/><ellipse cx="' + (79 + dx) + '" cy="74" rx="5" ry="2.8" fill="#f3a39b" opacity=".55"/>'
-            + eye(47 + dx) + eye(73 + dx)
-            + '<path d="M' + (42 + dx) + ',53Q47,50 ' + (52 + dx) + ',53M' + (68 + dx) + ',53Q73,50 ' + (78 + dx) + ',53" stroke="' + LINE + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-            + (o.mouth === 'o' ? '<ellipse cx="' + (60 + dx) + '" cy="79" rx="2.6" ry="2" fill="#b0544c"/>' : '<path d="M' + (55 + dx) + ',77Q' + (60 + dx) + ',82 ' + (65 + dx) + ',77" stroke="#a04a42" stroke-width="1.8" fill="none" stroke-linecap="round"/>');
-        if (l.older) s += '<path d="M' + (38 + dx) + ',70q2,3 0,6M' + (82 + dx) + ',70q-2,3 0,6" stroke="' + SKIN_SH + '" stroke-width="1.2" fill="none"/>';
-        if (l.fem) s += '<circle cx="27" cy="71" r="2.2" fill="#fbf4e6" stroke="#d8c7a4" stroke-width=".6"/><circle cx="93" cy="71" r="2.2" fill="#fbf4e6" stroke="#d8c7a4" stroke-width=".6"/>';
-        s += '<path fill="' + l.hair + '" d="' + hairFront(l) + '"/>';
-        if (l.style === 'side') s += '<path d="M44,30Q50,36 48,42" stroke="#6f6d69" stroke-width="1.2" fill="none"/>';
-        if (l.glasses && !closed) s += '<g fill="none" stroke="#5b4a3f" stroke-width="1.6"><circle cx="' + (47 + dx) + '" cy="64" r="9"/><circle cx="' + (73 + dx) + '" cy="64" r="9"/><path d="M' + (56 + dx) + ',63h8"/></g>';
-        return s;
+        const eye = (x, side) => closed
+            ? '<path class="no" d="M' + (x - 6) + ',65Q' + x + ',70 ' + (x + 6) + ',65" stroke="#3a2219" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+            : '<ellipse cx="' + x + '" cy="64" rx="6.4" ry="7.8" fill="url(#ir)"/><ellipse cx="' + x + '" cy="64.6" rx="3.2" ry="4" fill="#24130d"/>'
+              + '<circle class="no" cx="' + (x - 2.3) + '" cy="60.6" r="2.4" fill="#fff"/><circle class="no" cx="' + (x + 2.2) + '" cy="68" r="1.2" fill="#fff" opacity=".9"/>'
+              + '<path class="no" d="M' + (x - 7.4) + ',59.5Q' + x + ',53.5 ' + (x + 7.4) + ',59.5" stroke="#2e1a13" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+              + (l.fem ? '<path class="no" d="M' + (side < 0 ? x - 7.2 : x + 7.2) + ',59.8l' + (side < 0 ? -2.6 : 2.6) + ',-2.2" stroke="#2e1a13" stroke-width="1.8" stroke-linecap="round"/>' : '');
+        let s = '<ellipse cx="27" cy="65" rx="6" ry="7" fill="url(#sk)"/><ellipse cx="93" cy="65" rx="6" ry="7" fill="url(#sk)"/>'
+            + '<path fill="url(#sk)" d="M27,58C27,36 42,28 60,28C78,28 93,36 93,58C93,80 80,92 60,92C40,92 27,80 27,58Z"/>'
+            + '<path class="no" fill="#7a4a3a" opacity=".12" d="' + hairFront(l) + '" transform="translate(0 4)"/>'
+            + '<ellipse class="no" cx="' + (40 + dx) + '" cy="75" rx="7" ry="4.4" fill="url(#ch)"/><ellipse class="no" cx="' + (80 + dx) + '" cy="75" rx="7" ry="4.4" fill="url(#ch)"/>'
+            + eye(46.5 + dx, -1) + eye(73.5 + dx, 1)
+            + '<path class="no" d="M' + (41 + dx) + ',50.5Q46,48 ' + (51 + dx) + ',50M' + (69 + dx) + ',50Q74,48 ' + (79 + dx) + ',50.5" stroke="' + tone(l.hair, -.2) + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+            + '<path class="no" d="M' + (59 + dx) + ',72q1,1.4 2.2,0" stroke="#d6957f" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+        if (o.mouth === 'o') s += '<ellipse class="no" cx="' + (60 + dx) + '" cy="80" rx="2.8" ry="2.2" fill="#a9463f"/>';
+        else if (l.fem && !closed) s += '<path class="no" d="M' + (54.5 + dx) + ',77.5Q' + (60 + dx) + ',85 ' + (65.5 + dx) + ',77.5Z" fill="#a9463f"/><path class="no" d="M' + (57 + dx) + ',81.5Q' + (60 + dx) + ',79.5 ' + (63 + dx) + ',81.5Q' + (60 + dx) + ',84 ' + (57 + dx) + ',81.5Z" fill="#ec8c84"/>';
+        else s += '<path class="no" d="M' + (55 + dx) + ',78Q' + (60 + dx) + ',83 ' + (65 + dx) + ',78" stroke="#9c443d" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        if (l.older) s += '<path class="no" d="M' + (37 + dx) + ',70q2,3 0,6M' + (83 + dx) + ',70q-2,3 0,6" stroke="#dfa58d" stroke-width="1.1" fill="none"/>';
+        if (l.fem) s += '<circle cx="27" cy="73" r="2.4" fill="#fffaf0"/><circle cx="93" cy="73" r="2.4" fill="#fffaf0"/>';
+        s += sideLocks(l) + '<path fill="url(#hg)" d="' + hairFront(l) + '"/>'
+            + '<path class="no" d="M40,34Q52,27 66,29M72,31Q82,35 87,44" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+        if (l.style === 'side') s += '<path class="no" d="M44,30Q50,36 48,42" stroke="' + tone(l.hair, -.3) + '" stroke-width="1.2" fill="none"/>';
+        if (l.glasses && !closed) s += '<g class="no" fill="none" stroke="#5b4a3f" stroke-width="1.7"><circle cx="' + (46.5 + dx) + '" cy="64" r="9.5"/><circle cx="' + (73.5 + dx) + '" cy="64" r="9.5"/><path d="M' + (56 + dx) + ',63h8"/></g>';
+        return '<g transform="' + HEAD + '">' + s + '</g>';
     }
 
     // Phần thân trên: tay, áo. side: 'arms' | 'lap' | 'reach' | 'none'
@@ -55,13 +75,13 @@ const PNLAvatar = (() => {
         const shortSleeve = top === 'tee';
         const arm = (x, flip) => {
             const r = 'rotate(' + (flip ? -7 : 7) + ' ' + (x + 5.5) + ' 104)';
-            return '<g transform="' + r + '"><rect x="' + x + '" y="101" width="11" height="' + (shortSleeve ? 17 : 44) + '" rx="5.5" fill="' + sleeve + '"/>'
-                + (shortSleeve ? '<rect x="' + (x + 1) + '" y="114" width="9" height="32" rx="4.5" fill="' + SKIN + '"/>' : '')
-                + '<circle cx="' + (x + 5.5) + '" cy="149" r="5.6" fill="' + SKIN + '"/></g>';
+            const limb = (y1, y2, c) => '<path fill="' + c + '" d="M' + x + ',' + y1 + 'Q' + (x - 1.5) + ',' + ((y1 + y2) / 2) + ' ' + (x + 1.5) + ',' + y2 + 'L' + (x + 9.5) + ',' + y2 + 'Q' + (x + 11.5) + ',' + ((y1 + y2) / 2) + ' ' + (x + 11) + ',' + y1 + 'Q' + (x + 5.5) + ',' + (y1 - 4) + ' ' + x + ',' + y1 + 'Z"/>';
+            return '<g transform="' + r + '">' + (shortSleeve ? limb(112, 146, SKIN) + limb(103, 119, sleeve) : limb(104, 146, sleeve))
+                + '<ellipse cx="' + (x + 5.5) + '" cy="149" rx="4.8" ry="5.2" fill="' + SKIN + '"/></g>';
         };
         if (arms === 'arms' || arms === 'reach') s += arm(28, false);
         if (arms === 'arms') s += arm(81, true);
-        s += '<path fill="' + c + '" d="M39,100Q60,94 81,100L84,150L36,150Z"/>';
+        s += '<path fill="' + c + '" d="M39,100Q60,94 81,100L84,150L36,150Z"/><path class="no" fill="url(#cs)" d="M39,100Q60,94 81,100L84,150L36,150Z"/>';
         if (top === 'blazer') {
             s += '<path fill="#ffffff" d="M53,98L60,110L67,98Z" opacity=".9"/>';
             if (o.tie) s += '<path fill="' + o.tie + '" d="M58,104h4l1.6,4l-1.6,24l-2,3l-2,-3l-1.6,-24Z"/>';
@@ -123,7 +143,7 @@ const PNLAvatar = (() => {
         return '<g class="leg-a">' + a + '<ellipse cx="49" cy="208" rx="9" ry="4.5" fill="' + (o.shoes || '#3a2e28') + '"/></g><g class="leg-b">' + b + '<ellipse cx="71" cy="208" rx="9" ry="4.5" fill="' + (o.shoes || '#3a2e28') + '"/></g>';
     }
 
-    const STYLE = '<style>.walk .leg-a{animation:wa .5s ease-in-out infinite alternate}.walk .leg-b{animation:wa .5s ease-in-out infinite alternate-reverse}'
+    const STYLE = '<style>[fill]:not([fill=none]):not(.no){stroke:#3a261c;stroke-opacity:.38;stroke-width:1.25;stroke-linejoin:round}.walk .leg-a{animation:wa .5s ease-in-out infinite alternate}.walk .leg-b{animation:wa .5s ease-in-out infinite alternate-reverse}'
         + '.walk .body{animation:bob .25s ease-in-out infinite alternate}@keyframes wa{from{transform:translateY(-4px)}to{transform:translateY(1px)}}@keyframes bob{to{transform:translateY(-2px)}}'
         + '.press{animation:pr 1.1s ease-in-out 2;transform-origin:44px 110px}@keyframes pr{50%{transform:rotate(-6deg)}}'
         + '.drop{animation:dr .7s linear infinite}@keyframes dr{from{transform:translateY(-30px);opacity:0}30%{opacity:.9}to{transform:translateY(60px);opacity:0}}'
@@ -144,7 +164,7 @@ const PNLAvatar = (() => {
     // app: tùy biến ngoại hình theo ngày (kiểu tóc, màu tóc), ghi đè lên mẫu gốc.
     function build(lookIndex, outfit, pose, app) {
         const l = Object.assign({}, looks[lookIndex] || looks[0], app && app.style ? { style: app.style } : {}, app && app.hair ? { hair: app.hair } : {}), o = outfit && outfit.top ? outfit : FALLBACK;
-        const wrap = (body, w = 120, h = 220) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '">' + STYLE + body + '</svg>';
+        const wrap = (body, w = 120, h = 220) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 ' + w + ' ' + (h + 20) + '">' + STYLE + defs(l) + body + '</svg>';
         switch (pose) {
             case 'walk': return wrap(standing(l, o, { walk: true }));
             case 'sit': return wrap(seated(l, o, false));

@@ -75,7 +75,7 @@ const PNLLife=(()=>{
     + '<div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span><span id="homeOutfit"></span></div>'
     + '<section class="home-v2-card" data-panel="open"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà phối cảnh. Chọn địa điểm để đi bộ.">'
     + '<img class="home-v2-bg" decoding="async" src="' + art('home-v2.webp') + '" alt="Nhà phối cảnh: phòng ngủ, tủ quần áo, phòng tắm, bếp, phòng khách và góc học tập">'
-    + '<div class="home-tv" data-on="false" aria-hidden="true"><img alt=""><i></i></div><div class="home-water" hidden></div>'
+    + '<div class="home-tv" data-on="false" aria-hidden="true"><img alt=""><i></i></div><div class="home-water" hidden></div><div class="home-blanket" aria-hidden="true"></div><div class="home-glass" aria-hidden="true"></div><div class="home-screen" aria-hidden="true"><i></i><i></i><i></i></div><div class="home-zzz" aria-hidden="true">z<b>z</b></div>'
     + Object.entries(stations).map(([z, p]) => '<button class="home-v2-point" data-zone="' + z + '" style="left:' + p.label[0] + '%;top:' + p.label[1] + '%">' + p.name + '</button>').join('')
     + '<div class="home-v2-shadow"></div><img class="home-v2-actor" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div></div>'
     + '<aside class="home-v2-side" id="homePanel" data-sheet="peek" aria-label="Bảng tác vụ"><div class="home-panel-bar"><button type="button" class="home-panel-handle" aria-label="Kéo lên hoặc thu gọn bảng tác vụ"><span></span></button>'
@@ -88,8 +88,8 @@ const PNLLife=(()=>{
     title = $r('#homeActionTitle'), tv = $r('.home-tv'), water = $r('.home-water'), wdlg = $r('#homeWardrobe');
   $r('#homeTitle').textContent = 'Nhà của ' + profile.nickname;
   tag.textContent = profile.nickname;
-  const look = () => PNLAvatar.url(profile.artIndex, W.layers(id), pose, W.hair(id));
-  function setPose(p) { pose = p; actor.src = look(); actor.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
+  const look = () => A + 'chibi-' + profile.artIndex + '.webp';
+  function setPose(p) { pose = p; if (actor.getAttribute('src') !== look()) actor.src = look(); actor.dataset.pose = p; scene.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
   function place(p, duration = 0) {
     for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 14) : 0)) + '%' }
     at = p;
@@ -97,7 +97,7 @@ const PNLLife=(()=>{
   const reload = () => { income = PNLDaily.touch(id); renderHUD() };
   const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on);
   function renderHUD() {
-    $r('#homeClock').textContent = '◷ ' + PNLDaily.clockText(income.life.clock) + ' · Giờ mô phỏng' + (done(income, 'sleep') ? ' · Đã ngủ' : '');
+    $r('#homeClock').textContent = '◷ ' + PNLDaily.clockText(income.life.clock) + ' · Giờ mô phỏng' + (PNLDaily.TEST_MODE ? ' · Chế độ thử: mở khóa giờ' : '') + (done(income, 'sleep') ? ' · Đã ngủ' : '');
     $r('#homeCareer').textContent = (income.level ? 'Lv ' + income.level + ' · ' : '') + income.total + ' EXP';
     $r('#homeWallet').textContent = 'Ví ' + money(income.cash);
     $r('#homeIncome').textContent = 'Thu hôm nay ' + money(income.todayIncome);
@@ -150,7 +150,15 @@ const PNLLife=(()=>{
     setPose('sleep'); mode = 'bed';
     W.markSleep(id, income.day);
     const g = W.current(id).group;
-    status.textContent = (income.life.plan.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN. ' : 'Đã nghỉ đêm. ') + (g === 'sleep' ? '' : 'Lần sau nhớ thay đồ ngủ trước khi lên giường. ') + 'Ngày mới bắt đầu lúc 06:30 hôm sau.';
+    status.textContent = (income.life.plan.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN. ' : 'Đã nghỉ đêm. ') + (g === 'sleep' ? '' : 'Lần sau nhớ thay đồ ngủ trước khi lên giường. ') + 'Bấm Thức dậy để sang ngày mô phỏng tiếp theo.';
+    showActions('bed', true);
+  }
+  function nextDay() {
+    run(async () => {
+      income = PNLDaily.startNextDay(id, income.day);
+      renderHUD();
+      await wakeSequence();
+    });
   }
   async function wakeSequence() {
     spot = 'bed'; mode = 'bed'; setPose('sleep'); place(SPOT.bedLie);
@@ -204,8 +212,9 @@ const PNLLife=(()=>{
   function renderWardrobe() {
     const body = $r('#wardrobeBody'), st = W.read(id);
     const sel = pick ? W.byId(pick) : W.current(id);
-    const preview = PNLAvatar.url(profile.artIndex, sel.layers, 'stand', hairPick);
-    const tabs = Object.entries(W.groups).map(([g, v]) => '<button type="button" role="tab" data-tab="' + g + '" aria-selected="' + (tab === g) + '">' + v.name + '</button>').join('') + '<button type="button" role="tab" data-tab="hair" aria-selected="' + (tab === 'hair') + '">Kiểu tóc</button>';
+    const preview = look();
+    const sw = o => { const L = o.layers; return '<span class="wd-sw">' + [L.jacket || L.color, L.shirt || L.print, L.pants || L.color, L.shoes].filter(Boolean).map(c => '<i style="background:' + c + '"></i>').join('') + '</span>'; };
+    const tabs = Object.entries(W.groups).map(([g, v]) => '<button type="button" role="tab" data-tab="' + g + '" aria-selected="' + (tab === g) + '">' + v.name + '</button>').join('');
     let list;
     if (tab === 'hair') {
       list = '<div class="wd-hair"><p>Kiểu tóc</p><div class="wd-chips">' + PNLAvatar.hairStyles.map(([k, n]) => '<button type="button" data-style="' + k + '" aria-pressed="' + (hairPick.style === k) + '">' + n + '</button>').join('') + '</div><p>Màu tóc</p><div class="wd-chips">'
@@ -213,10 +222,10 @@ const PNLLife=(()=>{
     } else {
       list = '<div class="wd-grid">' + W.catalog.filter(o => o.group === tab).map(o => {
         const own = st.owned.includes(o.id);
-        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '" ' + (own ? '' : 'disabled') + '><img alt="" loading="lazy" src="' + PNLAvatar.url(profile.artIndex, o.layers, 'stand', hairPick) + '"><span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Chưa sở hữu') + '</small></button>';
+        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '" ' + (own ? '' : 'disabled') + '>' + sw(o) + '<span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Chưa sở hữu') + '</small></button>';
       }).join('') + '</div><p class="wd-use">' + W.groups[tab].use + '</p>';
     }
-    body.innerHTML = '<div class="wd-layout"><figure class="wd-preview"><img alt="Xem trước trên nhân vật" src="' + preview + '"><figcaption>' + (tab === 'hair' ? 'Xem trước kiểu tóc' : sel.name) + '</figcaption></figure><div class="wd-main"><div class="wd-tabs" role="tablist">' + tabs + '</div>' + list
+    body.innerHTML = '<div class="wd-layout"><figure class="wd-preview"><img alt="Xem trước trên nhân vật" src="' + preview + '"><figcaption>' + sw(sel) + sel.name + '</figcaption></figure><div class="wd-main"><div class="wd-tabs" role="tablist">' + tabs + '</div>' + list
       + '<p class="life-feedback" id="wdMsg" role="status">' + (st.needChange ? 'Vừa tắm xong: hãy chọn một bộ trang phục mới.' : '') + '</p><div class="wd-actions"><button type="button" id="wdApply" class="life-action-btn">' + (tab === 'hair' ? 'Làm tóc' : 'Thay bộ này') + '</button></div></div></div>';
     body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderWardrobe(); });
     body.querySelectorAll('[data-outfit]').forEach(b => b.onclick = () => { pick = b.dataset.outfit; renderWardrobe(); });
@@ -279,8 +288,9 @@ const PNLLife=(()=>{
     if (z === 'bed') {
       const m = income.life.clock, p = income.life.plan;
       const action = fn => { try { income = fn(); renderHUD(); if (!done(income, 'sleep')) showActions(z) } catch (err) { status.textContent = err.message } };
-      if (slept) { status.textContent = p.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN.' : 'Đã nghỉ hôm nay.'; return; }
+      if (slept) { if (!keepStatus) status.textContent = p.onTimeSleep ? 'Đã ngủ đúng giờ · +2 PN.' : 'Đã nghỉ hôm nay.'; btn('Thức dậy · sang ngày mới', nextDay); return; }
       if (W.current(id).group !== 'sleep') { const h = document.createElement('p'); h.className = 'home-hint'; h.textContent = 'Gợi ý: thay đồ ngủ ở tủ quần áo trước khi ngủ.'; game.append(h); btn('Đến tủ quần áo', () => go('wardrobe', openWardrobe), false, 'ghost'); }
+      if (PNLDaily.TEST_MODE) btn('Đi ngủ ngay · chế độ thử', () => { try { finishLife('sleep') } catch (err) { status.textContent = err.message } });
       if (m < 1350) btn('Chờ đến 22:30', () => action(() => PNLDaily.waitUntil(id, 1350, income.day)));
       else if (m < 1380) {
         btn(p.armed ? 'Tắt chế độ ngủ' : 'Bật chế độ đi ngủ', () => action(() => PNLDaily.armSleep(id, income.day, !p.armed)));

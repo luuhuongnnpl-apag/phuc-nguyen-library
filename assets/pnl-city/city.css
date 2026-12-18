@@ -273,3 +273,41 @@ button{font-size:14px;min-height:42px}
 .wd-preview img{height:170px}
 }
 @media(prefers-reduced-motion:reduce){.home-water,.home-tv[data-on=true] img{animation:none}}
+/* ===== Bản đồ quy hoạch hợp nhất (SVG) ===== */
+.city-map-world.city-unified{aspect-ratio:1920/1200}
+.city-map-svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.city-unified .city-character{height:7.2%;z-index:8}
+.city-unified .city-character-shadow{width:2.4%;height:1%;z-index:7}
+.city-unified .city-player-tag{z-index:9}
+.city-unified .city-move-point{z-index:6;width:22px;min-height:22px;background:#1d5677b3}
+.city-unified .city-landmark{font-size:clamp(10px,.95vw,13px);max-width:16%}
+.city-unified .city-landmark.city-destination{pointer-events:auto;cursor:pointer;background:#145c4bee;color:#fff;border:2px solid #c2ead4;z-index:5}
+.city-unified .city-landmark.city-destination[aria-current=true]{background:#b47422;border-color:#fff0ba}
+.city-unified .city-landmark.park{z-index:4}
+/* ===== Chibi gốc + lớp phủ tư thế (thay nhân vật SVG theo yêu cầu 18/12/2026) ===== */
+.home-v2-actor{height:14%}
+.home-v2-actor[data-pose=sit],.home-v2-actor[data-pose=reach]{height:13%;clip-path:inset(0 0 30% 0);transform:translate(-50%,-70%)}
+.home-v2-actor[data-pose=reach]{transform:translate(-50%,-70%) rotate(-5deg)}
+.home-v2-actor[data-pose=lie],.home-v2-actor[data-pose=cover],.home-v2-actor[data-pose=sleep],.home-v2-actor[data-pose=wake]{height:14.5%;z-index:5}
+.home-v2-actor[data-pose=shower],.home-v2-actor[data-pose=change]{height:14%;z-index:4}
+.home-v2-actor[data-pose=walk]{animation:chibi-walk .36s ease-in-out infinite alternate}
+@keyframes chibi-walk{to{margin-top:-.5%}}
+.home-blanket,.home-glass,.home-screen,.home-zzz{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s}
+.home-blanket{left:16.6%;width:13.4%;bottom:59.5%;height:0;z-index:6;border-radius:8px 8px 4px 4px;background:linear-gradient(#f3ecdf 0 14%,#2f7f79 14%);box-shadow:0 2px 6px #0003;transition:height 1.3s ease,opacity .3s}
+.home-v2-scene[data-pose=lie] .home-blanket,.home-v2-scene[data-pose=wake] .home-blanket{opacity:1;height:2%}
+.home-v2-scene[data-pose=cover] .home-blanket,.home-v2-scene[data-pose=sleep] .home-blanket{opacity:1;height:11%}
+.home-zzz{left:27%;top:19%;z-index:7;font:800 clamp(12px,1.6vw,22px)/1 system-ui;color:#3d5f86}
+.home-zzz b{font-size:.7em;margin-left:2px;vertical-align:super}
+.home-v2-scene[data-pose=sleep] .home-zzz{opacity:1;animation:zz-float 2.4s ease-in-out infinite}
+@keyframes zz-float{50%{transform:translate(4px,-6px);opacity:.55}}
+.home-glass{left:42.2%;top:20.5%;width:6.6%;height:9.5%;z-index:5;border-radius:4px;background:repeating-linear-gradient(90deg,#e8f6fa 0 10px,#d4ecf2 10px 12px);opacity:0}
+.home-v2-scene[data-pose=shower] .home-glass{opacity:.96}
+.home-screen{left:33.6%;top:27%;width:6.8%;height:8%;z-index:5;display:flex;gap:2px}
+.home-screen i{flex:1;background:#d6b28a;border:1px solid #8a6644;border-radius:2px}
+.home-v2-scene[data-pose=change] .home-screen{opacity:1}
+/* Tủ quần áo: ô màu trang phục thay cho hình vẽ */
+.wd-sw{display:flex;gap:3px;justify-content:center;margin:4px 0}
+.wd-sw i{width:18px;height:18px;border-radius:50%;border:1px solid #0002;display:inline-block}
+.wd-item{min-height:86px;justify-content:center}
+.wd-preview figcaption .wd-sw{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.home-v2-actor[data-pose=walk],.home-v2-scene[data-pose=sleep] .home-zzz{animation:none}}
