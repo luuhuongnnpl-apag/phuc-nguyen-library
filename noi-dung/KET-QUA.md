@@ -1,16 +1,15 @@
-# Kết quả dựng nội dung — 06:32 19/12/2026
+# Kết quả dựng nội dung — 06:33 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
-## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
+## Bước 2/2 — Chạy thử hiển thị: KHÔNG ĐẠT — web giữ nguyên bản cũ
 
+- LỖI: Không chạy được trình duyệt kiểm thử: Thiếu lối vào Học liệu & thực hành
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
-- Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile; bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ.
-- Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - phong-thuc-hanh.html
+      - assets/pnl-shell.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50411003960 · commit 45b1692
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50411026444 · commit 9a07dc2
