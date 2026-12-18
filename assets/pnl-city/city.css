@@ -311,3 +311,8 @@ button{font-size:14px;min-height:42px}
 .wd-item{min-height:86px;justify-content:center}
 .wd-preview figcaption .wd-sw{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.home-v2-actor[data-pose=walk],.home-v2-scene[data-pose=sleep] .home-zzz{animation:none}}
+/* ===== Khuôn viên hợp nhất: một ảnh 2.5D liền mạch ===== */
+.city-map-world.city-expanded.city-merged{aspect-ratio:1585/1897}
+.city-merged .city-map-bg{height:100%!important;object-fit:fill}
+.city-merged .city-character{height:4.2%}
+.city-merged .city-character-shadow{height:.6%}

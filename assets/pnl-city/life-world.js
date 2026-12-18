@@ -4,7 +4,7 @@ const PNLLife=(()=>{
  const A='assets/pnl-city/';
  // Select lighter scene textures for phones/tablets or explicit data-saver mode.
  const lite=()=>matchMedia('(max-width: 800px), (pointer: coarse)').matches||navigator.connection?.saveData===true;
- const lightImages={'city-map-v1.webp':'city-map-mobile.webp','district-v1.webp':'district-mobile.webp','home-v2.webp':'home-mobile.webp'};
+ const lightImages={'city-map-v1.webp':'city-map-mobile.webp','district-v1.webp':'district-mobile.webp','home-v2.webp':'home-mobile.webp','city-merged-v1.webp':'city-merged-mobile.webp'};
  const art=name=>A+(lite()&&lightImages[name]||name);
  const $=(root,sel)=>root.querySelector(sel);
  const e=(root,sel,fn)=>{const b=$(root,sel);if(b)b.onclick=fn};
