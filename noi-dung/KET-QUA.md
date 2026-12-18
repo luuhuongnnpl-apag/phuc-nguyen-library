@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 10:25 18/12/2026
+# Kết quả dựng nội dung — 14:57 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,6 +11,15 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-city/chibi-0.webp
+      - assets/pnl-city/chibi-1.webp
+      - assets/pnl-city/chibi-2.webp
+      - assets/pnl-city/chibi-3.webp
+      - assets/pnl-city/chibi-4.webp
+      - assets/pnl-city/chibi-5.webp
+      - assets/pnl-city/city-map-v1.webp
+      - assets/pnl-city/city.css
+      - assets/pnl-city/city.js
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50217075173 · commit 7b58a7e
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50252450651 · commit 372e4d9
