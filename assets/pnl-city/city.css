@@ -135,3 +135,42 @@ button{font-size:14px;min-height:42px}
 /* Keep interior scene inside its grid track; prevent stretched aspect-ratio overlap. */
 .home-stage{width:100%;min-width:0;max-width:100%;aspect-ratio:auto;min-height:460px}.home-panel{min-width:0;position:relative;z-index:1;background:#fcfdfb}
 @media(max-width:750px){.home-stage{min-height:270px;aspect-ratio:4/3;align-self:start}}
+
+/* Life 03: full artwork tiles, interactive interior and mini-game interfaces. */
+.city-map-world.city-expanded{aspect-ratio:1585/2049}
+.city-expanded .city-map-bg{height:48.41%;object-fit:fill}
+.city-district-bg{position:absolute;left:0;top:48.41%;width:100%;height:51.59%;object-fit:fill;display:block;pointer-events:none;border-top:5px solid #ecdebe}
+.city-expanded .city-character{height:3.85%}.city-expanded .city-character-shadow{height:.55%}
+.city-expanded .city-landmark.district-label{max-width:25%;font-size:clamp(10px,1vw,15px)}
+.city-player-tag{max-width:132px;overflow:hidden;text-overflow:ellipsis}
+.home-v2-hud{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #d5e2dd;background:#f7faf7;border-radius:12px;margin-bottom:12px}
+.home-v2-hud span,.home-v2-hud b{border-radius:7px;background:#e6f1eb;color:#245449;padding:7px 10px;font-size:13px;font-weight:700}
+.home-v2-hud b{background:#255873;color:white}
+.home-v2-card{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(230px,1fr);gap:0;border:1px solid #d7e2d9;border-radius:13px;background:#f7faf7;overflow:hidden;align-items:start}
+.home-v2-scene{width:100%;min-width:0;position:relative;aspect-ratio:3/2;overflow:hidden;background:#d6e4d9;isolation:isolate}
+.home-v2-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.home-v2-point{position:absolute;z-index:5;transform:translate(-50%,-50%);max-width:24%;text-align:center;font-size:clamp(10px,1.1vw,14px);padding:7px 9px;border:1px solid #e6f0e7;border-radius:8px;color:#fff;background:#164e52e8;box-shadow:0 3px 8px #132f3266;font-weight:750;cursor:pointer;line-height:1.15}
+.home-v2-point[aria-current=true]{background:#b27523;border-color:#f5dda2}.home-v2-point:disabled{opacity:.6;cursor:wait}
+.home-v2-actor,.home-v2-shadow,.home-v2-tag{position:absolute;pointer-events:none;transition:left .36s linear,top .36s linear}
+.home-v2-actor{z-index:7;transform:translate(-50%,-100%);height:14%;width:auto;max-width:none;filter:drop-shadow(0px 3px 3px #1c392d58)}
+.home-v2-shadow{z-index:6;transform:translate(-50%,-50%);border-radius:50%;background:#1e302a42;width:5%;height:1.7%}
+.home-v2-tag{z-index:8;transform:translate(-50%,-100%);background:#20516acd;border:1px solid #e8f0e9;color:white;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#sleepOverlay{position:absolute;inset:0;background:linear-gradient(#172d4b20,#132b5740);pointer-events:none;z-index:4}
+#sleepOverlay[hidden]{display:none}
+.home-v2-side{min-width:0;padding:16px;border-left:1px solid #dce5dd;background:#fff}
+.home-v2-side h3{font-size:18px;margin:0 0 8px;color:#234c57}.home-v2-task{display:flex;justify-content:space-between;align-items:center;gap:5px;border-bottom:1px solid #e4ece8;padding:7px 0;font-size:14px;color:#3a5054}
+.home-v2-task.complete{color:#337451;font-weight:700}.home-v2-task small{color:#637d73;white-space:nowrap;font-size:11px}
+.home-v2-inventory{margin:12px 0 16px;border:1px solid #dde7de;border-radius:8px;background:#eff5f1;padding:8px;font-size:12px;color:#3e5f55}
+#homeActivity{border-top:1px solid #dbe6de;padding-top:12px}#homeStatus{min-height:38px;font-size:13px;line-height:1.45;color:#4b6768}
+.life-action-btn,.life-venue button,.life-game button,.life-book button,.life-film button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border-radius:7px;padding:8px 11px;border:1px solid #2f6964;background:#215c58;color:white;font-size:13px;font-weight:700;cursor:pointer}
+.life-action-btn{width:100%;margin-top:6px}.life-action-btn:disabled,.life-venue button:disabled,.life-game button:disabled,.life-book button:disabled,.life-film button:disabled{background:#dbe4de;border-color:#c5d3cc;color:#6a7e74;cursor:default}
+.life-options{display:flex;flex-direction:column;gap:8px;margin:10px 0}.life-options button{text-align:left;justify-content:flex-start}
+.life-steps{display:flex;align-items:center;gap:8px;margin:8px 0}.life-steps span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e9efed;color:#365f58;font-weight:700}.life-steps .ok{background:#286f4c;color:#fff}
+.life-feedback{font-size:13px;color:#28624a;min-height:18px}.life-success{background:#e9f5ec;border:1px solid #bddcc8;color:#226245;border-radius:9px;padding:11px;margin:10px 0;font-size:14px}
+.life-book{padding:12px;border:1px solid #d9d8c8;background:#fffaf0;border-radius:9px;color:#344b49}.life-book h3{font-size:21px;color:#315f55;margin:5px 0}.life-book small{color:#7a806e}.life-book p{font-size:14px;line-height:1.55}
+.life-pay{display:flex;justify-content:space-between;gap:10px;background:#e6f0e9;padding:10px;border-radius:7px;font-weight:700;color:#235a4b}.life-basket{display:grid;gap:8px;margin:10px 0}.life-basket label{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #cbddd3;border-radius:7px;background:#fff;cursor:pointer}
+.life-film-screen{position:relative;aspect-ratio:16/10;overflow:hidden;background:#122b31;border:8px solid #324a4c;border-radius:9px}.life-film-screen img{width:100%;height:100%;object-fit:cover;animation:life-film-pan 5s ease-in-out infinite alternate}
+.life-film-shade{position:absolute;bottom:0;left:0;right:0;padding:20px 10px 8px;background:linear-gradient(transparent,#152b31ee);color:#fff}.life-film-shade p{font-size:12px;margin:5px 0}.life-film-controls{display:flex;gap:7px;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px}
+@keyframes life-film-pan{from{transform:scale(1)}to{transform:scale(1.08)}}
+@media(max-width:800px){.home-v2-card{grid-template-columns:minmax(0,1fr)}.home-v2-side{border-top:1px solid #d7e5dd;border-left:none;padding:12px}.home-v2-hud{gap:5px;padding:8px}.home-v2-hud span,.home-v2-hud b{font-size:11px;padding:5px 7px}.home-v2-point{font-size:10px;padding:5px 6px}.home-v2-tag{font-size:9px}.home-v2-scene{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){.home-v2-actor,.home-v2-shadow,.home-v2-tag{transition:none}.life-film-screen img{animation:none}}
