@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 06:22 19/12/2026
+# Kết quả dựng nội dung — 06:32 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,10 +11,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/city.js
-      - assets/pnl-city/nvvp-office.js
-      - assets/pnl-city/profile.js
-      - hanh-trinh-nghe-luat-3d.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50409664716 · commit 9d66036
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50411003960 · commit 45b1692
