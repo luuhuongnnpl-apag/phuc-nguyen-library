@@ -1,0 +1,4 @@
+# CITY-CAREER-02 · 18/12/2026
+Bàn giao điều phối, nghiệp vụ và kiểm định. Nền a83214eca901a831326dc995ef0b371fc0b05087. Mã e41e4919af24a830f1783f4a97cbf876545892ce. Ba module city, nvvp-office và nvvp-daily trong assets/pnl-city.
+Giữ 5 việc, thêm 4 việc bàn hồ sơ và 1 trong 3 sự cố vào ngày có số ngày từ epoch chia hết cho 4 nếu là ngày làm việc. 10 phút, 5 EXP mỗi việc mới. Mốc 50/150/250, giữ cơ chế lương theo cấp. Nhật ký ngày cũ không cần trường desk. Hai lớp chung và hai chuyên đề mỗi nghề, lớp thời gian tự chọn. Chỉ ghi nhận học mô phỏng, chưa chuyển chức danh. Chờ khung HVTP và duyệt tiêu chí nghề.
+Node kiểm tra cú pháp và node tests/city-career.cjs đạt. QA cần thử giao diện văn phòng, học viện trên di động, chuyển ngày, lương khi tải lại và cập nhật cache hai trang khi phát hành. Chưa chạy trình duyệt do thiếu Chromium. Chưa phát hành. Rollback bằng giữ main, không xóa nhật ký người chơi.
