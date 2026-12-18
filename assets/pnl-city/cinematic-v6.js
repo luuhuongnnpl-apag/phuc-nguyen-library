@@ -1,52 +1,29 @@
 'use strict';
-/* Lightweight cinematic dialogue: original portraits, synchronized scripted lines,
-   optional local speech synthesis. No API, generated legal advice, or remote voice service. */
 const PNLCinematic=(()=>{
- const A='assets/pnl-city/';
- const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
- let activeVoice=null;
- function stop(){if(activeVoice){try{speechSynthesis.cancel()}catch{}activeVoice=null}}
- function mount(root,{profile,npcIndex=2,npc='Nhân viên',scene='venue-office-v5.webp',line='',after=null}={}){
-  if(!root||!profile)return {say(){},exchange(){}};
-  root.querySelector('.pnl-cine')?.remove();stop();
-  const card=el('section','pnl-cine');card.setAttribute('aria-label','Cảnh hội thoại');
-  const shot=el('div','pnl-cine-shot');shot.style.backgroundImage='url('+A+scene+')';shot.dataset.speaker='npc';
-  const player=el('div','pnl-cine-person pnl-cine-player'),npcBox=el('div','pnl-cine-person pnl-cine-npc');
-  let playerImg=el('img'),npcImg=el('img');playerImg.alt='';npcImg.alt='';playerImg.src=A+'chibi-'+Math.max(0,Math.min(5,profile.artIndex|0))+'.webp';player.append(playerImg);npcBox.append(npcImg);
-  if(typeof PNLWardrobe!=='undefined')PNLWardrobe.renderSprite(playerImg,profile.characterId,profile.artIndex);
-  const isPortrait=npcIndex===1||npcIndex===2,portrait=(mood)=>A+'portrait-'+(npcIndex===1?'minh':'linh')+'-'+mood+'-v6.webp';
-  npcBox.classList.toggle('pnl-cine-portrait',isPortrait);
-  const npcFallback=A+'chibi-'+Math.max(0,Math.min(5,npcIndex|0))+'.webp';
-  npcImg.onerror=()=>{npcImg.onerror=null;npcImg.src=npcFallback;npcBox.classList.remove('pnl-cine-portrait')};
-  npcImg.src=isPortrait?portrait('neutral'):npcFallback;
-  shot.append(player,npcBox);
-  const quote=el('div','pnl-cine-dialog'),speaker=el('b','pnl-cine-speaker',npc),words=el('p','pnl-cine-line',line);quote.append(speaker,words);
-  const toolbar=el('div','pnl-cine-controls'),listen=el('button','', '🔊 Nghe thoại'),collapse=el('button','', 'Ẩn cảnh'),voiceStatus=el('span','pnl-cine-status','');listen.type=collapse.type='button';voiceStatus.setAttribute('role','status');
-  toolbar.append(listen,collapse,voiceStatus);card.append(shot,quote,toolbar);
-  if(after&&after.parentElement===root)after.after(card);else root.prepend(card);
-  let current={speaker:'npc',line,mood:'speaking'},timer=null;
-  function say(who,text,mood='speaking'){
-    clearTimeout(timer);stop();listen.textContent='🔊 Nghe thoại';current={speaker:who,line:String(text||''),mood};speaker.textContent=who==='npc'?npc:profile.nickname;words.textContent=current.line;
-    shot.dataset.speaker=who;shot.dataset.mood=mood;shot.classList.remove('pnl-cine-beat');void shot.offsetWidth;shot.classList.add('pnl-cine-beat');
-    if(isPortrait){npcImg.src=who==='npc'?portrait(mood==='serious'?'serious':'speaking'):portrait('neutral');}
-    if(who==='npc'&&mood!=='serious')timer=setTimeout(()=>{if(card.isConnected&&current.speaker==='npc'&&isPortrait)npcImg.src=portrait('neutral')},1800);
-    voiceStatus.textContent='';
-  }
-  function exchange(choice,reply,mood='speaking'){
-    say('player',choice,'speaking');timer=setTimeout(()=>{if(card.isConnected)say('npc',reply,mood)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:700);
-  }
-  listen.onclick=()=>{
-    if(!('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window)){voiceStatus.textContent='Thiết bị chưa hỗ trợ giọng đọc.';return}
-    if(activeVoice){stop();voiceStatus.textContent='';listen.textContent='🔊 Nghe thoại';return}
-    const voices=speechSynthesis.getVoices();const vi=voices.find(v=>/^vi(?:-|_)/i.test(v.lang)||v.lang==='vi');
-    if(!vi){voiceStatus.textContent='Chưa có giọng tiếng Việt trên thiết bị. Vẫn đọc được phụ đề.';return}
-    const u=new SpeechSynthesisUtterance(current.line);u.lang='vi-VN';u.voice=vi;u.rate=.95;activeVoice=u;listen.textContent='Dừng thoại';
-    u.onend=u.onerror=()=>{if(activeVoice===u){activeVoice=null;listen.textContent='🔊 Nghe thoại'}};
-    speechSynthesis.speak(u);if(current.speaker==='npc'&&isPortrait){clearTimeout(timer);npcImg.src=portrait(current.mood==='serious'?'serious':'speaking');}
-  };
-  collapse.onclick=()=>{const hidden=shot.hidden;shot.hidden=!hidden;collapse.textContent=hidden?'Ẩn cảnh':'Hiện cảnh';collapse.setAttribute('aria-expanded',String(hidden));if(!hidden)stop()};
-  collapse.setAttribute('aria-expanded','true');say('npc',line);
-  return {say,exchange,card};
+ let active=null;
+ function stop(){if(!active)return;const a=active;active=null;clearTimeout(a.timer);a.card?.remove();a.reset?.()}
+ function focus(root,x,y){
+  const stage=root.closest('.indoor-layout'),scroll=stage?.querySelector('.indoor-scroll'),world=scroll?.querySelector('.indoor-world');
+  if(!world)return ()=>{};
+  const oldWidth=world.style.width,oldMin=world.style.minWidth,old=[scroll.scrollLeft,scroll.scrollTop];
+  let cancelled=false;const px=x/100,py=y/100;
+  world.style.width='155%';world.style.minWidth=Math.max(scroll.clientWidth*1.55,740)+'px';
+  const move=()=>{if(cancelled||!world.isConnected)return;scroll.scrollLeft=Math.max(0,world.clientWidth*px-scroll.clientWidth*.43);scroll.scrollTop=Math.max(0,world.clientHeight*py-scroll.clientHeight*.61)};
+  move();requestAnimationFrame(move);
+  return ()=>{cancelled=true;world.style.width=oldWidth;world.style.minWidth=oldMin;scroll.scrollLeft=old[0];scroll.scrollTop=old[1]}
  }
- return {mount,stop};
+ function mount(root,{profile,npc='Nhân viên',line=''}={}){
+  stop();if(!root||!profile)return {say(){},exchange(){}};
+  const stage=root.closest('.indoor-layout'),world=stage?.querySelector('.indoor-world'),actor=world?.querySelector('#indoorActor'),staff=world?.querySelector('.indoor-npc');
+  const card=document.createElement('section');card.className='pnl-cine-live';card.setAttribute('aria-label','Hội thoại');
+  const speaker=document.createElement('b'),words=document.createElement('p'),close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Kết thúc cận cảnh');words.setAttribute('aria-live','polite');card.append(speaker,close,words);
+  let reset=null;
+  if(stage&&actor){stage.append(card);const ax=parseFloat(actor.style.left)||50,ay=parseFloat(actor.style.top)||65,nx=parseFloat(staff?.style.left)||ax,ny=parseFloat(staff?.style.top)||ay;const near=Math.hypot(nx-ax,ny-ay)<25;reset=focus(root,near?(ax+nx)/2:ax,(near?(ay+ny)/2:ay)-6)}
+  else root.prepend(card);
+  const a={card,reset,timer:null};active=a;close.onclick=stop;
+  function say(who,text){clearTimeout(a.timer);speaker.textContent=who==='player'?profile.nickname:npc;words.textContent=String(text||'');card.dataset.speaker=who}
+  function exchange(choice,reply){say('player',choice);a.timer=setTimeout(()=>{if(active===a)say('npc',reply)},650)}
+  say('npc',line);return {say,exchange,card}
+ }
+ return {mount,stop,focus}
 })();
