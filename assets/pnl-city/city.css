@@ -70,3 +70,30 @@ button{font-size:14px;min-height:42px}
 @media(max-width:900px){.city-map-scrolling-hint{display:inline}.city-form{padding:18px}.city-create-layout{min-height:460px}}
 @media(max-width:650px){main{width:calc(100% - 24px);margin-top:14px}.pn-center-header{gap:10px!important}.pn-logo{flex-basis:40px!important;height:40px!important}.city-create-layout{display:flex;flex-direction:column}.city-preview{min-height:170px;height:180px}.city-preview-actor{height:148px;margin-bottom:12px}.city-preview-name{bottom:7px;padding:3px 12px;font-size:12px}.city-form{padding:14px;gap:12px}.city-avatar-choice{min-height:97px}.city-avatar-choice img{height:71px}.city-head{align-items:flex-start}.city-head h2{font-size:19px}.city-map-top{padding:9px;gap:6px}.city-map-actions{gap:4px}.city-map-actions button{font-size:11px;padding:4px 7px}.city-map-foot{padding:10px}.city-wait{padding:12px}.city-wait-list span{font-size:11px}nav{gap:14px;padding-inline:4%}nav button,nav a{font-size:12px}.city-map-world{min-width:880px}}
 @media(prefers-reduced-motion:reduce){.city-character,.city-character-shadow,.city-player-tag{transition:none}}
+
+/* City life phase: map waypoints, connected service district, wallet and interactions. */
+.city-map-world.city-expanded{aspect-ratio:1585/1190}
+.city-expanded .city-map-bg{height:83.333%;object-fit:fill}
+.city-expanded .city-character{height:6.7%;z-index:8}
+.city-expanded .city-character-shadow{height:.92%;z-index:7}
+.city-expanded .city-player-tag{z-index:9}
+.city-expanded .city-move-point{z-index:6;width:26px;min-height:26px;background:#1d5677c9}
+.city-expanded .city-landmark.city-destination{pointer-events:auto;cursor:pointer;background:#145c4b;color:white;border:2px solid #c2ead4;z-index:5;max-width:20%}
+.city-expanded .city-landmark.city-destination[aria-current=true]{background:#b47422;border-color:#fff0ba}
+.city-map-scroll{max-height:72vh;overflow:auto}
+.city-route-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #dce4e1;background:#f8faf8}
+.city-dpad,.city-travel-list{display:flex;flex-wrap:wrap;gap:5px}
+.city-route-tools button,.city-map-foot button{min-height:34px;padding:5px 9px;font-size:12px;border:1px solid #a7bdb9;border-radius:7px;background:#fff;color:#174d55;cursor:pointer;font-weight:700}
+.city-route-tools button:disabled{opacity:.5;cursor:wait}
+.city-dpad button{width:34px;padding:0;font-size:18px;background:#eaf4ef}
+.city-map-foot button{background:#19654d;color:white;min-height:38px}
+.city-map-foot button[hidden]{display:none}
+.city-service-district{position:absolute;z-index:1;top:83.333%;height:16.667%;width:100%;background:linear-gradient(180deg,#94a69a 0%,#d8ded1 12%,#d8ded1 49%,#b7c7b4 49%,#b7c7b4 100%);border-top:4px solid #e0e4cf;overflow:hidden}
+.city-service-district>strong{position:absolute;left:1.5%;top:5%;color:#284844;font-size:12px;z-index:2}
+.city-service-building{position:absolute;transform:translateX(-50%);top:12%;width:21%;height:45%;min-height:0;border:2px solid #8e9c96;border-top:7px solid #426e70;border-radius:5px 5px 0 0;background:linear-gradient(0deg,#eee6d2 0%,#fcfaf1 100%);color:#27474a;font-weight:800;font-size:clamp(11px,1.2vw,15px);box-shadow:0 6px 0 #566f6c40;z-index:2;padding:2px}
+.city-service-building span,.city-service-building small{display:block;line-height:1.2}.city-service-building small{font-size:10px;font-weight:600;color:#65776f}
+.city-service-building.shop{border-top-color:#a47e43}.city-service-building.cinema{border-top-color:#655579}
+.city-service-road{position:absolute;left:0;right:0;top:56%;height:20%;background:#74817b;border-block:4px solid #cdd4c7;z-index:1}.city-service-road::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #eee8cf}
+.city-place-dialog{width:min(92vw,520px);max-height:85dvh;border:1px solid #bdcfc7;border-radius:14px;background:#f8fbf9;color:#244449;padding:18px;box-shadow:0 15px 60px #213d4255;overflow:auto}
+.city-place-dialog::backdrop{background:#102b33a8}.city-place-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.city-place-head h2{margin:0;font-size:22px;color:#1b4f60}.city-place-head button{font-size:21px;border:0;background:transparent;cursor:pointer;color:#285b60}.city-service-action{border:1px solid #cbdcd3;border-radius:10px;padding:12px;margin:13px 0;background:white}.city-service-action p{font-size:14px}.city-service-action label{display:block;padding:7px 0;font-size:14px}.city-service-action button{font-size:13px;cursor:pointer;min-height:38px;border:0;border-radius:7px;background:#19654d;color:white;padding:8px 12px}.city-service-action button:disabled{background:#d7e0da;color:#63716a;cursor:default}#placeFeedback{color:#176145;font-size:14px}
+@media(max-width:650px){.city-map-scroll{max-height:62vh}.city-route-tools{padding:6px}.city-route-tools button{font-size:11px}.city-service-building{font-size:12px}}
