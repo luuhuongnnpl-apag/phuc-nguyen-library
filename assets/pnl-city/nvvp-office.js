@@ -23,13 +23,14 @@ function bind(id,fn){$(id).onclick=fn}
 
 function render(){
  if(!refreshDaily())return;
- $('hudName').textContent=profile.nickname;$('hudRole').textContent=state.hired?'Nhân viên văn phòng':'Ứng viên nhân viên văn phòng';$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.min(100,exp()%PNLDaily.levelStep)+'%';
+ $('hudName').textContent=profile.nickname;$('hudRole').textContent=state.hired?'Nhân viên văn phòng':'Ứng viên nhân viên văn phòng';$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.min(100,daily.level<=1?exp()*2:(exp()-50)%PNLDaily.levelStep)+'%';
  $('questType').textContent=(state.hired?'NVVP · '+daily.day:'NVVP-01 · Tuyển dụng')+' · '+PNLDaily.clockText(daily.life.clock);
  $('questTitle').textContent=state.hired?'Việc hôm nay '+daily.completed+'/5':'Tuyển dụng nhân viên văn phòng';
- $('objective').textContent=state.hired?'Mỗi việc đúng: +5 EXP; thưởng 5 PN nếu đúng hạn. Lương theo tháng và level.':'Gặp Trưởng văn phòng để làm bài kiểm tra 5 câu. Đạt từ 3/5.';
+ $('objective').textContent=state.hired?'Mở nhiệm vụ trong ngày để xử lý hồ sơ. Mỗi việc đúng +5 EXP.':'Gặp Trưởng văn phòng để làm bài kiểm tra 5 câu. Đạt từ 3/5.';
  $('questReward').textContent=state.hired?daily.completed*5+'/25 EXP · '+PNLDaily.money(daily.todayIncome):'5/5: +10 EXP';
  $('questSteps').replaceChildren(...(state.hired?PNLDaily.tasks.map(t=>{let li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[t.id];b.className='nv-task-btn';b.textContent=(st==='done'?'✓ ':st==='new'?'○ ':'↻ ')+t.name+' · '+(st==='done'?'Xong':st==='new'?'Chưa nhận':'Đang làm');b.title=t.giver;b.onclick=()=>taskGo(t.id);li.append(b);return li}):['Gặp Trưởng văn phòng','Làm 5 câu tuyển dụng','Đạt từ 3/5'].map(t=>{let l=document.createElement('li');l.textContent=t;return l})));
- $('travelBtn').textContent=state.hired?(daily.completed===5?'Xem nhật ký':'Xem nhiệm vụ trong ngày'):'Gặp Trưởng văn phòng';$('travelBtn').onclick=state.hired?board:()=>goStation('files');$('message').textContent='';scheduleRefresh?.();
+ if(state.hired&&deskList().length){const li=document.createElement('li'),b=document.createElement('button');b.className='nv-task-btn';b.textContent='Bàn hồ sơ · '+deskCount()+'/'+deskList().length+(deskList().length>4?' · Có việc đột xuất':'');b.onclick=board;li.append(b);$('questSteps').prepend(li)}
+ $('travelBtn').textContent=state.hired?(daily.completed===5&&deskCount()===deskList().length?'Xem nhật ký':'Xem nhiệm vụ trong ngày'):'Gặp Trưởng văn phòng';$('travelBtn').onclick=state.hired?board:()=>goStation('files');$('message').textContent='';scheduleRefresh?.();
 }
 function taskGo(id){if(!refreshDaily())return;const st=daily.today.tasks[id];if(st==='done'){open('Đã hoàn thành','<p>Nhiệm vụ đã được ghi nhận hôm nay. Không cộng EXP lần nữa.</p>');return}const msg=PNLDaily.blocked(daily,'work',1);if(msg){notify(msg);return}
  if(id==='photo'&&st==='received'){goPhoto();return}
@@ -39,7 +40,18 @@ function taskGo(id){if(!refreshDaily())return;const st=daily.today.tasks[id];if(
  goStation(PNLDaily.tasks.find(t=>t.id===id).station);
 }
 function deadlineText(t){const stage=daily.today.tasks[t.id],timer=daily.today.timing?.[t.id];if(stage==='done')return PNLDaily.bonusFor(daily.today,t.id)?' · Đúng hạn':' · Đã ghi nhận EXP';if(stage==='new')return ' · Hạn '+PNLDaily.minutes(t.id)+' phút thực tế từ lúc nhận';if(!timer)return ' · Việc cũ, không tính thưởng';const left=Math.ceil((timer.accepted+PNLDaily.minutes(t.id)*60000-Date.now())/60000);return left>0?' · Còn khoảng '+left+' phút':' · Quá hạn thưởng, vẫn được EXP'}
-function board(){if(!refreshDaily())return;open('Nhiệm vụ ngày '+daily.day,'<p>'+daily.completed+'/5 · '+daily.completed*5+'/25 EXP hôm nay. Thu nhập '+PNLDaily.money(daily.todayIncome)+'.</p>'+PNLDaily.tasks.map(t=>'<p><button class="gold-btn" data-job="'+t.id+'">'+t.name+' · '+(daily.today.tasks[t.id]==='done'?'Đã xong':daily.today.tasks[t.id]==='new'?'Nhận việc':'Tiếp tục')+'</button> <small>'+t.giver+deadlineText(t)+'</small></p>').join('')+'<p>Level '+daily.level+' · EXP: '+daily.total+'/'+daily.nextLevelExp+' · Ví: '+PNLDaily.money(daily.cash)+' · Lương tháng: '+PNLDaily.money(daily.monthlySalary)+'</p>');document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>taskGo(b.dataset.job))}
+const deskList=()=>PNLDaily.deskJobs(daily.day),deskCount=()=>daily.today.desk?.length||0;
+function deskOpen(j){
+ const day=daily.day;
+ open(j[1],'<p>'+j[2]+'</p>'+j[3].map((v,i)=>'<p><button class="gold-btn" data-choice="'+i+'">'+v+'</button></p>').join('')+'<button id="toBoard">Về nhiệm vụ</button>');
+ bind('toBoard',board);
+ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+  try{daily=PNLDaily.submitDesk(profile.characterId,j[0],Number(b.dataset.choice),day);render();
+   open('Đã xử lý · +5 EXP','<p>'+j[5]+'</p><button class="gold-btn" id="toBoard">Tiếp tục làm việc</button>');bind('toBoard',board);
+  }catch(e){$('modalFeedback').textContent=e.message}
+ });
+}
+function board(){if(!refreshDaily())return;open('Nhiệm vụ ngày '+daily.day,'<p>'+(daily.completed+deskCount())+'/'+(5+deskList().length)+' · '+(daily.completed+deskCount())*5+' EXP công việc hôm nay. Thu nhập '+PNLDaily.money(daily.todayIncome)+'.</p><p>'+PNLDaily.pathStatus(daily,PNLDaily.tracks[0])+'</p><b>Bàn hồ sơ · 10 phút/việc</b>'+deskList().map(j=>'<p><button class="gold-btn" data-desk="'+j[0]+'" '+(daily.today.desk?.includes(j[0])?'disabled>✓ ':'>')+j[1]+'</button></p>').join('')+'<b>Việc được giao tại văn phòng</b>'+PNLDaily.tasks.map(t=>'<p><button class="gold-btn" data-job="'+t.id+'">'+t.name+' · '+(daily.today.tasks[t.id]==='done'?'Đã xong':daily.today.tasks[t.id]==='new'?'Nhận việc':'Tiếp tục')+'</button> <small>'+t.giver+deadlineText(t)+'</small></p>').join('')+'<p>Level '+daily.level+' · EXP: '+daily.total+'/'+daily.nextLevelExp+' · Ví: '+PNLDaily.money(daily.cash)+' · Lương tháng: '+PNLDaily.money(daily.monthlySalary)+'</p>');document.querySelectorAll('[data-desk]').forEach(b=>b.onclick=()=>deskOpen(deskList().find(j=>j[0]===b.dataset.desk)));document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>taskGo(b.dataset.job))}
 function leaveOffice(){close();const exit=()=>{PNLDaily.position(profile.characterId,'notary');location.href='phong-thuc-hanh.html?from=office'};if(scene){notify('Đang đi ra cửa văn phòng…');if(!scene.go(-.15,4.93,exit))notify('Không tìm được lối ra. Hãy thử lại.')}else exit()}
 function recruitment(){
  if(state.hired){coffeeTask();return}
@@ -136,4 +148,5 @@ bind('rotateLeft',()=>scene?.rotate(-.13));bind('rotateRight',()=>scene?.rotate(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(modalOpen||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){scene?.keys.add(k);e.preventDefault()}if(k==='e'&&scene){let nearest=STATIONS.find(s=>scene.nearNPC(s));if(nearest)speak(nearest)}});
 document.addEventListener('keyup',e=>scene?.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>scene?.keys.clear());window.addEventListener('storage',e=>{if(e.key===key||e.key==='pnl.nvvp.daily.v1.'+profile.characterId)notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trước khi tiếp tục.')});
 })();
+
 

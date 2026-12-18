@@ -39,7 +39,7 @@ const PNCity = (() => {
  actor.classList.toggle('city-walking',moving);document.querySelectorAll('.city-move-point').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.node===node));b.disabled=moving});
  }
  function status(s){let e=document.querySelector('#cityStatus');if(e)e.textContent=s}
- function refresh(){const box=document.querySelector('#cityWallet');if(!box)return;try{const d=PNLDaily.touch(profile.characterId);box.textContent=(d.c.hired?'Nhân viên văn phòng':'Ứng viên')+' · '+(d.c.hired?'Lv '+d.level+' · ':'')+d.total+' EXP · Ví '+PNLDaily.money(d.cash)+' · '+d.completed+'/5 việc hôm nay'}catch(e){box.textContent=e.message}scheduleRefresh?.();
+ function refresh(){const box=document.querySelector('#cityWallet');if(!box)return;try{const d=PNLDaily.touch(profile.characterId);box.textContent=(d.c.hired?'Nhân viên văn phòng':'Ứng viên')+' · '+(d.c.hired?'Lv '+d.level+' · ':'')+d.total+' EXP · Ví '+PNLDaily.money(d.cash)+' · '+(d.completed+(d.today.desk?.length||0))+'/'+(5+PNLDaily.deskJobs(d.day).length)+' việc hôm nay'}catch(e){box.textContent=e.message}scheduleRefresh?.();
  const enter=document.querySelector('#cityEnterPlace');if(enter){enter.hidden=moving||!destinations.includes(at);enter.disabled=moving;enter.textContent='Vào '+titles[at]}
  document.querySelectorAll('[data-dest]').forEach(b=>{b.disabled=moving;b.setAttribute('aria-current',String(at===b.dataset.dest));if(b.closest('.city-travel-list'))b.textContent=(at===b.dataset.dest&&!moving?'Vào ':'Đi ')+titles[b.dataset.dest]});
  }
@@ -95,13 +95,13 @@ const PNCity = (() => {
   const D=PNLDaily,msg=D.skillBlocked(d),plan=d.life.plan;const done=plan.skill&&D.skillCourses.find(c=>c.id===plan.skill.id);
   body.innerHTML='<p><b>Lớp kỹ năng nghề luật buổi tối</b> · 17:30–22:00 · 30 phút/lớp</p><p>Thực hành mô phỏng, không phải chương trình đào tạo cấp chứng chỉ. Miễn phí thử nghiệm; mỗi ngày 1 lớp. Lần đầu đạt mỗi kỹ năng: +5 EXP.</p><p><strong>Đã tích lũy '+d.skillIds.length+'/'+D.skillCourses.length+' kỹ năng · '+d.skillExp+' EXP</strong></p>'+
    (done?'<p>Hôm nay đã học: '+done.name+' · '+D.clockText(plan.skill.completedAt)+'</p>':'')+
-   (msg?'<p>'+msg+'</p>':'')+D.skillCourses.map(c=>'<section class="city-service-action"><b>'+c.name+'</b><p>'+c.intro+'</p><button type="button" data-course="'+c.id+'" '+(msg?'disabled':'')+'>'+(d.skillIds.includes(c.id)?'Ôn tập · không cộng thêm EXP':'Vào lớp · +5 EXP khi đạt')+'</button></section>').join('')+'<p id="academyFeedback" role="status"></p>';
+   D.tracks.map(t=>'<p><b>'+D.pathStatus(d,t)+'</b></p>').join('')+'<p>Hai lớp đầu dùng chung. Quản lý thời gian là lớp tự chọn.</p>'+(msg?'<p>'+msg+'</p>':'')+D.skillCourses.map(c=>'<section class="city-service-action"><b>'+(D.tracks.find(t=>t.ids.indexOf(c.id)>=2)?.name||'Kỹ năng chung')+' · '+c.name+'</b><p>'+c.intro+'</p><button type="button" data-course="'+c.id+'" '+(msg||D.locked(d,c.id)?'disabled':'')+'>'+(D.locked(d,c.id)?'Cần học phần trước':d.skillIds.includes(c.id)?'Ôn tập · không cộng thêm EXP':'Vào lớp · +5 EXP khi đạt')+'</button></section>').join('')+'<p id="academyFeedback" role="status"></p>';
   body.querySelector('#academyFeedback').textContent=message;
   body.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>showSkill(body,d,b.dataset.course));
  }
  function showSkill(body,d,id){
   const D=PNLDaily,c=D.skillCourses.find(x=>x.id===id);if(!c)return;
-  body.innerHTML='<section class="city-service-action"><b>'+c.name+'</b><p>'+c.intro+'</p><p>Chọn một phương án phù hợp nhất trong mỗi tình huống.</p>'+c.questions.map((q,i)=>'<fieldset style="margin:10px 0;border:1px solid #b9cbc3;border-radius:8px;padding:10px"><legend>Câu '+(i+1)+'</legend><p>'+q.prompt+'</p>'+q.options.map((o,j)=>'<label style="display:block;margin:7px 0"><input type="radio" name="skillQ'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<p data-explanation="'+i+'" role="status"></p></fieldset>').join('')+'<button type="button" id="skillSubmit">Nộp bài thực hành</button> <button type="button" id="skillBack">Về danh sách lớp</button><p id="academyFeedback" role="status"></p></section>';
+  body.innerHTML='<section class="city-service-action"><b>'+(D.tracks.find(t=>t.ids.indexOf(c.id)>=2)?.name||'Kỹ năng chung')+' · '+c.name+'</b><p>'+c.intro+'</p><p>Chọn một phương án phù hợp nhất trong mỗi tình huống.</p>'+c.questions.map((q,i)=>'<fieldset style="margin:10px 0;border:1px solid #b9cbc3;border-radius:8px;padding:10px"><legend>Câu '+(i+1)+'</legend><p>'+q.prompt+'</p>'+q.options.map((o,j)=>'<label style="display:block;margin:7px 0"><input type="radio" name="skillQ'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<p data-explanation="'+i+'" role="status"></p></fieldset>').join('')+'<button type="button" id="skillSubmit">Nộp bài thực hành</button> <button type="button" id="skillBack">Về danh sách lớp</button><p id="academyFeedback" role="status"></p></section>';
   const feedback=body.querySelector('#academyFeedback');body.querySelector('#skillBack').onclick=()=>showAcademy(body,D.touch(profile.characterId));
   body.querySelector('#skillSubmit').onclick=()=>{try{
    const answers=c.questions.map((q,i)=>{const v=body.querySelector('input[name="skillQ'+i+'"]:checked');return v?Number(v.value):null});
@@ -140,5 +140,6 @@ const PNCity = (() => {
 })();
 function cityHome(){PNCity.home()}
 cityHome();
+
 
 
