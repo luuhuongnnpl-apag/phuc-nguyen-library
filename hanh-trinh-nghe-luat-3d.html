@@ -57,6 +57,30 @@
 
 #worldLabels .customer-label b{color:#6d4b1d!important}#worldLabels .customer-label span{color:#553419!important;font-weight:800!important;opacity:1!important}.author-list .author-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.author-list .author-actions button{font-size:11px;padding:6px 9px}.create-top .quiet{border-radius:8px}.editor-form .fine{margin:2px 0}
 
+/* Conversation mode: a single role-playing turn, no task spoilers. */
+.customer-speech{position:absolute;top:0;left:0;box-sizing:border-box;width:max-content;max-width:min(380px,calc(100vw - 32px));padding:14px 19px;background:#fff7e6;color:#26362c;border:2px solid #997743;border-radius:17px;box-shadow:0 8px 22px #14252e50;font-weight:600;font-size:15px;line-height:1.45;z-index:200;pointer-events:none;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.customer-speech:after{content:"";position:absolute;left:var(--tail,50%);bottom:-10px;width:16px;height:16px;background:#fff7e6;border-right:2px solid #997743;border-bottom:2px solid #997743;transform:translateX(-50%) rotate(45deg)}
+.customer-speech[hidden]{display:none}
+#game.in-conversation .quest-hud,#game.in-conversation .control-hint{display:none}
+#game.in-conversation .dialogue{width:min(780px,calc(100vw - 28px));bottom:84px;max-height:calc(100dvh - 160px)}
+#game.in-conversation .dialogue-head{padding:7px 12px;min-height:52px}
+#game.in-conversation .npc-canvas{width:40px;height:40px}
+#game.in-conversation .dialogue-head h2{font-size:17px;margin:2px 0}
+#game.in-conversation .dialogue-body{padding:12px 16px 14px}
+.turn-heading{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}.turn-heading>span{font-size:10px;font-weight:800;letter-spacing:.13em;color:#cbb178}.turn-heading>b{font-size:16px;color:#fff1d2}
+.turn-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.turn-option{border:1px solid #6c8077;border-radius:8px;background:#223c3c;color:#fff8e6;padding:10px 11px;display:flex;align-items:center;gap:10px;min-height:56px;text-align:left;font-size:14px;line-height:1.36;cursor:pointer;transition:background .15s,border-color .15s}
+.turn-option:hover,.turn-option:focus-visible{background:#3a5450;border-color:#e6c27d;outline:0;box-shadow:0 0 0 1px #e6c27d}
+.turn-letter{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:5px;border:1px solid #998358;background:#172c2d;color:#e9cd93;font-weight:800}
+.turn-feedback{border:1px solid #658a76;padding:12px;border-radius:9px;background:#192f2f}
+.turn-feedback.wrong{border-color:#ab7063;background:#362b2d}
+.feedback-title{display:flex;align-items:center;gap:7px;color:#9ce1b2;font-size:16px}.wrong .feedback-title{color:#ffb5a4}
+.turn-feedback p{margin:8px 0;font-size:14px;line-height:1.5;color:#efeedb}.turn-feedback .chosen-answer{color:#cfddd4;font-style:italic}
+.turn-document{display:flex;align-items:center;gap:12px;justify-content:space-between}.turn-document .turn-heading{margin-bottom:0}
+.turn-draft-hint{font-size:13px;color:#c4d6cf;margin:0 0 8px}
+#game.in-conversation #draftInput{width:100%;box-sizing:border-box;resize:vertical;min-height:76px;padding:8px 10px;font:inherit;color:#fff3d8;background:#152a30;border:1px solid #647e76;border-radius:6px}
+@media(max-width:720px){.customer-speech{font-size:13px;padding:10px 13px;max-width:min(315px,calc(100vw - 30px))}#game.in-conversation .dialogue{bottom:65px;max-height:46dvh}#game.in-conversation .dialogue-body{padding:8px 10px}.turn-options{grid-template-columns:1fr;gap:5px}.turn-option{font-size:12px;padding:7px 8px;min-height:38px}.turn-heading>b{font-size:14px}.turn-feedback p{font-size:12px}.turn-document{align-items:flex-start;flex-direction:column}}
+
 </style></head>
 <body>
 <div id="creator" class="creator">
@@ -306,14 +330,16 @@ class OfficeScene{
  createLabels(){
   this.labelRoot.innerHTML='';
   this.labels=STATIONS.map((s,i)=>{let el=document.createElement('button');el.className='npc-label neutral-npc';el.dataset.npc=s.id;el.innerHTML='<b>'+ZONES[i].label+'</b><span>'+s.npc+'</span><small class="talk-call">Trò chuyện · E</small>';el.title='Trò chuyện với '+s.npc;el.onclick=()=>this.onNPC?.(s);this.labelRoot.append(el);return{el,s}});
-  this.playerLabel=document.createElement('div');this.playerLabel.className='player-label';this.playerLabel.innerHTML='<span></span>Bạn';this.labelRoot.append(this.playerLabel);this.customerLabel=document.createElement('button');this.customerLabel.className='npc-label customer-label';this.customerLabel.hidden=true;this.customerLabel.onclick=()=>this.onCustomer?.();this.labelRoot.append(this.customerLabel)
+  this.playerLabel=document.createElement('div');this.playerLabel.className='player-label';this.playerLabel.innerHTML='<span></span>Bạn';this.labelRoot.append(this.playerLabel);this.customerLabel=document.createElement('button');this.customerLabel.className='npc-label customer-label';this.customerLabel.hidden=true;this.customerLabel.onclick=()=>this.onCustomer?.();this.labelRoot.append(this.customerLabel);this.customerSpeech=document.createElement('div');this.customerSpeech.className='customer-speech';this.customerSpeech.hidden=true;this.customerSpeech.setAttribute('role','status');this.labelRoot.append(this.customerSpeech)
  }
  nearNPC(s){return Math.hypot(this.player.x-s.tx,this.player.z-s.tz)<1.65}
  hitNPC(x,y){for(const [i,s] of STATIONS.entries()){if(i===this.workRole)continue;let p=this.project([s.x,0,s.z]),h=1.98*this.scale*Math.cos(this.elev);if(x>p.x-h*.32&&x<p.x+h*.32&&y>p.y-h&&y<p.y-.85*h*.23)return s}return null}
  updateLabels(){
   for(let {el,s} of this.labels){if(STATIONS.indexOf(s)===this.workRole){el.hidden=true;continue}let p=this.project([s.x,2.10,s.z]);el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';el.style.zIndex=String(Math.max(1,Math.round(100-p.z*3)));el.classList.toggle('near',this.nearNPC(s));el.setAttribute('aria-label','Trò chuyện với '+s.npc+' · '+s.label);el.hidden=p.x<-50||p.x>this.width+50||p.y<35||p.y>this.height-55}
   let p=this.project([this.player.x,2.02,this.player.z]);this.playerLabel.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';let c=this.customer;if(c){let q=this.project([c.x,2.16,c.z]),qx=q.x;if(Math.abs(q.x-p.x)<140&&Math.abs(q.y-p.y)<140)qx+=q.x<=p.x?-52:52;this.customerLabel.style.transform='translate('+qx+'px,'+q.y+'px) translate(-50%,-100%)';this.customerLabel.hidden=q.x<-70||q.x>this.width+70||q.y<25||q.y>this.height-55;this.customerLabel.classList.toggle('arrived',c.state==='waiting');let marker=c.state==='waiting'?'TIẾP KHÁCH':c.state==='leaving'?'RỜI VĂN PHÒNG':'ĐANG ĐẾN BÀN';if(this.customerLabel.dataset.status!==marker||this.customerLabel.dataset.name!==c.name){this.customerLabel.dataset.status=marker;this.customerLabel.dataset.name=c.name;this.customerLabel.textContent='';let b=document.createElement('b');b.textContent=marker;let n=document.createElement('span');n.textContent=c.name;this.customerLabel.append(b,n)}this.customerLabel.setAttribute('aria-label',c.name+' · '+marker)}else this.customerLabel.hidden=true
+  if(c&&this.speechText){let q=this.project([c.x,2.16,c.z]);let w=Math.min(380,this.width-30),x=Math.max(w/2+8,Math.min(this.width-w/2-8,q.x));let y=Math.max(160,Math.min(this.height-155,q.y-7));this.customerSpeech.hidden=false;this.customerSpeech.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';this.customerSpeech.style.setProperty('--tail',Math.max(12,Math.min(88,50+(q.x-x)/w*100))+'%');this.customerLabel.hidden=true}else this.customerSpeech.hidden=true
  }
+ showCustomerSpeech(text){this.speechText=text||'';this.customerSpeech.textContent=this.speechText;this.updateLabels()}
  setQuest(){this.updateLabels()} // No quest indicator or automatic target.
  rotate(delta){this.yaw=Math.max(-.26,Math.min(.72,this.yaw+delta));this.camera();this.world=null;this.camReady=false}
  setZoom(delta){this.zoom=Math.max(.72,Math.min(1.5,this.zoom+delta));this.resize()}
@@ -530,26 +556,89 @@ const trim=(x,n=5000)=>typeof x==='string'?x.trim().slice(0,n):'';
 function validateAuthored(x){
  const i=Number(x?.role),s=x?.stage;if(!Number.isInteger(i)||i<0||i>4||!s)return null;
  const title=trim(s.title,100),customer=trim(s.customer,50),request=trim(s.request,2000),prompt=trim(s.prompt,500),draft=trim(s.draft?.label,150),outputHint=trim(s.draft?.hint,500),handoff=trim(s.handoff,500);
- const questions=Array.isArray(s.questions)?s.questions.slice(0,8).map(q=>({q:trim(q.q,250),a:trim(q.a,1500),keys:(Array.isArray(q.keys)?q.keys:[]).filter(k=>typeof k==='string').slice(0,12)})).filter(q=>q.q&&q.a):[];
+ const questions=Array.isArray(s.questions)?s.questions.slice(0,8).map(q=>{let item={q:trim(q.q,250),a:trim(q.a,1500),keys:(Array.isArray(q.keys)?q.keys:[]).filter(k=>typeof k==='string').slice(0,12)},opts=Array.isArray(q.choices)?q.choices.map(v=>trim(v,400)):[];if(opts.length===4&&opts.every(Boolean)&&new Set(opts).size===4&&opts.includes(item.q))item.choices=opts;return item}).filter(q=>q.q&&q.a):[];
  const docs=Array.isArray(s.docs)?s.docs.slice(0,8).map((d,k)=>({id:'doc-'+k,title:trim(d.title,120),body:trim(d.body,10000)})).filter(d=>d.title&&d.body):[];
  const options=Array.isArray(s.options)?s.options.map(v=>trim(v,400)):[],feedback=Array.isArray(s.feedback)?s.feedback.map(v=>trim(v,700)):[];
  const correct=Number(s.correct);if(!title||!customer||!request||!prompt||!draft||!handoff||questions.length<1||docs.length<1||options.length!==3||options.some(v=>!v)||feedback.length!==3||feedback.some(v=>!v)||![0,1,2].includes(correct))return null;
- return {id:trim(x.id,100)||'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),role:i,stage:{station:i,title,customer,request,avatar:s.avatar===7?7:6,intro:request,objective:'Tiếp '+customer+' và xử lý yêu cầu tại '+WORK_DESKS[i],questions,docs,prompt,options,correct,feedback,draft:{label:draft,hint:outputHint||'Viết sản phẩm theo yêu cầu của tình huống.',placeholder:'Nội dung nghiệp vụ của bạn…'},handoff}};
+ let opening;if(s.opening){let o=s.opening,op=Array.isArray(o.options)?o.options.map(v=>trim(v,400)):[],fb=Array.isArray(o.feedback)?o.feedback.map(v=>trim(v,700)):[],correct=Number(o.correct),reply=trim(o.reply,1500);if(op.length!==4||op.some(v=>!v)||new Set(op).size!==4||fb.length!==4||fb.some(v=>!v)||![0,1,2,3].includes(correct)||!reply)return null;opening={options:op,correct,feedback:fb,reply}}
+ return {id:trim(x.id,100)||'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),role:i,stage:{station:i,title,customer,request,avatar:s.avatar===7?7:6,intro:request,objective:'Tiếp '+customer+' và xử lý yêu cầu tại '+WORK_DESKS[i],questions,docs,prompt,options,correct,feedback,...(opening?{opening}:{}),draft:{label:draft,hint:outputHint||'Viết sản phẩm theo yêu cầu của tình huống.',placeholder:'Nội dung nghiệp vụ của bạn…'},handoff}};
 }
 authored=authored.map(validateAuthored).filter(Boolean).slice(0,100);
 
+// First notary shift: a staged motorcycle-sale scenario matching the instructor's requested conversation.
+const MOTORBIKE_CASE=roleStage({
+ title:'Công chứng hợp đồng mua bán xe máy',
+ customer:'Chị Mai',avatar:6,
+ request:'Xin chào, tôi tới để công chứng Hợp đồng mua bán xe máy.',
+ opening:{
+  options:['Vâng, tôi sẽ thực hiện công chứng cho chị ngay.','Dạ, đề nghị chị cung cấp tài liệu để tôi kiểm tra.','Dạ chị vui lòng sang chỗ khác.','Tôi không thể thực hiện yêu cầu được, chị hãy đến văn phòng khác.'],
+  correct:1,
+  feedback:['Sai. Chưa kiểm tra yêu cầu và hồ sơ nên chưa thể nhận định có thể thực hiện ngay.','Đúng. Bắt đầu bằng việc tiếp nhận tài liệu và kiểm tra thông tin của khách.','Sai. Cần xác định yêu cầu của khách trước khi phân luồng hoặc hướng dẫn.','Sai. Chưa kiểm tra hồ sơ nên chưa có căn cứ từ chối yêu cầu.'],
+  reply:'Dạ, tôi có giấy đăng ký xe và phiếu thông tin của bên mua, bên bán. Anh/chị kiểm tra giúp tôi nhé.'
+ },
+ docs:[
+  {id:'xe-dang-ky',title:'Giấy đăng ký xe · bản giả định',body:'DỮ LIỆU MÔ PHỎNG — KHÔNG PHẢI GIẤY TỜ THẬT\nXe máy: loại X; biển số: 00-AA 000.00 (giả định).\nNgười đứng tên: Trần Thu Mai.\nTình trạng: bản chụp do khách cung cấp; bản gốc và thông tin có liên quan chưa được đối chiếu.'},
+  {id:'xe-yeu-cau',title:'Phiếu thông tin giao dịch · giả định',body:'Bên bán: Trần Thu Mai.\nBên mua: Lê Văn An.\nKhách đề nghị lập hợp đồng mua bán xe máy.\nGiá đề xuất: 25.000.000 đồng.\nCần làm rõ: tư cách tham gia, ý chí, giá và phương thức giao nhận; đối chiếu tài liệu cần thiết trước khi xử lý.'}
+ ],
+ questions:[
+  {q:'Chị có phải người đứng tên xe không? Bên mua có cùng tham gia giao dịch hôm nay không?',a:'Dạ, xe đứng tên tôi. Anh An là bên mua và đang chờ ở ngoài. Chúng tôi muốn cùng trao đổi nội dung hợp đồng.',keys:['dung ten','ben mua','tham gia'],choices:['Chị có muốn tôi ký thay bên mua luôn không?','Chị có phải người đứng tên xe không? Bên mua có cùng tham gia giao dịch hôm nay không?','Chị có muốn bỏ qua việc xác minh người tham gia không?','Tôi có thể lập hợp đồng mà không cần biết người mua được không?']},
+  {q:'Hai bên đã thống nhất giá, phương thức thanh toán và thời điểm giao xe chưa?',a:'Chúng tôi thống nhất giá 25 triệu đồng; muốn thanh toán và giao xe sau khi hoàn tất các bước cần thiết. Cần ghi đúng nội dung đã thống nhất.',keys:['gia','thanh toan','giao xe'],choices:['Tôi ghi giá bất kỳ cho nhanh nhé?','Tôi có thể bỏ trống nội dung thanh toán mà không hỏi hai bên không?','Hai bên đã thống nhất giá, phương thức thanh toán và thời điểm giao xe chưa?','Chị có đồng ý để tôi tự quyết định mọi điều khoản không?']}
+ ],
+ prompt:'Sau khi đã thu thập các dữ kiện này, bạn tiếp tục xử lý thế nào trong tình huống mô phỏng?',
+ options:['Cho ký ngay và bỏ qua việc đối chiếu bản gốc.','Từ chối ngay mà không thông báo lý do.','Tiếp tục đối chiếu hồ sơ, xác minh người tham gia và ý chí; tư vấn nội dung dự thảo, chỉ đề xuất bước tiếp theo khi các vấn đề cần kiểm tra đã được làm rõ.'],
+ correct:2,feedback:['Chưa phù hợp: những tài liệu mới chỉ là dữ kiện giả định chưa được đối chiếu.','Chưa phù hợp: chưa đủ dữ kiện để kết luận từ chối.','Phù hợp với quy trình tình huống: nhận diện yêu cầu, kiểm tra, xác minh và ghi nhận tư vấn.'],
+ draft:{label:'Ghi nhận tư vấn cho khách',hint:'Ghi tóm tắt yêu cầu, dữ kiện còn cần đối chiếu và đề xuất bước tiếp theo. Đây là sản phẩm thực hành, không lập hợp đồng thật.',placeholder:'Yêu cầu: …\nHồ sơ cần đối chiếu: …\nHướng xử lý đề xuất: …'},
+ handoff:'Bạn đã hoàn thành lượt tiếp nhận, kiểm tra và tư vấn trong tình huống mua bán xe máy giả định.'
+},2,'Chị Mai','Xin chào, tôi tới để công chứng Hợp đồng mua bán xe máy.',6);
+BASE_MISSIONS[2][0]={name:'Công chứng hợp đồng mua bán xe máy',type:'CA 01 · HỘI THOẠI KHÁCH HÀNG',stages:[MOTORBIKE_CASE],reward:60,loot:'Thẻ nghiệp vụ'};
+
 </script><script>
 'use strict';
-const PROFILE_KEY='pnl.legal-rpg.v3';
+/* The conversation engine exposes exactly one current conversational turn.
+   Case data is fictional, with feedback as a teaching aid, not a legal determination. */
+const RECEPTION_LINES=[
+ ['Dạ, anh/chị vui lòng cho biết yêu cầu cụ thể và cung cấp giấy tờ đang có để tôi tiếp nhận.','Dạ, anh/chị vui lòng cung cấp các tài liệu để tôi đối chiếu.','Dạ, đề nghị anh/chị cung cấp tài liệu để tôi kiểm tra.','Dạ, anh/chị cho tôi xem bản dự thảo và hồ sơ để kiểm tra trước khi ký.','Dạ, anh/chị cho tôi xem phiếu hẹn và tài liệu liên quan để tôi kiểm tra.'],
+ ['Vâng, tôi sẽ giải quyết hồ sơ ngay, không cần xem giấy tờ.','Tôi sẽ tự sửa các tài liệu cho khớp nhau.','Vâng, tôi sẽ thực hiện công chứng cho anh/chị ngay.','Anh/chị ký ngay đi, chúng ta sẽ giải thích sau.','Vâng, tôi sẽ trả hồ sơ ngay, không cần đối chiếu.']
+];
+function openingFor(c,role){
+ if(c.opening)return c.opening;
+ const right=RECEPTION_LINES[0][role],wrong=RECEPTION_LINES[1][role];
+ return {options:[wrong,right,'Dạ, anh/chị vui lòng sang chỗ khác.','Tôi không thể thực hiện yêu cầu được, anh/chị hãy đến văn phòng khác.'],correct:1,feedback:['Chưa phù hợp: cần tiếp nhận thông tin và kiểm tra hồ sơ trước khi đưa ra kết luận.','Phù hợp. Hãy tiếp nhận và kiểm tra tài liệu trước khi xử lý.','Chưa phù hợp: chưa xác định yêu cầu và nội dung cần xử lý.','Chưa phù hợp: không nên từ chối khi chưa làm rõ nhu cầu và hồ sơ.'],reply:'Dạ, đây là những tài liệu tôi mang theo. Anh/chị kiểm tra giúp tôi nhé.'}
+}
+function questionTurn(c,index,role){
+ let q=c.questions[index],fallback=[
+ ['Anh/chị có đồng ý để tôi tiếp nhận mà không cần xác minh thêm không?','Tôi có thể phân loại hồ sơ theo cảm tính rồi cho anh/chị về được không?','Anh/chị có thể ký ngay vào chỗ còn trống không?'],
+ ['Tôi tự thay đổi thông tin trên giấy tờ cho khớp được không?','Có cần bỏ qua những điểm không thống nhất để làm cho nhanh không?','Tôi có thể trình hồ sơ mà chưa đối chiếu tài liệu không?'],
+ ['Chị có muốn tôi soạn nội dung thật rộng dù chưa thống nhất ý chí không?','Tôi có thể xác nhận giao dịch hợp lệ ngay mà không cần kiểm tra thêm không?','Chúng ta bỏ qua phần chưa rõ và chuyển sang ký nhé?'],
+ ['Anh/chị cứ ký trước, sau đó tôi sẽ giải thích được không?','Tôi có thể coi người đi cùng đã đồng ý thay anh/chị không?','Tôi sẽ sửa văn bản mà không cần trao đổi với anh/chị nhé?'],
+ ['Tôi giao luôn bản đang có mà không kiểm tra nhé?','Tôi có thể tự đổi nhãn hồ sơ nếu bị nhầm không?','Anh/chị nhận kết quả thay người khác mà không cần làm rõ thông tin nhé?']
+ ][role]||[];
+ if(Array.isArray(q.choices)&&q.choices.length===4&&q.choices.includes(q.q))return {options:q.choices,correct:q.choices.indexOf(q.q),answer:q.a};
+ let opts=fallback.slice();let correct=(index+role+1)%4;opts.splice(correct,0,q.q);return {options:opts,correct,answer:q.a};
+}
+function activeTurn(a,c){
+ if(!a.opening)return {kind:'opening',index:0};
+ let doc=c.docs.find(d=>!a.read.includes(d.id));if(doc)return {kind:'document',doc,index:c.docs.indexOf(doc)};
+ let i=c.questions.findIndex((q,k)=>!a.asked.includes(k));if(i>=0)return {kind:'question',index:i};
+ if(a.attempts.at(-1)!==c.correct)return {kind:'decision'};
+ return {kind:'draft'};
+}
+function readyToHandoff(a,c){return !!a.opening&&a.asked.length===c.questions.length&&a.read.length===c.docs.length&&a.attempts.at(-1)===c.correct&&(!c.draft||a.draft.trim().length>=30)}
+
+</script><script>
+'use strict';
+const PROFILE_KEY='pnl.legal-rpg.v4';
 const initialProfile=role=>({role,name:'Nhân viên mới',artIndex:ART_ROLE[role],body:'male',style:'vest',hair:'short',outfit:'navy',accessory:'none',gear:'briefcase',mission:0,stage:0,progress:{},journal:[]});
-let slots={},selected=2,setup=initialProfile(selected),profile=null,scene=null,modalType='',dialogueStage=null,returnModal=null,angle=.35,toastTimer=0,xpTimer=0;
-try{let o=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');if(o&&typeof o==='object')slots=o;let last=Number(localStorage.getItem(PROFILE_KEY+'.last'));if(ROLES[last]&&slots[last]){selected=last;setup=ensureProfile(slots[last],last)}}catch(e){}
+let slots={},selected=2,setup=initialProfile(selected),profile=null,scene=null,modalType='',dialogueStage=null,returnModal=null,angle=.35,toastTimer=0,xpTimer=0,turnFeedback=null;
+try{let raw=localStorage.getItem(PROFILE_KEY),o=JSON.parse(raw||'{}');if(o&&typeof o==='object')slots=o;
+ if(!raw){let old=JSON.parse(localStorage.getItem('pnl.legal-rpg.v3')||'{}');for(let key of Object.keys(old)){let i=Number(key);if(ROLES[i]){let {progress,journal,mission,stage,...look}=old[key];slots[i]=ensureProfile({...look,progress:{}},i)}}}
+ let last=Number(localStorage.getItem(PROFILE_KEY+'.last')??localStorage.getItem('pnl.legal-rpg.v3.last')??2);if(ROLES[last]&&slots[last]){selected=last;setup=ensureProfile(slots[last],last)}}catch(e){}
 function ensureProfile(p,role){
  let n=initialProfile(role);if(!p||typeof p!=='object')return n;if(Number.isInteger(p.artIndex)&&p.artIndex>=0&&p.artIndex<6)n.artIndex=p.artIndex;
  for(let k of ['name','body','style','hair','outfit','accessory','gear'])if(typeof p[k]==='string')n[k]=p[k].slice(0,24);
  if(!BODIES.some(x=>x.id===n.body))n.body='male';if(!STYLES.some(x=>x.id===n.style))n.style='vest';if(!HAIRS.some(x=>x.id===n.hair))n.hair='short';if(!COLORS.some(x=>x.id===n.outfit))n.outfit='navy';if(!ACCESSORIES.some(x=>x.id===n.accessory))n.accessory='none';if(!GEARS.some(x=>x.id===n.gear))n.gear='briefcase';
- const ms=missionsFor(role);let count=0;for(let i=0;i<ms.length;i++){let all=true;for(let j=0;j<ms[i].stages.length;j++){let c=ms[i].stages[j],v=p.progress?.[i+':'+j];if(!v){all=false;continue}let k={read:Array.isArray(v.read)?[...new Set(v.read.filter(a=>c.docs.some(d=>d.id===a)))]:[],asked:Array.isArray(v.asked)?[...new Set(v.asked.filter(a=>Number.isInteger(a)&&c.questions[a]))]:[],attempts:Array.isArray(v.attempts)?v.attempts.filter(a=>Number.isInteger(a)&&c.options[a]).slice(-20):[],draft:typeof v.draft==='string'?v.draft.slice(0,4000):'',done:false};
- k.done=!!v.done&&k.asked.length>0&&k.read.length===c.docs.length&&k.attempts.at(-1)===c.correct&&(!c.draft||k.draft.trim().length>=30);n.progress[i+':'+j]=k;if(!k.done)all=false}
+ const ms=missionsFor(role);let count=0;for(let i=0;i<ms.length;i++){let all=true;for(let j=0;j<ms[i].stages.length;j++){let c=ms[i].stages[j],v=p.progress?.[i+':'+j];if(!v){all=false;continue}let k={opening:!!v.opening,turnWrong:Math.max(0,Number(v.turnWrong)||0),read:Array.isArray(v.read)?[...new Set(v.read.filter(a=>c.docs.some(d=>d.id===a)))]:[],asked:Array.isArray(v.asked)?[...new Set(v.asked.filter(a=>Number.isInteger(a)&&c.questions[a]))]:[],attempts:Array.isArray(v.attempts)?v.attempts.filter(a=>Number.isInteger(a)&&a>=0&&a<Math.max(4,c.options.length)).slice(-20):[],draft:typeof v.draft==='string'?v.draft.slice(0,4000):'',done:false};
+ k.done=!!v.done&&readyToHandoff(k,c);n.progress[i+':'+j]=k;if(!k.done)all=false}
  if(i===count&&all)count++}
  n.mission=count;n.stage=0;if(count<ms.length)while(n.stage<ms[count].stages.length&&n.progress[count+':'+n.stage]?.done)n.stage++;
  n.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&typeof x.title==='string'&&typeof x.body==='string').map(x=>({title:x.title.slice(0,100),body:x.body.slice(0,1000)})).slice(-150):[];return n;
@@ -562,7 +651,7 @@ function level(){return 1+Math.max(0,XP_THRESH.findLastIndex(x=>x<=xp()))}
 function current(){return missionsFor(profile.role)[profile.mission]}
 function stage(){return current()?.stages[profile.stage]}
 function stageKey(i=profile.mission,j=profile.stage){return i+':'+j}
-function progress(i=profile.mission,j=profile.stage){let key=stageKey(i,j);return profile.progress[key]||(profile.progress[key]={read:[],asked:[],attempts:[],draft:'',done:false})}
+function progress(i=profile.mission,j=profile.stage){let key=stageKey(i,j);return profile.progress[key]||(profile.progress[key]={opening:false,turnWrong:0,read:[],asked:[],attempts:[],draft:'',done:false})}
 function readCount(){return Object.values(profile.progress).reduce((n,a)=>n+a.read.length,0)}
 function toast(text){clearTimeout(toastTimer);$('sceneToast').textContent=text;$('sceneToast').hidden=false;toastTimer=setTimeout(()=>$('sceneToast').hidden=true,3500)}
 const illustratedLook=p=>({artIndex:p.artIndex??ART_ROLE[p.role],role:p.role});
@@ -603,7 +692,7 @@ function acceptCustomer(){
  if(!stage()){achievements();return}
  if(!scene?.customer||scene.customer.state!=='waiting'){toast('Khách đang trên đường đến bàn. Hãy chờ một chút.');return}
  if(!scene.atDesk()){toast('Khách đang chờ ở bàn của bạn. Hãy trở về bàn để tiếp khách.');updateHUD();return}
- scene.stop();let c=stage();$('npcRole').textContent='KHÁCH HÀNG · '+WORK_DESKS[profile.role];$('npcName').textContent=c.customer;$('dialogue').hidden=false;requestAnimationFrame(()=>renderAvatar($('npcPortrait'),{artIndex:c.avatar},0,true));dialogueStage=stageKey();renderDialogue();$('dialogueBody').scrollTop=0;
+ if(dialogueStage!==stageKey())turnFeedback=null;scene.stop();let c=stage();$('npcRole').textContent='KHÁCH HÀNG · '+WORK_DESKS[profile.role];$('npcName').textContent=c.customer;$('dialogue').hidden=false;requestAnimationFrame(()=>renderAvatar($('npcPortrait'),{artIndex:c.avatar},0,true));dialogueStage=stageKey();renderDialogue();$('dialogueBody').scrollTop=0;
 }
 let miniLoop=0;
 function mapDraw(cv,big=false){
@@ -627,14 +716,15 @@ function brief(){let c=stage();if(!c){achievements();return}modal('brief',header
 function updateHUD(){
  let ms=missionsFor(profile.role),m=current(),c=stage(),l=level(),total=xp(),start=XP_THRESH[l-1],end=XP_THRESH[l]||300;
  $('hudName').textContent=profile.name;$('hudRole').textContent=ROLES[profile.role].name;$('levelTag').textContent=l;$('hudXP').textContent=total+' XP · '+RANKS[l-1];$('xpBar').style.width=(l===4?100:(total-start)/(end-start)*100)+'%';$('dayTitle').textContent=playtestScenario?'CA CHƠI THỬ · Không ghi đè tiến độ':m?'Ca làm việc '+String(profile.mission+1).padStart(2,'0'):'Kết thúc ca làm việc';
- $('questType').textContent=m?'BÀN CỦA BẠN · '+WORK_DESKS[profile.role].toUpperCase():'HOÀN THÀNH CA';$('questTitle').textContent=m?m.name:'Ca làm việc hoàn tất';$('objective').textContent=c?clue(c):'Bạn đã hoàn thành '+ms.length+' tình huống của vai này.';$('questReward').textContent=m?'+'+m.reward+' XP':total+' XP';
+ $('questType').textContent=m?'BÀN CỦA BẠN · '+WORK_DESKS[profile.role].toUpperCase():'HOÀN THÀNH CA';$('questTitle').textContent=m?(scene?.customer?.state==='waiting'?'Tiếp khách':'Chờ khách hàng'):'Ca làm việc hoàn tất';$('objective').textContent=c?clue(c):'Bạn đã hoàn thành '+ms.length+' tình huống của vai này.';$('questReward').textContent=m?'+'+m.reward+' XP':total+' XP';
  $('travelLabel').textContent=!c?'Xem thành tích':scene?.customer?.state==='waiting'?scene.atDesk()?'Tiếp khách':'Về bàn làm việc':'Chờ khách hàng';
  let a=c?progress():null,ready=scene?.customer?.state==='waiting';
- const rows=c?[['Khách đến bàn',ready],['Khai thác yêu cầu',a.asked.length>0],['Đối chiếu hồ sơ',a.read.length===c.docs.length],['Chọn hướng xử lý',a.attempts.at(-1)===c.correct],['Lập sản phẩm nghiệp vụ',a.draft.trim().length>=30]]:[];
- $('questSteps').innerHTML=c?rows.map(([t,done],i)=>'<li class="'+(done?'complete':'pending')+'"><span class="step-num">'+(done?'✓':i+1)+'</span><span class="step-text"><b>'+esc(t)+'</b></span></li>').join(''):ms.map(q=>'<li class="complete"><span class="step-num">✓</span><span class="step-text"><b>'+esc(q.name)+'</b></span></li>').join('');
+ const task=c&&ready?activeTurn(a,c):null;
+ const label=task?({opening:'Trao đổi với khách',document:'Kiểm tra tài liệu',question:'Hỏi và làm rõ yêu cầu',decision:'Lựa chọn cách xử lý',draft:'Ghi nhận và bàn giao'}[task.kind]):'Đón khách';
+ $('questSteps').innerHTML=c?'<li class="pending"><span class="step-num">◆</span><span class="step-text"><b>'+label+'</b></span></li>':'';
  $('bagCount').textContent=2+profile.mission+readCount();scene?.setQuest();drawMini()
 }
-function closeDialogue(){dialogueStage=null;$('dialogue').hidden=true}
+function closeDialogue(){dialogueStage=null;turnFeedback=null;$('dialogue').hidden=true;$('game').classList.remove('in-conversation');scene?.showCustomerSpeech('')}
 function travelStation(i){
  if(!profile||!$('creator').hidden||!$('overlay').hidden)return;
  const s=STATIONS[i];if(!s||!scene||i===profile.role)return;
@@ -642,18 +732,43 @@ function travelStation(i){
  closeDialogue();scene.stop();$('npcRole').textContent=s.role.toUpperCase();$('npcName').textContent=s.npc;$('dialogue').hidden=false;requestAnimationFrame(()=>renderAvatar($('npcPortrait'),NPC_LOOKS[i],0,true));$('dialogueBody').innerHTML='<div class="speech">Chào '+esc(profile.name)+'! Tôi đang phụ trách '+esc(s.label)+'. Khách hàng của bạn sẽ đến '+esc(WORK_DESKS[profile.role])+'. Hãy trở lại bàn làm việc của mình.</div><div class="dialogue-actions"><button class="primary" id="returnQuest">Kết thúc trò chuyện</button></div>';$('returnQuest').onclick=closeDialogue;
 }
 function travel(){if(!stage()){achievements();return}if(scene?.customer?.state==='waiting'){if(scene.atDesk())acceptCustomer();else{scene.returnDesk();toast('Đang trở về bàn làm việc…')}}else brief()}
-const allReady=(a,c)=>a.asked.length>0&&a.read.length===c.docs.length&&a.attempts.at(-1)===c.correct&&(!c.draft||a.draft.trim().length>=30);
-function requirements(a,c){let r=[];if(!a.asked.length)r.push('trao đổi với khách');if(a.read.length!==c.docs.length)r.push('đọc tài liệu');if(a.attempts.at(-1)!==c.correct)r.push('chọn xử lý');if(c.draft&&a.draft.trim().length<30)r.push('lập sản phẩm (ít nhất 30 ký tự)');return r.length?'Còn cần: '+r.join(' · '):'Đã sẵn sàng bàn giao.'}
+const allReady=readyToHandoff;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]+/g,' ').trim();
-function renderDialogue(keep=false){
- let c=stage();if(!c||dialogueStage!==stageKey())return;let a=progress(),s={npc:c.customer},body=$('dialogueBody'),scroll=keep?body.scrollTop:0,last=a.attempts.at(-1),routeNote='';
- body.innerHTML='<div class="speech">'+esc(c.request)+'</div><span class="section-label">TRAO ĐỔI VỚI '+esc(s.npc.toUpperCase())+'</span><div class="ask-options">'+c.questions.map((q,k)=>'<button class="ask-btn '+(a.asked.includes(k)?'asked':'')+'" data-ask="'+k+'">'+esc(q.q)+'</button>'+(a.asked.includes(k)?'<div class="chat-response"><b>'+esc(s.npc)+'</b>'+esc(q.a)+'</div>':'')).join('')+'</div><form id="freeQuestion" style="display:flex;gap:7px;margin:10px 0"><input id="questionInput" aria-label="Nhập câu hỏi cho NPC" placeholder="Nhập câu hỏi của bạn…" maxlength="300" style="flex:1;min-width:0;background:#142730;border:1px solid #60807a;border-radius:3px;padding:9px 10px;color:#edf2ef;font-size:14px"><button class="secondary" type="submit">Hỏi</button></form><div id="freeReply" class="chat-response" hidden></div><span class="section-label">HỒ SƠ CẦN ĐỌC · '+a.read.length+'/'+c.docs.length+'</span><div class="docs-list">'+c.docs.map(d=>'<button class="doc-item '+(a.read.includes(d.id)?'read':'')+'" data-doc="'+esc(d.id)+'"><span>'+(a.read.includes(d.id)?'✓':'▤')+'</span><b>'+esc(d.title)+'</b></button>').join('')+'</div><span class="section-label">QUYẾT ĐỊNH NGHIỆP VỤ</span><p style="font-weight:700;margin:6px 0 11px">'+esc(c.prompt)+'</p><div class="decision-options">'+c.options.map((v,k)=>'<button data-choice="'+k+'" class="choice-btn '+(last===k?(k===c.correct?'correct':'wrong'):'')+'" '+(last===c.correct?'disabled':'')+'><span class="letter">'+String.fromCharCode(65+k)+'</span><span>'+esc(v)+'</span></button>').join('')+'</div>'+(last!==undefined?'<div class="feedback '+(last===c.correct?'':'wrong')+'">'+(last===c.correct?'✓ ':'! ')+esc(c.feedback[last])+'</div>':'')+(c.draft?'<label for="draftInput" class="note-label">'+esc(c.draft.label)+'<small>'+esc(c.draft.hint)+'</small></label><textarea class="note-input" id="draftInput" maxlength="4000" placeholder="'+esc(c.draft.placeholder)+'">'+esc(a.draft)+'</textarea><p class="fine">Hệ thống kiểm tra việc nộp sản phẩm; nội dung tự luận cần giảng viên đánh giá.</p>':'')+'<div class="dialogue-actions"><small id="requirements">'+esc(requirements(a,c))+'</small><button class="primary" id="handoffBtn" '+(allReady(a,c)?'':'disabled')+'>'+(profile.stage===current().stages.length-1?'Hoàn thành nhiệm vụ':'Bàn giao hồ sơ')+'</button></div>';
- const ask=k=>{if(!a.asked.includes(k)){a.asked.push(k);log('Trao đổi · '+s.npc,c.questions[k].q+' — '+c.questions[k].a);save()}renderDialogue(true);updateHUD()};
- body.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>ask(+b.dataset.ask));
- body.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>openDocument(profile.mission,profile.stage,b.dataset.doc,true));
- body.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(a.attempts.at(-1)===c.correct)return;let n=+b.dataset.choice;a.attempts.push(n);log(n===c.correct?'Xử lý phù hợp':'Cần xem lại',c.options[n]+' — '+c.feedback[n]);save();renderDialogue(true);updateHUD();body.querySelector('.feedback')?.scrollIntoView({block:'nearest'})});
- $('freeQuestion').onsubmit=e=>{e.preventDefault();let inp=$('questionInput'),q=norm(inp.value),k=c.questions.findIndex(v=>v.keys.some(x=>(' '+q+' ').includes(' '+x+' ')));if(!q)return;if(k>=0){ask(k);let r=$('freeReply');r.hidden=false;r.textContent=s.npc+': '+c.questions[k].a;r.scrollIntoView({block:'nearest'})}else{$('freeReply').hidden=false;$('freeReply').textContent=s.npc+': Tôi chưa có dữ kiện đó trong tình huống này. Hãy hỏi về hồ sơ hoặc nội dung khách hàng yêu cầu.';inp.value=''}};
- if(c.draft)$('draftInput').oninput=e=>{a.draft=e.target.value;save();$('handoffBtn').disabled=!allReady(a,c);$('requirements').textContent=requirements(a,c);updateHUD()};$('handoffBtn').onclick=handoff;body.scrollTop=scroll
+function renderDialogue(){
+ let c=stage();if(!c||dialogueStage!==stageKey())return;
+ let a=progress(),body=$('dialogueBody'),t=activeTurn(a,c),opening=openingFor(c,profile.role);
+ $('game').classList.add('in-conversation');body.scrollTop=0;
+ const npc=text=>scene?.showCustomerSpeech(text);
+ const choose=(opts,correct,feedback,reply,commit,speech,kind)=>{
+  npc(speech);
+  body.innerHTML='<div class="turn-heading"><span>ĐẾN LƯỢT BẠN</span><b>'+esc(kind==='decision'?c.prompt:'Chọn lời đáp phù hợp')+'</b></div><div class="turn-options">'+opts.map((o,i)=>'<button class="turn-option" data-turn-choice="'+i+'"><span class="turn-letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(o)+'</span></button>').join('')+'</div>';
+  body.querySelectorAll('[data-turn-choice]').forEach(b=>b.onclick=()=>{
+   let i=+b.dataset.turnChoice,ok=i===correct,detail=Array.isArray(feedback)?feedback[i]:(ok?'Phù hợp. Hãy lắng nghe thông tin khách cung cấp.':'Chưa phù hợp với bước hiện tại. Hãy cân nhắc điều cần làm rõ trước khi tiếp tục.');
+   if(!ok)a.turnWrong++;if(kind==='decision')a.attempts.push(i);if(ok)commit();
+   log(ok?'Lời đáp phù hợp':'Cần xem lại',opts[i]+' — '+detail);save();updateHUD();turnFeedback={ok,selected:opts[i],detail,bubble:ok?reply:speech};renderDialogue();
+  });
+ };
+ if(turnFeedback){
+  npc(turnFeedback.bubble);body.innerHTML='<div class="turn-feedback '+(turnFeedback.ok?'right':'wrong')+'"><div class="feedback-title"><span>'+(turnFeedback.ok?'✓':'!')+'</span><b>'+(turnFeedback.ok?'Lựa chọn đúng':'Lựa chọn chưa phù hợp')+'</b></div><p class="chosen-answer">'+esc(turnFeedback.selected)+'</p><p>'+esc(turnFeedback.detail)+'</p><div class="dialogue-actions"><button id="turnNext" class="primary">'+(turnFeedback.ok?'Tiếp tục':'Chọn lại')+' →</button></div></div>';
+  $('turnNext').onclick=()=>{turnFeedback=null;renderDialogue()};return;
+ }
+ if(t.kind==='opening'){choose(opening.options,opening.correct,opening.feedback,opening.reply,()=>a.opening=true,c.request,'opening');return}
+ if(t.kind==='document'){
+  npc(t.index===0?opening.reply:'Dạ, tôi gửi thêm tài liệu này để anh/chị xem.');
+  body.innerHTML='<div class="turn-document"><div class="turn-heading"><span>KHÁCH HÀNG CUNG CẤP</span><b>'+esc(t.doc.title)+'</b></div><button id="reviewDoc" class="primary">▤ &nbsp; Mở tài liệu</button></div>';
+  $('reviewDoc').onclick=()=>openDocument(profile.mission,profile.stage,t.doc.id,true);return;
+ }
+ if(t.kind==='question'){
+  let q=questionTurn(c,t.index,profile.role);
+  choose(q.options,q.correct,null,q.answer,()=>a.asked.push(t.index),t.index===0?'Anh/chị còn cần hỏi gì để làm rõ yêu cầu của tôi không?':c.questions[t.index-1].a,'question');return;
+ }
+ if(t.kind==='decision'){
+  let opts=c.options.slice(),fb=c.feedback.slice();if(opts.length===3){opts.push('Bỏ qua nội dung chưa rõ và chuyển hồ sơ cho bộ phận tiếp theo.');fb.push('Chưa phù hợp: cần xử lý các vấn đề của bước hiện tại trước khi chuyển hồ sơ.')}
+  choose(opts,c.correct,fb,'Dạ, nhờ anh/chị ghi nhận lại hướng xử lý giúp tôi.',()=>{},'Vậy sau khi xem hồ sơ và trao đổi, anh/chị sẽ xử lý yêu cầu của tôi thế nào?','decision');return;
+ }
+ npc('Dạ, nhờ anh/chị ghi nhận lại nội dung đã trao đổi và hướng xử lý.');
+ body.innerHTML='<div class="turn-heading"><span>ĐẾN LƯỢT BẠN</span><b>'+esc(c.draft?.label||'Ghi nhận nghiệp vụ')+'</b></div>'+(c.draft?'<p class="turn-draft-hint">'+esc(c.draft.hint)+'</p><textarea id="draftInput" rows="3" maxlength="4000" placeholder="'+esc(c.draft.placeholder||'Ghi nội dung thực hành…')+'">'+esc(a.draft)+'</textarea>':'')+'<div class="dialogue-actions"><button id="handoffBtn" class="primary" '+(!allReady(a,c)?'disabled':'')+'>Hoàn thành và bàn giao →</button></div>';
+ if(c.draft)$('draftInput').oninput=e=>{a.draft=e.target.value;save();$('handoffBtn').disabled=!allReady(a,c)};$('handoffBtn').onclick=handoff;
 }
 function modal(type,html){modalType=type;$('modalContent').innerHTML=html;$('overlay').hidden=false;scene?.stop();setTimeout(()=>$('modalContent').querySelector('button')?.focus(),30)}
 const header=t=>'<div class="modal-header"><h2 id="modalTitle">'+esc(t)+'</h2><button id="modalClose" class="close-btn" aria-label="Đóng">×</button></div>';
@@ -661,9 +776,11 @@ function closeModal(){let f=returnModal;returnModal=null;modalType='';$('overlay
 function setClose(){if($('modalClose'))$('modalClose').onclick=closeModal;if($('modalOk'))$('modalOk').onclick=closeModal}
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeModal()};
 function openDocument(i,j,id,mark=false){
- let c=missionsFor(profile.role)[i]?.stages[j],d=c?.docs.find(x=>x.id===id);if(!d)return;let a=progress(i,j);if(mark&&!a.read.includes(id)){a.read.push(id);log('Đọc hồ sơ',d.title);save();updateHUD()}let origin=modalType;
- let extra='';
- modal('document',header(d.title)+'<div class="doc-paper">'+esc(d.body+extra)+'</div><div class="modal-actions"><button id="modalOk" class="primary">Đã đọc tài liệu</button></div>');setClose();returnModal=()=>{if(origin==='bag')bag();else if(dialogueStage===stageKey())renderDialogue(true)};
+ let c=missionsFor(profile.role)[i]?.stages[j],d=c?.docs.find(x=>x.id===id);if(!d)return;let a=progress(i,j);
+ if(mark&&(i!==profile.mission||j!==profile.stage||activeTurn(a,c).doc?.id!==id))return;let origin=modalType;
+ modal('document',header(d.title)+'<div class="doc-paper">'+esc(d.body)+'</div><div class="modal-actions"><button id="modalOk" class="primary">'+(mark?'Đã đọc tài liệu':'Đóng tài liệu')+'</button></div>');setClose();
+ returnModal=()=>{if(origin==='bag')bag();else if(dialogueStage===stageKey())renderDialogue()};
+ if(mark)$('modalOk').onclick=()=>{if(!a.read.includes(id)){a.read.push(id);log('Đọc hồ sơ',d.title);save();updateHUD()}closeModal()};
 }
 function handoff(){
  let c=stage(),m=current(),a=progress();if(!c||!allReady(a,c)||!scene?.atDesk()||scene.customer?.state!=='waiting')return;
@@ -684,10 +801,10 @@ function questList(){let ms=missionsFor(profile.role);modal('missions',header('N
 function profileDialog(){
  let r=ROLES[profile.role],l=level(),p=xp(),start=XP_THRESH[l-1],end=XP_THRESH[l]||300;modal('profile',header('Hồ sơ nhân vật')+'<div class="role-profile"><canvas id="profilePortrait"></canvas><div><span class="chip">CẤP '+l+' · '+esc(RANKS[l-1])+'</span><h2 style="font-size:26px;margin:8px 0 4px">'+esc(profile.name)+'</h2><b>'+esc(r.name)+'</b><p>'+esc(r.desc)+'</p></div></div><div class="xp-detail"><span>Kinh nghiệm</span><b>'+p+' / '+end+' XP</b></div><div class="rank-bar"><div style="width:'+(l===4?100:(p-start)/(end-start)*100)+'%"></div></div><span class="section-label">TRANG BỊ</span><div class="custom-options" id="equipList">'+GEARS.map(g=>'<button data-equip="'+g.id+'" class="'+(g.id===profile.gear?'active':'')+'">'+g.icon+' '+g.label+'</button>').join('')+'</div><span class="section-label">TẠO HÌNH</span><div class="art-options" id="equipArt">'+ART_LABELS.map((label,i)=>'<button data-art="'+i+'" class="art-choice '+(profile.artIndex===i?'active':'')+'"><img src="'+ART_DATA[i]+'" alt=""><span>'+esc(label.split(' · ')[0])+'</span></button>').join('')+'</div><div class="modal-actions"><button id="modalOk" class="primary">Đóng hồ sơ</button></div>');setClose();requestAnimationFrame(()=>renderAvatar($('profilePortrait'),illustratedLook(profile),.3,false));$('equipList').querySelectorAll('button').forEach(b=>b.onclick=()=>{profile.gear=b.dataset.equip;save();scene&&(scene.look=illustratedLook(profile));renderAvatar($('hudPortrait'),illustratedLook(profile),.15,true);profileDialog()});$('equipArt').querySelectorAll('button').forEach(b=>b.onclick=()=>{profile.artIndex=+b.dataset.art;save();scene&&(scene.look=illustratedLook(profile));renderAvatar($('hudPortrait'),illustratedLook(profile),0,true);profileDialog()})
 }
-function achievements(){let attempts=Object.values(profile.progress),correct=attempts.filter(a=>a.done&&a.attempts.length===1).length;modal('achievements',header('Thành tích nghề nghiệp')+'<p>'+esc(profile.name)+' · '+esc(ROLES[profile.role].name)+'</p><div class="summary-grid"><div class="summary-stat"><b>'+profile.mission+'/'+missionsFor(profile.role).length+'</b><small>Nhiệm vụ</small></div><div class="summary-stat"><b>'+xp()+'</b><small>XP</small></div><div class="summary-stat"><b>'+correct+'/'+missionsFor(profile.role).length+'</b><small>Đúng lần đầu</small></div></div><p>Đây là điểm tiến độ theo kịch bản thực hành, không chứng nhận năng lực nghề hoặc tính hợp pháp của văn bản.</p><div class="modal-actions"><button id="modalOk" class="secondary">Đóng</button><button id="changeRole" class="primary">Chọn vai khác</button></div>');setClose();$('changeRole').onclick=leaveGame}
+function achievements(){let attempts=Object.values(profile.progress),correct=attempts.filter(a=>a.done&&!a.turnWrong).length;modal('achievements',header('Thành tích nghề nghiệp')+'<p>'+esc(profile.name)+' · '+esc(ROLES[profile.role].name)+'</p><div class="summary-grid"><div class="summary-stat"><b>'+profile.mission+'/'+missionsFor(profile.role).length+'</b><small>Nhiệm vụ</small></div><div class="summary-stat"><b>'+xp()+'</b><small>XP</small></div><div class="summary-stat"><b>'+correct+'/'+missionsFor(profile.role).length+'</b><small>Đúng lần đầu</small></div></div><p>Đây là điểm tiến độ theo kịch bản thực hành, không chứng nhận năng lực nghề hoặc tính hợp pháp của văn bản.</p><div class="modal-actions"><button id="modalOk" class="secondary">Đóng</button><button id="changeRole" class="primary">Chọn vai khác</button></div>');setClose();$('changeRole').onclick=leaveGame}
 function leaveGame(){let test=!!playtestScenario;save();closeModal();closeDialogue();scene?.stop();if(scene)scene.customer=null;$('game').hidden=true;$('creator').hidden=false;selected=profile.role;playtestScenario=null;setup=ensureProfile(test?slots[selected]:profile,selected);if(test)profile=null;renderCreator()}
 function menu(){modal('menu',header('Tạm dừng')+'<p>'+ (playtestScenario?'Chế độ chơi thử: không ghi đè tiến độ ca chính.':'Tiến độ được lưu riêng cho mỗi vai trên trình duyệt này.') +'</p><div class="modal-list"><div><span>◆</span> '+esc(profile.name)+' · '+esc(ROLES[profile.role].name)+' · Cấp '+level()+'</div></div><div class="modal-actions"><button id="editorMenu" class="secondary">Thiết kế tình huống</button><button id="changeRole" class="secondary">Về màn chọn vai</button><button id="modalOk" class="primary">Tiếp tục chơi</button></div><p class="fine">Hồ sơ, chữ ký và con dấu đều là giả định. Không dùng thông tin thật.</p>');setClose();$('changeRole').onclick=leaveGame;$('editorMenu').onclick=()=>{closeModal();scenarioEditor()}}
-function help(){modal('help',header('Hướng dẫn chơi')+'<div class="modal-list"><div><span>⌖</span> Bạn bắt đầu ca ngay tại bàn của mình. Click/chạm sàn hoặc WASD để quan sát văn phòng. Khách tự được phân luồng tới bàn.</div><div><span>E</span> Nhấn E hoặc chọn khách khi họ đến bàn. Hỏi ít nhất một câu, đọc hồ sơ, ghi sản phẩm nghiệp vụ.</div><div><span>◆</span> Chọn hướng xử lý, lập sản phẩm, bàn giao để nhận XP và đón khách tiếp theo.</div><div><span>B</span> Túi đồ · C: Nhân vật · J: Nhật ký · Q: Nhiệm vụ · M: Bản đồ · V: đổi góc nhìn.</div><div><span>!</span> NPC theo kịch bản mô phỏng, không phải AI tư vấn. Chỉ nhập thông tin giả định.</div></div><div class="modal-actions"><button class="primary" id="modalOk">Đã hiểu</button></div>');setClose()}
+function help(){modal('help',header('Hướng dẫn chơi')+'<div class="modal-list"><div><span>⌖</span> Bạn bắt đầu ca ngay tại bàn của mình. Click/chạm sàn hoặc WASD để quan sát văn phòng. Khách tự được phân luồng tới bàn.</div><div><span>E</span> Nhấn E hoặc chọn khách khi họ đến bàn. Chọn lời đáp đúng từng lượt để mở tài liệu và câu hỏi tiếp theo. Sai thì chọn lại.</div><div><span>◆</span> Chọn hướng xử lý, lập sản phẩm, bàn giao để nhận XP và đón khách tiếp theo.</div><div><span>B</span> Túi đồ · C: Nhân vật · J: Nhật ký · Q: Nhiệm vụ · M: Bản đồ · V: đổi góc nhìn.</div><div><span>!</span> NPC theo kịch bản mô phỏng, không phải AI tư vấn. Chỉ nhập thông tin giả định.</div></div><div class="modal-actions"><button class="primary" id="modalOk">Đã hiểu</button></div>');setClose()}
 $('travelBtn').onclick=travel;$('profileBtn').onclick=profileDialog;$('bagBtn').onclick=bag;$('journalBtn').onclick=journal;$('questsBtn').onclick=questList;$('menuBtn').onclick=menu;$('helpBtn').onclick=help;$('closeDialogue').onclick=closeDialogue;
 $('questFold').onclick=()=>{let hidden=$('questDetails').hidden;$('questDetails').hidden=!hidden;$('questFold').textContent=hidden?'−':'+'};
 $('rotateLeft').onclick=()=>scene?.rotate(-.16);$('rotateRight').onclick=()=>scene?.rotate(.16);$('zoomOut').onclick=()=>scene?.setZoom(-.12);$('zoomIn').onclick=()=>scene?.setZoom(.12);$('viewBtn').onclick=()=>scene?.toggleView();$('mapBtn').onclick=openMap;
@@ -730,20 +847,20 @@ function refreshAfterAuthor(){
 }
 function alreadyUsed(index){
  let a=authored[index],n=3+authored.slice(0,index).filter(x=>x.role===a.role).length,p=profile?.role===a.role&&!playtestScenario?profile:slots[a.role];
- if(!p||playtestScenario&&p===profile)return false;let v=p.progress?.[n+':0'];return p.mission>n||!!v&&(v.asked?.length||v.read?.length||v.attempts?.length||v.draft?.trim()||v.done)||p===profile&&p.mission===n&&!$('game').hidden
+ if(!p||playtestScenario&&p===profile)return false;let v=p.progress?.[n+':0'];return p.mission>n||!!v&&(v.opening||v.asked?.length||v.read?.length||v.attempts?.length||v.draft?.trim()||v.done)||p===profile&&p.mission===n&&!$('game').hidden
 }
 const ef=(id,label,value='',big=false,placeholder='',max=1000)=>'<label class="editor-field" for="'+id+'"><span>'+esc(label)+'</span>'+(big?'<textarea id="'+id+'" maxlength="'+max+'" placeholder="'+esc(placeholder)+'">'+esc(value)+'</textarea>':'<input id="'+id+'" maxlength="'+max+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'">')+'</label>';
 function scenarioForm(index=null,role=2){
- let existing=index===null?null:authored[index],s=existing?.stage,used=existing&&alreadyUsed(index);
- modal('scenario-form',header(existing?'Chi tiết tình huống':'Tạo tình huống mới')+'<p class="fine">Dữ liệu và nhân vật phải là giả định. Các câu hỏi, đáp án và phản hồi do người thiết kế xác định, không tự động tạo kết luận pháp lý.</p><form id="scenarioForm" class="editor-form"><div class="editor-row"><label class="editor-field"><span>Vị trí thực hành</span><select id="edRole">'+ROLE_OPTIONS()+'</select></label><label class="editor-field"><span>Tạo hình khách hàng</span><select id="edAvatar"><option value="6">Khách nữ</option><option value="7">Khách nam</option></select></label></div><button id="loadTemplate" type="button" class="secondary">Lấy nội dung mẫu theo vị trí</button><div class="editor-row">'+ef('edTitle','Tên tình huống',s?.title,false,'Ví dụ: Tư vấn hợp đồng ủy quyền',100)+ef('edCustomer','Tên khách hàng',s?.customer,false,'Ví dụ: Chị Hoa (giả định)',50)+'</div>'+ef('edRequest','Lời khách hàng chủ động yêu cầu',s?.request,true,'Viết ở ngôi thứ nhất: “Chào anh/chị, tôi muốn…”',2000)+'<h3>01 · Trao đổi với khách hàng</h3>'+ef('edQA','Câu hỏi và câu trả lời (mỗi cặp một dòng: Hỏi | Đáp)',s?.questions?.map(q=>q.q+' | '+q.a).join('\n')||'',true,'Anh/chị muốn làm gì? | Tôi muốn…\nĐã có giấy tờ gì? | Tôi mang…',8000)+'<h3>02 · Hồ sơ khách cung cấp</h3>'+ef('edDocTitle','Tên hồ sơ thứ nhất',s?.docs?.[0]?.title,false,'Phiếu thông tin',120)+ef('edDocBody','Nội dung hồ sơ thứ nhất',s?.docs?.[0]?.body,true,'Ghi dữ kiện, điểm bất thường cần đối chiếu…',10000)+ef('edDoc2Title','Tên hồ sơ thứ hai (không bắt buộc)',s?.docs?.[1]?.title,false,'',120)+ef('edDoc2Body','Nội dung hồ sơ thứ hai',s?.docs?.[1]?.body,true,'',10000)+'<h3>03 · Quyết định nghiệp vụ</h3>'+ef('edPrompt','Câu hỏi quyết định',s?.prompt,true,'Người chơi cần chọn hướng xử lý nào?',500)+ef('edOptions','3 lựa chọn, mỗi dòng một lựa chọn',s?.options?.join('\n')||'',true,'Lựa chọn A\nLựa chọn B\nLựa chọn C',1500)+'<label class="editor-field"><span>Phương án phù hợp theo kịch bản</span><select id="edCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>'+ef('edFeedback','3 phản hồi tương ứng A / B / C (mỗi dòng một phản hồi)',s?.feedback?.join('\n')||'',true,'Giải thích lựa chọn A…\nGiải thích lựa chọn B…\nGiải thích lựa chọn C…',2500)+'<h3>04 · Sản phẩm người chơi phải lập</h3>'+ef('edOutput','Tên sản phẩm',s?.draft?.label||WORK_OUTPUTS[role].label,false,'Phiếu tư vấn / dự thảo / biên bản…',150)+ef('edOutputHint','Yêu cầu cụ thể của sản phẩm',s?.draft?.hint||WORK_OUTPUTS[role].hint,true,'Những nội dung người chơi cần viết.',500)+ef('edHandoff','Phản hồi sau khi bàn giao',s?.handoff,true,'Khách hàng được thông báo…',500)+'<p id="formMessage" class="fine" role="status">'+(used?'Tình huống này đã có tiến độ. Bạn có thể sao chép làm tình huống mới để không thay đổi kết quả đã chơi.':'')+'</p><div class="modal-actions"><button id="editorBack" type="button" class="secondary">Quay lại</button><button id="saveScenario" class="primary" type="submit">'+(used?'Lưu bản sao mới':existing?'Lưu thay đổi':'Thêm vào ca làm việc')+'</button></div></form>');setClose();$('edRole').value=role;$('edAvatar').value=s?.avatar===7?7:6;$('edCorrect').value=s?.correct??0;
+ let existing=index===null?null:authored[index],s=existing?.stage,used=existing&&alreadyUsed(index),opening=s?openingFor(s,role):null;
+ modal('scenario-form',header(existing?'Chi tiết tình huống':'Tạo tình huống mới')+'<p class="fine">Dữ liệu và nhân vật phải là giả định. Các câu hỏi, đáp án và phản hồi do người thiết kế xác định, không tự động tạo kết luận pháp lý.</p><form id="scenarioForm" class="editor-form"><div class="editor-row"><label class="editor-field"><span>Vị trí thực hành</span><select id="edRole">'+ROLE_OPTIONS()+'</select></label><label class="editor-field"><span>Tạo hình khách hàng</span><select id="edAvatar"><option value="6">Khách nữ</option><option value="7">Khách nam</option></select></label></div><button id="loadTemplate" type="button" class="secondary">Lấy nội dung mẫu theo vị trí</button><div class="editor-row">'+ef('edTitle','Tên tình huống',s?.title,false,'Ví dụ: Tư vấn hợp đồng ủy quyền',100)+ef('edCustomer','Tên khách hàng',s?.customer,false,'Ví dụ: Chị Hoa (giả định)',50)+'</div>'+ef('edRequest','Lời khách hàng chủ động yêu cầu',s?.request,true,'Viết ở ngôi thứ nhất: “Chào anh/chị, tôi muốn…”',2000)+'<h3>Lượt mở đầu · lời đáp của người chơi</h3>'+ef('edOpeningOptions','4 lời đáp A / B / C / D (mỗi dòng một lời; để trống để dùng mẫu theo vai)',opening?.options?.join('\n')||'',true,'A. …\nB. …\nC. …\nD. …',2000)+'<label class="editor-field"><span>Lời đáp đúng</span><select id="edOpeningCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>'+ef('edOpeningFeedback','4 giải thích tương ứng (mỗi dòng một giải thích)',opening?.feedback?.join('\n')||'',true,'Phản hồi A…\nPhản hồi B…\nPhản hồi C…\nPhản hồi D…',3000)+ef('edOpeningReply','Lời khách trả lời sau khi người chơi chọn đúng',opening?.reply||'',true,'Dạ, đây là hồ sơ của tôi…',1500)+'<h3>01 · Trao đổi với khách hàng</h3>'+ef('edQA','Câu hỏi và câu trả lời (mỗi cặp một dòng: Hỏi | Đáp)',s?.questions?.map(q=>q.q+' | '+q.a).join('\n')||'',true,'Anh/chị muốn làm gì? | Tôi muốn…\nĐã có giấy tờ gì? | Tôi mang…',8000)+'<h3>02 · Hồ sơ khách cung cấp</h3>'+ef('edDocTitle','Tên hồ sơ thứ nhất',s?.docs?.[0]?.title,false,'Phiếu thông tin',120)+ef('edDocBody','Nội dung hồ sơ thứ nhất',s?.docs?.[0]?.body,true,'Ghi dữ kiện, điểm bất thường cần đối chiếu…',10000)+ef('edDoc2Title','Tên hồ sơ thứ hai (không bắt buộc)',s?.docs?.[1]?.title,false,'',120)+ef('edDoc2Body','Nội dung hồ sơ thứ hai',s?.docs?.[1]?.body,true,'',10000)+'<h3>03 · Quyết định nghiệp vụ</h3>'+ef('edPrompt','Câu hỏi quyết định',s?.prompt,true,'Người chơi cần chọn hướng xử lý nào?',500)+ef('edOptions','3 lựa chọn, mỗi dòng một lựa chọn',s?.options?.join('\n')||'',true,'Lựa chọn A\nLựa chọn B\nLựa chọn C',1500)+'<label class="editor-field"><span>Phương án phù hợp theo kịch bản</span><select id="edCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>'+ef('edFeedback','3 phản hồi tương ứng A / B / C (mỗi dòng một phản hồi)',s?.feedback?.join('\n')||'',true,'Giải thích lựa chọn A…\nGiải thích lựa chọn B…\nGiải thích lựa chọn C…',2500)+'<h3>04 · Sản phẩm người chơi phải lập</h3>'+ef('edOutput','Tên sản phẩm',s?.draft?.label||WORK_OUTPUTS[role].label,false,'Phiếu tư vấn / dự thảo / biên bản…',150)+ef('edOutputHint','Yêu cầu cụ thể của sản phẩm',s?.draft?.hint||WORK_OUTPUTS[role].hint,true,'Những nội dung người chơi cần viết.',500)+ef('edHandoff','Phản hồi sau khi bàn giao',s?.handoff,true,'Khách hàng được thông báo…',500)+'<p id="formMessage" class="fine" role="status">'+(used?'Tình huống này đã có tiến độ. Bạn có thể sao chép làm tình huống mới để không thay đổi kết quả đã chơi.':'')+'</p><div class="modal-actions"><button id="editorBack" type="button" class="secondary">Quay lại</button><button id="saveScenario" class="primary" type="submit">'+(used?'Lưu bản sao mới':existing?'Lưu thay đổi':'Thêm vào ca làm việc')+'</button></div></form>');setClose();$('edRole').value=role;$('edAvatar').value=s?.avatar===7?7:6;$('edCorrect').value=s?.correct??0;$('edOpeningCorrect').value=opening?.correct??1;
  $('editorBack').onclick=scenarioEditor;$('edRole').onchange=()=>{const a=WORK_OUTPUTS[+$('edRole').value];$('edOutput').value=a.label;$('edOutputHint').value=a.hint};
- $('loadTemplate').onclick=()=>{let i=+$('edRole').value,st=BASE_MISSIONS[i][0].stages[0];for(const [key,value] of Object.entries({edTitle:st.title+' (bản mới)',edCustomer:st.customer,edRequest:st.request,edAvatar:st.avatar,edQA:st.questions.map(q=>q.q+' | '+q.a).join('\n'),edDocTitle:st.docs[0]?.title||'',edDocBody:st.docs[0]?.body||'',edDoc2Title:st.docs[1]?.title||'',edDoc2Body:st.docs[1]?.body||'',edPrompt:st.prompt,edOptions:st.options.join('\n'),edCorrect:st.correct,edFeedback:st.feedback.join('\n'),edOutput:st.draft.label,edOutputHint:st.draft.hint,edHandoff:st.handoff}))$(key).value=value};
+ $('loadTemplate').onclick=()=>{let i=+$('edRole').value,st=BASE_MISSIONS[i][0].stages[0],o=openingFor(st,i);for(const [key,value] of Object.entries({edTitle:st.title+' (bản mới)',edCustomer:st.customer,edRequest:st.request,edAvatar:st.avatar,edOpeningOptions:o.options.join('\n'),edOpeningCorrect:o.correct,edOpeningFeedback:o.feedback.join('\n'),edOpeningReply:o.reply,edQA:st.questions.map(q=>q.q+' | '+q.a).join('\n'),edDocTitle:st.docs[0]?.title||'',edDocBody:st.docs[0]?.body||'',edDoc2Title:st.docs[1]?.title||'',edDoc2Body:st.docs[1]?.body||'',edPrompt:st.prompt,edOptions:st.options.join('\n'),edCorrect:st.correct,edFeedback:st.feedback.join('\n'),edOutput:st.draft.label,edOutputHint:st.draft.hint,edHandoff:st.handoff}))$(key).value=value};
  $('scenarioForm').onsubmit=e=>{
   e.preventDefault();let v=id=>$(id).value.trim(),lines=id=>v(id).split(/\n/).map(x=>x.trim()).filter(Boolean),role=+v('edRole');
   let qa=lines('edQA').map(l=>{let k=l.indexOf('|');if(k<0)return null;let q=l.slice(0,k).trim(),a=l.slice(k+1).trim();return{q,a,keys:norm(q).split(' ').filter(k=>k.length>2).slice(0,12)}}).filter(Boolean);
   let docs=[{title:v('edDocTitle'),body:v('edDocBody')}];if(v('edDoc2Title')||v('edDoc2Body'))docs.push({title:v('edDoc2Title'),body:v('edDoc2Body')});
-  let draft=validateAuthored({role,id:existing&&!used&&role===existing.role?existing.id:'',stage:{title:v('edTitle'),customer:v('edCustomer'),request:v('edRequest'),avatar:+v('edAvatar'),questions:qa,docs,prompt:v('edPrompt'),options:lines('edOptions'),correct:+v('edCorrect'),feedback:lines('edFeedback'),draft:{label:v('edOutput'),hint:v('edOutputHint')},handoff:v('edHandoff')}});
-  if(!draft||qa.length!==lines('edQA').length||qa.some(q=>!q.q||!q.a)||docs.some(d=>!d.title||!d.body)){ $('formMessage').textContent='Cần nhập đủ tên, yêu cầu, ít nhất một cặp hỏi–đáp và hồ sơ, đúng 3 lựa chọn và 3 phản hồi, sản phẩm và phản hồi bàn giao.';return}
+  let opening=lines('edOpeningOptions').length||lines('edOpeningFeedback').length||v('edOpeningReply')?{options:lines('edOpeningOptions'),correct:+v('edOpeningCorrect'),feedback:lines('edOpeningFeedback'),reply:v('edOpeningReply')}:undefined;let draft=validateAuthored({role,id:existing&&!used&&role===existing.role?existing.id:'',stage:{title:v('edTitle'),customer:v('edCustomer'),request:v('edRequest'),avatar:+v('edAvatar'),questions:qa,docs,opening,prompt:v('edPrompt'),options:lines('edOptions'),correct:+v('edCorrect'),feedback:lines('edFeedback'),draft:{label:v('edOutput'),hint:v('edOutputHint')},handoff:v('edHandoff')}});
+  if(!draft||qa.length!==lines('edQA').length||qa.some(q=>!q.q||!q.a)||docs.some(d=>!d.title||!d.body)){ $('formMessage').textContent='Cần nhập đủ thông tin tình huống. Lượt mở đầu tùy chỉnh cần đúng 4 lời đáp, 4 phản hồi và lời khách đáp lại; quyết định nghiệp vụ cần 3 lựa chọn và 3 phản hồi.';return}
   let old=authored.slice();if(existing&&!used&&role===existing.role)authored[index]=draft;else{if(authored.length>=100){$('formMessage').textContent='Đã đủ 100 tình huống tự thiết kế.';return}authored.push(draft)}
   if(!saveAuthored()){authored=old;$('formMessage').textContent='Không lưu được trên trình duyệt.';return}
   scenarioEditor();$('editorStatus').textContent='✓ Đã lưu tình huống '+draft.stage.title+' vào vai '+ROLES[draft.role].name+'.';refreshAfterAuthor()
