@@ -95,10 +95,7 @@ const PNLWardrobe = (() => {
     // Kiểm tra điều kiện ra ngoài / vào địa điểm. Trả về chuỗi lỗi hoặc ''.
     function blockFor(id, target) {
         const s = read(id), o = byId(s.current);
-        if (s.needChange || o.group === 'robe') return 'Nhân vật vừa tắm xong và đang mặc áo choàng tắm. Hãy mở tủ quần áo và chọn trang phục mới.';
-        if (target === 'outside' && o.group === 'sleep') return 'Nhân vật đang mặc đồ ngủ. Hãy thay trang phục trước khi ra ngoài.';
-        if (['lawfirm','notary'].includes(target) && o.group !== 'work') return 'Chưa đủ điều kiện đi làm: hãy về nhà thay Đồ đi làm trước khi vào nơi làm việc.';
-        if (target === 'academy' && o.group !== 'study') return 'Chưa đủ điều kiện đi học: hãy về nhà thay Đồ đi học trước khi vào Học viện Tư pháp.';
+        if (o.group === 'sleep') return 'Nhân vật đang mặc đồ ngủ. Hãy thay quần áo trước khi ra ngoài.';
         return '';
     }
     return { sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
