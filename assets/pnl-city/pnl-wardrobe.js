@@ -29,6 +29,7 @@ const PNLWardrobe = (() => {
         ,{id:'lavender-hoodie',name:'Hoodie tím · jogger trắng',group:'casual',own:'shop',layers:{top:'sweater',color:'#afa0ce',bottom:'trousers',pants:'#f9f6ee',shoes:'#c2b0d2'}}
         ,{id:'cream-skirt',name:'Sơ mi kem · chân váy navy',group:'study',own:'shop',layers:{top:'shirt',color:'#f4e7d4',bottom:'skirt',pants:'#26354c',shoes:'#111'}}
     ];
+    for(const [id,name,baseId,hue] of PNLPractice.colors)catalog.push({...catalog.find(o=>o.id===baseId),id,name,baseId,hue});
     // Áo choàng tắm: trạng thái tạm sau khi tắm, không nằm trong tủ, không được chọn để ra ngoài.
     const ROBE = { id: 'ao-choang-tam', name: 'Áo choàng tắm', group: 'robe', layers: { top: 'robe', color: '#f4f1ea', trim: '#9ccfd8', bottom: 'shorts', pants: '#f4f1ea', shoes: '#f4f1ea' } };
     const DEFAULT = 'lam-vest-xanh'; // khớp trang phục của ảnh nhân vật cũ, nhân vật đã đi làm không bị chặn sau cập nhật
@@ -68,15 +69,15 @@ const PNLWardrobe = (() => {
         return s;
     }
     // Portrait and clothing are independent painted image layers. One shared 12-head atlas; clothes loaded on demand.
-    const base='assets/pnl-city/',bodyPath=id=>base+'outfit-'+(byId(id)?id:DEFAULT)+'-v5.webp';
+    const base='assets/pnl-city/',bodyPath=id=>base+'outfit-'+(byId(id)?.baseId||(byId(id)?id:DEFAULT))+'-v5.webp';
     const headAtlas=base+'heads-v5.webp',imgCache=new Map(),spriteCache=new Map();
     function loadImage(src){if(!imgCache.has(src)){imgCache.set(src,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>{imgCache.delete(src);reject(Error('Không tải được hình trang phục.'))};image.src=src}));}return imgCache.get(src)}
     function sprite(id,index){return base+'chibi-'+Math.max(0,Math.min(5,index|0))+'.webp'}
     function styleKey(id,index,outfit=null,hairOverride=null){const s=read(id),o=outfit||byId(s.current);return [Math.max(0,Math.min(5,index|0)),o?.id||DEFAULT,hairOverride===null?s.hairVariant:hairOverride===1?1:0]}
     async function compose(id,index,outfit=null,hairOverride=null){const [look,o,h]=styleKey(id,index,outfit,hairOverride),key=look+'|'+o+'|'+h;
       if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(o))]).then(([head,body])=>{const cv=document.createElement('canvas');cv.width=220;cv.height=400;const ctx=cv.getContext('2d');
-       const scale=Math.min(170/body.naturalWidth,245/body.naturalHeight),bw=body.naturalWidth*scale,bh=body.naturalHeight*scale;ctx.drawImage(body,(220-bw)/2,400-bh,bw,bh);
-       ctx.drawImage(head,look*200,h*200,200,200,10,0,200,200);return cv.toDataURL('image/webp',.91)}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=40)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
+       const scale=Math.min(170/body.naturalWidth,245/body.naturalHeight),bw=body.naturalWidth*scale,bh=body.naturalHeight*scale;ctx.filter='hue-rotate('+(byId(o)?.hue||0)+'deg) saturate('+(byId(o)?.hue?1.65:1)+')';ctx.drawImage(body,(220-bw)/2,400-bh,bw,bh);
+       ctx.filter='none';ctx.drawImage(head,look*200,h*200,200,200,10,0,200,200);return cv.toDataURL('image/webp',.91)}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=40)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
       return spriteCache.get(key)
     }
     function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}
@@ -96,7 +97,7 @@ const PNLWardrobe = (() => {
         const s = read(id), o = byId(s.current);
         if (s.needChange || o.group === 'robe') return 'Nhân vật vừa tắm xong và đang mặc áo choàng tắm. Hãy mở tủ quần áo và chọn trang phục mới.';
         if (target === 'outside' && o.group === 'sleep') return 'Nhân vật đang mặc đồ ngủ. Hãy thay trang phục trước khi ra ngoài.';
-        if (target === 'notary' && o.group !== 'work') return 'Chưa đủ điều kiện đi làm: hãy về nhà thay Đồ đi làm trước khi vào Văn phòng công chứng.';
+        if (['lawfirm','notary'].includes(target) && o.group !== 'work') return 'Chưa đủ điều kiện đi làm: hãy về nhà thay Đồ đi làm trước khi vào nơi làm việc.';
         if (target === 'academy' && o.group !== 'study') return 'Chưa đủ điều kiện đi học: hãy về nhà thay Đồ đi học trước khi vào Học viện Tư pháp.';
         return '';
     }

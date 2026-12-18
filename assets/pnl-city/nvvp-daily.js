@@ -30,6 +30,10 @@ const PNLDaily=(()=>{
  ['shampoo','Dầu gội',22,'🧴'],['soap','Xà phòng',9,'🧼'],['toothpaste','Kem đánh răng',14,'🪥'],['toothbrush','Bàn chải',12,'🪥'],['bodywash','Sữa tắm',25,'🧴'],['comb','Lược',8,'🪮'],['towel','Khăn mặt',14,'🧺']]);
  extra('supermarket','household',[
  ['foodbox','Hộp đựng thực phẩm',17,'📦'],['hangers','Móc treo quần áo',12,'🧥'],['laundrybasket','Giỏ đồ giặt',32,'🧺'],['waterbottle','Bình nước',20,'🥤'],['storagebox','Hộp lưu trữ',21,'📦']]);
+ extra('shop','accessory',[['shoe-ox','Oxford nâu',55,'👞'],['shoe-mint','Sneaker bạc hà',49,'👟'],['shoe-ruby','Cao gót đỏ rượu',65,'👠'],['shoe-boot','Bốt da',72,'👢'],['shoe-sand','Sandal be',32,'👡'],['shoe-flat','Búp bê hồng',39,'🥿'],['pn-brief','Cặp công tác',58,'💼'],['pn-scarf','Khăn lụa',25,'🧣'],['pn-belt','Thắt lưng da',35,'👜'],['pn-glass','Kính đọc sách',40,'👓']]);
+ extra('shop','stationery',[['pn-tabs','Thẻ phân trang',8,'📑'],['pn-case','Bìa hồ sơ khóa kéo',17,'📁'],['pn-stamp','Dấu ngày tháng',32,'📅'],['pn-lock','Túi niêm phong',14,'✉️']]);
+ extra('shop','decor',[['pn-clock','Đồng hồ để bàn',36,'⏰'],['pn-lamp','Đèn kẹp sách',29,'💡'],['pn-mirror','Gương đứng',80,'🪞'],['pn-basket','Giỏ đồ vải',26,'🧺']]);
+ extra('shop','fashion',PNLPractice.colors.map(([id,name],i)=>[id,name,60+5*i,'👔',true]));
  extra('shop','fashion',[
  ['autumn-cardigan','Cardigan nâu · quần be',75,'👕',true],['navy-suit','Blazer navy · quần tây',110,'👔',true],['lavender-hoodie','Hoodie tím · jogger trắng',69,'👕',true],['cream-skirt','Sơ mi kem · chân váy navy',85,'👗',true]]);
  extra('shop','accessory',[
@@ -200,7 +204,9 @@ const PNLDaily=(()=>{
  function summarize(ledger,c,day){
   let jobs=0,bonus=0,spent=0,items=0,groceries=1,kits=0,lifeBonus=0;const venueInventory={};const skills=new Set();for(const d of Object.values(ledger.days)){if(d.life?.plan?.skill)skills.add(d.life.plan.skill.id);jobs+=tasks.filter(t=>d.tasks[t.id]==='done').length;bonus+=tasks.reduce((a,t)=>a+bonusFor(d,t.id),0);spent+=Object.entries(d.cashSpent||{}).reduce((a,[k,v])=>a+(v===leisure[k].cost*1000?v/1000:v),0);items+=Number(Boolean(d.spent.shop||d.cashSpent?.shop));groceries+=Number(Boolean(d.cashSpent?.supermarket))-Number(Boolean(d.life?.done.cook));kits+=Number(Boolean(d.cashSpent?.pharmacy));lifeBonus+=lifeRewards(d.life);for(const o of d.venueOrders||[]){spent+=orderAmount(o);for(const [k,v] of Object.entries(o.items)){if(o.place==='cinema')continue;venueInventory[k]=(venueInventory[k]||0)+v;if(o.place==='shop'&&!venueItem('shop',k).outfit)items+=v}}}
   kits+=venueInventory['first-aid-kit']||0;groceries+=Math.min(venueInventory.rice||0,venueInventory.eggs||0,venueInventory.veg||0);
-  const academyExp=Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
+  const earned=x=>Object.entries(x.shifts||{}).reduce((sum,[k,v])=>sum+(['desk','calendar','file','notary1','notary2','lawyer1','lawyer2'].includes(k)&&v===PNLPractice.reward(k)?v:0),0);
+ const side=Object.values(ledger.days).reduce((n,x)=>n+earned(x),0);
+ const academyExp=Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
   const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=Number(c.bonus)*10+Number(c.done)+jobs*5+skills.size*skillReward+academyExp,base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,level=levelOf(careerExp,c.hired),today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length;
   let changed=false,salary=0,todaySalary=0;
   if(c.hired){
@@ -211,7 +217,7 @@ const PNLDaily=(()=>{
    for(const r of [...Object.values(p.months),...Object.values(p.levels)]){salary+=r.amount;if(r.day===day)todaySalary+=r.amount}
   }
   const life=today.life||blankLife(),todayLifeBonus=lifeRewards(life),todayBonus=tasks.reduce((a,t)=>a+bonusFor(today,t.id),0);
-  return {today,completed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:level*levelStep,cash:salary+bonus+lifeBonus-spent,salary,bonus:bonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLifeBonus,todaySalary,todayIncome:todaySalary+todayBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:c.hired&&hasOvertime(day)}
+  return {today,completed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:level*levelStep,cash:side+salary+bonus+lifeBonus-spent,salary,bonus:bonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLifeBonus,todaySalary,sideIncome:side,todayIncome:earned(today)+todaySalary+todayBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:c.hired&&hasOvertime(day)}
  }
  function validPayroll(p){if(p===undefined)return true;if(!p||!Number.isSafeInteger(p.startLevel)||p.startLevel<1||!p.months||!p.levels||Array.isArray(p.months)||Array.isArray(p.levels))return false;const ok=r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.amount===salaryAt(r.level);return Object.entries(p.months).every(([k,r])=>ok(r)&&r.day.slice(0,7)===k)&&Object.entries(p.levels).every(([k,r])=>ok(r)&&String(r.level)===k&&r.level>p.startLevel)}
  function load(id,now=date()){
@@ -244,6 +250,11 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  function recruitmentTime(id,expectedDay){const s=load(id);ensureDay(s,expectedDay);assertAllowed(s,'work',20);tick(s,s.life.clock+20);return save(s)}
  function readPosition(id){try{return localStorage.getItem('pnl.city.position.v1.'+id)||'center'}catch{return 'center'}}
  function position(id,node){try{localStorage.setItem('pnl.city.position.v1.'+id,node)}catch{}}
- return {lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCert,tasks,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,buy,readPosition,position,levelStep,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ function practiceStep(id,day,t,k,i,a,value){
+ const s=load(id);ensureDay(s,day);
+ if(readPosition(id)!==(t==='lawyer'?'lawfirm':'notary'))throw Error('Hãy đến đúng nơi làm việc.');
+ assertAllowed(s,'work',10);PNLPractice.step(s,t,k,i,a,value);tick(s,s.life.clock+10);return save(s)
+ }
+ return {practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCert,tasks,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,buy,readPosition,position,levelStep,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 

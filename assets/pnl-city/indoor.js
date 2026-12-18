@@ -13,7 +13,7 @@ const PNLIndoor=(()=>{
   people:{title:'UBND tỉnh H',art:'venue-admin-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[57,53,'Bộ phận một cửa']},edges:[['exit','aisle'],['aisle','desk']],npc:[58,38,'Cán bộ một cửa']},
   court:{title:'Tòa án',art:'venue-court-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[52,52,'Bàn thư ký']},edges:[['exit','aisle'],['aisle','desk']],npc:[58,37,'Thư ký']},
   prosecutor:{title:'Viện kiểm sát',art:'venue-office-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[36,64,'Bàn nghiên cứu hồ sơ']},edges:[['exit','aisle'],['aisle','desk']],npc:[29,52,'Cán bộ nghiệp vụ']},
-  lawfirm:{title:'Công ty luật',art:'venue-office-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[36,64,'Bàn tư vấn']},edges:[['exit','aisle'],['aisle','desk']],npc:[29,52,'Luật sư phụ trách']},
+  lawfirm:{title:'Công ty luật',art:'venue-office-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[36,64,'Tuyển dụng và tập sự']},edges:[['exit','aisle'],['aisle','desk']],npc:[29,52,'Luật sư phụ trách']},
   company:{title:'Doanh nghiệp',art:'venue-office-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[36,64,'Bàn pháp chế']},edges:[['exit','aisle'],['aisle','desk']],npc:[29,52,'Chuyên viên pháp chế']},
   bank:{title:'Ngân hàng',art:'venue-admin-v5.webp',points:{exit:[50,95,'Ra phố'],aisle:[50,78],desk:[57,53,'Quầy giao dịch']},edges:[['exit','aisle'],['aisle','desk']],npc:[58,38,'Giao dịch viên']}
  };
