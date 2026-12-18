@@ -15,9 +15,9 @@ const PNLSchedule=(()=>{
   host.querySelector('.pnl-clock-close').onclick=()=>dialog.close();
   function act(fn){try{const d=fn();feedback='Đã cập nhật lịch · '+D.clockText(d.life.clock);onChange?.(d);refresh()}catch(e){feedback=e.message;try{render(D.touch(id))}catch{note.textContent=feedback}}}
   function render(d){if(!dialog.open)return;const m=d.life.clock,p=d.life.plan,closed=m>=D.DAY_END||d.life.done.sleep,nowMeal=D.mealNow(d),here=context?.()||'',canEat=nowMeal&&(here==='homeKitchen'||here==='cafe'||here==='office'&&nowMeal==='lunch');
-   const latest=D.slots.filter(x=>p.fired[x.id]&&p.reminders[x.id]).at(-1);
+   const latest=D.TEST_MODE?null:D.slots.filter(x=>p.fired[x.id]&&p.reminders[x.id]).at(-1);
    content.innerHTML='<div class="pnl-clock-now"><strong>'+D.clockText(m)+'</strong> · '+D.phase(d)+'<p>'+d.day+' · '+(D.weekday(d.day)?'Ngày hành chính':'Ngày nghỉ cuối tuần')+'</p></div>'+(latest?'<p>🔔 Đến giờ: '+latest.name+'</p>':'')+
-    '<h3>Bữa ăn · '+D.mealCount(d.life)+'/3</h3>'+Object.entries(D.meals).map(([k,v])=>'<div class="pnl-clock-meal"><span>'+v.name+' · '+D.clockText(v.start)+'–'+D.clockText(v.end)+'</span><b>'+(p.meals[k]?'✓ '+D.clockText(p.meals[k]):m+15>v.end?'Đã qua giờ':'Chưa ăn')+'</b></div>').join('')+
+    '<h3>Bữa ăn · '+D.mealCount(d.life)+'/3</h3>'+Object.entries(D.meals).map(([k,v])=>'<div class="pnl-clock-meal"><span>'+v.name+' · '+D.clockText(v.start)+'–'+D.clockText(v.end)+'</span><b>'+(p.meals[k]?'✓ '+D.clockText(p.meals[k]):!D.TEST_MODE&&m+15>v.end?'Đã qua giờ':'Chưa ăn')+'</b></div>').join('')+
     (canEat&&!closed?'<button type="button" class="pnl-clock-main" id="pnlEat">Bắt đầu '+D.meals[nowMeal].name.toLowerCase()+' · 15 phút</button>':nowMeal&&!closed?'<p><small>Đến bếp hoặc quán cà phê để ăn. Bữa trưa có thể ăn tại VPCC.</small></p>':'')+
     '<p>Thưởng đủ 3 bữa: '+(D.mealCount(d.life)===3?'✓ +3 PN':'3 PN')+' · Ngủ đúng giờ: '+(p.onTimeSleep?'✓ +2 PN':'2 PN')+'</p><p><small>Thêm 5 PN nếu đủ 3 bữa, tắm, đọc sách và ngủ đúng giờ. Tổng thưởng lịch: '+D.planBonus(d.life)+' PN.</small></p>'+
     '<h3>Đi làm / đi học</h3><p>08:00–12:00 · 13:30–17:30. Thứ Bảy, Chủ nhật nghỉ hành chính. Lớp kỹ năng Học viện Tư pháp: 17:30–22:00, 30 phút/lớp, tối đa 1 lớp/ngày (kể cả cuối tuần). '+(d.hasOvertime?'Có tăng ca 19:30–22:30.':'Không có tăng ca hôm nay.')+'</p>'+
@@ -26,8 +26,9 @@ const PNLSchedule=(()=>{
     '<p class="pnl-clock-feedback" role="status"></p>';content.querySelector('.pnl-clock-feedback').textContent=feedback;
    const eat=content.querySelector('#pnlEat');if(eat)eat.onclick=()=>act(()=>D.eat(id,nowMeal,d.day));const wait=content.querySelector('#pnlWait');if(wait)wait.onclick=()=>act(()=>D.waitUntil(id,Number(content.querySelector('#pnlWaitTo').value),d.day));const plus=content.querySelector('#pnlPlus');if(plus)plus.onclick=()=>act(()=>D.waitUntil(id,Math.min(D.DAY_END,m+15),d.day));content.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>act(()=>D.toggleReminder(id,b.dataset.remind,d.day)));
   }
-  function refresh(){if(!host.isConnected)return;try{const d=D.touch(id),m=d.life.clock,latest=D.slots.filter(x=>d.life.plan.fired[x.id]&&d.life.plan.reminders[x.id]&&m-x.time<=30).at(-1);button.textContent='◷ '+D.clockText(m)+' · Lịch & hẹn giờ';note.textContent=D.phase(d)+' · Bữa ăn '+D.mealCount(d.life)+'/3'+(latest?' · 🔔 '+latest.name:'');render(d)}catch(e){note.textContent=e.message}}
+  function refresh(){if(!host.isConnected)return;try{const d=D.touch(id),m=d.life.clock,latest=D.TEST_MODE?null:D.slots.filter(x=>d.life.plan.fired[x.id]&&d.life.plan.reminders[x.id]&&m-x.time<=30).at(-1);button.textContent='◷ '+D.clockText(m)+(D.TEST_MODE?' · Giờ thử':' · Lịch & hẹn giờ');note.textContent=D.phase(d)+' · Bữa ăn '+D.mealCount(d.life)+'/3'+(latest?' · 🔔 '+latest.name:'');render(d)}catch(e){note.textContent=e.message}}
   button.onclick=()=>{feedback='';if(!dialog.open)dialog.showModal();refresh()};refresh();return refresh
  }
  return {mount};
 })();
+

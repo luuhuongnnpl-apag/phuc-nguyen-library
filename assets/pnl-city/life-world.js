@@ -4,7 +4,7 @@ const PNLLife=(()=>{
  const A='assets/pnl-city/';
  // Select lighter scene textures for phones/tablets or explicit data-saver mode.
  const lite=()=>matchMedia('(max-width: 800px), (pointer: coarse)').matches||navigator.connection?.saveData===true;
- const lightImages={'city-map-v1.webp':'city-map-mobile.webp','district-v1.webp':'district-mobile.webp','home-v2.webp':'home-mobile.webp','city-merged-v1.webp':'city-merged-mobile.webp'};
+ const lightImages={'city-map-v1.webp':'city-map-mobile.webp','district-v1.webp':'district-mobile.webp','home-v2.webp':'home-mobile.webp','city-merged-v1.webp':'city-merged-mobile.webp','city-plan-v4.webp':'city-plan-mobile-v4.webp'};
  const art=name=>A+(lite()&&lightImages[name]||name);
  const $=(root,sel)=>root.querySelector(sel);
  const e=(root,sel,fn)=>{const b=$(root,sel);if(b)b.onclick=fn};
@@ -88,8 +88,9 @@ const PNLLife=(()=>{
     title = $r('#homeActionTitle'), tv = $r('.home-tv'), water = $r('.home-water'), wdlg = $r('#homeWardrobe');
   $r('#homeTitle').textContent = 'Nhà của ' + profile.nickname;
   tag.textContent = profile.nickname;
-  const look = () => A + 'chibi-' + profile.artIndex + '.webp';
-  function setPose(p) { pose = p; if (actor.getAttribute('src') !== look()) actor.src = look(); actor.dataset.pose = p; scene.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
+  const look = () => W.sprite(id,profile.artIndex);
+  W.renderSprite(actor,id,profile.artIndex);
+  function setPose(p) { pose = p; W.renderSprite(actor,id,profile.artIndex); actor.dataset.pose = p; scene.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
   function place(p, duration = 0) {
     for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 14) : 0)) + '%' }
     at = p;
@@ -202,43 +203,43 @@ const PNLLife=(()=>{
     });
   }
   // ---------- Tủ quần áo ----------
-  let pick = null, tab = 'home', hairPick = null;
+  let pick = null, tab = 'home', hairPick = 0;
   function openWardrobe() {
     if (done(income, 'sleep')) { status.textContent = 'Nhân vật đã ngủ.'; return; }
     const st = W.read(id), cur = W.current(id);
-    pick = st.needChange ? null : cur.id; tab = cur.group === 'robe' ? 'home' : cur.group; hairPick = W.hair(id) || { style: PNLAvatar.looks[profile.artIndex].style, hair: PNLAvatar.looks[profile.artIndex].hair };
+    pick = st.needChange ? null : cur.id; tab = cur.group === 'robe' ? 'home' : cur.group; hairPick = st.hairVariant;
     renderWardrobe(); wdlg.showModal();
   }
   function renderWardrobe() {
     const body = $r('#wardrobeBody'), st = W.read(id);
     const sel = pick ? W.byId(pick) : W.current(id);
-    const preview = look();
+    const preview = W.sprite(id,profile.artIndex);
     const sw = o => { const L = o.layers; return '<span class="wd-sw">' + [L.jacket || L.color, L.shirt || L.print, L.pants || L.color, L.shoes].filter(Boolean).map(c => '<i style="background:' + c + '"></i>').join('') + '</span>'; };
-    const tabs = Object.entries(W.groups).map(([g, v]) => '<button type="button" role="tab" data-tab="' + g + '" aria-selected="' + (tab === g) + '">' + v.name + '</button>').join('');
+    const tabs = Object.entries(W.groups).map(([g, v]) => '<button type="button" role="tab" data-tab="' + g + '" aria-selected="' + (tab === g) + '">' + v.name + '</button>').join('')+'<button type="button" role="tab" data-tab="hair" aria-selected="'+(tab==='hair')+'">Kiểu tóc / ngoại hình</button>';
     let list;
     if (tab === 'hair') {
-      list = '<div class="wd-hair"><p>Kiểu tóc</p><div class="wd-chips">' + PNLAvatar.hairStyles.map(([k, n]) => '<button type="button" data-style="' + k + '" aria-pressed="' + (hairPick.style === k) + '">' + n + '</button>').join('') + '</div><p>Màu tóc</p><div class="wd-chips">'
-        + PNLAvatar.hairColors.map(([c, n]) => '<button type="button" data-color="' + c + '" aria-pressed="' + (hairPick.hair === c) + '"><i style="background:' + c + '"></i>' + n + '</button>').join('') + '</div></div>';
+      list = '<div class="wd-hair"><p>Chọn kiểu tóc để ướm lên nhân vật. Trang phục giữ nguyên.</p><div class="wd-chips">'+[[0,'Kiểu tóc gốc'],[1,'Kiểu tóc mới']].map(([k,n])=>'<button type="button" class="wd-hair-choice" data-appearance="'+k+'" aria-pressed="'+(hairPick===k)+'"><span class="wd-head-thumb" style="--hx:'+profile.artIndex+';--hy:'+k+'"></span>'+n+'</button>').join('')+'</div></div>';
     } else {
       list = '<div class="wd-grid">' + W.catalog.filter(o => o.group === tab).map(o => {
         const own = st.owned.includes(o.id);
-        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '" ' + (own ? '' : 'disabled') + '>' + sw(o) + '<span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Chưa sở hữu') + '</small></button>';
+        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '"><img src="'+W.bodyPath(o.id)+'" alt=""><span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Mua tại trung tâm mua sắm') + '</small></button>';
       }).join('') + '</div><p class="wd-use">' + W.groups[tab].use + '</p>';
     }
     body.innerHTML = '<div class="wd-layout"><figure class="wd-preview"><img alt="Xem trước trên nhân vật" src="' + preview + '"><figcaption>' + sw(sel) + sel.name + '</figcaption></figure><div class="wd-main"><div class="wd-tabs" role="tablist">' + tabs + '</div>' + list
       + '<p class="life-feedback" id="wdMsg" role="status">' + (st.needChange ? 'Vừa tắm xong: hãy chọn một bộ trang phục mới.' : '') + '</p><div class="wd-actions"><button type="button" id="wdApply" class="life-action-btn">' + (tab === 'hair' ? 'Làm tóc' : 'Thay bộ này') + '</button></div></div></div>';
+    W.renderSprite(body.querySelector('.wd-preview img'),id,profile.artIndex,sel,tab==='hair'?hairPick:null);
     body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderWardrobe(); });
     body.querySelectorAll('[data-outfit]').forEach(b => b.onclick = () => { pick = b.dataset.outfit; renderWardrobe(); });
-    body.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { hairPick = { ...hairPick, style: b.dataset.style }; renderWardrobe(); });
-    body.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { hairPick = { ...hairPick, hair: b.dataset.color }; renderWardrobe(); });
+    body.querySelectorAll('[data-appearance]').forEach(b => b.onclick = () => { hairPick = Number(b.dataset.appearance); renderWardrobe(); });
     body.querySelector('#wdApply').onclick = () => {
       const msg = body.querySelector('#wdMsg');
       if (tab === 'hair') {
-        try { W.setHair(id, hairPick.style, hairPick.hair); } catch (e) { msg.textContent = e.message; return; }
+        try { W.setHairVariant(id,hairPick); } catch (e) { msg.textContent = e.message; return; }
         wdlg.close(); run(async () => { setPose('change'); await wait(900); setPose('stand'); status.textContent = 'Đã đổi kiểu tóc.'; renderHUD(); });
         return;
       }
       if (!pick) { msg.textContent = 'Chọn một bộ trang phục trước.'; return; }
+      if (!W.read(id).owned.includes(pick)) { msg.textContent = 'Bộ đồ chưa sở hữu. Hãy mua tại trung tâm mua sắm trước.'; return; }
       if (pick === W.read(id).current) { msg.textContent = 'Nhân vật đang mặc bộ này.'; return; }
       const chosen = pick;
       wdlg.close();
@@ -429,5 +430,6 @@ const PNLLife=(()=>{
 }
  return {mountHome,service,lite,art};
 })();
+
 
 

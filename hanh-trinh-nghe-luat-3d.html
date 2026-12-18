@@ -111,9 +111,9 @@ const ILLUSTRATED_CACHE=new Map();
 function spriteFor(look={},direction='front',walk=0){
  let i=Number.isInteger(look.artIndex)?look.artIndex:ART_ROLE[look.role??2]??0;
  i=Math.max(0,Math.min(7,i));
- let key=i+'|'+direction+'|'+walk;
+ let key=(look.customImage?.naturalWidth?'custom-'+look.customKey:i)+'|'+direction+'|'+walk;
  if(ILLUSTRATED_CACHE.has(key))return ILLUSTRATED_CACHE.get(key);
- let im=ART_IMAGES[i],cv=document.createElement('canvas'),resolution=PNL_MOBILE_RENDER?0.5:1;cv.width=320*resolution;cv.height=500*resolution;
+ let im=look.customImage?.naturalWidth?look.customImage:ART_IMAGES[i],cv=document.createElement('canvas'),resolution=PNL_MOBILE_RENDER?0.5:1;cv.width=320*resolution;cv.height=500*resolution;
  if(!im?.naturalWidth)return cv;
  let c=cv.getContext('2d'),height=482,width=height*im.naturalWidth/im.naturalHeight;c.scale(resolution,resolution);
  // Subtle bounce, roll and facing flip for movement; same original art in every UI.
@@ -124,7 +124,7 @@ function spriteFor(look={},direction='front',walk=0){
 }
 function renderAvatar(cv,look={},angle=0,portrait=false){
  if(!cv)return;
- let i=Number.isInteger(look.artIndex)?look.artIndex:ART_ROLE[look.role??2]??0,im=ART_IMAGES[Math.max(0,Math.min(7,i))];
+ let i=Number.isInteger(look.artIndex)?look.artIndex:ART_ROLE[look.role??2]??0,im=look.customImage?.naturalWidth?look.customImage:ART_IMAGES[Math.max(0,Math.min(7,i))];
  let b=cv.getBoundingClientRect(),w=Math.max(1,b.width),h=Math.max(1,b.height),dpr=Math.min(PNL_MOBILE_RENDER?1:2,devicePixelRatio||1);
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);let c=cv.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);
  if(!im?.naturalWidth){artReady.then(()=>renderAvatar(cv,look,angle,portrait)).catch(()=>{});return}
@@ -395,4 +395,4 @@ class OfficeScene{
  }
 }
 
-</script><script src="assets/pnl-city/nvvp-bank.js?v=1"></script><script src="assets/pnl-city/nvvp-daily.js?v=map-v1"></script><script src="assets/pnl-city/schedule-ui.js?v=skill-v1"></script><script src="assets/pnl-city/nvvp-office.js?v=time-v1"></script></body></html>
+</script><script src="assets/pnl-city/nvvp-bank.js?v=1"></script><script src="assets/pnl-city/nvvp-daily.js?v=city-v5"></script><script src="assets/pnl-city/schedule-ui.js?v=city-v5"></script><script src="assets/pnl-city/pnl-wardrobe.js?v=city-v5"></script><script src="assets/pnl-city/nvvp-office.js?v=city-v5"></script></body></html>

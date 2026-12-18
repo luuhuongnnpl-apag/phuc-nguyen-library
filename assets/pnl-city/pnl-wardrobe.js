@@ -7,7 +7,7 @@ const PNLWardrobe = (() => {
         home: { name: 'Đồ mặc ở nhà', use: 'Sinh hoạt thông thường' },
         work: { name: 'Đồ đi làm', use: 'Đi làm tại Văn phòng công chứng' },
         study: { name: 'Đồ đi học', use: 'Đến Học viện Tư pháp' },
-        sleep: { name: 'Đồ ngủ', use: 'Nghỉ ngơi ban đêm' }
+        sleep: { name: 'Đồ ngủ', use: 'Nghỉ ngơi ban đêm' }, casual: { name: 'Đi chơi', use: 'Mua ở trung tâm mua sắm' }
         // Có thể bổ sung: sport, event, uniform, season — chỉ cần thêm nhóm và bộ đồ bên dưới.
     };
     // Mỗi bộ: id (mã), name, group, own (điều kiện sở hữu), layers (tài nguyên vẽ trên mô hình nhân vật).
@@ -21,6 +21,9 @@ const PNLWardrobe = (() => {
         { id: 'hoc-ao-len', name: 'Áo len xanh rêu · balo', group: 'study', own: 'default', layers: { top: 'sweater', color: '#4f7b6a', bottom: 'trousers', pants: '#58585f', shoes: '#3a2e28', bag: '#3b4a5a', item: 'book' } },
         { id: 'ngu-pijama-xanh', name: 'Pijama xanh dương', group: 'sleep', own: 'default', layers: { top: 'pajama', color: '#7ea6cf', trim: '#f6f1e4', bottom: 'trousers', pants: '#7ea6cf', shoes: '#c9d6e3' } },
         { id: 'ngu-pijama-hong', name: 'Pijama hồng phấn', group: 'sleep', own: 'default', layers: { top: 'pajama', color: '#e8aeb7', trim: '#fff6ef', bottom: 'trousers', pants: '#e8aeb7', shoes: '#f0d9dc' } }
+        ,{id:'denim-jacket',name:'Áo khoác denim · jeans đen',group:'casual',own:'shop',layers:{top:'blazer',jacket:'#375d89',shirt:'#f4f4f1',bottom:'trousers',pants:'#343333',shoes:'#fff'}}
+        ,{id:'sport-coral',name:'Bộ thể thao cam',group:'casual',own:'shop',layers:{top:'sweater',color:'#db7254',bottom:'trousers',pants:'#db7254',shoes:'#fff'}}
+        ,{id:'smart-green',name:'Bộ xanh ngọc thanh lịch',group:'casual',own:'shop',layers:{top:'shirt',color:'#235948',bottom:'trousers',pants:'#494039',shoes:'#3c3029'}}
     ];
     // Áo choàng tắm: trạng thái tạm sau khi tắm, không nằm trong tủ, không được chọn để ra ngoài.
     const ROBE = { id: 'ao-choang-tam', name: 'Áo choàng tắm', group: 'robe', layers: { top: 'robe', color: '#f4f1ea', trim: '#9ccfd8', bottom: 'shorts', pants: '#f4f1ea', shoes: '#f4f1ea' } };
@@ -28,15 +31,16 @@ const PNLWardrobe = (() => {
     const key = id => 'pnl.city.wardrobe.v1.' + id;
     const byId = id => id === ROBE.id ? ROBE : catalog.find(x => x.id === id);
 
-    function blank() { return { version: 1, current: DEFAULT, hair: null, needChange: false, sleptOn: null, owned: catalog.filter(x => x.own === 'default').map(x => x.id) }; }
+    function blank() { return { version: 1, current: DEFAULT, hair: null, appearance:"auto",hairVariant:0, needChange: false, sleptOn: null, owned: catalog.filter(x => x.own === 'default').map(x => x.id) }; }
 
     function read(id) {
         let s = null;
         try { s = JSON.parse(localStorage.getItem(key(id)) || 'null'); } catch { }
         const b = blank();
+        try{const inventory=PNLDaily.load(id).venueInventory||{};b.owned.push(...catalog.filter(o=>o.own==="shop"&&inventory[o.id]).map(o=>o.id))}catch{}
         if (!s || s.version !== 1 || !byId(s.current)) return b;
         const hair = s.hair && /^[a-z]+$/.test(s.hair.style || '') && /^#[0-9a-f]{6}$/i.test(s.hair.hair || '') ? { style: s.hair.style, hair: s.hair.hair } : null;
-        return { version: 1, current: s.current, hair, needChange: s.needChange === true, sleptOn: typeof s.sleptOn === 'string' ? s.sleptOn : null, owned: Array.isArray(s.owned) ? [...new Set(s.owned.concat(b.owned))].filter(x => byId(x)) : b.owned };
+        return { version: 1, current: s.current, hair, hairVariant:s.hairVariant===1?1:0, appearance:["auto","office","casual"].includes(s.appearance)?s.appearance:"auto", needChange: s.needChange === true, sleptOn: typeof s.sleptOn === 'string' ? s.sleptOn : null, owned: Array.isArray(s.owned) ? [...new Set(s.owned.concat(b.owned))].filter(x => byId(x)) : b.owned };
     }
     function write(id, s) {
         try { localStorage.setItem(key(id), JSON.stringify(s)); return true; } catch { return false; }
@@ -48,7 +52,7 @@ const PNLWardrobe = (() => {
         const s = read(id), o = byId(outfitId);
         if (!o || o.group === 'robe') throw Error('Trang phục không hợp lệ.');
         if (!s.owned.includes(outfitId)) throw Error('Chưa sở hữu trang phục này.');
-        s.current = outfitId; s.needChange = false;
+        s.current = outfitId; s.needChange = false; s.appearance="auto";
         if (!write(id, s)) throw Error('Không lưu được trang phục. Kiểm tra bộ nhớ trình duyệt.');
         return s;
     }
@@ -59,10 +63,25 @@ const PNLWardrobe = (() => {
         if (!write(id, s)) throw Error('Không lưu được kiểu tóc.');
         return s;
     }
+    // Portrait and clothing are independent painted image layers. One shared 12-head atlas; clothes loaded on demand.
+    const base='assets/pnl-city/',bodyPath=id=>base+'outfit-'+(byId(id)?id:DEFAULT)+'-v5.webp';
+    const headAtlas=base+'heads-v5.webp',imgCache=new Map(),spriteCache=new Map();
+    function loadImage(src){if(!imgCache.has(src)){imgCache.set(src,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>{imgCache.delete(src);reject(Error('Không tải được hình trang phục.'))};image.src=src}));}return imgCache.get(src)}
+    function sprite(id,index){return base+'chibi-'+Math.max(0,Math.min(5,index|0))+'.webp'}
+    function styleKey(id,index,outfit=null,hairOverride=null){const s=read(id),o=outfit||byId(s.current);return [Math.max(0,Math.min(5,index|0)),o?.id||DEFAULT,hairOverride===null?s.hairVariant:hairOverride===1?1:0]}
+    async function compose(id,index,outfit=null,hairOverride=null){const [look,o,h]=styleKey(id,index,outfit,hairOverride),key=look+'|'+o+'|'+h;
+      if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(o))]).then(([head,body])=>{const cv=document.createElement('canvas');cv.width=220;cv.height=400;const ctx=cv.getContext('2d');
+       const scale=Math.min(170/body.naturalWidth,245/body.naturalHeight),bw=body.naturalWidth*scale,bh=body.naturalHeight*scale;ctx.drawImage(body,(220-bw)/2,400-bh,bw,bh);
+       ctx.drawImage(head,look*200,h*200,200,200,10,0,200,200);return cv.toDataURL('image/webp',.91)}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=40)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
+      return spriteCache.get(key)
+    }
+    function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}
+    function setHairVariant(id,variant){if(variant!==0&&variant!==1)throw Error('Kiểu tóc không hợp lệ.');const s=read(id);s.hairVariant=variant;if(!write(id,s))throw Error('Không lưu được kiểu tóc.');return s}
+    function setAppearance(id,mode){return setHairVariant(id,mode==='casual'?1:0)}
     const hair = id => id ? read(id).hair : null;
     function afterBath(id) {
         const s = read(id);
-        s.current = ROBE.id; s.needChange = true;
+        s.current = ROBE.id; s.needChange = true; s.appearance="auto";
         write(id, s); return s;
     }
     function markSleep(id, day) { const s = read(id); s.sleptOn = day; write(id, s); return s; }
@@ -77,5 +96,5 @@ const PNLWardrobe = (() => {
         if (target === 'academy' && o.group !== 'study') return 'Chưa đủ điều kiện đi học: hãy về nhà thay Đồ đi học trước khi vào Học viện Tư pháp.';
         return '';
     }
-    return { groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
+    return { sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
 })();
