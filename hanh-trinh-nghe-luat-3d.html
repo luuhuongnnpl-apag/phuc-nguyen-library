@@ -80,6 +80,9 @@
 .turn-draft-hint{font-size:13px;color:#c4d6cf;margin:0 0 8px}
 #game.in-conversation #draftInput{width:100%;box-sizing:border-box;resize:vertical;min-height:76px;padding:8px 10px;font:inherit;color:#fff3d8;background:#152a30;border:1px solid #647e76;border-radius:6px}
 @media(max-width:720px){.customer-speech{font-size:13px;padding:10px 13px;max-width:min(315px,calc(100vw - 30px))}#game.in-conversation .dialogue{bottom:65px;max-height:46dvh}#game.in-conversation .dialogue-body{padding:8px 10px}.turn-options{grid-template-columns:1fr;gap:5px}.turn-option{font-size:12px;padding:7px 8px;min-height:38px}.turn-heading>b{font-size:14px}.turn-feedback p{font-size:12px}.turn-document{align-items:flex-start;flex-direction:column}}
+/* Keep both participants visible: move the answer menu beside the desk on wide screens. */
+@media(min-width:1180px){#game.in-conversation .dialogue{left:auto;right:20px;transform:none;bottom:84px;width:min(530px,calc(100vw * .36));max-height:calc(100dvh - 220px)}#game.in-conversation .turn-options{grid-template-columns:1fr}#game.in-conversation .turn-option{min-height:42px;padding:9px 10px}#game.in-conversation .dialogue-head{padding:6px 11px}#game.in-conversation .dialogue-body{padding:10px 12px}}
+@media(min-width:721px) and (max-width:1179px){#game.in-conversation .dialogue{bottom:76px;max-height:43dvh}#game.in-conversation .dialogue-body{padding:8px 12px}#game.in-conversation .turn-option{min-height:43px;font-size:13px}}
 
 </style></head>
 <body>
