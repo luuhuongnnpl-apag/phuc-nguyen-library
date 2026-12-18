@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 15:54 18/12/2026
+# Kết quả dựng nội dung — 17:03 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,13 +11,13 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-city/city-map-mobile.webp
       - assets/pnl-city/city.css
       - assets/pnl-city/city.js
-      - assets/pnl-city/district-v1.webp
-      - assets/pnl-city/home-v2.webp
+      - assets/pnl-city/district-mobile.webp
+      - assets/pnl-city/home-mobile.webp
       - assets/pnl-city/life-world.js
-      - assets/pnl-city/nvvp-daily.js
       - hanh-trinh-nghe-luat-3d.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50260986938 · commit 3db196e
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50272111510 · commit 14d606d
