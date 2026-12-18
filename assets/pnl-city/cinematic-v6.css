@@ -1,22 +1,32 @@
-/* Scoped visual treatment shared by city and office. */
-.pnl-cine{margin:8px 0 12px;border:1px solid #c7d5c6;border-radius:12px;overflow:hidden;background:#142e30;color:white;box-shadow:0 3px 8px #152b2b18}
-.pnl-cine-shot{position:relative;aspect-ratio:16/9;overflow:hidden;background-size:cover;background-position:center;isolation:isolate}
-.pnl-cine-shot::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#132b34a6,transparent 70%),#1e343a2a;backdrop-filter:blur(1px)}
-.pnl-cine-person{position:absolute;z-index:1;bottom:0;overflow:hidden;transition:transform .46s ease,opacity .35s ease;transform-origin:bottom center;height:100%;width:50%;display:flex;justify-content:center}
-.pnl-cine-person img{position:absolute;top:0;max-width:none;width:auto;height:225%;object-fit:contain;filter:drop-shadow(0 2px 3px #12282e77);user-select:none}
-.pnl-cine-player{left:0;transform:translateX(-5%) scale(.89);opacity:.82}
-.pnl-cine-npc{right:0;transform:translateX(-3%) scale(1.07)}
-.pnl-cine-npc.pnl-cine-portrait img{height:114%;top:0}
-.pnl-cine-shot[data-speaker=player] .pnl-cine-player{transform:translateX(6%) scale(1.06);opacity:1}
-.pnl-cine-shot[data-speaker=player] .pnl-cine-npc{transform:translateX(4%) scale(.88);opacity:.76}
-.pnl-cine-beat[data-speaker=npc] .pnl-cine-npc img,.pnl-cine-beat[data-speaker=player] .pnl-cine-player img{animation:pnl-talk-beat .65s ease-in-out 2;transform-origin:bottom center}
-.pnl-cine-shot[data-mood=serious] .pnl-cine-npc img{animation:pnl-serious .65s ease-out 1}
-@keyframes pnl-talk-beat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.8%) rotate(-1.4deg)}}
-@keyframes pnl-serious{0%,100%{transform:translateY(0)}50%{transform:translateY(1.2%) rotate(.6deg)}}
-.pnl-cine-dialog{padding:10px 10px 9px;min-height:58px;background:#152f34}
-.pnl-cine-speaker{display:block;color:#dfe5b6;font-size:12px;margin-bottom:4px}
-.pnl-cine-line{font-size:12px!important;line-height:1.48!important;margin:0!important;color:#f1f7f4}
-.pnl-cine-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px;background:#e9f1e7;color:#2c5549}
-.pnl-cine-controls button{background:#f9fcf8!important;color:#255747!important;border:1px solid #b1c7b6!important;border-radius:6px!important;min-height:32px!important;padding:4px 7px!important;font-size:11px!important;cursor:pointer;line-height:1.2}
-.pnl-cine-status{font-size:10px;line-height:1.35;color:#496959}
-@media(prefers-reduced-motion:reduce){.pnl-cine-person{transition:none}.pnl-cine-person img{animation:none!important}}
+/* CITY-09: unified PNL typography and text dialogue inside the actual game scene. */
+:root{--pnl-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--pnl-display:"Merriweather",Georgia,serif}
+body,button,input,textarea,select,small,label,.pnl-clock-dialog{font-family:var(--pnl-body)!important}
+h1,h2,h3,.modal h2,.quest-hud h2{font-family:var(--pnl-display)!important}
+.pnl-cine-live{margin:0 0 10px;background:#152f34f2;color:#f6f9f5;border:1px solid #9abbab;border-radius:12px;padding:12px 15px;box-shadow:0 8px 24px #091d2340;position:relative}
+.pnl-cine-live b{display:block;font-size:13px;color:#f5d9a0;padding-right:30px}.pnl-cine-live p{margin:6px 0 0!important;line-height:1.6;font-size:14px!important;color:#fff!important;overflow-wrap:anywhere;max-height:20vh;overflow:auto}.pnl-cine-live button{position:absolute;top:5px;right:5px;min-height:30px!important;min-width:30px;background:transparent!important;color:white!important;border:0!important;font-size:20px!important;padding:0!important}
+.indoor-layout>.pnl-cine-live{position:absolute;z-index:16;bottom:9px;left:12px;width:min(53%,530px);margin:0;pointer-events:auto}
+.city-scene-notice{position:absolute;z-index:30;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,80vw);background:#173b40f5;color:white;border:1px solid #b8dbcc;border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.5;box-shadow:0 5px 14px #153b4055;text-align:center;pointer-events:none}
+.city-scene-notice::after{content:"";position:absolute;left:50%;top:100%;border:8px solid transparent;border-top-color:#173b40}
+.indoor-layout{position:relative;display:block!important;overflow:hidden;isolation:isolate;background:#d9e6d5}
+.indoor-scroll{width:100%;height:clamp(400px,65vh,690px);max-height:none!important}
+.indoor-world{min-height:100%;overflow:hidden}
+.indoor-panel{position:absolute;top:auto;right:10px;bottom:10px;width:min(37%,390px);max-height:52%;z-index:15;overflow:auto;box-shadow:0 5px 22px #153b4045;border:1px solid #bdd1bf;border-radius:12px;background:#f9fcf8f5;padding:10px!important}
+.indoor-panel:not([hidden]){display:block}.indoor-panel[hidden]{display:none!important}
+#indoorFeedback{display:none}.indoor-scene-notice{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:18;background:#173b40f2;color:#fff;max-width:85%;width:max-content;padding:8px 13px;border-radius:10px;pointer-events:none;font-size:13px}
+.indoor-npc-label[role=button]{pointer-events:auto;cursor:pointer;z-index:9}.indoor-npc-label[role=button]:focus-visible{outline:2px solid #ecc46c}
+.pnl-inspect-item{padding:12px;background:#e7f1ea;border-radius:8px;font-weight:600}
+.city-profile .pnl-clock-host{margin:0!important}.city-profile .pnl-clock-note{display:none}.city-profile .pnl-clock-button{white-space:nowrap;font-size:11px;min-height:28px;padding:4px 8px}
+#game .player-info .pnl-clock-host{margin:2px 0!important;gap:0}.player-info .pnl-clock-note{display:none!important}#game .pnl-clock-button,.pnl-hud-link{font-size:11px;min-height:24px;padding:3px 6px;color:#e7f2e9;background:#23494b;border:1px solid #6b8e89;border-radius:5px}.pnl-hud-link{margin-top:3px;font-weight:600}
+.rpg-game .rpg-camera{top:145px}.quest-header button{min-width:30px;min-height:28px}.rpg-game .quest-hud:has(#questDetails[hidden]){width:auto}.nv-actions[hidden]{display:none!important}
+#sceneNotice{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:22;width:max-content;max-width:min(92vw,580px);background:#173b40eb;color:white;border:1px solid #8eb3a5;border-radius:10px;padding:10px 15px;box-shadow:0 5px 18px #0004;pointer-events:none;text-align:center;font-size:13px}
+#overlay.scene-dialogue{background:transparent!important;backdrop-filter:none!important;display:flex;align-items:flex-end;justify-content:center;padding:12px;pointer-events:none}
+#overlay.scene-dialogue .nv-modal{pointer-events:auto;width:min(880px,96vw);max-width:880px;max-height:39dvh;margin:0 auto;background:#19363af5;border:1px solid #a3b9a8;border-radius:14px;padding:14px 18px;box-shadow:0 5px 28px #061f2970}
+#overlay.scene-dialogue .nv-modal h2{font-size:clamp(15px,2vw,21px);line-height:1.35}
+#overlay.scene-dialogue .nv-modal p{margin:8px 0;font-size:14px;color:#f2f7f4}
+#overlay.scene-dialogue .nv-modal label{padding:7px;margin:4px 0}
+#overlay.scene-dialogue .nv-modal button{min-height:34px}
+#game.in-conversation .rpg-camera,#game.in-conversation .quest-hud{display:none!important}
+#game.in-conversation .npc-label{pointer-events:none}
+@media(max-width:720px){.indoor-scroll{height:clamp(420px,72vh,640px)}.indoor-panel{left:5px;right:5px;bottom:5px;width:auto;max-height:43%}.indoor-layout>.pnl-cine-live{left:5px;top:5px;bottom:auto;width:calc(100% - 10px);max-width:none;padding:9px 12px}.indoor-layout>.pnl-cine-live p{max-height:13vh;font-size:12px!important}.city-profile .pnl-clock-host{display:flex}.rpg-game .rpg-camera{top:135px}.rpg-game .quest-hud{bottom:12px}.rpg-game .quest-hud #questDetails{max-height:35vh;overflow:auto}#sceneNotice{top:145px}#overlay.scene-dialogue{padding:5px}#overlay.scene-dialogue .nv-modal{max-height:42dvh;width:100%;padding:10px 12px}.rpg-player .player-info{min-width:0}}
+
+.home-v2-scene #homeStatus{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:35;background:#173b40ee;color:white;border:1px solid #8eb3a5;box-shadow:0 3px 12px #162f3855;border-radius:9px;padding:8px 10px;width:max-content;max-width:88%;font-size:12px;line-height:1.5;pointer-events:none;margin:0}.home-v2-scene #homeStatus:empty{display:none}
