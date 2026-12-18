@@ -47,7 +47,7 @@ function route(d,t){
  if(d.certificates.some(c=>c.trackId===t)){
  if(!r.accept)jobs.push('accept');else if(!r.register)jobs.push('register');else if(!r.report)jobs.push(!r.first?t+'1':!r.second?t+'2':'report')
  }
- return jobs.filter(k=>!d.today.shifts?.[k])
+ return jobs.filter(k=>['desk','calendar','file'].includes(k)||!d.today.shifts?.[k])
 }
 function content(t,k){
  const law=t==='lawyer';
@@ -87,7 +87,7 @@ function mount(root,id,t,refresh=()=>{}){
  function button(label,fn){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;white-space:normal;height:auto;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #93bfb0;background:#154e47;color:white;text-align:left;cursor:pointer';b.textContent=label;b.onclick=fn;box.append(b)}
  for(const k of jobs){
  const rows=content(t,k),i=r.progress?.[k]||0,row=rows[i+1];
- button(rows[0]+(reward(k)?' · +'+reward(k)+' PN':'')+' · '+(i+1)+'/'+(rows.length-1),()=>{
+ button(rows[0]+(d.today.shifts?.[k]?' · Luyện lại':reward(k)?' · +'+reward(k)+' PN':'')+' · '+(i+1)+'/'+(rows.length-1),()=>{
  box.replaceChildren();root.querySelector('details').open=false;
  const title=document.createElement('strong');title.textContent=rows[0]+' · Bước '+(i+1);box.append(title);
  const q=document.createElement('p');q.textContent=row[0];box.append(q);
