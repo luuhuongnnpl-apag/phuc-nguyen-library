@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:58 18/12/2026
+# Kết quả dựng nội dung — 21:35 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -11,39 +11,37 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/city-plan-mobile-v4.webp
-      - assets/pnl-city/city-plan-v4.webp
+      - assets/pnl-city/academy-v6.js
+      - assets/pnl-city/cinematic-v6.css
+      - assets/pnl-city/cinematic-v6.js
       - assets/pnl-city/city.css
       - assets/pnl-city/city.js
-      - assets/pnl-city/heads-v5.webp
       - assets/pnl-city/indoor.js
       - assets/pnl-city/life-world.js
       - assets/pnl-city/nvvp-daily.js
       - assets/pnl-city/nvvp-office.js
-      - assets/pnl-city/outfit-ao-choang-tam-v5.webp
-      - assets/pnl-city/outfit-denim-jacket-v5.webp
-      - assets/pnl-city/outfit-hoc-ao-len-v5.webp
-      - assets/pnl-city/outfit-hoc-so-mi-v5.webp
-      - assets/pnl-city/outfit-lam-vest-kem-v5.webp
-      - assets/pnl-city/outfit-lam-vest-xanh-v5.webp
-      - assets/pnl-city/outfit-ngu-pijama-hong-v5.webp
-      - assets/pnl-city/outfit-ngu-pijama-xanh-v5.webp
-      - assets/pnl-city/outfit-nha-bo-cotton-v5.webp
-      - assets/pnl-city/outfit-nha-thun-xanh-v5.webp
-      - assets/pnl-city/outfit-smart-green-v5.webp
-      - assets/pnl-city/outfit-sport-coral-v5.webp
+      - assets/pnl-city/outfit-autumn-cardigan-v5.webp
+      - assets/pnl-city/outfit-cream-skirt-v5.webp
+      - assets/pnl-city/outfit-lavender-hoodie-v5.webp
+      - assets/pnl-city/outfit-navy-suit-v5.webp
       - assets/pnl-city/pnl-wardrobe.js
-      - assets/pnl-city/schedule-ui.js
-      - assets/pnl-city/venue-academy-v5.webp
-      - assets/pnl-city/venue-admin-v5.webp
-      - assets/pnl-city/venue-cafe-v4.webp
-      - assets/pnl-city/venue-cinema-v4.webp
-      - assets/pnl-city/venue-court-v5.webp
-      - assets/pnl-city/venue-hall-v5.webp
-      - assets/pnl-city/venue-market-v4.webp
-      - assets/pnl-city/venue-office-v5.webp
-      - assets/pnl-city/venue-shop-v4.webp
+      - assets/pnl-city/portrait-linh-neutral-v6.webp
+      - assets/pnl-city/portrait-linh-serious-v6.webp
+      - assets/pnl-city/portrait-linh-speaking-v6.webp
+      - assets/pnl-city/portrait-minh-neutral-v6.webp
+      - assets/pnl-city/portrait-minh-serious-v6.webp
+      - assets/pnl-city/portrait-minh-speaking-v6.webp
+      - assets/pnl-city/venue-gas-v6.webp
+      - assets/pnl-city/venue-gym-v6.webp
+      - assets/pnl-city/venue-library-v6.webp
+      - assets/pnl-city/venue-market-home-v6.webp
+      - assets/pnl-city/venue-pharmacy-v6.webp
+      - assets/pnl-city/venue-post-v6.webp
+      - assets/pnl-city/venue-school-v6.webp
+      - assets/pnl-city/venue-shop-food-v6.webp
+      - assets/pnl-city/venue-shop-home-v6.webp
+      - assets/pnl-city/venue-shop-study-v6.webp
       - hanh-trinh-nghe-luat-3d.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50310120914 · commit bc83254
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50316776492 · commit ddbd9a0
