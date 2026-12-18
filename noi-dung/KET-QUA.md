@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 08:04 18/12/2026
+# Kết quả dựng nội dung — 08:16 18/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,4 +13,4 @@
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - hanh-trinh-nghe-luat-3d.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50197923484 · commit 81b48cd
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50199631900 · commit 4d1469f
