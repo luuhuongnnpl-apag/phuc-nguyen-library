@@ -103,14 +103,14 @@ const PNCity = (() => {
  function route(start,target){if(start===target)return [];const q=[[start]],seen=new Set([start]);while(q.length){const a=q.shift();for(const b of links[a.at(-1)]||[]){if(seen.has(b))continue;const p=[...a,b];if(b===target)return p.slice(1);seen.add(b);q.push(p)}}return []}
  function enterDestination(target){
   if(!destinations.includes(target)||moving)return;
-  if(target!=='homes'){const block=PNLWardrobe.blockFor(profile.characterId,'outside');if(block){status(block,target);return}}
-  try{const d=PNLDaily.touch(profile.characterId);if(d.life.done.sleep&&target!=='homes'){status('Nhân vật đã ngủ. Hãy về nhà hoặc chờ ngày mai.',target);return}if(at!==target){const sequence=route(at,target);if(!sequence.length)return;PNLDaily.travelTime(profile.characterId,Math.min(30,Math.max(3,sequence.length*2)),d.day);at=target;PNLDaily.position(profile.characterId,at);pos(at);centerView(at)}}catch(e){status(e.message,target);return}
+  
+  try{const d=PNLDaily.touch(profile.characterId);if(at!==target){const sequence=route(at,target);if(!sequence.length)return;PNLDaily.travelTime(profile.characterId,Math.min(30,Math.max(3,sequence.length*2)),d.day);at=target;PNLDaily.position(profile.characterId,at);pos(at);centerView(at)}}catch(e){status(e.message,target);return}
   openPlace();
  }
  function move(target,enter=false){if(enter&&destinations.includes(target)){enterDestination(target);return}
   if(!nodes[target]||moving)return;if(target===at){status('Bạn đang ở '+titles[at]+'.');refresh();if(enter&&destinations.includes(at))openPlace();return}
   const sequence=route(at,target);if(!sequence.length)return;
-try{const d=PNLDaily.touch(profile.characterId);if(d.life.done.sleep&&target!=='homes'){status('Nhân vật đã ngủ. Hãy quay về nhà hoặc chờ ngày mai.');return}PNLDaily.travelTime(profile.characterId,Math.min(30,Math.max(3,sequence.length*2)),d.day)}catch(e){status(e.message);return}const ticket=++frame;moving=true;status('Đang đi bộ đến '+titles[target]+'…',target);refresh();
+try{const d=PNLDaily.touch(profile.characterId);PNLDaily.travelTime(profile.characterId,Math.min(30,Math.max(3,sequence.length*2)),d.day)}catch(e){status(e.message);return}const ticket=++frame;moving=true;status('Đang đi bộ đến '+titles[target]+'…',target);refresh();
   function step(){
    if(ticket!==frame||!document.querySelector('.city-character')){if(ticket===frame)moving=false;return}
    if(!sequence.length){moving=false;pos(at);refresh();status('Đã đến '+titles[at]+'.',at);if(enter&&destinations.includes(at))openPlace();return}
@@ -149,20 +149,18 @@ try{const d=PNLDaily.touch(profile.characterId);if(d.life.done.sleep&&target!=='
  function openPlace(){
   if(moving||!destinations.includes(at))return;
   if(at==='homes'){showHome();return}
-  if(at!=='homes'){const wb=PNLWardrobe.blockFor(profile.characterId,'outside');if(wb){status(wb,at);return}}
-if(at==='notary'){try{const d=PNLDaily.touch(profile.characterId);if(d.life.clock>=PNLDaily.DAY_END){status('VPCC đã đóng cửa. Hãy về nhà nghỉ.');return}}catch(e){status(e.message);return}if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city13';return}
+  
+if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city13';return}
   const dialog=document.querySelector('#cityPlaceDialog'),body=document.querySelector('#cityPlaceBody');let d;
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
-  if(d.life.clock>=PNLDaily.DAY_END){status('Đã hết ngày. Hãy về nhà nghỉ.');return}
-  if(!['cafe','post','academy','justice','people','court','prosecutor','lawfirm','company','bank'].includes(at)){const msg=PNLDaily.blocked(d,'personal',1);if(msg){status(msg);return}}
-  if(workplaceInfo[at]&&!['school','gas'].includes(at)){const msg=PNLDaily.blocked(d,'work',1);if(msg){status(msg);return}}
+
   if(PNLIndoor.layouts[at]){
    const place=at,ticket=++frame;moving=false;scheduleRefresh=null;indoorHandle?.dispose();
    try{indoorHandle=PNLIndoor.mount({app,place,profile,exit:()=>{indoorHandle?.dispose();indoorHandle=null;at=place;PNLDaily.position(profile.characterId,at);show('Đã ra khỏi '+titles[at]+'.')},alive:()=>ticket===frame,onSpecial:(root,p,updateHUD)=>{const state=PNLDaily.touch(profile.characterId);if(p==='academy')showAcademy(root,state);else if(p==='lawfirm')PNLPractice.mount(root,profile.characterId,'lawyer',updateHUD,profile);else workplace(root,p,state)}});scrollTo(0,0)}catch(e){indoorHandle=null;show(e.message)}return
   }
   document.querySelector('#cityPlaceTitle').textContent=titles[at];
   if(at==='academy'){try{showAcademy(body,d);if(!dialog.open)dialog.showModal()}catch(e){status(e.message)}return}
-  if(workplaceInfo[at]){if(!['school','gas'].includes(at)){const block=PNLDaily.blocked(d,'work',1);if(block){status(block);return}}workplace(body,at,d);if(!dialog.open)dialog.showModal();return}
+  if(workplaceInfo[at]){workplace(body,at,d);if(!dialog.open)dialog.showModal();return}
   if(at==='cafe'){cafeVenue(body,d);if(!dialog.open)dialog.showModal();return}
   if(['shop','cinema','supermarket','pharmacy','library','gym'].includes(at)){try{const target=['shop','cinema','supermarket'].includes(at)?venueShell(body,at,{shop:'Nhân viên bán hàng',cinema:'Nhân viên bán vé',supermarket:'Thu ngân siêu thị'}[at]):body;PNLLife.service(target,at,profile,refresh);if(!dialog.open)dialog.showModal()}catch(e){status(e.message)}return}
   body.innerHTML=d.today.tasks.mail==='assigned'?'<section class="city-service-action"><b>Gửi thư bảo đảm</b><p>Phong bì niêm kín H-002, địa chỉ đã ghi trên phiếu gửi. Kiểm tra loại dịch vụ, không mở phong bì.</p><button id="performErrand">Gửi bảo đảm, nhận biên nhận</button></section><p id="placeFeedback" role="status"></p>':'<p>Quầy bưu điện. Nếu có nhiệm vụ gửi thư từ nhân viên lưu trữ, hãy mang phong bì tới đây.</p>';
@@ -246,11 +244,11 @@ if(at==='notary'){try{const d=PNLDaily.touch(profile.characterId);if(d.life.cloc
  }
  function showHome(){
   indoorHandle?.dispose();indoorHandle=null;disconnectDistrict();scheduleRefresh=null;if(!profile)return create();const ticket=++frame;moving=false;insideHome=true;at='homes';setNav('city');PNLDaily.position(profile.characterId,'homeInterior');
-  function exit(){const wb=PNLWardrobe.blockFor(profile.characterId,'outside');if(wb){const n=document.querySelector('#homeStatus');if(n)n.textContent=wb;return}try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at);show('Bạn đã ra khỏi nhà, đang ở khu dân cư.')}
+  function exit(){try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at);show('Bạn đã ra khỏi nhà, đang ở khu dân cư.')}
   try{PNLLife.mountHome({app,profile,asset,exit,alive:()=>ticket===frame&&insideHome});scrollTo(0,0)}catch(e){insideHome=false;PNLDaily.position(profile.characterId,'homes');show(e.message)}
  }
  load();if(profile){at=PNLDaily.readPosition(profile.characterId);if(at==='homeInterior'){insideHome=true;at='homes'}}
- return {home:()=>insideHome?showHome():show(),creator:create,walkOffice:()=>{if(insideHome){const wb=PNLWardrobe.blockFor(profile.characterId,'outside');if(wb){const n=document.querySelector('#homeStatus');if(n)n.textContent=wb;return}try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at)}if(!document.querySelector('.city-map-world'))show();if(profile)move('notary')}};
+ return {home:()=>insideHome?showHome():show(),creator:create,walkOffice:()=>{if(insideHome){try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at)}if(!document.querySelector('.city-map-world'))show();if(profile)move('notary')}};
 })();
 function cityHome(){PNCity.home()}
 cityHome();
