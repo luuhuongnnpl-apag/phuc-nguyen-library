@@ -121,9 +121,8 @@ const PNLIndoor=(()=>{
 
    const leave=$r('#indoorLeave');leave.onclick=()=>showAction('exit',true);
    app.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.floor));
-   app.querySelectorAll('[data-lawyer]').forEach(b=>b.onclick=()=>talkLawyer(b.dataset.lawyer));
    $r('#indoorToggle').onclick=()=>{const p=$r('#indoorPanel'),open=p.hidden;p.hidden=!open;$r('#indoorToggle').setAttribute('aria-expanded',String(open));$r('#indoorToggle').textContent=open?'Tác vụ ▾':'Tác vụ ▸'};
-   $r('.indoor-world').onclick=e=>{if(e.target.closest('button')||moving)return;const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;const dest=Object.keys(layout.points).map(k=>[k,Math.hypot(layout.points[k][0]-x,layout.points[k][1]-y)]).sort((a,b)=>a[1]-b[1])[0];if(dest&&dest[1]<22)walk(dest[0],false)};
+   $r('.indoor-world').onclick=e=>{const lawyer=e.target.closest('[data-lawyer]');if(lawyer){e.preventDefault();talkLawyer(lawyer.dataset.lawyer);return}if(e.target.closest('button')||moving)return;const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;const dest=Object.keys(layout.points).map(k=>[k,Math.hypot(layout.points[k][0]-x,layout.points[k][1]-y)]).sort((a,b)=>a[1]-b[1])[0];if(dest&&dest[1]<22)walk(dest[0],false)};
    app.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>b.dataset.station==='exit'?showAction('exit',true):walk(b.dataset.station,true));
    const staff=$r('.indoor-npc-label');if(staff){staff.tabIndex=0;staff.setAttribute('role','button');const target=['desk','order','checkout','ticket'].find(k=>layout.points[k]);if(target){staff.onclick=()=>walk(target,true);staff.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk(target,true)}}}}
 
