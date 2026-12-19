@@ -207,7 +207,7 @@ const PNLLife=(()=>{
   function openWardrobe() {
     if (done(income, 'sleep')) { status.textContent = 'Nhân vật đã ngủ.'; return; }
     const st = W.read(id), cur = W.current(id);
-    pick = st.needChange ? null : cur.id; tab = cur.group === 'robe' ? 'home' : cur.group; hairPick = st.hairVariant;
+    pick = st.needChange || !W.allowed(cur,profile.artIndex) ? null : cur.id; tab = cur.group === 'robe' ? 'home' : cur.group; hairPick = st.hairVariant;
     renderWardrobe(); wdlg.showModal();
   }
   function renderWardrobe() {
@@ -220,16 +220,16 @@ const PNLLife=(()=>{
     if (tab === 'hair') {
       list = '<div class="wd-hair"><p>Chọn kiểu tóc để ướm lên nhân vật. Trang phục giữ nguyên.</p><div class="wd-chips">'+[[0,'Kiểu tóc gốc'],[1,'Kiểu tóc mới']].map(([k,n])=>'<button type="button" class="wd-hair-choice" data-appearance="'+k+'" aria-pressed="'+(hairPick===k)+'"><span class="wd-head-thumb" style="--hx:'+profile.artIndex+';--hy:'+k+'"></span>'+n+'</button>').join('')+'</div></div>';
     } else {
-      list = '<div class="wd-grid">' + W.catalog.filter(o => o.group === tab).map(o => {
+      list = '<div class="wd-grid">' + W.catalog.filter(o => o.group === tab && W.allowed(o,profile.artIndex)).map(o => {
         const own = st.owned.includes(o.id);
-        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '"><img src="'+W.bodyPath(o.id)+'" alt=""><span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Mua tại trung tâm mua sắm') + '</small></button>';
+        return '<button type="button" class="wd-item" data-outfit="' + o.id + '" aria-pressed="' + (pick === o.id) + '"><img src="'+W.sprite(id,profile.artIndex)+'" alt=""><span>' + o.name + '</span><small>' + (st.current === o.id ? 'Đang mặc' : own ? 'Đã sở hữu' : 'Mua tại trung tâm mua sắm') + '</small></button>';
       }).join('') + '</div><p class="wd-use">' + W.groups[tab].use + '</p>';
     }
     body.innerHTML = '<div class="wd-layout"><figure class="wd-preview"><img alt="Xem trước trên nhân vật" src="' + preview + '"><figcaption>' + sw(sel) + sel.name + '</figcaption></figure><div class="wd-main"><div class="wd-tabs" role="tablist">' + tabs + '</div>' + list
       + '<p class="life-feedback" id="wdMsg" role="status">' + (st.needChange ? 'Vừa tắm xong: hãy chọn một bộ trang phục mới.' : '') + '</p><div class="wd-actions"><button type="button" id="wdApply" class="life-action-btn">' + (tab === 'hair' ? 'Làm tóc' : 'Thay bộ này') + '</button></div></div></div>';
     W.renderSprite(body.querySelector('.wd-preview img'),id,profile.artIndex,sel,tab==='hair'?hairPick:null);
     body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderWardrobe(); });
-    body.querySelectorAll('[data-outfit]').forEach(b => b.onclick = () => { pick = b.dataset.outfit; renderWardrobe(); });
+    body.querySelectorAll('[data-outfit]').forEach(b => {W.renderSprite(b.querySelector('img'),id,profile.artIndex,W.byId(b.dataset.outfit));b.onclick = () => { pick = b.dataset.outfit; renderWardrobe(); };});
     body.querySelectorAll('[data-appearance]').forEach(b => b.onclick = () => { hairPick = Number(b.dataset.appearance); renderWardrobe(); });
     body.querySelector('#wdApply').onclick = () => {
       const msg = body.querySelector('#wdMsg');
@@ -246,7 +246,7 @@ const PNLLife=(()=>{
       run(async () => {
         setPose('change'); status.textContent = 'Đang thay đồ…'; game.replaceChildren();
         await wait(1500); if (!ok()) return;
-        W.wear(id, chosen);
+        W.wear(id, chosen,profile.artIndex);
         setPose('stand'); renderHUD();
         const g = W.byId(chosen).group;
         status.textContent = 'Đã thay: ' + W.byId(chosen).name + '. ' + (g === 'work' ? 'Đủ điều kiện đi làm tại Văn phòng công chứng.' : g === 'study' ? 'Đủ điều kiện đến Học viện Tư pháp.' : g === 'sleep' ? 'Sẵn sàng đi ngủ; không ra ngoài khi mặc đồ ngủ.' : 'Trang phục sinh hoạt ở nhà.');
