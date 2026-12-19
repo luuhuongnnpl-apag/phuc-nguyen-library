@@ -38,6 +38,14 @@ const PNLDaily=(()=>{
  ['autumn-cardigan','Cardigan nâu · quần be',75,'👕',true],['navy-suit','Blazer navy · quần tây',110,'👔',true],['lavender-hoodie','Hoodie tím · jogger trắng',69,'👕',true],['cream-skirt','Sơ mi kem · chân váy navy',85,'👗',true]]);
  extra('shop','accessory',[
  ['handbag','Túi đeo vai',47,'👜'],['backpack','Balo đi học',65,'🎒'],['briefcase','Cặp công sở',78,'💼'],['watch','Đồng hồ',95,'⌚'],['cap','Mũ lưỡi trai',23,'🧢'],['scarf','Khăn lụa',28,'🧣'],['belt','Thắt lưng',27,'🟫'],['shoes','Giày đi phố',58,'👟'],['wallet','Ví nhỏ',30,'👛'],['umbrella','Ô gấp',35,'☂️']]);
+ extra('shop','premiumShoes',[['shoe-ox-premium','Oxford da cao cấp',145,'👞'],['shoe-sneaker-premium','Sneaker cổ cao',120,'👟'],['shoe-office-f','Giày công sở nữ',109,'🥿'],['leather-bag','Túi da đựng hồ sơ',185,'💼']]);
+ extra('shop','personalTech',[['phone-compact','Điện thoại nhỏ gọn',470,'📱'],['phone-fold','Điện thoại gập',980,'📱'],['tablet-mini','Máy tính bảng mini',510,'📱'],['wireless-pad','Đế sạc không dây',85,'🔋']]);
+ extra('shop','premiumWatch',[['watch-classic','Đồng hồ cổ điển',195,'⌚'],['watch-sport-pro','Đồng hồ thể thao',250,'⌚'],['wallet-long','Ví dài da',85,'👛'],['card-holder-pro','Ví thẻ cao cấp',62,'👛']]);
+ extra('shop','fashion',PNLPractice.clothing.map(([id,name,group,gender,base,hue,price])=>[id,name,price,'👔',true]));
+ extra('shop','accessory',[
+ ['watch-leather','Đồng hồ dây da',110,'⌚'],['watch-steel','Đồng hồ thép',145,'⌚'],['watch-smart','Đồng hồ thông minh',210,'⌚'],['wallet-fold','Ví gập da nâu',48,'👛'],['wallet-card','Ví đựng thẻ',35,'👛'],['wallet-zip','Ví kéo khóa',62,'👛'],['shoe-loafer','Giày loafer',75,'👞'],['shoe-running','Giày chạy bộ',89,'👟'],['shoe-derby','Giày derby',87,'👞'],['shoe-canvas','Giày vải trắng',52,'👟'],['shoe-heels','Giày cao gót đen',82,'👠'],['shoe-mule','Giày mule',59,'🥿'],['bag-tote-pro','Túi công sở',89,'👜'],['bag-cross','Túi đeo chéo',64,'🎒']]);
+ extra('shop','tech',[
+ ['phone-basic','Điện thoại phổ thông',180,'📱'],['phone-smart','Điện thoại thông minh',420,'📱'],['phone-pro','Điện thoại màn hình lớn',690,'📱'],['phone-cover','Ốp điện thoại',24,'📱'],['tablet','Máy tính bảng',390,'📱'],['earbuds','Tai nghe không dây',115,'🎧'],['cable-usb','Cáp sạc',20,'🔌'],['powerbank','Pin dự phòng',85,'🔋']]);
  extra('shop','stationery',[
  ['legalbook','Sách kỹ năng pháp lý',38,'📘'],['lawtextbook','Giáo trình luật',52,'📚'],['planner','Sổ kế hoạch',20,'📔'],['pen','Bút ký',18,'🖊️'],['highlighter','Bút đánh dấu',10,'🖍️'],['folder','Bìa hồ sơ',9,'📁'],['paper','Giấy A4',18,'📄'],['stapler','Dập ghim',19,'📎']]);
  extra('shop','tech',[
@@ -79,6 +87,7 @@ const PNLDaily=(()=>{
   if(typeof orderId!=='string'||!/^order-[a-z0-9-]{5,80}$/i.test(orderId)||!items||typeof items!=='object'||Array.isArray(items)||!Object.keys(items).length||!Object.entries(items).every(([k,v])=>venueItem(place,k)&&Number.isInteger(v)&&v>=1&&v<=9))throw Error('Giỏ hàng không hợp lệ.');
   if(s.today.venueOrders?.some(o=>o.id===orderId))return s; if((s.today.venueOrders||[]).length>=80)throw Error('Đã đạt giới hạn giao dịch của ngày.');
   if(place==='cinema'&&items.ticket&&(items.ticket!==1||ticketOwned(s)))throw Error('Bạn đã có vé phim hôm nay.');
+  if(place==='shop'&&typeof PNLWardrobe!=='undefined'&&typeof PNLProfile!=='undefined'){const profile=PNLProfile.read(id.startsWith('city-preview-'));if(profile?.characterId===id&&Object.keys(items).some(k=>venueItem(place,k)?.outfit&&!PNLWardrobe.allowed(PNLWardrobe.byId(k),profile.artIndex)))throw Error('Bộ đồ không phù hợp với nhân vật.');}
   if(place==='shop'&&Object.entries(items).some(([k,v])=>venueItem(place,k).outfit&&(v!==1||s.venueInventory[k])))throw Error('Bộ trang phục đã được sở hữu.');
   const order={id:orderId,place,items:{...items}},amount=orderAmount(order);if(s.cash<amount)throw Error('Không đủ PN để thanh toán.');
   assertAllowed(s,'personal',place==='cinema'?3:10);tick(s,s.life.clock+(place==='cinema'?3:10));s.today.venueOrders??=[];s.today.venueOrders.push(order);return save(s)
