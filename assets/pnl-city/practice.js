@@ -130,6 +130,7 @@ function route(d,t){
  const law=t==='lawyer',has=law?p.hired:d.c.hired;
  if(has)jobs.push(law?'desk':'file',...(law?['calendar']:[]));else if(law)jobs.push('hire');
  if(d.certificates.some(c=>c.trackId===t)){
+ if(!law&&!r.register)return jobs;
  if(!r.accept)jobs.push('accept');else if(!r.register)jobs.push('register');else if(!r.report)jobs.push(!r.first?t+'1':!r.second?t+'2':'report')
  }
  return jobs.filter(k=>['desk','calendar','file'].includes(k)||!d.today.shifts?.[k])
@@ -166,10 +167,14 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const D=PNLDaily,law=t==='lawyer';
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
- root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Nhân viên văn phòng · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV An hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
+ root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Nhân viên văn phòng · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;
  root.querySelector('details:last-of-type p').textContent=Object.entries(d.ledger.days).flatMap(([day,x])=>Object.entries(x.shifts||{}).map(([k,v])=>day+' · '+cases[k][0]+' +'+v+' PN · '+cases[k].slice(1).map(row=>row[1]).join(' → '))).join(' / ')||'Chưa có ca hoàn tất.';
  const box=root.querySelector('.workChoices');
+ if(!law){
+ const card=document.createElement('div');box.before(card);
+ internshipCard(card,id,'notary',()=>{refresh();show()})
+ }
  if(law)lawButton(box,'← Về nhiệm vụ nhân viên',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)})
  function button(label,fn){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;white-space:normal;height:auto;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #93bfb0;background:#154e47;color:white;text-align:left;cursor:pointer';b.textContent=label;b.onclick=fn;box.append(b)}
  for(const k of jobs){
@@ -215,5 +220,37 @@ const clothing=[
  ['pn-sleep-m-navy','Pijama xanh đậm nam','sleep','m','ngu-pijama-xanh',0,55],
  ['pn-sleep-f-rose','Pijama hồng nữ','sleep','f','ngu-pijama-hong',0,58]
 ];
-return {fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
+function quiz(root,bank){
+ const group=document.createElement('div');root.append(group);
+ const checks=bank.map(([question,choices],i)=>{
+ const item=document.createElement('fieldset');item.style.cssText='min-width:0;border:0;padding:6px 0;margin:0';
+ const title=document.createElement('legend');title.textContent=(i+1)+'. '+question;item.append(title);group.append(item);
+ return choices.map((choice,j)=>{
+ const label=document.createElement('label');label.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0;cursor:pointer';
+ const input=document.createElement('input');input.type='radio';input.name='ts13-'+i;input.style.cssText='width:18px;height:18px;flex:none';label.append(input,choice);item.append(label);return input
+ })
+ });
+ return ()=>checks.map(row=>row.findIndex(el=>el.checked))
+}
+function internshipCard(root,id,place,refresh){
+ const D=PNLDaily,d=D.touch(id),r=d.ledger.practice?.notary||{},cert=d.certificates.find(c=>c.trackId==='notary');
+ const card=document.createElement('section');root.prepend(card);
+ card.style.cssText='padding:14px;border:1px solid #94bdb3;border-radius:14px;background:#f3faf7;color:#174840;line-height:1.5;margin:8px 0;overflow-wrap:anywhere;text-align:left';
+ function line(v,tag='p'){const el=document.createElement(tag);el.textContent=v;card.append(el);return el}
+ line('TẬP SỰ CÔNG CHỨNG  ·  '+(r.register?'Đã đăng ký':r.accept?'TS-02':cert?'TS-01':'TS-00'),'strong');
+ if(!cert){line('Đến Học viện Tư pháp, hoàn thành khóa nghề công chứng.');return}
+ line('✓ Chứng nhận HVTP · '+cert.issuedOn);
+ if(r.accept)line('✓ TP-TSCC-01a · Minh xác nhận ngày '+r.accept+' · Oanh hướng dẫn');
+ if(r.register){line('✓ Quyết định đăng ký có hiệu lực từ '+r.register+' · '+(r.months||0)+'/12 tháng');line('Trình diện tại VPCC Phúc Nguyên và gặp Oanh để bắt đầu thực hành. Người tập sự không ký lời chứng.');return}
+ const accept=!r.accept;
+ if(accept&&place!=='notary'){line('Đến VPCC Phúc Nguyên → Hồ sơ & tập sự để gặp Minh.');return}
+ if(!accept&&place!=='justice'){line('Đến Sở Tư pháp H → Quầy hồ sơ để nộp đăng ký.');return}
+ if(accept&&!d.c.hired){line('Gặp Minh để hoàn tất tuyển dụng nhân viên văn phòng.');return}
+ line(accept?'Minh · Anh đã nhận chứng nhận. Em hãy trả lời hai câu phỏng vấn.':'Chuyên viên Sở Tư pháp H · Đã đối chiếu TP-TSCC-01a và bản sao chứng nhận HVTP.','b');
+ const read=accept?quiz(card,D.interview):()=>[];
+ const b=line((accept?'Gửi phỏng vấn':'Nộp hồ sơ đăng ký')+' · 10 phút · +30 EXP','button');b.type='button';b.style.cssText='background:#12554d;color:white;border:0;border-radius:10px;padding:12px;width:100%;height:auto;white-space:normal;cursor:pointer';
+ const msg=line('Hồ sơ mô phỏng trong game.');msg.setAttribute('role','status');
+ b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());card.remove();refresh();if(!accept)internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
+}
+return {quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();
