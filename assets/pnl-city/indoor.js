@@ -89,6 +89,7 @@ const PNLIndoor=(()=>{
  }
  const route=(layout,start,target)=>{if(start===target)return [];const q=[[start]],seen=new Set([start]);while(q.length){const path=q.shift(),n=path.at(-1);for(const e of layout.edges){const v=e[0]===n?e[1]:e[1]===n?e[0]:null;if(!v||seen.has(v))continue;if(v===target)return [...path.slice(1),v];seen.add(v);q.push([...path,v])}}return []};
  const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ function el(tag,text=''){const node=document.createElement(tag);node.textContent=text;return node}
  const receiptId=()=> 'order-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
  const dollar=n=>D.money(n);
  function mount({app,place,profile,exit,alive,onSpecial}){
