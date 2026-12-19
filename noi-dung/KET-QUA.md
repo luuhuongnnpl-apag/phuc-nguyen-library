@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:24 19/12/2026
+# Kết quả dựng nội dung — 13:29 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,6 +12,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - tools/kiem_tra.py
+      - hanh-trinh-nghe-luat-3d.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50443037611 · commit ed23bf4
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50454586780 · commit b3392ee
