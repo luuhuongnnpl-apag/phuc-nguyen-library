@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 8092)
-Total output lines: 256
-
 'use strict';
 const PNLPractice=(()=>{
 // Each row records a decision, two plausible errors and the supervisor's correction.
@@ -93,7 +90,9 @@ function mountLaw(root,id,refresh,profile){
   const d=D.touch(id),p=d.ledger.practice||{},r=p.lawyer||{};root.replaceChildren(el('h3','Công ty luật'));
   if(note){const status=el('p',note);status.setAttribute('role','status');root.append(status)}
   if(!d.lawHired){root.append(el('p','Bước 1 · Tuyển dụng nhân viên văn phòng'));lawButton(root,'Bắt đầu phỏng vấn',()=>lawRecruit(root,id,refresh,profile,show),['lawRecruit','1']);return}
-  const goal=p.recruitment?.goal;…92 tokens truncated…'p','Tiếp nhận, chuyển giao và quản lý tài liệu; hỗ trợ khách hàng và luật sư; bảo mật hồ sơ; phối hợp kế toán. Nhân viên không tự tư vấn, ký văn bản nghiệp vụ hoặc nhận tiền khách.'));root.append(brief);
+  const goal=p.recruitment?.goal;root.append(el('p','Nhân viên văn phòng · Lv '+d.level+' · '+d.careerExp+'/'+d.nextLevelExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
+  if(goal)root.append(el('small','Định hướng: '+(goal==='lawyer'?'Luật sư':'Nhân viên văn phòng')));
+  const brief=el('details');const sum=el('summary','Mô tả công việc');brief.append(sum,el('p','Tiếp nhận, chuyển giao và quản lý tài liệu; hỗ trợ khách hàng và luật sư; bảo mật hồ sơ; phối hợp kế toán. Nhân viên không tự tư vấn, ký văn bản nghiệp vụ hoặc nhận tiền khách.'));root.append(brief);
   root.append(el('h4','Nhiệm vụ · '+d.lawCompleted+' lượt đã bàn giao hôm nay'));
   for(const t of lawTasks){const st=lawStage(d,t),card=el('section');card.className='law-job';card.append(el('b',t.name),el('small',st==='new'?t.dest:st==='assigned'?'Đang thực hiện tại '+t.dest:st==='worked'?'Chờ bàn giao: '+t.deliver:'✓ Đã hoàn thành lượt này'));
    const act=(cmd)=>{try{const x=D.lawTask(id,d.day,t.id,cmd, 'desk');refresh();show(cmd==='assign'?'Đã nhận việc: '+t.brief:cmd==='handoff'?'Đã bàn giao · +5 EXP'+(x.lawBonus>d.lawBonus?' · +5 PN đúng hạn':''):'Đã mở lượt công việc mới.');}catch(e){show(e.message)}};
