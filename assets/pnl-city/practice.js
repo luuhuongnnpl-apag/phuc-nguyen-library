@@ -79,7 +79,7 @@ function lawRecruit(root,id,refresh,profile,onDone){
  const count=el('p','Đã chọn 0/4 · Cần ít nhất 2');count.setAttribute('role','status');
  for(const q of lawQuestions){const row=el('label'),input=el('input');input.type='checkbox';input.name='law-recruit-'+q.id;input.value=q.id;input.onchange=()=>{answers[q.id]=input.checked;const n=Object.values(answers).filter(Boolean).length;count.textContent='Đã chọn '+n+'/4 · '+(n>=2?'Đủ điều kiện thi tuyển':'Cần ít nhất 2');next.disabled=n<2};row.append(input,document.createTextNode(' '+q.label));field.append(row)}
  root.append(field,count);const msg=el('p');msg.role='status';root.append(msg);
- const cine=PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:'Hãy đánh dấu các tiêu chí phù hợp. Từ hai tiêu chí trở lên, bạn được nhận vào vị trí Luật sư tập sự.'});
+ const cine=PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:'Bạn đã tốt nghiệp đại học, có kinh nghiệm nghề nghiệp, yêu thích lĩnh vực pháp lý hoặc đang học chương trình luật sư? Hãy đánh dấu tiêu chí phù hợp; đạt từ hai tiêu chí trở lên sẽ được nhận vào vị trí Luật sư tập sự.'});
  const next=lawButton(root,'Hoàn tất thi tuyển',()=>{try{D.lawHire(id,D.touch(id).day,answers);refresh();mount(root,id,'lawyer',refresh,profile,true);const status=el('p','Thi tuyển đạt · chức danh Luật sư tập sự đã mở. EXP và PN được cộng dồn.');status.setAttribute('role','status');root.prepend(status)}catch(e){msg.textContent=e.message}},['lawRecruitNext','1']);next.disabled=true
 }
 function mountLaw(root,id,refresh,profile){
