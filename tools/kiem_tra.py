@@ -309,8 +309,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-law-recruit-next]")
         game.wait_for_selector("[data-law-practice='1']")
         assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.ledger.career.rankId==='LAWYER_INTERN'&&d.ledger.career.activeJobModeId==='job_lawyer_intern'&&d.ledger.practice.recruitment.selectedCount===2&&d.careerExp>="+str(before_law['exp'])+"&&d.cash>="+str(before_law['cash'])+"}"),"Không mở vị trí Luật sư tập sự hoặc mất EXP/PN"
-        game.click("[data-law-practice='1']")
         assert "Luật sư tập sự" in game.locator(".city-service-action").inner_text(),"Bảng việc làm chưa đổi chức danh"
+        game.click("[data-law-practice='1']")
         game.wait_for_selector("[data-law-assign='photo']")
         assert game.locator("[data-law-assign]").count()==7,"Thiếu 7 công việc Công ty luật"
         game.click("[data-law-assign='photo']")
