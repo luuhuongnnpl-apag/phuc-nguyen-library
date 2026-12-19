@@ -63,35 +63,33 @@ const lawTasks=[
   ['Một tài liệu là bản sao. Bạn xử lý thế nào?','Ghi nhận đúng bản sao, lập phiếu giao nhận','Ghi là bản chính cho đủ bộ','Tự xác nhận giá trị pháp lý','Ghi chính xác, trình luật sư phụ trách đánh giá.']],deliver:'Danh mục và phiếu nhận LS-006'}
 ];
 const lawQuestions=[
- {id:'degree',q:'Bạn đã tốt nghiệp đại học ngành Luật chưa?',choices:[['yes','Đã tốt nghiệp đại học Luật'],['no','Chưa tốt nghiệp đại học Luật']]},
- {id:'experience',q:'Bạn đã có kinh nghiệm làm việc chưa?',choices:[['yes','Đã có kinh nghiệm'],['no','Chưa có kinh nghiệm']]},
- {id:'goal',q:'Định hướng nghề nghiệp của bạn là gì?',choices:[['office','Nhân viên văn phòng'],['lawyer','Luật sư']]}
+ {id:'degree',label:'Đã tốt nghiệp đại học'},
+ {id:'experience',label:'Đã có kinh nghiệm nghề nghiệp'},
+ {id:'legalInterest',label:'Có mong muốn phát triển nghề nghiệp lĩnh vực pháp lý'},
+ {id:'academyLaw',label:'Đang học tại Học viện Tư pháp · CTĐT luật sư'}
 ];
 function lawStage(d,t){return d.today.lawJobs?.[t.id]?.stage||'new'}
 function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
 function lawButton(root,label,action,attr=null){const b=el('button',label);b.type='button';b.className='law-action';if(attr)b.dataset[attr[0]]=attr[1];b.onclick=action;root.append(b);return b}
 function lawRecruit(root,id,refresh,profile,onDone){
- const D=PNLDaily,answers={};let i=0,cine=null;
- function show(){
-  const q=lawQuestions[i];root.replaceChildren(el('h3','Phỏng vấn tuyển dụng · '+(i+1)+'/3'));
-  const field=el('fieldset');field.className='law-question';field.append(el('legend',q.q));let selected=answers[q.id]||'';
-  for(const [value,label] of q.choices){const row=el('label'),input=el('input');input.type='radio';input.name='law-recruit-'+q.id;input.value=value;input.checked=selected===value;input.onchange=()=>{selected=value;next.disabled=false};row.append(input,document.createTextNode(' '+label));field.append(row)}
-  root.append(field);const msg=el('p');msg.role='status';root.append(msg);
-  if(!cine)cine=PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:q.q});else cine.say('npc',q.q);
-  const next=lawButton(root,i===2?'Hoàn tất phỏng vấn':'Tiếp tục',()=>{if(!selected)return;answers[q.id]=selected;try{
-    if(i<2){i++;show();return}D.lawHire(id,D.touch(id).day,answers);refresh();cine.say('npc','Chúc mừng! Bạn được nhận vào vị trí nhân viên văn phòng. Mời nhận nhiệm vụ đầu tiên.');onDone('Đã tuyển dụng thành công. Bạn bắt đầu từ nhân viên văn phòng.');
-   }catch(e){msg.textContent=e.message}},['lawRecruitNext','1']);next.disabled=!selected;
- }
- show()
+ const D=PNLDaily,answers={degree:false,experience:false,legalInterest:false,academyLaw:false};
+ root.replaceChildren(el('h3','Thi tuyển vào Công ty luật'));
+ root.append(el('p','Tích chọn các tiêu chí phù hợp với nhân vật. Đạt từ 02 tiêu chí trở lên sẽ được nhận.'));
+ const field=el('fieldset');field.className='law-question';field.append(el('legend','Tiêu chí tuyển dụng'));
+ const count=el('p','Đã chọn 0/4 · Cần ít nhất 2');count.setAttribute('role','status');
+ for(const q of lawQuestions){const row=el('label'),input=el('input');input.type='checkbox';input.name='law-recruit-'+q.id;input.value=q.id;input.onchange=()=>{answers[q.id]=input.checked;const n=Object.values(answers).filter(Boolean).length;count.textContent='Đã chọn '+n+'/4 · '+(n>=2?'Đủ điều kiện thi tuyển':'Cần ít nhất 2');next.disabled=n<2};row.append(input,document.createTextNode(' '+q.label));field.append(row)}
+ root.append(field,count);const msg=el('p');msg.role='status';root.append(msg);
+ const cine=PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:'Hãy đánh dấu các tiêu chí phù hợp. Từ hai tiêu chí trở lên, bạn được nhận vào vị trí Luật sư tập sự.'});
+ const next=lawButton(root,'Hoàn tất thi tuyển',()=>{try{D.lawHire(id,D.touch(id).day,answers);refresh();mount(root,id,'lawyer',refresh,profile,true);const status=el('p','Thi tuyển đạt · chức danh Luật sư tập sự đã mở. EXP và PN được cộng dồn.');status.setAttribute('role','status');root.prepend(status)}catch(e){msg.textContent=e.message}},['lawRecruitNext','1']);next.disabled=true
 }
 function mountLaw(root,id,refresh,profile){
  const D=PNLDaily;
  function show(note=''){
   const d=D.touch(id),p=d.ledger.practice||{},r=p.lawyer||{};root.replaceChildren(el('h3','Công ty luật'));
   if(note){const status=el('p',note);status.setAttribute('role','status');root.append(status)}
-  if(!d.lawHired){root.append(el('p','Bước 1 · Tuyển dụng nhân viên văn phòng'));lawButton(root,'Bắt đầu phỏng vấn',()=>lawRecruit(root,id,refresh,profile,show),['lawRecruit','1']);return}
-  const goal=p.recruitment?.goal;root.append(el('p','Nhân viên văn phòng · Lv '+d.level+' · '+d.careerExp+'/'+d.nextLevelExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
-  if(goal)root.append(el('small','Định hướng: '+(goal==='lawyer'?'Luật sư':'Nhân viên văn phòng')));
+  if(!d.lawHired){root.append(el('p','Bước 1 · Hoàn thành thi tuyển để mở vị trí việc làm tại Công ty luật'));lawButton(root,'Bắt đầu thi tuyển',()=>lawRecruit(root,id,refresh,profile,show),['lawRecruit','1']);return}
+  root.append(el('p','Luật sư tập sự · Lv '+d.level+' · '+d.careerExp+'/'+d.nextLevelExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
+  root.append(el('small','Đã được tuyển dụng · EXP và PN tích lũy trước đó được giữ nguyên.'));
   const brief=el('details');const sum=el('summary','Mô tả công việc');brief.append(sum,el('p','Tiếp nhận, chuyển giao và quản lý tài liệu; hỗ trợ khách hàng và luật sư; bảo mật hồ sơ; phối hợp kế toán. Nhân viên không tự tư vấn, ký văn bản nghiệp vụ hoặc nhận tiền khách.'));root.append(brief);
   root.append(el('h4','Nhiệm vụ · '+d.lawCompleted+' lượt đã bàn giao hôm nay'));
   for(const t of lawTasks){const st=lawStage(d,t),card=el('section');card.className='law-job';card.append(el('b',t.name),el('small',st==='new'?t.dest:st==='assigned'?'Đang thực hiện tại '+t.dest:st==='worked'?'Chờ bàn giao: '+t.deliver:'✓ Đã hoàn thành lượt này'));
@@ -175,7 +173,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const card=document.createElement('div');box.before(card);
  internshipCard(card,id,'notary',()=>{refresh();show()})
  }
- if(law)lawButton(box,'← Về nhiệm vụ nhân viên',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)})
+ if(law)lawButton(box,'← Về bảng Công ty luật',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)})
  function button(label,fn){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;white-space:normal;height:auto;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #93bfb0;background:#154e47;color:white;text-align:left;cursor:pointer';b.textContent=label;b.onclick=fn;box.append(b)}
  for(const k of jobs){
  const rows=content(t,k),i=r.progress?.[k]||0,row=rows[i+1];
