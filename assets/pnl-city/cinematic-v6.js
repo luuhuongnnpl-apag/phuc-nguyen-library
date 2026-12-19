@@ -7,10 +7,10 @@ const PNLCinematic=(()=>{
   if(!world)return ()=>{};
   const oldWidth=world.style.width,oldMin=world.style.minWidth,old=[scroll.scrollLeft,scroll.scrollTop];
   let cancelled=false;const px=x/100,py=y/100;
-  world.style.width='155%';world.style.minWidth=Math.max(scroll.clientWidth*1.55,740)+'px';
-  const move=()=>{if(cancelled||!world.isConnected)return;scroll.scrollLeft=Math.max(0,world.clientWidth*px-scroll.clientWidth*.43);scroll.scrollTop=Math.max(0,world.clientHeight*py-scroll.clientHeight*.61)};
+  const narrow=scroll.clientWidth<700,zoom=narrow?1.55:1.8;world.style.width=(zoom*100)+'%';world.style.minWidth=Math.max(scroll.clientWidth*zoom,740)+'px';stage.classList.add('pnl-focused');
+  const move=()=>{if(cancelled||!world.isConnected)return;scroll.scrollLeft=Math.max(0,world.clientWidth*px-scroll.clientWidth*(narrow?.50:.32));scroll.scrollTop=Math.max(0,world.clientHeight*py-scroll.clientHeight*(narrow?.32:.43))};
   move();requestAnimationFrame(move);
-  return ()=>{cancelled=true;world.style.width=oldWidth;world.style.minWidth=oldMin;scroll.scrollLeft=old[0];scroll.scrollTop=old[1]}
+  return ()=>{cancelled=true;stage.classList.remove('pnl-focused');world.style.width=oldWidth;world.style.minWidth=oldMin;scroll.scrollLeft=old[0];scroll.scrollTop=old[1]}
  }
  function mount(root,{profile,npc='Nhân viên',line='',focusPoint=null}={}){
   stop();if(!root||!profile)return {say(){},exchange(){}};

@@ -447,3 +447,27 @@ button{font-size:14px;min-height:42px}
 .clothing-groups{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}.clothing-groups button[aria-pressed=true]{background:#245d4a;color:white}
 .indoor-fitting #fittingActor{width:100%;height:280px;object-fit:contain;opacity:1;filter:none}
 @media(prefers-reduced-motion:reduce){.indoor-person,.indoor-person img,.city-pedestrian,.academy-board small{transition:none!important;animation:none!important}}
+
+/* CITY-11: identical foot-anchored scale for player and NPCs, no amputating crops. */
+.city-plan-v4 .city-character,.city-plan-v4 .city-pedestrian{height:4.8%;width:auto;transform:translate(-50%,-100%);transform-origin:center bottom}
+.city-plan-v4 .city-character-shadow{width:1.6%;height:.55%}
+.city-pedestrian::before,.indoor-person::before{content:"";position:absolute;bottom:-1%;left:14%;width:72%;height:6%;border-radius:50%;background:#1c291846;z-index:-1}
+.indoor-world .indoor-person.person-sit>img,.indoor-world .indoor-seated,.indoor-world .indoor-actor[data-action=read]{clip-path:none!important}
+.indoor-world .indoor-person.person-sit>img{transform:scaleY(.84);transform-origin:center bottom}
+.indoor-world .indoor-seated{transform:translate(-50%,-100%) scaleY(.84);transform-origin:center bottom}
+.home-v2-actor[data-pose=sit],.home-v2-actor[data-pose=reach]{clip-path:none!important;transform:translate(-50%,-100%) scaleY(.86);transform-origin:center bottom}
+.indoor-world .indoor-marker.at-player{transform:translate(-50%,-6%);flex-direction:column-reverse;z-index:134;padding-top:0}
+.indoor-staff-shadow,#indoorShadow{position:absolute;width:2.4%;height:.65%;background:#28201644;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.indoor-world .indoor-actor.indoor-walking,.city-character.city-walking{animation:city11-step .36s ease-in-out infinite alternate;transform-origin:center bottom}
+@keyframes city11-step{from{rotate:-1deg}to{rotate:1deg}}
+.indoor-bag[hidden]{display:none!important}
+.law-job{border:1px solid #ccded3;background:#f4faf5;border-radius:9px;margin:7px 0;padding:9px;display:grid;gap:5px}
+.law-job small{color:#45675b;line-height:1.4;font-weight:600}.law-job p{margin:1px 0}
+.law-action{display:block;width:100%;white-space:normal;text-align:left;min-height:40px!important;padding:9px 11px!important;background:#e9f3ec!important;border:1px solid #b9d3c3!important;border-radius:8px!important;color:#164d40!important;font-weight:650!important;line-height:1.35}
+.law-action:hover,.law-action:focus-visible{background:#d2e8da!important}.law-action:disabled{opacity:.55;cursor:not-allowed}
+.law-question{border:0;margin:10px 0;padding:0;min-width:0}
+.law-question legend{font-weight:700;margin-bottom:8px;color:#18493e}
+.law-question label{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px;border:1px solid #c9ded0;border-radius:8px;margin:6px 0;cursor:pointer;background:white;line-height:1.4}
+.law-question input{flex:none;min-width:16px;width:16px;height:16px;accent-color:#246b54}
+.law-station{margin-top:9px;border-top:1px solid #bad4c3;padding-top:7px}.law-station button{margin:5px 0}
+@media(prefers-reduced-motion:reduce){.indoor-world .indoor-actor.indoor-walking,.city-character.city-walking{animation:none}}

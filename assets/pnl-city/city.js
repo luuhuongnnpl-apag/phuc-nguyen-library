@@ -64,11 +64,11 @@ const PNCity = (() => {
  function pos(node,duration=0){const [x,y]=nodes[node];const actor=document.querySelector('.city-character'),shadow=document.querySelector('.city-character-shadow'),tag=document.querySelector('.city-player-tag');if(!actor||!shadow||!tag)return;
  actor.style.setProperty('--walk-lean',x>=parseFloat(actor.style.left||x)?1:-1);
   for(const el of [actor,shadow,tag]){el.style.transitionDuration=duration+'ms';el.style.left=x+'%'}
- actor.style.top=y+'%';shadow.style.top=y+'%';tag.style.top=(y-6.2)+'%';
+ actor.style.top=y+'%';shadow.style.top=y+'%';tag.style.top=(y-4.8)+'%';
  actor.classList.toggle('city-walking',moving);document.querySelectorAll('.city-move-point').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.node===node));b.disabled=moving});
  }
  function status(s,node=at){const e=document.querySelector('#cityStatus');if(!e)return;const place=places.find(p=>p.id===node),xy=nodes[node]||nodes[at]||[50,50];e.style.left=Math.max(13,Math.min(87,place?.x??xy[0]))+'%';e.style.top=Math.max(10,(place?.y??xy[1])-2.5)+'%';e.textContent=s;e.hidden=!s;clearTimeout(status.timer);if(s)status.timer=setTimeout(()=>{if(e.isConnected)e.hidden=true},6500)}
- function refresh(){const box=document.querySelector('#cityWallet');if(!box){indoorHandle?.refresh();return;}try{const d=PNLDaily.touch(profile.characterId);renderTasks(d);box.textContent=(d.c.hired?'Nhân viên văn phòng':'Ứng viên')+' · '+(d.c.hired?'Lv '+d.level+' · ':'')+d.total+' EXP (đời sống '+d.lifeExp+') · Ví '+PNLDaily.money(d.cash)+' · '+d.completed+' việc hôm nay'}catch(e){box.textContent=e.message}scheduleRefresh?.();
+ function refresh(){const box=document.querySelector('#cityWallet');if(!box){indoorHandle?.refresh();return;}try{const d=PNLDaily.touch(profile.characterId);renderTasks(d);box.textContent=(d.employed?'Nhân viên văn phòng':'Ứng viên')+' · '+(d.employed?'Lv '+d.level+' · ':'')+d.total+' EXP (đời sống '+d.lifeExp+') · Ví '+PNLDaily.money(d.cash)+' · '+(d.completed+d.lawCompleted)+' việc hôm nay'}catch(e){box.textContent=e.message}scheduleRefresh?.();
  const enter=document.querySelector('#cityEnterPlace');if(enter){enter.hidden=moving||!destinations.includes(at);enter.disabled=moving;enter.textContent='Vào '+titles[at]}
  document.querySelectorAll('[data-dest]').forEach(b=>{b.disabled=moving;b.setAttribute('aria-current',String(at===b.dataset.dest));if(b.closest('.city-travel-list'))b.textContent=(at===b.dataset.dest&&!moving?'Vào ':'Đi ')+titles[b.dataset.dest]});
  }
@@ -78,7 +78,7 @@ const PNCity = (() => {
   let items=[];
   if(d.life.done.sleep||m>=D.DAY_END)items.push(['Về nhà nghỉ đêm','Khu dân cư']);
   else{
-   if(D.TEST_MODE||m<1050&&m>=480){items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}}
+   if(D.TEST_MODE||m<1050&&m>=480){if(d.lawHired){items.push(['Công ty luật · '+d.lawCompleted+' việc hoàn tất','Nhận việc / bàn giao']);for(const t of PNLPractice.lawTasks.filter(t=>['assigned','worked'].includes(d.today.lawJobs?.[t.id]?.stage)))items.push([t.name,d.today.lawJobs[t.id].stage==='worked'?'Về Công ty luật bàn giao':t.dest]);}else items.push(['Phỏng vấn tuyển dụng','Công ty luật']);items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}}
    if((D.TEST_MODE||m>=1050&&m<1320)&&!learn)items.push(['Học 1 lớp nghề luật','Học viện Tư pháp']);
    if(D.TEST_MODE||m<480||m>=1050){items.push(['Mua nguyên liệu nếu cần','Siêu thị'],['Ăn uống, nghỉ hoặc giải trí','Quán cà phê · Rạp chiếu phim'],['Vận động · Gym / Yoga','Trung tâm vận động'],['Đọc sách','Thư viện']);}
    if(m>=1350)items.push(['Chuẩn bị ngủ','Căn hộ']);
@@ -148,7 +148,7 @@ try{const d=PNLDaily.touch(profile.characterId);if(d.life.done.sleep&&target!=='
   if(moving||!destinations.includes(at))return;
   if(at==='homes'){showHome();return}
   if(at!=='homes'){const wb=PNLWardrobe.blockFor(profile.characterId,'outside');if(wb){status(wb,at);return}}
-if(at==='notary'){try{const d=PNLDaily.touch(profile.characterId);if(d.life.clock>=PNLDaily.DAY_END){status('VPCC đã đóng cửa. Hãy về nhà nghỉ.');return}}catch(e){status(e.message);return}if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city10';return}
+if(at==='notary'){try{const d=PNLDaily.touch(profile.characterId);if(d.life.clock>=PNLDaily.DAY_END){status('VPCC đã đóng cửa. Hãy về nhà nghỉ.');return}}catch(e){status(e.message);return}if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city11';return}
   const dialog=document.querySelector('#cityPlaceDialog'),body=document.querySelector('#cityPlaceBody');let d;
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
   if(d.life.clock>=PNLDaily.DAY_END){status('Đã hết ngày. Hãy về nhà nghỉ.');return}

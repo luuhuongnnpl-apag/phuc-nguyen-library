@@ -291,19 +291,53 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-dest='lawfirm']")
         game.wait_for_selector("#pnlIndoor")
         game.click("[data-station='desk']")
-        game.get_by_role("button",name=re.compile("Phỏng vấn")).click(timeout=15000)
+        game.click("[data-law-recruit='1']")
         game.wait_for_selector(".pnl-cine-live")
-        assert "Khách gọi" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
+        assert "tốt nghiệp" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
         assert game.evaluate("parseFloat(document.querySelector('.indoor-world').style.width)>100"),"Camera không phóng cảnh thật"
+        for key,value in (("degree","yes"),("experience","no"),("goal","lawyer")):
+            game.wait_for_selector(f"input[name='law-recruit-{key}']")
+            assert game.locator("[data-law-recruit-next]").is_disabled(),"Phỏng vấn cho bỏ trống"
+            game.check(f"input[name='law-recruit-{key}'][value='{value}']")
+            game.click("[data-law-recruit-next]")
+        game.wait_for_selector("[data-law-assign='photo']")
+        assert game.locator("[data-law-assign]").count()==7,"Thiếu 7 công việc Công ty luật"
+        game.click("[data-law-assign='photo']")
+        game.click("[data-station='photo']")
+        game.click("[data-law-work='photo']")
+        for _ in range(2):
+            game.click("[data-law-answer='1']")
+        game.click("[data-station='desk']")
+        game.click("[data-law-handoff='photo']")
+        assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.lawCompleted===1&&d.careerExp===5&&d.monthlySalary===5000}"),"Không ghi nhận hoàn thành công việc"
+        game.click("[data-law-restart='photo']")
+        assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).careerExp===5"),"Mất EXP khi nhận lượt mới"
+        game.click("[data-law-assign='mailPickup']")
+        game.click("#indoorLeave")
+        game.wait_for_selector(".city-character")
+        game.click("[data-dest='post']")
+        game.wait_for_selector("#pnlIndoor")
+        game.click("[data-station='desk']")
+        game.click("[data-law-work='mailPickup']")
+        for _ in range(2):
+            game.click("[data-law-answer='1']")
+        game.click("#indoorLeave")
+        game.wait_for_selector(".city-character")
+        game.click("[data-dest='lawfirm']")
+        game.wait_for_selector("#pnlIndoor")
+        game.click("[data-station='desk']")
+        game.click("[data-law-handoff='mailPickup']")
+        assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
+        assert game.evaluate("()=>['#indoorActor','.indoor-npc'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
         game.evaluate("""()=>{const p=PNLProfile.read();localStorage.setItem('pnl.nvvp.v1.'+p.characterId,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}))}""")
         game.click("[data-dest='notary']")
-        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city10")
+        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city11")
         game.wait_for_selector("#game:not([hidden])")
         assert not game_errors, "CITY: lỗi JavaScript "+str(game_errors)
         game.close()
-        ghi_chu.append("CITY-10: tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
+        ghi_chu.append("CITY-11: tuyển dụng ba câu khai thông tin, 7 công việc và làm lại nhiều lượt, bàn giao tại công ty, camera thật; tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")

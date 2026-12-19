@@ -39,6 +39,92 @@ const fields={
  calendar:[0,'Giờ hẹn còn hiệu lực theo thư mời',9],
  file:[1,'Số bản chính còn thiếu',1]};
 const names={lawyer:'Công ty luật',notary:'VPCC Phúc Nguyên'};
+// Office assistant work: one assignment, hands-on station steps, then signed handover.
+const lawTasks=[
+ {id:'mailPickup',name:'Đi lấy thư bảo đảm',place:'post',station:'desk',dest:'Bưu điện · quầy thư bảo đảm',npc:'Nhân viên bưu điện',minutes:8,brief:'Nhận thư bảo đảm LS-001 của Công ty luật theo phiếu nhận.',steps:[
+  ['Bưu điện cần kiểm tra thông tin thư LS-001. Bạn xuất trình gì?','Phiếu nhận LS-001 và giấy giới thiệu mô phỏng','Chỉ đọc tên công ty','Nhận bất kỳ phong bì nào giống tên','Đúng mã thư và người nhận.'],
+  ['Thư đã được trao, cần ghi lại gì?','Nhận phong bì nguyên niêm phong và biên nhận','Mở thư tại quầy','Nhận thư không lấy biên nhận','Giữ nguyên niêm phong, lấy chứng từ giao nhận.']],deliver:'Phong bì LS-001 và biên nhận'},
+ {id:'clientDelivery',name:'Gửi hồ sơ cho khách hàng',place:'company',station:'client',dest:'Doanh nghiệp · điểm hẹn khách hàng',npc:'Khách hàng · bà Lan',minutes:10,brief:'Chuyển hồ sơ LS-002 đã được luật sư duyệt cho bà Lan tại điểm hẹn.',steps:[
+  ['Khách hàng đến nhận hồ sơ LS-002. Bạn làm gì trước?','Đối chiếu mã hồ sơ và danh tính người nhận','Giao ngay cho người đứng gần nhất','Đưa thêm hồ sơ của khách khác','Phải đúng người và đúng hồ sơ.'],
+  ['Khách đã đối chiếu đủ tài liệu. Bạn xác nhận thế nào?','Mời ký phiếu nhận, giữ lại bản giao nhận','Chỉ nhắn rằng đã giao','Yêu cầu khách ký giấy trắng','Ghi nhận giao đúng hồ sơ, đúng người.']],deliver:'Phiếu giao nhận LS-002'},
+ {id:'photo',name:'Photocopy tài liệu',place:'lawfirm',station:'photo',dest:'Công ty luật · máy photocopy',npc:'Nhân viên hồ sơ',minutes:5,brief:'Hồ sơ LS-003 có 3 trang, photocopy 02 bộ đầy đủ, giữ bản gốc.',steps:[
+  ['Phiếu yêu cầu 2 bộ, mỗi bộ 3 trang. Cần bao nhiêu trang sao?','2 bộ, tổng 6 trang','1 bộ, 3 trang','3 bộ, 9 trang','Đúng số bộ và số trang.'],
+  ['Máy đã sao xong. Bạn mang về gì?','Bản gốc và 2 bộ sao đủ trang, rõ chữ','Chỉ mang bản sao','Bỏ bản gốc trên máy','Kiểm tra chất lượng bản sao và giữ bản gốc.']],deliver:'Bản gốc và 02 bộ sao LS-003'},
+ {id:'coffee',name:'Đi mua cà phê',place:'cafe',station:'order',dest:'Quán cà phê · quầy gọi đồ',npc:'Nhân viên quán cà phê',minutes:8,brief:'Nhận 02 ly theo phiếu công ty: một cà phê đen và một cà phê sữa, đã thanh toán.',steps:[
+  ['Bạn nhận đồ theo phiếu nào?','02 ly: 1 cà phê đen và 1 cà phê sữa','02 ly sinh tố','01 ly cà phê đen','Nhận đúng phiếu, không trừ PN cá nhân.']],deliver:'02 ly đúng phiếu công ty'},
+ {id:'mailSend',name:'Đi gửi hồ sơ',place:'post',station:'desk',dest:'Bưu điện · quầy thư bảo đảm',npc:'Nhân viên bưu điện',minutes:8,brief:'Gửi phong bì LS-004 đã niêm kín, theo yêu cầu gửi bảo đảm đến địa chỉ trên phiếu.',steps:[
+  ['Trước khi gửi phong bì LS-004 cần kiểm tra gì?','Mã, địa chỉ trên phiếu và tình trạng niêm phong','Mở hồ sơ và đọc nội dung cho người khác','Dùng địa chỉ của hồ sơ khác','Chỉ kiểm tra thông tin phục vụ việc chuyển phát.'],
+  ['Chọn dịch vụ theo phiếu yêu cầu.','Gửi bảo đảm và lấy biên nhận','Gửi thư thường, không biên nhận','Để phong bì trên quầy rồi về','Cần chứng từ để bàn giao và theo dõi.']],deliver:'Biên nhận gửi bảo đảm LS-004'},
+ {id:'payment',name:'Hỗ trợ khách hàng thanh toán',place:'lawfirm',station:'cashier',dest:'Công ty luật · quầy thanh toán',npc:'Nhân viên kế toán',minutes:5,brief:'Hướng dẫn khách có phiếu phí LS-005 đến quầy kế toán, không tự nhận tiền.',steps:[
+  ['Khách cần thanh toán theo phiếu LS-005. Bạn hướng dẫn thế nào?','Kiểm tra mã phiếu và mời khách đến kế toán','Tự thu tiền và cất vào túi','Tự thay đổi số tiền trên phiếu','Nhân viên hỗ trợ chuyển khách đến quầy có trách nhiệm.'],
+  ['Kế toán đã xác nhận thanh toán. Ghi lại gì?','Mã phiếu và xác nhận của kế toán','Tự xác nhận thanh toán dù chưa có chứng từ','Chỉ ghi tên khách','Đối chiếu chứng từ, không tự xác nhận.']],deliver:'Phiếu xác nhận của kế toán LS-005'},
+ {id:'clientCollect',name:'Đi gặp khách hàng lấy tài liệu',place:'company',station:'client',dest:'Doanh nghiệp · điểm hẹn khách hàng',npc:'Khách hàng · ông Nam',minutes:10,brief:'Gặp ông Nam để nhận tài liệu LS-006 theo danh mục: hợp đồng và biên bản giao nhận.',steps:[
+  ['Khách trao hai tài liệu. Bạn kiểm tra gì?','Đối chiếu danh mục, ghi rõ bản chính/bản sao','Nhận thêm tài liệu không liên quan','Chỉ ghi đã gặp khách','Ghi rõ tài liệu thực nhận và trạng thái.'],
+  ['Một tài liệu là bản sao. Bạn xử lý thế nào?','Ghi nhận đúng bản sao, lập phiếu giao nhận','Ghi là bản chính cho đủ bộ','Tự xác nhận giá trị pháp lý','Ghi chính xác, trình luật sư phụ trách đánh giá.']],deliver:'Danh mục và phiếu nhận LS-006'}
+];
+const lawQuestions=[
+ {id:'degree',q:'Bạn đã tốt nghiệp đại học ngành Luật chưa?',choices:[['yes','Đã tốt nghiệp đại học Luật'],['no','Chưa tốt nghiệp đại học Luật']]},
+ {id:'experience',q:'Bạn đã có kinh nghiệm làm việc chưa?',choices:[['yes','Đã có kinh nghiệm'],['no','Chưa có kinh nghiệm']]},
+ {id:'goal',q:'Định hướng nghề nghiệp của bạn là gì?',choices:[['office','Nhân viên văn phòng'],['lawyer','Luật sư']]}
+];
+function lawStage(d,t){return d.today.lawJobs?.[t.id]?.stage||'new'}
+function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
+function lawButton(root,label,action,attr=null){const b=el('button',label);b.type='button';b.className='law-action';if(attr)b.dataset[attr[0]]=attr[1];b.onclick=action;root.append(b);return b}
+function lawRecruit(root,id,refresh,profile,onDone){
+ const D=PNLDaily,answers={};let i=0,cine=null;
+ function show(){
+  const q=lawQuestions[i];root.replaceChildren(el('h3','Phỏng vấn tuyển dụng · '+(i+1)+'/3'));
+  const field=el('fieldset');field.className='law-question';field.append(el('legend',q.q));let selected=answers[q.id]||'';
+  for(const [value,label] of q.choices){const row=el('label'),input=el('input');input.type='radio';input.name='law-recruit-'+q.id;input.value=value;input.checked=selected===value;input.onchange=()=>{selected=value;next.disabled=false};row.append(input,document.createTextNode(' '+label));field.append(row)}
+  root.append(field);const msg=el('p');msg.role='status';root.append(msg);
+  if(!cine)cine=PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:q.q});else cine.say('npc',q.q);
+  const next=lawButton(root,i===2?'Hoàn tất phỏng vấn':'Tiếp tục',()=>{if(!selected)return;answers[q.id]=selected;try{
+    if(i<2){i++;show();return}D.lawHire(id,D.touch(id).day,answers);refresh();cine.say('npc','Chúc mừng! Bạn được nhận vào vị trí nhân viên văn phòng. Mời nhận nhiệm vụ đầu tiên.');onDone('Đã tuyển dụng thành công. Bạn bắt đầu từ nhân viên văn phòng.');
+   }catch(e){msg.textContent=e.message}},['lawRecruitNext','1']);next.disabled=!selected;
+ }
+ show()
+}
+function mountLaw(root,id,refresh,profile){
+ const D=PNLDaily;
+ function show(note=''){
+  const d=D.touch(id),p=d.ledger.practice||{},r=p.lawyer||{};root.replaceChildren(el('h3','Công ty luật'));
+  if(note){const status=el('p',note);status.setAttribute('role','status');root.append(status)}
+  if(!d.lawHired){root.append(el('p','Bước 1 · Tuyển dụng nhân viên văn phòng'));lawButton(root,'Bắt đầu phỏng vấn',()=>lawRecruit(root,id,refresh,profile,show),['lawRecruit','1']);return}
+  const goal=p.recruitment?.goal;root.append(el('p','Nhân viên văn phòng · Lv '+d.level+' · '+d.careerExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
+  if(goal)root.append(el('small','Định hướng: '+(goal==='lawyer'?'Luật sư':'Nhân viên văn phòng')));
+  const brief=el('details');const sum=el('summary','Mô tả công việc');brief.append(sum,el('p','Tiếp nhận, chuyển giao và quản lý tài liệu; hỗ trợ khách hàng và luật sư; bảo mật hồ sơ; phối hợp kế toán. Nhân viên không tự tư vấn, ký văn bản nghiệp vụ hoặc nhận tiền khách.'));root.append(brief);
+  root.append(el('h4','Nhiệm vụ · '+d.lawCompleted+' lượt đã bàn giao hôm nay'));
+  for(const t of lawTasks){const st=lawStage(d,t),card=el('section');card.className='law-job';card.append(el('b',t.name),el('small',st==='new'?t.dest:st==='assigned'?'Đang thực hiện tại '+t.dest:st==='worked'?'Chờ bàn giao: '+t.deliver:'✓ Đã hoàn thành lượt này'));
+   const act=(cmd)=>{try{const x=D.lawTask(id,d.day,t.id,cmd, 'desk');refresh();show(cmd==='assign'?'Đã nhận việc: '+t.brief:cmd==='handoff'?'Đã bàn giao · +5 EXP'+(x.lawBonus>d.lawBonus?' · +5 PN đúng hạn':''):'Đã mở lượt công việc mới.');}catch(e){show(e.message)}};
+   if(st==='new')lawButton(card,'Nhận việc',()=>act('assign'),['lawAssign',t.id]);
+   if(st==='assigned')card.append(el('p',t.brief),el('small','Chạm đúng khu vực trên bản đồ để thực hiện.'));
+   if(st==='worked')lawButton(card,'Bàn giao '+t.deliver,()=>act('handoff'),['lawHandoff',t.id]);
+   if(st==='done')lawButton(card,'Nhận lượt mới',()=>act('restart'),['lawRestart',t.id]);
+   root.append(card)
+  }
+  const next=el('details');next.append(el('summary','Lộ trình nghề nghiệp'),el('p','NVVP → học Học viện Tư pháp → tập sự hành nghề luật sư → hoàn thành nhật ký thực hành mô phỏng. '+(r.report?'Đã hoàn thành giai đoạn tập sự mô phỏng.':r.register?'Đã ghi nhận đăng ký tập sự.':r.accept?'Đã nhận tập sự, chờ đăng ký.':'Chưa hoàn thành tập sự.')));lawButton(next,'Bàn nghiệp vụ và tập sự',()=>{PNLCinematic.stop();mount(root,id,'lawyer',refresh,profile,true)},['lawPractice','1']);root.append(next);
+ }
+ show()
+}
+function mountLawStation(root,id,place,station,refresh,profile,initial=false){
+ const D=PNLDaily,d=D.touch(id),hits=lawTasks.filter(t=>t.place===place&&t.station===station&&lawStage(d,t)==='assigned');if(!hits.length)return false;
+ const section=el('section');section.className='law-station';section.append(el('h4','Việc Công ty luật'));
+ if(place==='post'||place==='cafe')root.prepend(section);else root.append(section);
+ function list(note=''){section.replaceChildren(el('h4','Việc Công ty luật'));if(note){const msg=el('p',note);msg.role='status';section.append(msg)}
+ const s=D.touch(id),pending=hits.filter(t=>lawStage(s,t)==='assigned');for(const t of pending)lawButton(section,t.name,()=>question(t),['lawWork',t.id]);
+ if(!pending.length)section.append(el('p','Đã xử lý tại đây. Quay về Công ty luật để bàn giao.'));
+ }
+ function question(t,note=''){
+ const d=D.touch(id),r=d.today.lawJobs?.[t.id];if(r?.stage!=='assigned'){list('Đã xử lý.');return}const row=t.steps[r.step];section.replaceChildren(el('h4',t.name+' · '+(r.step+1)+'/'+t.steps.length),el('p',t.brief));const q=el('p',row[0]);section.append(q);
+ const cine=PNLCinematic.mount(section,{profile,npc:t.npc,line:row[0]});if(note)section.append(el('p',note));
+ // Stable rotations avoid always placing the correct answer first.
+ const options=[1,2,3];if((r.step+t.id.length)%2===0)options.push(options.shift());else options.unshift(options.pop());
+ for(const k of options)lawButton(section,row[k],()=>{try{const after=D.lawTask(id,d.day,t.id,'work',station,r.step,k);refresh();if(after.today.lawJobs[t.id].stage==='worked'){cine.say('npc',row[4]+' Quay về công ty bàn giao.');list('✓ '+t.deliver+' đã sẵn sàng bàn giao.')}else question(t,row[4])}catch(e){cine.say('npc',e.message);q.textContent=row[0]+' · '+e.message}},['lawAnswer',String(k)]);
+ lawButton(section,'Quay lại danh sách',()=>{PNLCinematic.stop();list()})
+ }
+ list();return true
+}
+
 function agency(t){return t==='lawyer'?'Đoàn luật sư nơi công ty đặt trụ sở':'Sở Tư pháp nơi VPCC đặt trụ sở'}
 function route(d,t){
  const p=d.ledger.practice||{},r=p[t]||{},jobs=[];
@@ -76,7 +162,8 @@ function step(d,t,k,i,answer,value){
  (d.today.shifts??={})[k]=reward(k)
  }
 }
-function mount(root,id,t,refresh=()=>{},profile=null){
+function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
+ if(t==='lawyer'&&!legacy){mountLaw(root,id,refresh,profile);return}
  const D=PNLDaily,law=t==='lawyer';
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
@@ -84,6 +171,7 @@ function mount(root,id,t,refresh=()=>{},profile=null){
  root.querySelector('[role=status]').textContent=note;
  root.querySelector('details:last-of-type p').textContent=Object.entries(d.ledger.days).flatMap(([day,x])=>Object.entries(x.shifts||{}).map(([k,v])=>day+' · '+cases[k][0]+' +'+v+' PN · '+cases[k].slice(1).map(row=>row[1]).join(' → '))).join(' / ')||'Chưa có ca hoàn tất.';
  const box=root.querySelector('.workChoices');
+ if(law)lawButton(box,'← Về nhiệm vụ nhân viên',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)})
  function button(label,fn){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;white-space:normal;height:auto;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #93bfb0;background:#154e47;color:white;text-align:left;cursor:pointer';b.textContent=label;b.onclick=fn;box.append(b)}
  for(const k of jobs){
  const rows=content(t,k),i=r.progress?.[k]||0,row=rows[i+1];
@@ -128,5 +216,5 @@ const clothing=[
  ['pn-sleep-m-navy','Pijama xanh đậm nam','sleep','m','ngu-pijama-xanh',0,55],
  ['pn-sleep-f-rose','Pijama hồng nữ','sleep','f','ngu-pijama-hong',0,58]
 ];
-return {fields,colors,clothing,mount,step,route,content,reward}
+return {fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();
