@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 14:17 19/12/2026
+# Kết quả dựng nội dung — 14:20 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -16,4 +16,4 @@ Call log:
       - assets/pnl-city/indoor.js
       - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50458897459 · commit 83ec81f
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50459227659 · commit b516aca
