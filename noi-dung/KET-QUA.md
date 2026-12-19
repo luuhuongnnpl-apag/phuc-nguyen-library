@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 14:24 19/12/2026
+# Kết quả dựng nội dung — 14:28 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -6,7 +6,7 @@
 
 - LỖI: Không chạy được trình duyệt kiểm thử: Page.wait_for_selector: Timeout 30000ms exceeded.
 Call log:
-  - waiting for locator("#indoorAction [data-community-lawyer='mai']") to be visible
+  - waiting for locator("#takeDoc") to be visible
 
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
 
@@ -15,4 +15,4 @@ Call log:
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - assets/pnl-city/indoor.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50459549374 · commit 1a63313
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50459915897 · commit 3210681
