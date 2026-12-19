@@ -343,7 +343,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".indoor-world[data-room='lawfirmCommunity']")
         assert game.locator("[data-lawyer]").count()==4,"Phòng cộng đồng chưa có đủ luật sư tương tác"
         game.click("[data-lawyer='mai']")
-        game.click(".indoor-panel .law-action")
+        game.wait_for_timeout(250)
+        chat_state = game.locator("#indoorAction").inner_text()
+        assert "Luật sư Mai" in chat_state and "Hỏi về tiếp nhận khách" in chat_state,"Không mở hội thoại luật sư: "+chat_state
+        game.click("#indoorAction .law-action")
         assert "Trước tiên kiểm tra" in game.locator(".pnl-cine-live").inner_text(),"Không tương tác được với luật sư trong phòng cộng đồng"
         game.click("[data-floor='lawfirm']")
         game.wait_for_selector(".indoor-world[data-room='lawfirm']")
