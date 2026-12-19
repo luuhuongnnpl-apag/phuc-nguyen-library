@@ -56,7 +56,7 @@ const PNLWardrobe = (() => {
     function write(id, s) {
         try { localStorage.setItem(key(id), JSON.stringify(s)); return true; } catch { return false; }
     }
-    const current = id => byId(read(id).current) || byId(DEFAULT);
+    const current = id => {const o=byId(read(id).current)||byId(DEFAULT),index=indexOf(id);return index===null?o:compatible(o,index)};
     const layers = id => (id ? current(id) : byId(DEFAULT)).layers;
 
     function wear(id, outfitId,index=indexOf(id)) {
@@ -87,7 +87,7 @@ const PNLWardrobe = (() => {
     // Hue changes only clothing pixels, avoiding skin, pale fabric and alpha.
     function canvas(w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv}
     function recolor(cv,angle,target=null,baseId=''){if(!angle&&!target)return;const ctx=cv.getContext('2d'),im=ctx.getImageData(0,0,cv.width,cv.height),a=im.data,t=angle*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
-      for(let i=0;i<a.length;i+=4){const [r,g,b,alpha]=a.subarray(i,i+4),x=(i/4%cv.width)/cv.width,y=Math.floor(i/4/cv.width)/cv.height;const skin=(r>g+8&&g>b+5&&r>145)&&(y<.08||y>.30&&y<.67&&(x<.23||x>.77)||baseId==='nha-thun-xanh'&&y>.58&&y<.87);if(alpha<20||skin||y>.92||Math.max(r,g,b)-Math.min(r,g,b)<10)continue;
+      for(let i=0;i<a.length;i+=4){const [r,g,b,alpha]=a.subarray(i,i+4),x=(i/4%cv.width)/cv.width,y=Math.floor(i/4/cv.width)/cv.height;const warm=r>g*1.09&&g>b+3&&r>125,side=x<.34||x>.66,neck=y<.095&&x>.32&&x<.68,hand=side&&y>.35&&y<.69,shorts=baseId==='nha-thun-xanh'&&((side&&y>.23&&y<.66)||y>.58&&y<.87);const skin=neck&&warm||((hand||shorts)&&warm&&(baseId!=='sport-coral'||(g>=r*.66&&b>=g*.61)));if(alpha<20||skin||y>.92||(baseId==='smart-green'&&!(g>r*1.08&&g>=b*.94))||(baseId==='nha-thun-xanh'&&!(g>=r*.91&&b<g*.86))||Math.max(r,g,b)-Math.min(r,g,b)<10)continue;
         const avg=(r+g+b)/3;if(target){const shade=(avg-145)*.72;a[i]=target[0]+shade;a[i+1]=target[1]+shade;a[i+2]=target[2]+shade;continue}const u=r-avg,v=(g-b)/Math.sqrt(3),nu=u*c-v*s,nv=u*s+v*c;a[i]=avg+nu;a[i+1]=avg-nu/2+nv*Math.sqrt(3)/2;a[i+2]=avg-nu/2-nv*Math.sqrt(3)/2}ctx.putImageData(im,0,0)}
     const tones={'ngu-pijama-xanh':[111,151,188],'ngu-pijama-hong':[218,155,170],'pn-sleep-m-navy':[52,82,125],'pn-sleep-f-rose':[198,127,153],'pn-play-m-navy':[44,78,130],'lam-vest-kem':[199,181,155],'nha-bo-cotton':[213,188,149],'hoc-ao-len':[74,104,82]};
     function headBounds(cv){const d=cv.getContext('2d').getImageData(0,0,200,200).data;let x0=200,y0=200,x1=0,y1=0,neck=0;
