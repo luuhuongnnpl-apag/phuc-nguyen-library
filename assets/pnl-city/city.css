@@ -436,6 +436,10 @@ button{font-size:14px;min-height:42px}
 .indoor-person.person-sit>img,.indoor-world .indoor-seated{clip-path:inset(0 0 32% 0);transform-origin:center bottom}
 .indoor-person.person-work>img{animation:small-work 3s ease-in-out infinite;transform-origin:center bottom}
 .indoor-person.person-teach>img{animation:small-work 4s ease-in-out infinite;transform-origin:center bottom}
+.indoor-world .indoor-lawyer{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:var(--person-size,13%);padding:0 2px 3px;border:0;border-radius:8px;background:transparent;color:#173c31;transform:translate(-50%,-100%);cursor:pointer;z-index:125!important;font:inherit;font-size:clamp(9px,1.1vw,13px);text-shadow:0 1px 2px #fff,0 0 4px #fff;white-space:nowrap}
+.indoor-lawyer>img{display:block;height:80%;width:auto;filter:drop-shadow(0 2px 1px #251b1b38)}
+.indoor-lawyer>span{border:1px solid #89a99b;border-radius:999px;background:#fffef0e8;padding:1px 6px}
+.indoor-lawyer:hover,.indoor-lawyer:focus-visible{outline:2px solid #f4c45e;outline-offset:2px;background:#ffffff50;z-index:138!important}
 @keyframes small-work{50%{rotate:3deg}}
 .npc-chatter{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf0e8;color:#365449;border:1px solid #aac0ad;padding:2px 4px;border-radius:5px;font-size:9px}
 .academy-board{position:absolute;z-index:3;left:39%;top:20.5%;width:22%;height:10%;color:#f4f4d7;font-size:clamp(8px,1.35vw,16px);font-weight:700;text-align:left;padding:1%;line-height:1.2;pointer-events:none}

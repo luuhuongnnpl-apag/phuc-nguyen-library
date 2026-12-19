@@ -310,7 +310,11 @@ const PNLDaily=(()=>{
  const lawCount=job=>job?job.rounds.length+Number(job.stage==='done'):0;
  function validLawJobs(o,d){
   const rec=o.practice?.recruitment;
-  if(rec!==undefined&&(!rec||!['yes','no'].includes(rec.degree)||!['yes','no'].includes(rec.experience)||!['office','lawyer'].includes(rec.goal)||!/^\d{4}-\d{2}-\d{2}$/.test(rec.day)||o.practice.hired!==true))return false;
+  if(rec!==undefined){
+   const legacy=rec&&['yes','no'].includes(rec.degree)&&['yes','no'].includes(rec.experience)&&['office','lawyer'].includes(rec.goal);
+   const current=rec&&['degree','experience','legalInterest','academyLaw'].every(k=>typeof rec[k]==='boolean')&&Object.values({degree:rec.degree,experience:rec.experience,legalInterest:rec.legalInterest,academyLaw:rec.academyLaw}).filter(Boolean).length>=2;
+   if((!legacy&&!current)||!/^\d{4}-\d{2}-\d{2}$/.test(rec.day)||o.practice.hired!==true)return false;
+  }
   if(d.lawJobs===undefined)return true;const data=d.lawJobs;
   if(!o.practice?.hired||!data||typeof data!=='object'||Array.isArray(data))return false;
   const time=x=>Number.isSafeInteger(x)&&x>0;
@@ -318,7 +322,7 @@ const PNLDaily=(()=>{
   return Object.entries(data).every(([id,r])=>{const t=lawTaskById(id);return t&&r&&['new','assigned','worked','done'].includes(r.stage)&&Number.isInteger(r.step)&&r.step>=0&&r.step<=t.steps.length&&Array.isArray(r.rounds)&&r.rounds.length<=100&&r.rounds.every(pair)&&
    (r.stage==='new'?r.step===0&&r.accepted===null&&r.finished===null:r.stage==='assigned'?r.step<t.steps.length&&time(r.accepted)&&r.finished===null:r.stage==='worked'?r.step===t.steps.length&&time(r.accepted)&&r.finished===null:r.step===t.steps.length&&pair(r))})
  }
- function lawHire(id,day,answers){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='lawfirm')throw Error('Hãy đến Công ty luật để phỏng vấn.');if(s.ledger.practice?.hired)throw Error('Bạn đã được tuyển dụng tại Công ty luật.');if(!answers||!['yes','no'].includes(answers.degree)||!['yes','no'].includes(answers.experience)||!['office','lawyer'].includes(answers.goal))throw Error('Hãy trả lời đủ ba câu hỏi.');assertAllowed(s,'work',5);s.ledger.practice??={};s.ledger.practice.hired=true;s.ledger.practice.recruitment={degree:answers.degree,experience:answers.experience,goal:answers.goal,day};delete s.ledger.practice.lawyer?.progress?.hire;tick(s,s.today.life.clock+5);return save(s)}
+ function lawHire(id,day,answers){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='lawfirm')throw Error('Hãy đến Công ty luật để thi tuyển.');if(s.ledger.practice?.hired)throw Error('Bạn đã được tuyển dụng tại Công ty luật.');const keys=['degree','experience','legalInterest','academyLaw'];if(!answers||!keys.every(k=>typeof answers[k]==='boolean')||keys.filter(k=>answers[k]).length<2)throw Error('Cần tích chọn ít nhất 02 tiêu chí để được nhận.');assertAllowed(s,'work',5);s.ledger.practice??={};s.ledger.practice.hired=true;s.ledger.practice.recruitment={...Object.fromEntries(keys.map(k=>[k,answers[k]])),selectedCount:keys.filter(k=>answers[k]).length,day};changeCareer(s,'LAWYER_INTERN','lawfirm-hire:'+id);delete s.ledger.practice.lawyer?.progress?.hire;tick(s,s.today.life.clock+5);return save(s)}
  function lawTask(id,day,taskId,cmd,station,index=null,answer=null,now=Date.now()){
   const s=load(id);ensureDay(s,day);if(!s.ledger.practice?.hired)throw Error('Hãy hoàn thành tuyển dụng tại Công ty luật.');const t=lawTaskById(taskId);if(!t)throw Error('Nhiệm vụ không hợp lệ.');
   const place=readPosition(id);if(['work','perform'].includes(cmd)?(place!==t.place||station!==t.station):(place!=='lawfirm'||station!=='desk'))throw Error('Hãy đến đúng địa điểm và khu vực thực hiện.');
