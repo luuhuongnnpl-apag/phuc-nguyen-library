@@ -309,6 +309,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-law-recruit-next]")
         game.wait_for_selector("[data-law-practice='1']")
         assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.ledger.career.rankId==='LAWYER_INTERN'&&d.ledger.career.activeJobModeId==='job_lawyer_intern'&&d.ledger.practice.recruitment.selectedCount===2&&d.careerExp>="+str(before_law['exp'])+"&&d.cash>="+str(before_law['cash'])+"}"),"Không mở vị trí Luật sư tập sự hoặc mất EXP/PN"
+        migrated_law = game.evaluate("""()=>{const id=PNLProfile.read().characterId,key='pnl.nvvp.daily.v1.'+id,before=PNLDaily.touch(id),ledger=JSON.parse(localStorage.getItem(key));ledger.career={version:1,rankId:'NVVP',activeJobModeId:'job_nvvp',rankChangedAt:null,rankChangeEventId:null,history:[],archivedTasks:[]};delete ledger.practice.recruitment;localStorage.setItem(key,JSON.stringify(ledger));const after=PNLDaily.touch(id);return {rank:after.ledger.career.rankId,mode:after.ledger.career.activeJobModeId,exp:after.careerExp,cash:after.cash,beforeExp:before.careerExp,beforeCash:before.cash,history:after.ledger.career.history.length}}""")
+        assert migrated_law["rank"] == "LAWYER_INTERN" and migrated_law["mode"] == "job_lawyer_intern" and migrated_law["exp"] == migrated_law["beforeExp"] and migrated_law["cash"] == migrated_law["beforeCash"] and migrated_law["history"] == 1, "Hồ sơ tuyển Công ty luật cũ không tự chuyển chức danh hoặc bị mất EXP/PN"
         assert "Luật sư tập sự" in game.locator(".city-service-action").inner_text(),"Bảng việc làm chưa đổi chức danh"
         game.click("[data-law-practice='1']")
         game.wait_for_selector("[data-law-assign='photo']")
