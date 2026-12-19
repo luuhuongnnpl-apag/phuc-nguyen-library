@@ -8,6 +8,41 @@ const PNLDaily=(()=>{
   {id:'deliver',name:'Chuyển phiếu giao nhận',giver:'Kế toán',station:'sign',stages:['new','assigned','done']},
   {id:'escort',name:'Hướng dẫn khách thanh toán',giver:'Lễ tân',station:'reception',stages:['new','assigned','done']}
  ];
+ // Career job modes are registry data. The existing task engines remain the source of task state.
+ const jobModes={
+  NVVP:{id:'job_nvvp',title:'Nhân viên văn phòng',workplaceIds:['notary_phuc_nguyen'],taskIds:['photo','coffee','mail','deliver','escort'],enabled:true},
+  INTERN:{id:'job_notary_intern',title:'Công chứng viên tập sự',workplaceIds:['notary_phuc_nguyen','justice_dept'],taskIds:['file','notary1','notary2','report'],enabled:true},
+  NOTARY:{id:'job_notary',title:'Công chứng viên',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
+  OFFICE_HEAD:{id:'job_office_head',title:'Trưởng VPCC',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
+  LAWYER_INTERN:{id:'job_lawyer_intern',title:'Luật sư tập sự',workplaceIds:['law_firm'],taskIds:['desk','calendar','lawyer1','lawyer2','report'],enabled:true}
+ };
+ const careerMode=rankId=>jobModes[rankId]||jobModes.NVVP;
+ const validCareer=c=>c&&c.version===1&&Object.hasOwn(jobModes,c.rankId)&&c.activeJobModeId===jobModes[c.rankId].id&&
+  (c.rankChangedAt===null||/^\d{4}-\d{2}-\d{2}$/.test(c.rankChangedAt))&&
+  (c.rankChangeEventId===null||typeof c.rankChangeEventId==='string'&&c.rankChangeEventId.length<=180)&&
+  Array.isArray(c.history)&&c.history.length<=30&&c.history.every(x=>x&&Object.hasOwn(jobModes,x.from)&&Object.hasOwn(jobModes,x.to)&&x.from!==x.to&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&typeof x.eventId==='string'&&x.eventId.length<=180)&&
+  Array.isArray(c.archivedTasks)&&c.archivedTasks.length<=250&&c.archivedTasks.every(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&tasks.some(t=>t.id===x.taskId)&&typeof x.stage==='string'&&x.reason==='ROLE_CHANGED');
+ function ensureCareer(ledger){
+  if(ledger.career!==undefined)return false;
+  const registration=ledger.practice?.notary?.register;
+  const registered=typeof registration==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(registration);
+  const rankId=registered?'INTERN':'NVVP';
+  ledger.career={version:1,rankId,activeJobModeId:careerMode(rankId).id,rankChangedAt:registered?registration:null,
+   rankChangeEventId:registered?'migrated-notary-registration:'+registration:null,
+   history:registered?[{from:'NVVP',to:'INTERN',day:registration,eventId:'migrated-notary-registration:'+registration}]:[],archivedTasks:[]};
+  return true
+ }
+ function changeCareer(s,rankId,eventId){
+  if(!Object.hasOwn(jobModes,rankId)||!jobModes[rankId].enabled)throw Error('Chế độ việc làm của chức danh này chưa được cấu hình.');
+  const c=s.ledger.career;
+  if(c.history.some(x=>x.eventId===eventId))return false;
+  if(c.rankId===rankId)return false;
+  if(c.rankId==='NVVP')for(const [day,record] of Object.entries(s.ledger.days)){for(const t of tasks){const stage=record.tasks?.[t.id];if(stage&&stage!=='new'&&stage!=='done')c.archivedTasks.push({day,taskId:t.id,stage,reason:'ROLE_CHANGED'})}}
+  c.archivedTasks=c.archivedTasks.slice(-250);
+  c.history.push({from:c.rankId,to:rankId,day:s.day,eventId});c.history=c.history.slice(-30);
+  c.rankId=rankId;c.activeJobModeId=careerMode(rankId).id;c.rankChangedAt=s.day;c.rankChangeEventId=eventId;
+  return true
+ }
  const leisure={cafe:{name:'Cà phê cá nhân',cost:20,legacy:20},shop:{name:'Mua sắm',cost:25,legacy:25},cinema:{name:'Xem phim',cost:30,legacy:30},supermarket:{name:'Giỏ nguyên liệu',cost:30},pharmacy:{name:'Bộ vật dụng sơ cứu',cost:15}};
  const cafeMenu=[{id:'black',name:'Cà phê đen',cost:15},{id:'milk',name:'Cà phê sữa',cost:20},{id:'latte',name:'Latte',cost:25},{id:'tea',name:'Trà đào',cost:25},{id:'smoothie',name:'Sinh tố',cost:30}];
  // Store items and cinema sessions. These are simulated PN-priced goods, never real payments.
@@ -183,7 +218,8 @@ const PNLDaily=(()=>{
  assess(interview,answers);r.accept=day;r.acceptXP=true
  }else{
  if(!r.accept)throw Error('Thiếu xác nhận của Minh.');
- r.register=day;r.months=0;r.registerXP=true
+ r.register=day;r.months=0;r.registerXP=true;
+ changeCareer(s,'INTERN','notary-intern-registration:'+id)
  }
  tick(s,s.life.clock+10);return save(s)
  }
@@ -290,7 +326,7 @@ const PNLDaily=(()=>{
   else throw Error('Trạng thái đã thay đổi hoặc chưa đúng trình tự.');
   return save(s)
  }
- function validate(o){if(!o||o.version!==1||!o.days||typeof o.days!=='object'||Array.isArray(o.days)||!validAcademy(o))return false;
+ function validate(o){if(!o||o.version!==1||!o.days||typeof o.days!=='object'||Array.isArray(o.days)||!validAcademy(o)||!validCareer(o.career))return false;
  return Object.entries(o.days).every(([day,d])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&d&&d.tasks&&d.spent&&validVenue(d,day)&&validLife(d.life)&&validLawJobs(o,d)&&tasks.every(t=>t.stages.includes(d.tasks[t.id]))&&Object.keys(d.tasks).length===tasks.length&&validRepeats(d)&&Object.keys(d.spent).every(k=>k in leisure&&d.spent[k]===leisure[k].legacy)&&(!d.cashSpent||typeof d.cashSpent==='object'&&!Array.isArray(d.cashSpent)&&Object.keys(d.cashSpent).every(k=>k in leisure&&([leisure[k].cost,leisure[k].cost*1000].includes(d.cashSpent[k])||k==='cafe'&&cafeMenu.some(m=>m.cost===d.cashSpent[k]))&&!d.spent[k]))&&(!d.timing||typeof d.timing==='object'&&!Array.isArray(d.timing)&&Object.entries(d.timing).every(([k,t])=>tasks.some(x=>x.id===k)&&t&&Number.isSafeInteger(t.accepted)&&t.accepted>0&&d.tasks[k]!=='new'&&(t.finished===undefined||Number.isSafeInteger(t.finished)&&t.finished>=t.accepted&&d.tasks[k]==='done'))))}
  function summarize(ledger,c,day){
   let jobs=0,lawJobs=0,lawBonus=0,bonus=0,spent=0,items=0,groceries=1,kits=0,lifeBonus=0;const venueInventory={};const skills=new Set();for(const d of Object.values(ledger.days)){if(d.life?.plan?.skill)skills.add(d.life.plan.skill.id);jobs+=tasks.filter(t=>d.tasks[t.id]==='done').length+archive(d).length;for(const t of PNLPractice.lawTasks){const r=d.lawJobs?.[t.id];lawJobs+=lawCount(r);lawBonus+=lawBonuses(r,t)}bonus+=tasks.reduce((a,t)=>a+bonusFor(d,t.id),0)+archive(d).reduce((a,r)=>a+archiveBonus(r),0);spent+=(d.cafeOrders||[]).reduce((a,n)=>a+n,0);spent+=Object.entries(d.cashSpent||{}).reduce((a,[k,v])=>a+(v===leisure[k].cost*1000?v/1000:v),0);items+=Number(Boolean(d.spent.shop||d.cashSpent?.shop));groceries+=Number(Boolean(d.cashSpent?.supermarket))-(d.life?.counts?.cook||Number(Boolean(d.life?.done.cook)));kits+=Number(Boolean(d.cashSpent?.pharmacy));lifeBonus+=lifeRewards(d.life);for(const o of d.venueOrders||[]){spent+=orderAmount(o);for(const [k,v] of Object.entries(o.items)){if(o.place==='cinema')continue;venueInventory[k]=(venueInventory[k]||0)+v;if(o.place==='shop'&&!venueItem('shop',k).outfit)items+=v}}}
@@ -321,19 +357,20 @@ const PNLDaily=(()=>{
 
  function load(id,now=date()){
   const c=career(id),raw=localStorage.getItem(key(id));let ledger=raw?parse(raw):{version:1,days:{}};
+  const careerMigrated=ensureCareer(ledger);
   if(!validate(ledger)||!validPayroll(ledger.payroll))throw Error('Không đọc được nhật ký ngày. Dữ liệu cũ không bị ghi đè.');
   const latest=Object.keys(ledger.days).sort().at(-1);const day=latest&&latest>now?latest:now;
   if(!ledger.days[day]){ledger.days[day]=record();
     // Preserve an unfinished original photocopy once on the first day of the new module.
     if(!raw&&c.hired&&!c.done&&tasks[0].stages.includes(c.stage))ledger.days[day].tasks.photo=c.stage;
   }
-  const migrated=initLife(ledger.days[day]);const summary=summarize(ledger,c,day);return {id,c,ledger,day,raw,migrated,...summary,certificates:summary.certificates.map(cert=>({...cert,id:cert.id+"-"+id}))}
+  const migrated=initLife(ledger.days[day])||careerMigrated;const summary=summarize(ledger,c,day);return {id,c,ledger,day,raw,migrated,...summary,career:ledger.career,careerMode:careerMode(ledger.career.rankId),certificates:summary.certificates.map(cert=>({...cert,id:cert.id+"-"+id}))}
  }
  function save(s){summarize(s.ledger,s.c,s.day);if(localStorage.getItem(key(s.id))!==s.raw)throw Error('Tiến độ vừa thay đổi ở cửa sổ khác. Vui lòng thử lại.');if(!validate(s.ledger)||!validPayroll(s.ledger.payroll))throw Error('Nhật ký không hợp lệ.');localStorage.setItem(key(s.id),JSON.stringify(s.ledger));return load(s.id)}
  function touch(id){const s=load(id);if(!s.raw||!parse(s.raw).days[s.day]||s.payrollChanged||s.migrated)return save(s);return s}
- function advance(id,taskId,expected,next,expectedDay,now=Date.now()){const s=load(id),t=tasks.find(x=>x.id===taskId);if(!s.c.hired)throw Error('Hãy hoàn thành tuyển dụng trước.');if(s.day!==expectedDay)throw Error('Đã sang ngày mới. Hãy mở lại nhiệm vụ.');if(!t||s.today.tasks[taskId]!==expected||t.stages.indexOf(next)!==t.stages.indexOf(expected)+1)throw Error('Trạng thái đã thay đổi hoặc không đúng trình tự.');const duration=next==='assigned'?3:next==='done'?5:taskId==='photo'&&next==='copied'?10:5;assertAllowed(s,'work',duration);tick(s,s.today.life.clock+duration);s.today.tasks[taskId]=next;s.today.timing??={};if(expected==='new'&&next==='assigned')s.today.timing[taskId]={accepted:now};if(next==='done'&&s.today.timing[taskId]){const t=s.today.timing[taskId];if(now>=t.accepted)t.finished=now}return save(s)}
+ function advance(id,taskId,expected,next,expectedDay,now=Date.now()){const s=load(id),t=tasks.find(x=>x.id===taskId);if(s.ledger.career.rankId!=='NVVP')throw Error('Nhiệm vụ nhân viên văn phòng đã đóng sau khi đổi chức danh.');if(!s.c.hired)throw Error('Hãy hoàn thành tuyển dụng trước.');if(s.day!==expectedDay)throw Error('Đã sang ngày mới. Hãy mở lại nhiệm vụ.');if(!t||s.today.tasks[taskId]!==expected||t.stages.indexOf(next)!==t.stages.indexOf(expected)+1)throw Error('Trạng thái đã thay đổi hoặc không đúng trình tự.');const duration=next==='assigned'?3:next==='done'?5:taskId==='photo'&&next==='copied'?10:5;assertAllowed(s,'work',duration);tick(s,s.today.life.clock+duration);s.today.tasks[taskId]=next;s.today.timing??={};if(expected==='new'&&next==='assigned')s.today.timing[taskId]={accepted:now};if(next==='done'&&s.today.timing[taskId]){const t=s.today.timing[taskId];if(now>=t.accepted)t.finished=now}return save(s)}
  function restartTask(id,taskId,expectedDay){
-   const s=load(id);ensureDay(s,expectedDay);if(!s.c.hired||!tasks.some(t=>t.id===taskId)||s.today.tasks[taskId]!=='done')throw Error('Chỉ nhận lại khi công việc trước đã bàn giao.');
+   const s=load(id);ensureDay(s,expectedDay);if(s.ledger.career.rankId!=='NVVP'||!s.c.hired||!tasks.some(t=>t.id===taskId)||s.today.tasks[taskId]!=='done')throw Error('Chỉ nhận lại khi công việc thuộc chức danh hiện tại đã bàn giao.');
    assertAllowed(s,'work',3);s.today.repeatedJobs??=[];s.today.repeatedJobs.push({id:taskId,timing:s.today.timing?.[taskId]?{...s.today.timing[taskId]}:null});s.today.tasks[taskId]='new';if(s.today.timing)delete s.today.timing[taskId];return save(s)
  }
  function buy(id,place,expectedDay){const s=load(id),p=leisure[place];if(!p)throw Error('Địa điểm chưa mở.');if(s.day!==expectedDay)throw Error('Đã sang ngày mới, hãy mở lại cửa hàng.');if(s.today.spent[place]||s.today.cashSpent?.[place])throw Error('Bạn đã trải nghiệm dịch vụ này hôm nay.');if(s.cash<p.cost)throw Error('Chưa đủ tiền trong ví.');const duration=place==='cinema'?40:10;assertAllowed(s,'personal',duration);tick(s,s.today.life.clock+duration);s.today.cashSpent??={};s.today.cashSpent[place]=p.cost;return save(s)}
@@ -358,6 +395,6 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  if(readPosition(id)!==(t==='lawyer'?'lawfirm':'notary'))throw Error('Hãy đến đúng nơi làm việc.');
  assertAllowed(s,'work',10);PNLPractice.step(s,t,k,i,a,value);tick(s,s.life.clock+10);return save(s)
  }
- return {internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ return {internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 

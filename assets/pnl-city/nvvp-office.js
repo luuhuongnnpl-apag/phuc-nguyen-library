@@ -23,13 +23,25 @@ function bind(id,fn){$(id).onclick=fn}
 
 function render(){
  if(!refreshDaily())return;
- $('hudName').textContent=profile.nickname;document.querySelector('.level-tag').textContent=String(daily.level||1);$('hudRole').textContent=daily.ledger.practice?.notary?.register?'Người tập sự hành nghề công chứng':state.hired?'Nhân viên văn phòng':'Ứng viên nhân viên văn phòng';$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Đời sống '+daily.lifeExp+' · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.max(0,Math.min(100,100*(daily.careerExp-daily.levelStartExp)/(daily.nextLevelExp-daily.levelStartExp)))+'%';
- $('questType').textContent=(state.hired?'NVVP · '+daily.day:'NVVP-01 · Tuyển dụng')+' · '+PNLDaily.clockText(daily.life.clock);
- $('questTitle').textContent=state.hired?'Việc hôm nay '+daily.completed+' lượt':'Tuyển dụng nhân viên văn phòng';
- $('objective').textContent=state.hired?'Nhận việc mới hoặc nhận lại sau khi bàn giao. Mỗi lượt đúng +5 EXP, thưởng 5 PN nếu đúng hạn.':'Gặp Trưởng văn phòng để làm bài kiểm tra 5 câu. Đạt từ 3/5.';
- $('questReward').textContent=state.hired?daily.completed*5+' EXP · '+PNLDaily.money(daily.todayIncome):'5/5: +10 EXP';
- $('questSteps').replaceChildren(...(state.hired?PNLDaily.tasks.map(t=>{let li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[t.id];b.className='nv-task-btn';b.textContent=(st==='done'?'✓ ':st==='new'?'○ ':'↻ ')+t.name+' · '+(st==='done'?'Nhận lại':st==='new'?'Chưa nhận':'Đang làm');b.title=t.giver;b.onclick=()=>taskGo(t.id);li.append(b);return li}):['Gặp Trưởng văn phòng','Làm 5 câu tuyển dụng','Đạt từ 3/5'].map(t=>{let l=document.createElement('li');l.textContent=t;return l})));
- $('travelBtn').textContent=state.hired?('Xem nhiệm vụ trong ngày'):'Gặp Trưởng văn phòng';$('travelBtn').onclick=state.hired?board:()=>goStation('files');$('message').textContent='';scheduleRefresh?.();
+ const intern=daily.career.rankId==='INTERN',mode=daily.careerMode;
+ $('hudName').textContent=profile.nickname;document.querySelector('.level-tag').textContent=String(daily.level||1);$('hudRole').textContent=mode.title;$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Đời sống '+daily.lifeExp+' · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.max(0,Math.min(100,100*(daily.careerExp-daily.levelStartExp)/(daily.nextLevelExp-daily.levelStartExp)))+'%';
+ $('questType').textContent=(intern?'CCV tập sự':state.hired?'NVVP · '+daily.day:'NVVP-01 · Tuyển dụng')+' · '+PNLDaily.clockText(daily.life.clock);
+ $('questTitle').textContent=intern?'Việc làm · '+mode.title:state.hired?'Việc hôm nay '+daily.completed+' lượt':'Tuyển dụng nhân viên văn phòng';
+ $('objective').textContent=intern?'Thực hiện hồ sơ tập sự dưới sự hướng dẫn của công chứng viên Oanh. Người tập sự không ký lời chứng.':state.hired?'Nhận việc mới hoặc nhận lại sau khi bàn giao. Mỗi lượt đúng +5 EXP, thưởng 5 PN nếu đúng hạn.':'Gặp Trưởng văn phòng để làm bài kiểm tra 5 câu. Đạt từ 3/5.';
+ $('questReward').textContent=intern?'Nhiệm vụ nghề nghiệp · EXP/PN theo từng đầu việc':state.hired?daily.completed*5+' EXP · '+PNLDaily.money(daily.todayIncome):'5/5: +10 EXP';
+ if(intern){
+  const available=PNLPractice.route(daily,'notary'),r=daily.ledger.practice?.notary||{};
+  const labels={file:'Hồ sơ và tài liệu',notary1:'CC–TS01 · Chuyển nhượng nhà',notary2:'CC–TS02 · Phạm vi ủy quyền',report:'Nộp nhật ký tập sự'};
+  $('questSteps').replaceChildren(...mode.taskIds.filter(id=>available.includes(id)||labels[id]).map(id=>{let li=document.createElement('li'),b=document.createElement('button'),done=id==='notary1'?Boolean(r.first):id==='notary2'?Boolean(r.second):id==='report'?Boolean(r.report):id==='file'&&Boolean(daily.today.shifts?.file);b.className='nv-task-btn';b.textContent=(done?'✓ ':'○ ')+(labels[id]||id)+(done?' · Đã ghi nhận':' · Mở việc');b.onclick=openCareerJobMode;li.append(b);return li}));
+ }else $('questSteps').replaceChildren(...(state.hired?PNLDaily.tasks.map(t=>{let li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[t.id];b.className='nv-task-btn';b.textContent=(st==='done'?'✓ ':st==='new'?'○ ':'↻ ')+t.name+' · '+(st==='done'?'Nhận lại':st==='new'?'Chưa nhận':'Đang làm');b.title=t.giver;b.onclick=()=>taskGo(t.id);li.append(b);return li}):['Gặp Trưởng văn phòng','Làm 5 câu tuyển dụng','Đạt từ 3/5'].map(t=>{let l=document.createElement('li');l.textContent=t;return l})));
+ $('travelBtn').textContent=intern?'Mở việc làm tập sự':state.hired?'Xem nhiệm vụ trong ngày':'Gặp Trưởng văn phòng';$('travelBtn').onclick=intern?openCareerJobMode:state.hired?board:()=>goStation('files');$('message').textContent='';scheduleRefresh?.();
+}
+function openCareerJobMode(){
+ if(!refreshDaily())return;
+ const mode=daily.careerMode;
+ if(!mode.enabled){notify('Chế độ việc làm này chưa được mở.');return}
+ open('Việc làm · '+mode.title,'<p>Hồ sơ và nhiệm vụ thuộc chức danh hiện tại. Các bước nghiệp vụ được CCV Oanh hướng dẫn.</p><div id="careerJobWorkspace"></div>');
+ PNLPractice.mount($('careerJobWorkspace'),profile.characterId,'notary',()=>{refreshDaily();render()},profile);
 }
 function taskGo(id){if(!refreshDaily())return;const st=daily.today.tasks[id];if(st==='done'){goStation(PNLDaily.tasks.find(t=>t.id===id).station);return}const msg=PNLDaily.blocked(daily,'work',1);if(msg){notify(msg);return}
  if(id==='photo'&&st==='received'){goPhoto();return}
@@ -122,7 +134,7 @@ function escort(){
  if(!scene.go(target.tx,target.tz,()=>{playerArrived=true;finish()})){scene.customer=null;scene.onArrival=null;notify('Đường đi bị chắn. Thử lại.')}
 }
 function bag(){if(!refreshDaily())return;const t=daily.today.tasks,items=[];if(t.photo==='received'||t.photo==='copied')items.push('01 bản gốc D001');if(t.photo==='copied')items.push('02 bản sao D001 (đủ hai mặt)');if(t.coffee==='picked')items.push('01 ly cà phê của văn phòng');if(t.mail==='assigned')items.push('Phong bì H-002 niêm kín');if(t.mail==='sent')items.push('Biên nhận gửi bảo đảm H-002');if(t.deliver==='assigned')items.push('Phiếu giao nhận P-003');open('Hồ sơ và vật dụng đang giữ','<ul>'+((items.length?items:['Chưa giữ tài liệu hoặc vật dụng']).map(x=>'<li>'+x+'</li>').join(''))+'</ul><p>EXP tích lũy: '+daily.total+' · Ví: '+PNLDaily.money(daily.cash)+'</p>')}
-function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p><p>Mở Lịch & hẹn giờ để chờ đến giờ làm hoặc ra thành phố nghỉ ngơi.</p>');return}if(!state.hired&&s.id!=='files'&&s.id!=='notary'){open(s.label,'<p>Hãy gặp Trưởng VPCC để tuyển dụng trước khi nhận việc.</p>');return}if(s.id==='files')recruitment();else if(s.id==='notary')notary();else if(s.id==='reception')reception();else if(s.id==='sign')accounting();else if(s.id==='archive')archiveTask()}
+function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){if(s.id==='files'||s.id==='notary')openCareerJobMode();else open('Chức danh hiện tại · '+daily.careerMode.title,'<p>Các nhiệm vụ NVVP đã đóng. Mở “Hồ sơ & tập sự” để tiếp tục việc làm công chứng viên tập sự.</p>');return}const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p><p>Mở Lịch & hẹn giờ để chờ đến giờ làm hoặc ra thành phố nghỉ ngơi.</p>');return}if(!state.hired&&s.id!=='files'&&s.id!=='notary'){open(s.label,'<p>Hãy gặp Trưởng VPCC để tuyển dụng trước khi nhận việc.</p>');return}if(s.id==='files')recruitment();else if(s.id==='notary')notary();else if(s.id==='reception')reception();else if(s.id==='sign')accounting();else if(s.id==='archive')archiveTask()}
 function travel(x,z,cb){close();if(!scene){cb();return}notify('Đang di chuyển…');if(!scene.go(x,z,()=>{notify('');cb()})){notify('Không tìm được đường. Hãy chọn lại vị trí.')}} 
 function goStation(id){const s=STATIONS.find(s=>s.id===id);if(s)travel(s.tx,s.tz,()=>speak(s))}
 function goPhoto(){travel(3.15,3.3,()=>{dialogueStation={x:3.15,z:4.57,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
@@ -130,7 +142,7 @@ $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=city13';back.onclick=e=>{e.preventDefault();leaveOffice()};
  for(const [id,name,station] of [['dailyArchive','Lưu trữ','archive'],['dailyAccounting','Kế toán','sign']]){const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>goStation(station);nav.append(b)}
  const practiceBtn=document.createElement('button');practiceBtn.textContent='Hồ sơ & tập sự';nav.append(practiceBtn);
- practiceBtn.onclick=()=>{open('Bàn nghiệp vụ','<div id="practicePanel"></div>');PNLPractice.mount($('practicePanel'),profile.characterId,'notary',render)};
+ practiceBtn.onclick=()=>{if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){openCareerJobMode();return}open('Bàn nghiệp vụ','<div id="practicePanel"></div>');PNLPractice.mount($('practicePanel'),profile.characterId,'notary',render,profile)};
  const clockHost=document.createElement('div');document.querySelector('.player-info').append(clockHost);scheduleRefresh=PNLSchedule.mount(clockHost,profile.characterId,()=> 'office',render);
  const quest=document.querySelector('.quest-hud'),questHead=quest.querySelector('.quest-header'),details=$('questDetails'),toggle=document.createElement('button');toggle.type='button';toggle.textContent='▾';toggle.setAttribute('aria-label','Ẩn/hiện nhiệm vụ');toggle.setAttribute('aria-expanded','true');questHead.append(toggle);toggle.onclick=()=>{details.hidden=!details.hidden;toggle.textContent=details.hidden?'▸':'▾';toggle.setAttribute('aria-expanded',String(!details.hidden))};
  const top=document.querySelector('.player-info');const bagLink=document.createElement('button');bagLink.className='pnl-hud-link';bagLink.textContent='Hồ sơ đang giữ';bagLink.onclick=bag;top.append(bagLink);
@@ -148,6 +160,7 @@ bind('managerBtn',()=>goStation('files'));bind('notaryBtn',()=>goStation('notary
 bind('rotateLeft',()=>scene?.rotate(-.13));bind('rotateRight',()=>scene?.rotate(.13));bind('zoomOut',()=>scene?.setZoom(-.1));bind('zoomIn',()=>scene?.setZoom(.1));bind('viewBtn',()=>scene?.toggleView());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(modalOpen||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){scene?.keys.add(k);e.preventDefault()}if(k==='e'&&scene){let nearest=STATIONS.find(s=>scene.nearNPC(s));if(nearest)speak(nearest)}});
 document.addEventListener('keyup',e=>scene?.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>scene?.keys.clear());window.addEventListener('storage',e=>{if(e.key===key||e.key==='pnl.nvvp.daily.v1.'+profile.characterId)notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trước khi tiếp tục.')});
+if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){if(daily.career.rankId==='INTERN')openCareerJobMode();else notify('Chưa có thủ tục hoàn tất để mở chế độ việc làm tập sự.')}
 })();
 
 
