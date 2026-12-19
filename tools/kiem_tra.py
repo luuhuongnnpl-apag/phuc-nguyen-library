@@ -373,6 +373,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".academy-cert")
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
+        game.evaluate("""()=>{const id=PNLProfile.read().characterId,key='pnl.nvvp.daily.v1.'+id,ledger=JSON.parse(localStorage.getItem(key));ledger.practice={};for(const d of Object.values(ledger.days||{}))delete d.lawJobs;ledger.career={version:1,rankId:'NVVP',activeJobModeId:'job_nvvp',rankChangedAt:null,rankChangeEventId:null,history:[],archivedTasks:[]};localStorage.setItem(key,JSON.stringify(ledger))}""")
         game.evaluate("""()=>{const p=PNLProfile.read();localStorage.setItem('pnl.nvvp.v1.'+p.characterId,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}))}""")
         game.click("[data-dest='notary']")
         game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city15")
