@@ -29,7 +29,13 @@ const PNLWardrobe = (() => {
         ,{id:'lavender-hoodie',name:'Hoodie tím · jogger trắng',group:'casual',own:'shop',layers:{top:'sweater',color:'#afa0ce',bottom:'trousers',pants:'#f9f6ee',shoes:'#c2b0d2'}}
         ,{id:'cream-skirt',name:'Sơ mi kem · chân váy navy',group:'study',own:'shop',layers:{top:'shirt',color:'#f4e7d4',bottom:'skirt',pants:'#26354c',shoes:'#111'}}
     ];
+    const genderById={'denim-jacket':'m','smart-green':'f','navy-suit':'m','cream-skirt':'f'};
+    catalog.forEach(o=>o.gender=genderById[o.id]||'all');
     for(const [id,name,baseId,hue] of PNLPractice.colors)catalog.push({...catalog.find(o=>o.id===baseId),id,name,baseId,hue});
+    for(const [id,name,group,gender,baseId,hue] of PNLPractice.clothing)catalog.push({...catalog.find(o=>o.id===baseId),id,name,group,gender,baseId,hue,own:'shop'});
+    const allowed=(o,index)=>Boolean(o)&&(!o.gender||o.gender==='all'||o.gender===(index%2===0?'f':'m'));
+    const compatible=(o,index)=>allowed(o,index)?o:byId(DEFAULT);
+    const indexOf=id=>{try{const p=PNLProfile.read(id.startsWith('city-preview-'));return p?.characterId===id?p.artIndex:null}catch{return null}};
     // Áo choàng tắm: trạng thái tạm sau khi tắm, không nằm trong tủ, không được chọn để ra ngoài.
     const ROBE = { id: 'ao-choang-tam', name: 'Áo choàng tắm', group: 'robe', layers: { top: 'robe', color: '#f4f1ea', trim: '#9ccfd8', bottom: 'shorts', pants: '#f4f1ea', shoes: '#f4f1ea' } };
     const DEFAULT = 'lam-vest-xanh'; // khớp trang phục của ảnh nhân vật cũ, nhân vật đã đi làm không bị chặn sau cập nhật
@@ -53,9 +59,10 @@ const PNLWardrobe = (() => {
     const current = id => byId(read(id).current) || byId(DEFAULT);
     const layers = id => (id ? current(id) : byId(DEFAULT)).layers;
 
-    function wear(id, outfitId) {
+    function wear(id, outfitId,index=indexOf(id)) {
         const s = read(id), o = byId(outfitId);
         if (!o || o.group === 'robe') throw Error('Trang phục không hợp lệ.');
+        if(index!==null&&!allowed(o,index))throw Error('Trang phục không phù hợp với nhân vật.');
         if (!s.owned.includes(outfitId)) throw Error('Chưa sở hữu trang phục này.');
         s.current = outfitId; s.needChange = false; s.appearance="auto";
         if (!write(id, s)) throw Error('Không lưu được trang phục. Kiểm tra bộ nhớ trình duyệt.');
@@ -69,15 +76,29 @@ const PNLWardrobe = (() => {
         return s;
     }
     // Portrait and clothing are independent painted image layers. One shared 12-head atlas; clothes loaded on demand.
-    const base='assets/pnl-city/',bodyPath=id=>base+'outfit-'+(byId(id)?.baseId||(byId(id)?id:DEFAULT))+'-v5.webp';
+    const base='assets/pnl-city/',painted=new Set(['navy-suit','hoc-so-mi','autumn-cardigan','sport-coral','denim-jacket','lavender-hoodie','lam-vest-xanh','nha-thun-xanh','cream-skirt','smart-green']);
+    function bodyId(o,index){const k=o.baseId||o.id;if(index%2===0&&k==='lam-vest-xanh')return 'smart-green';if(index%2===0&&k==='hoc-so-mi')return 'cream-skirt';if(k==='lam-vest-kem')return index%2===0?'smart-green':'navy-suit';if(k==='hoc-ao-len')return 'autumn-cardigan';if(k==='nha-bo-cotton')return 'nha-thun-xanh';if(k.startsWith('ngu-pijama'))return 'sport-coral';return k}
+    const bodyPath=(id,index=1)=>base+'outfit-'+bodyId(byId(id)||byId(DEFAULT),index)+'-v5.webp';
     const headAtlas=base+'heads-v5.webp',imgCache=new Map(),spriteCache=new Map();
     function loadImage(src){if(!imgCache.has(src)){imgCache.set(src,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>{imgCache.delete(src);reject(Error('Không tải được hình trang phục.'))};image.src=src}));}return imgCache.get(src)}
     function sprite(id,index){return base+'chibi-'+Math.max(0,Math.min(5,index|0))+'.webp'}
-    function styleKey(id,index,outfit=null,hairOverride=null){const s=read(id),o=outfit||byId(s.current);return [Math.max(0,Math.min(5,index|0)),o?.id||DEFAULT,hairOverride===null?s.hairVariant:hairOverride===1?1:0]}
-    async function compose(id,index,outfit=null,hairOverride=null){const [look,o,h]=styleKey(id,index,outfit,hairOverride),key=look+'|'+o+'|'+h;
-      if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(o))]).then(([head,body])=>{const cv=document.createElement('canvas');cv.width=220;cv.height=400;const ctx=cv.getContext('2d');
-       const scale=Math.min(170/body.naturalWidth,245/body.naturalHeight),bw=body.naturalWidth*scale,bh=body.naturalHeight*scale;ctx.filter='hue-rotate('+(byId(o)?.hue||0)+'deg) saturate('+(byId(o)?.hue?1.65:1)+')';ctx.drawImage(body,(220-bw)/2,400-bh,bw,bh);
-       ctx.filter='none';ctx.drawImage(head,look*200,h*200,200,200,10,0,200,200);return cv.toDataURL('image/webp',.91)}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=40)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
+    function styleKey(id,index,outfit=null,hairOverride=null){const s=read(id),look=Math.max(0,Math.min(5,index|0)),o=compatible(outfit||byId(s.current),look);return [look,o.id,hairOverride===null?s.hairVariant:hairOverride===1?1:0]}
+    // Match necks rather than centering two images with independent transparent padding.
+    // Hue changes only clothing pixels, avoiding skin, pale fabric and alpha.
+    function canvas(w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv}
+    function recolor(cv,angle,target=null,baseId=''){if(!angle&&!target)return;const ctx=cv.getContext('2d'),im=ctx.getImageData(0,0,cv.width,cv.height),a=im.data,t=angle*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+      for(let i=0;i<a.length;i+=4){const [r,g,b,alpha]=a.subarray(i,i+4),x=(i/4%cv.width)/cv.width,y=Math.floor(i/4/cv.width)/cv.height;const skin=(r>g+8&&g>b+5&&r>145)&&(y<.08||y>.30&&y<.67&&(x<.23||x>.77)||baseId==='nha-thun-xanh'&&y>.58&&y<.87);if(alpha<20||skin||y>.92||Math.max(r,g,b)-Math.min(r,g,b)<10)continue;
+        const avg=(r+g+b)/3;if(target){const shade=(avg-145)*.72;a[i]=target[0]+shade;a[i+1]=target[1]+shade;a[i+2]=target[2]+shade;continue}const u=r-avg,v=(g-b)/Math.sqrt(3),nu=u*c-v*s,nv=u*s+v*c;a[i]=avg+nu;a[i+1]=avg-nu/2+nv*Math.sqrt(3)/2;a[i+2]=avg-nu/2-nv*Math.sqrt(3)/2}ctx.putImageData(im,0,0)}
+    const tones={'ngu-pijama-xanh':[111,151,188],'ngu-pijama-hong':[218,155,170],'pn-sleep-m-navy':[52,82,125],'pn-sleep-f-rose':[198,127,153],'pn-play-m-navy':[44,78,130],'lam-vest-kem':[199,181,155],'nha-bo-cotton':[213,188,149],'hoc-ao-len':[74,104,82]};
+    function headBounds(cv){const d=cv.getContext('2d').getImageData(0,0,200,200).data;let x0=200,y0=200,x1=0,y1=0,neck=0;
+      for(let y=0;y<200;y++)for(let x=0;x<200;x++)if(d[(y*200+x)*4+3]>45){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);if(x>=94&&x<=106)neck=Math.max(neck,y)}
+      return {x0,y0,x1,y1,neck}}
+    async function compose(id,index,outfit=null,hairOverride=null){const [look,k,h]=styleKey(id,index,outfit,hairOverride),key=look+'|'+k+'|'+h,o=byId(k),asset=bodyId(o,look);
+      if(!painted.has(asset))return PNLAvatar.url(look,o.layers,'stand',null);
+      if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(k,look))]).then(([head,body])=>{
+        const hd=canvas(200,200),hc=hd.getContext('2d');hc.drawImage(head,look*200,h*200,200,200,0,0,200,200);const b=headBounds(hd),bd=canvas(body.naturalWidth,body.naturalHeight);bd.getContext('2d').drawImage(body,0,0);recolor(bd,o.hue||0,tones[o.id]||null,asset);
+        const cv=canvas(224,400),ctx=cv.getContext('2d'),bs=245/body.naturalHeight,bw=body.naturalWidth*bs,bh=body.naturalHeight*bs,hs=Math.min(175/(b.x1-b.x0+1),160/(b.neck-b.y0+1)),headY=400-bh+9-b.neck*hs;
+        ctx.drawImage(bd,(224-bw)/2,400-bh,bw,bh);ctx.drawImage(hd,112-100*hs,headY,200*hs,200*hs);return cv.toDataURL('image/png')}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=70)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
       return spriteCache.get(key)
     }
     function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}
@@ -98,5 +119,5 @@ const PNLWardrobe = (() => {
         if (o.group === 'sleep') return 'Nhân vật đang mặc đồ ngủ. Hãy thay quần áo trước khi ra ngoài.';
         return '';
     }
-    return { sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
+    return { allowed,compatible,sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
 })();
