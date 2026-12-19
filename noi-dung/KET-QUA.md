@@ -1,17 +1,19 @@
-# Kết quả dựng nội dung — 06:41 19/12/2026
+# Kết quả dựng nội dung — 07:04 19/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
-## Bước 2/2 — Chạy thử hiển thị: KHÔNG ĐẠT — web giữ nguyên bản cũ
+## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
 
-- LỖI: Không chạy được trình duyệt kiểm thử: Thiếu lối vào Học liệu & thực hành
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
+- CITY-10: tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.
+- Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile; bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ.
+- Đã mở thử 12 trang học phần, trang chủ và 205 tờ mind map.
 
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/cinematic-v6.css
       - assets/pnl-city/cinematic-v6.js
+      - assets/pnl-city/city.css
       - assets/pnl-city/city.js
       - assets/pnl-city/indoor.js
       - assets/pnl-city/life-world.js
@@ -19,7 +21,10 @@
       - assets/pnl-city/nvvp-office.js
       - assets/pnl-city/pnl-wardrobe.js
       - assets/pnl-city/practice.js
+      - assets/pnl-shell.js
       - hanh-trinh-nghe-luat-3d.html
+      - index.html
       - phong-thuc-hanh.html
+      - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50412117324 · commit 466cba9
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50415147654 · commit 7d2bac1
