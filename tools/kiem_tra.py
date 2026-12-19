@@ -354,7 +354,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.evaluate("""()=>{const p=PNLProfile.read();localStorage.setItem('pnl.nvvp.v1.'+p.characterId,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}))}""")
         game.click("[data-dest='notary']")
-        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city13")
+        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city15")
         game.wait_for_selector("#game:not([hidden])")
         game.locator("#questSteps button").first.click()
         game.wait_for_selector("#acceptOrder",timeout=20000)
