@@ -297,11 +297,19 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".pnl-cine-live")
         assert "tốt nghiệp" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
         assert game.evaluate("parseFloat(document.querySelector('.indoor-world').style.width)>100"),"Camera không phóng cảnh thật"
-        for key,value in (("degree","yes"),("experience","no"),("goal","lawyer")):
+        for key in ("degree","experience","legalInterest","academyLaw"):
             game.wait_for_selector(f"input[name='law-recruit-{key}']")
-            assert game.locator("[data-law-recruit-next]").is_disabled(),"Phỏng vấn cho bỏ trống"
-            game.check(f"input[name='law-recruit-{key}'][value='{value}']")
-            game.click("[data-law-recruit-next]")
+        assert game.locator("[data-law-recruit-next]").is_disabled(),"Thi tuyển cho bỏ trống"
+        before_law = game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return {exp:d.careerExp,cash:d.cash}}")
+        game.check("input[name='law-recruit-degree']")
+        assert game.locator("[data-law-recruit-next]").is_disabled(),"Thi tuyển nhận khi mới chọn 1 tiêu chí"
+        game.check("input[name='law-recruit-experience']")
+        assert not game.locator("[data-law-recruit-next]").is_disabled(),"Thi tuyển không nhận đủ 2 tiêu chí"
+        game.click("[data-law-recruit-next]")
+        game.wait_for_selector("[data-law-practice='1']")
+        assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.ledger.career.rankId==='LAWYER_INTERN'&&d.ledger.career.activeJobModeId==='job_lawyer_intern'&&d.ledger.practice.recruitment.selectedCount===2&&d.careerExp>="+str(before_law['exp'])+"&&d.cash>="+str(before_law['cash'])+"}"),"Không mở vị trí Luật sư tập sự hoặc mất EXP/PN"
+        game.click("[data-law-practice='1']")
+        assert "Luật sư tập sự" in game.locator(".city-service-action").inner_text(),"Bảng việc làm chưa đổi chức danh"
         game.wait_for_selector("[data-law-assign='photo']")
         assert game.locator("[data-law-assign]").count()==7,"Thiếu 7 công việc Công ty luật"
         game.click("[data-law-assign='photo']")
@@ -311,9 +319,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-law-perform]")
         game.click("[data-station='desk']")
         game.click("[data-law-handoff='photo']")
-        assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.lawCompleted===1&&d.careerExp===5&&d.monthlySalary===5000}"),"Không ghi nhận hoàn thành công việc"
+        assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.lawCompleted===1&&d.careerExp==="+str(before_law['exp']+5)+"&&d.monthlySalary>=5000}"),"Không ghi nhận hoàn thành công việc"
         game.click("[data-law-restart='photo']")
-        assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).careerExp===5"),"Mất EXP khi nhận lượt mới"
+        assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).careerExp==="+str(before_law['exp']+5)),"Mất EXP khi nhận lượt mới"
         game.click("[data-law-assign='mailPickup']")
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
@@ -330,6 +338,14 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-station='desk']")
         game.click("[data-law-handoff='mailPickup']")
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
+        game.click("[data-floor='lawfirmCommunity']")
+        game.wait_for_selector(".indoor-world[data-room='lawfirmCommunity']")
+        assert game.locator("[data-lawyer]").count()==4,"Phòng cộng đồng chưa có đủ luật sư tương tác"
+        game.click("[data-lawyer='mai']")
+        game.click(".indoor-panel .law-action")
+        assert "Trước tiên kiểm tra" in game.locator(".pnl-cine-live").inner_text(),"Không tương tác được với luật sư trong phòng cộng đồng"
+        game.click("[data-floor='lawfirm']")
+        game.wait_for_selector(".indoor-world[data-room='lawfirm']")
         assert game.evaluate("()=>['#indoorActor','.indoor-npc'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
