@@ -245,6 +245,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert entry.count()==1 and "phong-thuc-hanh.html" in entry.get_attribute("href"),"Thiếu tab Phòng thực hành nghề luật riêng"
         # City: isolated test profile, no interaction with a user's saved game.
         game = b.new_page(viewport={"width": 1366, "height": 900})
+        # Keep the city smoke test independent of any profile or save inherited by the runner.
+        game.add_init_script("localStorage.clear(); sessionStorage.clear();")
         game_errors = []
         game.on("pageerror", lambda e: game_errors.append(str(e)))
         game.add_init_script("""(() => {
