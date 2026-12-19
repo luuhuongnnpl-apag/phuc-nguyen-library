@@ -258,7 +258,11 @@ def chay_trinh_duyet(loi, ghi_chu):
           window.Date=QADate;
         })()""")
         game.goto(base+"/"+entry.get_attribute("href"))
-        game.wait_for_selector("[data-art='1']")
+        try:
+            game.wait_for_selector("[data-art='1']", timeout=15000)
+        except Exception as e:
+            state = game.evaluate("""()=>({url:location.href,title:document.title,app:document.querySelector('#app')?.innerText||'',scripts:[...document.scripts].map(s=>s.src)})""")
+            raise RuntimeError(f"City page did not initialize: {state}; page errors={game_errors}") from e
         game.locator("[data-art='1']").click()
         game.fill("#cityNick","PNL QA")
         game.click("#cityEnter")
