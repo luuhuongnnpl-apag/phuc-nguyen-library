@@ -346,8 +346,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_timeout(250)
         chat_state = game.locator("#indoorAction").inner_text()
         assert "Luật sư Mai" in chat_state and "Hỏi về tiếp nhận khách" in chat_state,"Không mở hội thoại luật sư: "+chat_state
-        game.click("#indoorAction .law-action")
-        assert "Trước tiên kiểm tra" in game.locator(".pnl-cine-live").inner_text(),"Không tương tác được với luật sư trong phòng cộng đồng"
+        game.click("#indoorAction [data-lawyer-topic='0']")
+        assert "Trước tiên kiểm tra" in game.locator("#indoorAction [role=status]").inner_text(),"Không tương tác được với luật sư trong phòng cộng đồng"
         game.click("[data-floor='lawfirm']")
         game.wait_for_selector(".indoor-world[data-room='lawfirm']")
         assert game.evaluate("()=>['#indoorActor','.indoor-npc'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
