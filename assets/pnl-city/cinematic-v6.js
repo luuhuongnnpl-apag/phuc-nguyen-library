@@ -12,13 +12,13 @@ const PNLCinematic=(()=>{
   move();requestAnimationFrame(move);
   return ()=>{cancelled=true;world.style.width=oldWidth;world.style.minWidth=oldMin;scroll.scrollLeft=old[0];scroll.scrollTop=old[1]}
  }
- function mount(root,{profile,npc='Nhân viên',line=''}={}){
+ function mount(root,{profile,npc='Nhân viên',line='',focusPoint=null}={}){
   stop();if(!root||!profile)return {say(){},exchange(){}};
   const stage=root.closest('.indoor-layout'),world=stage?.querySelector('.indoor-world'),actor=world?.querySelector('#indoorActor'),staff=world?.querySelector('.indoor-npc');
   const card=document.createElement('section');card.className='pnl-cine-live';card.setAttribute('aria-label','Hội thoại');
   const speaker=document.createElement('b'),words=document.createElement('p'),close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Kết thúc cận cảnh');words.setAttribute('aria-live','polite');card.append(speaker,close,words);
   let reset=null;
-  if(stage&&actor){stage.append(card);const ax=parseFloat(actor.style.left)||50,ay=parseFloat(actor.style.top)||65,nx=parseFloat(staff?.style.left)||ax,ny=parseFloat(staff?.style.top)||ay;const near=Math.hypot(nx-ax,ny-ay)<25;reset=focus(root,near?(ax+nx)/2:ax,(near?(ay+ny)/2:ay)-6)}
+  if(stage&&actor){stage.append(card);const ax=parseFloat(actor.style.left)||50,ay=parseFloat(actor.style.top)||65,nx=parseFloat(staff?.style.left)||ax,ny=parseFloat(staff?.style.top)||ay;const near=Math.hypot(nx-ax,ny-ay)<25;reset=focusPoint?focus(root,...focusPoint):focus(root,near?(ax+nx)/2:ax,(near?(ay+ny)/2:ay)-6)}
   else root.prepend(card);
   const a={card,reset,timer:null};active=a;close.onclick=stop;
   function say(who,text){clearTimeout(a.timer);speaker.textContent=who==='player'?profile.nickname:npc;words.textContent=String(text||'');card.dataset.speaker=who}
