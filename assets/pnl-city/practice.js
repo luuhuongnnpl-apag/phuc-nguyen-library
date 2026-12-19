@@ -76,7 +76,7 @@ function step(d,t,k,i,answer,value){
  (d.today.shifts??={})[k]=reward(k)
  }
 }
-function mount(root,id,t,refresh=()=>{}){
+function mount(root,id,t,refresh=()=>{},profile=null){
  const D=PNLDaily,law=t==='lawyer';
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
@@ -91,13 +91,14 @@ function mount(root,id,t,refresh=()=>{}){
  box.replaceChildren();root.querySelector('details').open=false;
  const title=document.createElement('strong');title.textContent=rows[0]+' · Bước '+(i+1);box.append(title);
  const q=document.createElement('p');q.textContent=row[0];box.append(q);
+ const cine=profile?PNLCinematic.mount(root,{profile,npc:'Luật sư phụ trách',line:row[0]}):null;
  let input;
  if(fields[k]?.[0]===i){
  const label=document.createElement('label');label.textContent=fields[k][1];
  input=document.createElement('input');input.type='number';input.style.cssText='width:95%;padding:8px;font-size:16px';label.append(input);box.append(label)
  }
  const choices=row.slice(1,4);for(let j=2;j;j--){const n=Math.floor(Math.random()*(j+1));[choices[j],choices[n]]=[choices[n],choices[j]]}
- for(const a of choices)button(a,()=>{try{D.practiceStep(id,d.day,t,k,i,a,input?.value);show(row[4]+' '+(i+2<rows.length?'Mở lại hồ sơ để tiếp tục.':k==='register'?'Đã ghi nhận đăng ký mô phỏng.':reward(k)?'Đã bàn giao · +'+reward(k)+' PN.':'Đã ghi nhận.'));refresh()}catch(e){root.querySelector('[role=status]').textContent=e.message}});
+ for(const a of choices)button(a,()=>{try{D.practiceStep(id,d.day,t,k,i,a,input?.value);show(row[4]+' '+(i+2<rows.length?'Mở lại hồ sơ để tiếp tục.':k==='register'?'Đã ghi nhận đăng ký mô phỏng.':reward(k)?'Đã bàn giao · +'+reward(k)+' PN.':'Đã ghi nhận.'));refresh();cine?.exchange(a,row[4]+' '+(i+2<rows.length?'Mời tiếp tục câu tiếp theo.':'Đã ghi nhận.'))}catch(e){root.querySelector('[role=status]').textContent=e.message;cine?.exchange(a,e.message)}});
  button('Quay lại',()=>show())
  })
  }
@@ -106,5 +107,26 @@ function mount(root,id,t,refresh=()=>{}){
  show()
 }
 const colors=[['pn-berry','Vest mận chín','navy-suit',90],['pn-pine','Vest xanh rêu','navy-suit',-80],['pn-peach','Cardigan đào','autumn-cardigan',-24],['pn-teal','Cardigan xanh hồ','autumn-cardigan',155],['pn-sky','Hoodie xanh trời','lavender-hoodie',-55],['pn-rose','Hoodie hồng','lavender-hoodie',75],['pn-grape','Chân váy tím','cream-skirt',65],['pn-forest','Chân váy xanh lá','cream-skirt',-90]];
-return {fields,colors,mount,step,route,content,reward}
+// [id, name, group, gender, base, hue, price]. New item IDs never replace saved receipts.
+const clothing=[
+ ['pn-work-m-charcoal','Vest xám than nam','work','m','lam-vest-xanh',22,115],
+ ['pn-work-m-blue','Vest xanh dương nam','work','m','navy-suit',-25,118],
+ ['pn-work-f-jade','Bộ công sở xanh ngọc nữ','work','f','smart-green',0,105],
+ ['pn-work-f-plum','Bộ công sở mận nữ','work','f','smart-green',140,112],
+ ['pn-study-m-blue','Sơ mi xanh nhạt nam','study','m','hoc-so-mi',30,67],
+ ['pn-study-m-cardigan','Cardigan xanh nam','study','m','autumn-cardigan',120,72],
+ ['pn-study-f-rose','Sơ mi hồng · chân váy nữ','study','f','cream-skirt',45,82],
+ ['pn-study-f-green','Sơ mi kem · chân váy xanh nữ','study','f','cream-skirt',-90,85],
+ ['pn-play-m-olive','Denim xanh rêu nam','casual','m','denim-jacket',-85,76],
+ ['pn-play-m-navy','Bộ thể thao xanh nam','casual','m','sport-coral',195,72],
+ ['pn-play-f-peach','Hoodie đào nữ','casual','f','lavender-hoodie',95,68],
+ ['pn-play-f-berry','Bộ thể thao mận nữ','casual','f','sport-coral',-40,70],
+ ['pn-home-m-blue','Áo thun xanh lam nam','home','m','nha-thun-xanh',95,46],
+ ['pn-home-m-green','Áo thun rêu nam','home','m','nha-thun-xanh',25,46],
+ ['pn-home-f-pink','Áo thun hồng nữ','home','f','nha-thun-xanh',-85,49],
+ ['pn-home-f-lilac','Áo thun tím nữ','home','f','nha-thun-xanh',140,49],
+ ['pn-sleep-m-navy','Pijama xanh đậm nam','sleep','m','ngu-pijama-xanh',0,55],
+ ['pn-sleep-f-rose','Pijama hồng nữ','sleep','f','ngu-pijama-hong',0,58]
+];
+return {fields,colors,clothing,mount,step,route,content,reward}
 })();

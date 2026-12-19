@@ -240,7 +240,70 @@ def chay_trinh_duyet(loi, ghi_chu):
         pg.evaluate("()=>route('phap-luat-dai-cuong')")
         assert pg.locator("#catNav [data-go^='aud:'],#main [data-go^='aud:']").count()==0,"Bài nghe còn nằm trong Học phần"
         pg.evaluate("()=>route('home')")
-        assert pg.locator("#main .pnl-module-card").count()==3,"Thiếu lối vào Học liệu & thực hành"
+        assert pg.locator("#main .pnl-module-card").count()==2,"Học liệu phải chỉ có Sách nói và Bài nghe"
+        entry = pg.locator("#catNav a[data-city-entry]")
+        assert entry.count()==1 and "phong-thuc-hanh.html" in entry.get_attribute("href"),"Thiếu tab Phòng thực hành nghề luật riêng"
+        # City: isolated test profile, no interaction with a user's saved game.
+        game = b.new_page(viewport={"width": 1366, "height": 900})
+        game_errors = []
+        game.on("pageerror", lambda e: game_errors.append(str(e)))
+        game.add_init_script("""(() => {
+          const RealDate=Date;
+          class QADate extends RealDate {
+            constructor(...args){super(...(args.length?args:['2026-12-19T06:00:00Z']))}
+            static now(){return new RealDate('2026-12-19T06:00:00Z').getTime()}
+          }
+          window.Date=QADate;
+        })()""")
+        game.goto(base+"/"+entry.get_attribute("href"))
+        game.wait_for_selector("[data-art='1']")
+        game.locator("[data-art='1']").click()
+        game.fill("#cityNick","PNL QA")
+        game.click("#cityEnter")
+        game.wait_for_selector(".city-character")
+        game.evaluate("""()=>{const p=PNLProfile.read();PNLWardrobe.wear(p.characterId,'ngu-pijama-xanh',p.artIndex)}""")
+        game.click("[data-dest='academy']")
+        game.wait_for_selector("#cityStatus:not([hidden])")
+        assert "đồ ngủ" in game.locator("#cityStatus").inner_text(),"Đồ ngủ phải bị chặn"
+        game.evaluate("""()=>{const p=PNLProfile.read();PNLWardrobe.wear(p.characterId,'lam-vest-xanh',p.artIndex)}""")
+        game.click("[data-dest='academy']")
+        game.wait_for_selector("#pnlIndoor")
+        assert game.locator(".person-sit").count()>=6 and game.locator(".person-teach").count()==1,"Thiếu lớp học và giảng viên"
+        game.click("[data-station='study']")
+        game.wait_for_selector("#indoorActor.indoor-seated")
+        game.click("[data-station='exit']")
+        game.wait_for_selector(".city-character")
+        game.click("[data-dest='shop']")
+        game.wait_for_selector("#pnlIndoor")
+        assert game.locator("[data-floor]").count()==5,"Trung tâm mua sắm chưa đủ tầng"
+        game.click("[data-floor='shopPremium']")
+        game.wait_for_selector(".indoor-world[data-room='shopPremium']")
+        game.click("[data-floor='shop']")
+        game.wait_for_selector(".indoor-world[data-room='shop']")
+        game.click("[data-station='fitting']")
+        game.wait_for_selector("[data-fitting]",timeout=15000)
+        assert game.evaluate("""()=>[...document.querySelectorAll('[data-fitting]')].every(b=>PNLWardrobe.allowed(PNLWardrobe.byId(b.dataset.fitting),1))"""),"Thử đồ sai giới tính"
+        game.locator("[data-fitting]").first.click()
+        game.wait_for_function("""document.querySelector('#fittingActor')?.src.startsWith('data:image')""")
+        assert game.evaluate("""()=>{const img=document.querySelector('#fittingActor');return img.complete&&img.naturalWidth>0}"""),"Ảnh thử đồ không tải"
+        game.click("#indoorLeave")
+        game.wait_for_selector(".city-character")
+        game.click("[data-dest='lawfirm']")
+        game.wait_for_selector("#pnlIndoor")
+        game.click("[data-station='desk']")
+        game.get_by_role("button",name=re.compile("Phỏng vấn")).click(timeout=15000)
+        game.wait_for_selector(".pnl-cine-live")
+        assert "Khách gọi" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
+        assert game.evaluate("parseFloat(document.querySelector('.indoor-world').style.width)>100"),"Camera không phóng cảnh thật"
+        game.click("#indoorLeave")
+        game.wait_for_selector(".city-character")
+        game.evaluate("""()=>{const p=PNLProfile.read();localStorage.setItem('pnl.nvvp.v1.'+p.characterId,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}))}""")
+        game.click("[data-dest='notary']")
+        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city10")
+        game.wait_for_selector("#game:not([hidden])")
+        assert not game_errors, "CITY: lỗi JavaScript "+str(game_errors)
+        game.close()
+        ghi_chu.append("CITY-10: tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")

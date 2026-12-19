@@ -426,3 +426,24 @@ button{font-size:14px;min-height:42px}
 @keyframes pnl-yoga{from{scale:1 .91;rotate:-4deg}to{scale:1 1.05;rotate:4deg}}
 @keyframes pnl-read{from{rotate:0}to{rotate:-4deg}}
 @media(prefers-reduced-motion:reduce){.indoor-guest,.indoor-actor[data-action]{animation:none!important;transition:none}}
+
+/* CITY-10: foot-aligned people and room-specific perspective. */
+.indoor-world .indoor-actor,.indoor-world .indoor-npc{height:var(--person-size,14%);transform:translate(-50%,-100%);transform-origin:center bottom}
+.indoor-world .indoor-actor:not(.indoor-walking),.indoor-world .indoor-npc{animation:none}
+.indoor-world .indoor-marker{z-index:135}.indoor-world .indoor-npc-label{z-index:136}
+.indoor-world .indoor-person{position:absolute;transform:translate(-50%,-100%);height:var(--person-size,13%);pointer-events:none;transition:left 2.6s linear,top 2.6s linear;height:var(--person-size,13%)}
+.indoor-person>img{height:100%;width:auto;display:block;filter:drop-shadow(0 2px 1px #251b1b38)}
+.indoor-person.person-sit>img,.indoor-world .indoor-seated{clip-path:inset(0 0 32% 0);transform-origin:center bottom}
+.indoor-person.person-work>img{animation:small-work 3s ease-in-out infinite;transform-origin:center bottom}
+.indoor-person.person-teach>img{animation:small-work 4s ease-in-out infinite;transform-origin:center bottom}
+@keyframes small-work{50%{rotate:3deg}}
+.npc-chatter{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf0e8;color:#365449;border:1px solid #aac0ad;padding:2px 4px;border-radius:5px;font-size:9px}
+.academy-board{position:absolute;z-index:3;left:39%;top:20.5%;width:22%;height:10%;color:#f4f4d7;font-size:clamp(8px,1.35vw,16px);font-weight:700;text-align:left;padding:1%;line-height:1.2;pointer-events:none}
+.academy-board small{font-size:.72em;display:block;overflow:hidden;white-space:nowrap;animation:chalk-writing 5s steps(20,end) both}
+@keyframes chalk-writing{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.city-plan-v4 .city-pedestrian{position:absolute;height:4.1%;transform:translate(-50%,-100%);pointer-events:none;z-index:5;transition:left 3.2s linear,top 3.2s linear}
+.city-pedestrian img{height:100%;width:auto;filter:drop-shadow(0 1px 1px #0004)}
+.city-pedestrian span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:9px;white-space:nowrap;border-radius:5px;padding:2px 4px;background:#fffef0;color:#244d3d}
+.clothing-groups{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}.clothing-groups button[aria-pressed=true]{background:#245d4a;color:white}
+.indoor-fitting #fittingActor{width:100%;height:280px;object-fit:contain;opacity:1;filter:none}
+@media(prefers-reduced-motion:reduce){.indoor-person,.indoor-person img,.city-pedestrian,.academy-board small{transition:none!important;animation:none!important}}
