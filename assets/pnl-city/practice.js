@@ -90,7 +90,7 @@ function mountLaw(root,id,refresh,profile){
   const d=D.touch(id),p=d.ledger.practice||{},r=p.lawyer||{};root.replaceChildren(el('h3','Công ty luật'));
   if(note){const status=el('p',note);status.setAttribute('role','status');root.append(status)}
   if(!d.lawHired){root.append(el('p','Bước 1 · Tuyển dụng nhân viên văn phòng'));lawButton(root,'Bắt đầu phỏng vấn',()=>lawRecruit(root,id,refresh,profile,show),['lawRecruit','1']);return}
-  const goal=p.recruitment?.goal;root.append(el('p','Nhân viên văn phòng · Lv '+d.level+' · '+d.careerExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
+  const goal=p.recruitment?.goal;root.append(el('p','Nhân viên văn phòng · Lv '+d.level+' · '+d.careerExp+'/'+d.nextLevelExp+' EXP · Lương '+D.money(d.monthlySalary)+'/tháng'));
   if(goal)root.append(el('small','Định hướng: '+(goal==='lawyer'?'Luật sư':'Nhân viên văn phòng')));
   const brief=el('details');const sum=el('summary','Mô tả công việc');brief.append(sum,el('p','Tiếp nhận, chuyển giao và quản lý tài liệu; hỗ trợ khách hàng và luật sư; bảo mật hồ sơ; phối hợp kế toán. Nhân viên không tự tư vấn, ký văn bản nghiệp vụ hoặc nhận tiền khách.'));root.append(brief);
   root.append(el('h4','Nhiệm vụ · '+d.lawCompleted+' lượt đã bàn giao hôm nay'));
@@ -114,14 +114,13 @@ function mountLawStation(root,id,place,station,refresh,profile,initial=false){
  const s=D.touch(id),pending=hits.filter(t=>lawStage(s,t)==='assigned');for(const t of pending)lawButton(section,t.name,()=>question(t),['lawWork',t.id]);
  if(!pending.length)section.append(el('p','Đã xử lý tại đây. Quay về Công ty luật để bàn giao.'));
  }
- function question(t,note=''){
- const d=D.touch(id),r=d.today.lawJobs?.[t.id];if(r?.stage!=='assigned'){list('Đã xử lý.');return}const row=t.steps[r.step];section.replaceChildren(el('h4',t.name+' · '+(r.step+1)+'/'+t.steps.length),el('p',t.brief));const q=el('p',row[0]);section.append(q);
- const cine=PNLCinematic.mount(section,{profile,npc:t.npc,line:row[0]});if(note)section.append(el('p',note));
- // Stable rotations avoid always placing the correct answer first.
- const options=[1,2,3];if((r.step+t.id.length)%2===0)options.push(options.shift());else options.unshift(options.pop());
- for(const k of options)lawButton(section,row[k],()=>{try{const after=D.lawTask(id,d.day,t.id,'work',station,r.step,k);refresh();if(after.today.lawJobs[t.id].stage==='worked'){cine.say('npc',row[4]+' Quay về công ty bàn giao.');list('✓ '+t.deliver+' đã sẵn sàng bàn giao.')}else question(t,row[4])}catch(e){cine.say('npc',e.message);q.textContent=row[0]+' · '+e.message}},['lawAnswer',String(k)]);
- lawButton(section,'Quay lại danh sách',()=>{PNLCinematic.stop();list()})
+ function question(t){
+ const d=D.touch(id),r=d.today.lawJobs?.[t.id];if(r?.stage!=='assigned'){list('Đã xử lý.');return}
+ section.replaceChildren(el('h4',t.name),el('p',t.brief),el('p','Đầu ra: '+t.deliver));
+ const cine=PNLCinematic.mount(section,{profile,npc:t.npc,line:t.brief});
+ lawButton(section,'Thực hiện công việc',()=>{try{D.lawTask(id,d.day,t.id,'perform',station);refresh();cine.say('npc','Đã hoàn thành. Quay về Công ty luật bàn giao.');list('✓ '+t.deliver+' đã sẵn sàng bàn giao.')}catch(e){cine.say('npc',e.message);list(e.message)}},['lawPerform',t.id]);
  }
+
  list();return true
 }
 
@@ -167,7 +166,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const D=PNLDaily,law=t==='lawyer';
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
- root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Nhân viên văn phòng · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV An hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành 3 lớp và bài kiểm tra nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
+ root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Nhân viên văn phòng · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV An hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;
  root.querySelector('details:last-of-type p').textContent=Object.entries(d.ledger.days).flatMap(([day,x])=>Object.entries(x.shifts||{}).map(([k,v])=>day+' · '+cases[k][0]+' +'+v+' PN · '+cases[k].slice(1).map(row=>row[1]).join(' → '))).join(' / ')||'Chưa có ca hoàn tất.';
  const box=root.querySelector('.workChoices');
