@@ -341,8 +341,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
         game.click("[data-floor='lawfirmCommunity']")
         game.wait_for_selector(".indoor-world[data-room='lawfirmCommunity']")
+        game.click("[data-station='lounge']")
+        game.wait_for_selector("#indoorAction [data-community-lawyer='mai']")
         assert game.locator("[data-lawyer]").count()==4,"Phòng cộng đồng chưa có đủ luật sư tương tác"
-        game.click("[data-lawyer='mai']")
+        game.click("#indoorAction [data-community-lawyer='mai']")
         game.wait_for_timeout(250)
         chat_state = game.locator("#indoorAction").inner_text()
         assert "Luật sư Mai" in chat_state and "Hỏi về tiếp nhận khách" in chat_state,"Không mở hội thoại luật sư: "+chat_state

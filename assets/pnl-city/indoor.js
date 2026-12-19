@@ -149,6 +149,7 @@ const PNLIndoor=(()=>{
    if(place==='cinema'){cinemaAction(root,st);return}
    if(place==='gym'||place==='library'||place==='school'||place==='post'||place==='gas'){serviceAction(root,st);return}
    if(place==='supermarket'||place==='shop'||place==='pharmacy'){shopAction(root,st);return}
+   if(place==='lawfirm'&&room==='lawfirmCommunity'&&st==='lounge'){root.replaceChildren(el('h3','Phòng cộng đồng luật sư'),el('p','Chọn luật sư để trao đổi nghiệp vụ hoặc phối hợp công việc.'));for(const person of layout.lawyers||[]){const b=el('button','Trò chuyện · '+person.name);b.type='button';b.dataset.communityLawyer=person.id;b.onclick=()=>talkLawyer(person.id);root.append(b)}return}
    if(st==='waiting'){$r('#indoorActor').classList.add('indoor-seated');root.innerHTML='<h3>Khu chờ</h3><p>Bạn có thể nghỉ ngơi trước khi đến quầy tiếp nhận.</p>';return}
    if((place==='lawfirm'&&['photo','cashier'].includes(st))||(place==='company'&&st==='client')){
     root.innerHTML='<h3>'+safe(layout.points[st][2])+'</h3>';if(!PNLPractice.mountLawStation(root,id,place,st,refresh,profile))root.append(Object.assign(document.createElement('p'),{textContent:'Chưa có việc Công ty luật cần xử lý tại đây. Nhận nhiệm vụ tại bàn luật sư phụ trách.'}));return}
