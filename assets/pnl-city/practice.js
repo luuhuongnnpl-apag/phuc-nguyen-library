@@ -173,7 +173,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const card=document.createElement('div');box.before(card);
  internshipCard(card,id,'notary',()=>{refresh();show()})
  }
- if(law)lawButton(box,'← Về bảng Công ty luật',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)})
+ if(law)lawButton(box,'← Về bảng Công ty luật',()=>{PNLCinematic.stop();mountLaw(root,id,refresh,profile)},['lawPractice','1'])
  function button(label,fn){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;white-space:normal;height:auto;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #93bfb0;background:#154e47;color:white;text-align:left;cursor:pointer';b.textContent=label;b.onclick=fn;box.append(b)}
  for(const k of jobs){
  const rows=content(t,k),i=r.progress?.[k]||0,row=rows[i+1];
