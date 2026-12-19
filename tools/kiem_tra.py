@@ -305,8 +305,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-law-assign='photo']")
         game.click("[data-station='photo']")
         game.click("[data-law-work='photo']")
-        for _ in range(2):
-            game.click("[data-law-answer='1']")
+        assert game.locator("[data-law-answer]").count()==0,"Không hiển thị đáp án giả"
+        game.click("[data-law-perform]")
         game.click("[data-station='desk']")
         game.click("[data-law-handoff='photo']")
         assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.lawCompleted===1&&d.careerExp===5&&d.monthlySalary===5000}"),"Không ghi nhận hoàn thành công việc"
@@ -319,8 +319,8 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector("#pnlIndoor")
         game.click("[data-station='desk']")
         game.click("[data-law-work='mailPickup']")
-        for _ in range(2):
-            game.click("[data-law-answer='1']")
+        assert game.locator("[data-law-answer]").count()==0,"Không hiển thị đáp án giả"
+        game.click("[data-law-perform]")
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
         game.click("[data-dest='lawfirm']")
@@ -331,13 +331,48 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.evaluate("()=>['#indoorActor','.indoor-npc'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
+        game.click("[data-dest='academy']")
+        game.wait_for_selector("#pnlIndoor")
+        game.click("[data-station='study']")
+        game.click("[data-track='lawyer']")
+        for i in range(3):
+            game.check(f"[data-entry='{i}']")
+        correct = game.evaluate("()=>PNLDaily.academyEntry().map(q=>q.correct)")
+        for i, answer in enumerate(correct):
+            game.check(f"input[name='entryQ{i}'][value='{answer}']")
+        game.click("#academyEnroll")
+        game.click("#academyCourse")
+        game.wait_for_selector("#academyFinish")
+        game.click("#academyFinish")
+        game.wait_for_selector("#academyAward")
+        assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.academyExp===25&&d.certificates.some(c=>c.trackId==='lawyer')&&d.level===2&&d.monthlySalary===5050&&d.nextLevelExp===50}"),"Tốt nghiệp một lượt, EXP hoặc lương không đúng"
+        game.click("#academyAward")
+        game.wait_for_selector(".academy-cert")
+        game.click("#indoorLeave")
+        game.wait_for_selector(".city-character")
         game.evaluate("""()=>{const p=PNLProfile.read();localStorage.setItem('pnl.nvvp.v1.'+p.characterId,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}))}""")
         game.click("[data-dest='notary']")
-        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city11")
+        game.wait_for_url("**/hanh-trinh-nghe-luat-3d.html?entry=city&v=city12")
         game.wait_for_selector("#game:not([hidden])")
+        game.locator("#questSteps button").first.click()
+        game.wait_for_selector("#acceptOrder",timeout=20000)
+        game.click("#acceptOrder")
+        game.wait_for_selector("#takeDoc")
+        assert game.locator("#modalContent input[type=radio]").count()==0,"Công chứng viên vẫn buộc chọn giấy tờ sai"
+        game.click("#takeDoc")
+        game.locator("#questSteps button").first.click()
+        game.wait_for_selector("#copy",timeout=20000)
+        assert game.locator("#modalContent input,#modalContent select").count()==0,"Photocopy vẫn có lựa chọn thừa"
+        game.click("#copy")
+        game.locator("#questSteps button").first.click()
+        game.wait_for_selector("#deliver",timeout=20000)
+        assert game.locator("#modalContent input").count()==0,"Bàn giao còn yêu cầu tích tài liệu"
+        game.click("#deliver")
+        game.wait_for_selector("#finish")
+        assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).today.tasks.photo==='done'"),"Chưa bàn giao photocopy"
         assert not game_errors, "CITY: lỗi JavaScript "+str(game_errors)
         game.close()
-        ghi_chu.append("CITY-11: tuyển dụng ba câu khai thông tin, 7 công việc và làm lại nhiều lượt, bàn giao tại công ty, camera thật; tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
+        ghi_chu.append("CITY-12: một nút thực hiện NVVP, EXP 20/30/40, lương +50 PN, chứng nhận HVTP trong một lượt; tuyển dụng ba câu khai thông tin, 7 công việc và làm lại nhiều lượt, bàn giao tại công ty, camera thật; tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):
             loi.append("Audio Library: khách vượt cổng học phần")
