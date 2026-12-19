@@ -25,10 +25,11 @@ const PNLDaily=(()=>{
  function ensureCareer(ledger){
   if(ledger.career!==undefined)return false;
   const registration=ledger.practice?.notary?.register;
-  const rankId=registration?'INTERN':'NVVP';
-  ledger.career={version:1,rankId,activeJobModeId:careerMode(rankId).id,rankChangedAt:registration||null,
-   rankChangeEventId:registration?'migrated-notary-registration:'+registration:null,
-   history:registration?[{from:'NVVP',to:'INTERN',day:registration,eventId:'migrated-notary-registration:'+registration}]:[],archivedTasks:[]};
+  const registered=typeof registration==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(registration);
+  const rankId=registered?'INTERN':'NVVP';
+  ledger.career={version:1,rankId,activeJobModeId:careerMode(rankId).id,rankChangedAt:registered?registration:null,
+   rankChangeEventId:registered?'migrated-notary-registration:'+registration:null,
+   history:registered?[{from:'NVVP',to:'INTERN',day:registration,eventId:'migrated-notary-registration:'+registration}]:[],archivedTasks:[]};
   return true
  }
  function changeCareer(s,rankId,eventId){
