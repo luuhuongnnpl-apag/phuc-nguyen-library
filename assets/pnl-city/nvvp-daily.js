@@ -37,7 +37,7 @@ const PNLDaily=(()=>{
   const c=s.ledger.career;
   if(c.history.some(x=>x.eventId===eventId))return false;
   if(c.rankId===rankId)return false;
-  if(c.rankId==='NVVP')for(const t of tasks){const stage=s.today.tasks[t.id];if(stage!=='done')c.archivedTasks.push({day:s.day,taskId:t.id,stage,reason:'ROLE_CHANGED'})}
+  if(c.rankId==='NVVP')for(const [day,record] of Object.entries(s.ledger.days)){for(const t of tasks){const stage=record.tasks?.[t.id];if(stage&&stage!=='new'&&stage!=='done')c.archivedTasks.push({day,taskId:t.id,stage,reason:'ROLE_CHANGED'})}}
   c.archivedTasks=c.archivedTasks.slice(-250);
   c.history.push({from:c.rankId,to:rankId,day:s.day,eventId});c.history=c.history.slice(-30);
   c.rankId=rankId;c.activeJobModeId=careerMode(rankId).id;c.rankChangedAt=s.day;c.rankChangeEventId=eventId;
