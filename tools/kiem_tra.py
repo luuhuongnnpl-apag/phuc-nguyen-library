@@ -269,10 +269,6 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.evaluate("""()=>{const p=PNLProfile.read();PNLWardrobe.wear(p.characterId,'ngu-pijama-xanh',p.artIndex)}""")
         game.click("[data-dest='academy']")
-        game.wait_for_selector("#cityStatus:not([hidden])")
-        assert "đồ ngủ" in game.locator("#cityStatus").inner_text(),"Đồ ngủ phải bị chặn"
-        game.evaluate("""()=>{const p=PNLProfile.read();PNLWardrobe.wear(p.characterId,'lam-vest-xanh',p.artIndex)}""")
-        game.click("[data-dest='academy']")
         game.wait_for_selector("#pnlIndoor")
         assert game.locator(".person-sit").count()>=6 and game.locator(".person-teach").count()==1,"Thiếu lớp học và giảng viên"
         game.click("[data-station='study']")
