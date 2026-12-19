@@ -138,7 +138,7 @@ const PNLDaily=(()=>{
   if(!r?.enrolled)return 'Cần đạt kiểm tra điều kiện đầu vào.';
   if(r.completed[classId])return 'Đã hoàn thành lớp này.';
   if(l.done.sleep||l.clock>=DAY_END)return 'Đã hết ngày.';
-  if(l.plan.skill)return 'Hôm nay đã học một lớp kỹ năng.';
+  if(l.plan.skill||l.plan.academyCourse)return 'Hôm nay đã học một lớp khác.';
   if(session&&(session.track!==trackId||session.classId!==classId||session.passed))return 'Mỗi ngày chỉ được học một lớp.';
   if(session)return !testing()&&(l.clock<skillStart||l.clock>skillEnd)?'Ngoài giờ học 17:30–22:00. Hãy quay lại trong khung giờ học.':'';
   if(testing())return l.clock+skillMinutes<=DAY_END?'':'Không đủ thời gian của ngày chơi. Hãy sang ngày mới.';
@@ -148,11 +148,27 @@ const PNLDaily=(()=>{
  function academyEnroll(id,trackId,checked,day,answers){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp.');if(!trackById(trackId)||!Array.isArray(checked)||checked.length!==3||!checked.every(v=>v===true))throw Error('Nhân vật chưa đạt đủ ba điều kiện mô phỏng.');if(!Array.isArray(answers)||answers.length!==5||!answers.every((a,i)=>a===academyEntry()[i].correct))throw Error('Cần đạt 5/5 câu sát hạch đầu vào.');if(s.life.done.sleep||s.life.clock>=DAY_END)throw Error('Đã hết ngày.');s.ledger.academy??={};const r=s.ledger.academy[trackId]??=academyTrackRecord();if(r.enrolled)return s;r.enrolled=day;return save(s)}
  function academyStart(id,trackId,classId,day){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp.');const msg=academyBlocked(s,trackId,classId);if(msg)throw Error(msg);if(s.life.plan.academy)return s;const started=s.life.clock;tick(s,started+skillMinutes);s.life.plan.academy={track:trackId,classId,started,passed:false,...(testing()?{preview:true}:{})};return save(s)}
  function academyPass(id,trackId,classId,answers,day){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp.');const msg=academyBlocked(s,trackId,classId);if(msg)throw Error(msg);const session=s.life.plan.academy,lesson=academyLesson(trackId,classId);if(!session||session.track!==trackId||session.classId!==classId)throw Error('Hãy tham gia lớp trước.');if(!Array.isArray(answers)||answers.length!==5||!answers.every((a,i)=>a===lesson.questions[i].correct))throw Error('Cần đạt 5/5 câu hỏi để hoàn thành lớp.');session.passed=true;s.ledger.academy[trackId].completed[classId]=day;return save(s)}
- function validAcademy(ledger){const data=ledger.academy;if(data===undefined)return !Object.values(ledger.days).some(d=>d.life?.plan?.academy);if(!data||typeof data!=='object'||Array.isArray(data))return false;
- const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Object.hasOwn(ledger.days,d);
- if(!Object.entries(data).every(([id,r])=>trackById(id)&&r&&validDate(r.enrolled)&&r.completed&&typeof r.completed==='object'&&!Array.isArray(r.completed)&&Object.entries(r.completed).every(([k,v])=>classById(k)&&validDate(v)&&v>=r.enrolled&&ledger.days[v].life?.plan?.academy?.track===id&&ledger.days[v].life.plan.academy.classId===k&&ledger.days[v].life.plan.academy.passed===true)))return false;
- return Object.entries(ledger.days).every(([day,d])=>{const a=d.life?.plan?.academy;if(a===undefined)return true;return a&&trackById(a.track)&&classById(a.classId)&&data[a.track]?.enrolled<=day&&Number.isInteger(a.started)&&(a.preview===true?a.started>=360&&a.started+skillMinutes<=DAY_END:a.started>=skillStart&&a.started+skillMinutes<=skillEnd)&&a.started+skillMinutes<=d.life.clock&&typeof a.passed==='boolean'&&!d.life.plan.skill&&(!a.passed||data[a.track].completed[a.classId]===day)});
+ function academyCourseBlocked(s,trackId){const l=s.life,r=academyState(s)[trackId],p=l.plan,a=p.academyCourse;
+  if(!trackById(trackId)||!r?.enrolled)return 'Cần đạt kiểm tra điều kiện đầu vào.';
+  if(academyCert(trackById(trackId),r))return 'Đã hoàn thành khóa học.';
+  if(l.done.sleep)return 'Đã hết ngày.';
+  if(p.skill||p.academy&&p.academy.track!==trackId)return 'Hôm nay đã tham gia một lớp khác.';
+  if(a)return a.track===trackId&&!a.passed?'':'Hôm nay đã tham gia một khóa khác.';
+  if(l.clock>=DAY_END)return 'Đã hết ngày.';
+  if(testing())return l.clock+skillMinutes<=DAY_END?'':'Không đủ thời gian trong ngày chơi.';
+  return l.clock>=skillStart&&l.clock+skillMinutes<=skillEnd?'':'Khóa học mở từ 17:30–21:30.';
  }
+ function academyCourseStart(id,trackId,day){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp.');const msg=academyCourseBlocked(s,trackId);if(msg)throw Error(msg);if(s.life.plan.academyCourse)return s;const started=s.life.clock;tick(s,started+skillMinutes);s.life.plan.academyCourse={track:trackId,started,passed:false,...(testing()?{preview:true}:{})};return save(s)}
+ function academyCourseFinish(id,trackId,day){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp.');const msg=academyCourseBlocked(s,trackId);if(msg)throw Error(msg);const a=s.life.plan.academyCourse;if(!a||a.track!==trackId||a.passed)throw Error('Hãy tham gia buổi học trước.');a.passed=true;const r=s.ledger.academy[trackId];for(const c of academyClasses)if(!r.completed[c.id])r.completed[c.id]=day;return save(s)}
+ function validAcademy(ledger){const data=ledger.academy;if(data===undefined)return !Object.values(ledger.days).some(d=>d.life?.plan?.academy||d.life?.plan?.academyCourse);if(!data||typeof data!=='object'||Array.isArray(data))return false;
+ const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Object.hasOwn(ledger.days,d);
+ function completedOn(id,k,v){const p=ledger.days[v]?.life?.plan;return p?.academy?.track===id&&p.academy.classId===k&&p.academy.passed===true||p?.academyCourse?.track===id&&p.academyCourse.passed===true}
+ if(!Object.entries(data).every(([id,r])=>trackById(id)&&r&&validDate(r.enrolled)&&r.completed&&typeof r.completed==='object'&&!Array.isArray(r.completed)&&Object.entries(r.completed).every(([k,v])=>classById(k)&&validDate(v)&&v>=r.enrolled&&completedOn(id,k,v))))return false;
+ const validSession=(a,d,day)=>a&&trackById(a.track)&&data[a.track]?.enrolled<=day&&Number.isInteger(a.started)&&(a.preview===true?a.started>=360&&a.started+skillMinutes<=DAY_END:a.started>=skillStart&&a.started+skillMinutes<=skillEnd)&&a.started+skillMinutes<=d.life.clock&&typeof a.passed==='boolean'&&!d.life.plan.skill;
+ return Object.entries(ledger.days).every(([day,d])=>{const p=d.life?.plan,a=p?.academy,b=p?.academyCourse;
+ return (a===undefined||validSession(a,d,day)&&classById(a.classId)&&(!a.passed||data[a.track].completed[a.classId]===day))&&(b===undefined||validSession(b,d,day)&&(!a||a.track===b.track)&&(!b.passed||academyClasses.every(c=>data[b.track].completed[c.id]&&data[b.track].completed[c.id]<=day)&&academyClasses.some(c=>data[b.track].completed[c.id]===day)))});
+ }
+
  const meals={breakfast:{name:'Ăn sáng',start:360,end:480},lunch:{name:'Ăn trưa',start:720,end:810},dinner:{name:'Ăn tối',start:1050,end:1170}};
  const slots=[{id:'breakfast',name:'Ăn sáng',time:390},{id:'workAM',name:'Đi làm / đi học buổi sáng',time:480},{id:'lunch',name:'Ăn trưa, nghỉ trưa',time:720},{id:'workPM',name:'Đi làm / đi học buổi chiều',time:810},{id:'home',name:'Tan làm / tan học · mở lớp kỹ năng',time:1050},{id:'dinner',name:'Ăn tối',time:1110},{id:'evening',name:'Đọc sách / giải trí / tăng ca',time:1170},{id:'bed',name:'Chuẩn bị đi ngủ',time:1350},{id:'sleep',name:'Giờ ngủ',time:1380}];
  const slotIds=slots.map(x=>x.id),clockText=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -197,9 +213,12 @@ const PNLDaily=(()=>{
  }
  function ensureDay(s,expectedDay){if(s.day!==expectedDay)throw Error('Đã sang ngày mới. Hãy mở lại hoạt động.')}
  function assertAllowed(s,kind,n){const msg=blocked(s,kind,n);if(msg)throw Error(msg)}
- const fastBonus=5,levelStep=100,minutes=id=>['coffee','mail'].includes(id)?8:5;
- const levelOf=(total,hired=true)=>hired?1+Math.floor(total/levelStep):0;
- const salaryAt=level=>level>0?5000+(level-1)*500:0;
+ const fastBonus=5,levelStep=20,minutes=id=>['coffee','mail'].includes(id)?8:5;
+ const threshold=level=>level<1?0:5*(level-1)*(level+2);
+ const levelOf=(total,hired=true)=>{if(!hired)return 0;let l=Math.max(1,Math.floor((-1+Math.sqrt(9+Math.max(0,total)*.8))/2));while(threshold(l+1)<=total)l++;while(l>1&&threshold(l)>total)l--;return l};
+ const salaryAt=level=>level>0?5000+(level-1)*50:0;
+ const legacySalary=level=>5000+(level-1)*500;
+ const payrollRank=p=>p?Math.max(p.startLevel,p.migrationLevel||0,...Object.values(p.levels).map(r=>r.level)):1;
  const money=n=>Number(n).toLocaleString('vi-VN')+' PN';
  const archive=d=>d.repeatedJobs||[];
  const archiveBonus=r=>r.timing?.finished>=r.timing?.accepted&&r.timing.finished-r.timing.accepted<=minutes(r.id)*60000?fastBonus:0;
@@ -233,9 +252,10 @@ const PNLDaily=(()=>{
  function lawHire(id,day,answers){const s=load(id);ensureDay(s,day);if(readPosition(id)!=='lawfirm')throw Error('Hãy đến Công ty luật để phỏng vấn.');if(s.ledger.practice?.hired)throw Error('Bạn đã được tuyển dụng tại Công ty luật.');if(!answers||!['yes','no'].includes(answers.degree)||!['yes','no'].includes(answers.experience)||!['office','lawyer'].includes(answers.goal))throw Error('Hãy trả lời đủ ba câu hỏi.');assertAllowed(s,'work',5);s.ledger.practice??={};s.ledger.practice.hired=true;s.ledger.practice.recruitment={degree:answers.degree,experience:answers.experience,goal:answers.goal,day};delete s.ledger.practice.lawyer?.progress?.hire;tick(s,s.today.life.clock+5);return save(s)}
  function lawTask(id,day,taskId,cmd,station,index=null,answer=null,now=Date.now()){
   const s=load(id);ensureDay(s,day);if(!s.ledger.practice?.hired)throw Error('Hãy hoàn thành tuyển dụng tại Công ty luật.');const t=lawTaskById(taskId);if(!t)throw Error('Nhiệm vụ không hợp lệ.');
-  const place=readPosition(id);if(cmd==='work'?(place!==t.place||station!==t.station):(place!=='lawfirm'||station!=='desk'))throw Error('Hãy đến đúng địa điểm và khu vực thực hiện.');
+  const place=readPosition(id);if(['work','perform'].includes(cmd)?(place!==t.place||station!==t.station):(place!=='lawfirm'||station!=='desk'))throw Error('Hãy đến đúng địa điểm và khu vực thực hiện.');
   const jobs=s.today.lawJobs??={},r=jobs[taskId]??={stage:'new',step:0,accepted:null,finished:null,rounds:[]};
   if(cmd==='assign'&&r.stage==='new'){assertAllowed(s,'work',3);r.stage='assigned';r.accepted=now;tick(s,s.life.clock+3)}
+  else if(cmd==='perform'&&r.stage==='assigned'){const n=t.steps.slice(r.step).reduce((sum,_,i)=>sum+(t.id==='photo'&&r.step+i===0?10:5),0);assertAllowed(s,'work',n);r.step=t.steps.length;r.stage='worked';tick(s,s.life.clock+n)}
   else if(cmd==='work'&&r.stage==='assigned'&&r.step===index){if(answer!==1)throw Error('Chưa đúng. '+t.steps[index][4]+' Hãy chọn lại.');const n=t.id==='photo'&&index===0?10:5;assertAllowed(s,'work',n);r.step++;if(r.step===t.steps.length)r.stage='worked';tick(s,s.life.clock+n)}
   else if(cmd==='handoff'&&r.stage==='worked'){assertAllowed(s,'work',5);r.stage='done';r.finished=Math.max(now,r.accepted);tick(s,s.life.clock+5)}
   else if(cmd==='restart'&&r.stage==='done'&&r.rounds.length<100){assertAllowed(s,'work',3);r.rounds.push({accepted:r.accepted,finished:r.finished});Object.assign(r,{stage:'new',step:0,accepted:null,finished:null})}
@@ -250,20 +270,27 @@ const PNLDaily=(()=>{
   const earned=x=>Object.entries(x.shifts||{}).reduce((sum,[k,v])=>sum+(['desk','calendar','file','notary1','notary2','lawyer1','lawyer2'].includes(k)&&v===PNLPractice.reward(k)?v:0),0);
  const side=Object.values(ledger.days).reduce((n,x)=>n+earned(x),0);
  const academyExp=Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
-  const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=Number(c.bonus)*10+Number(c.done)+(jobs+lawJobs)*5+skills.size*skillReward+academyExp,base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,lawHired=ledger.practice?.hired===true,employed=c.hired||lawHired,level=levelOf(careerExp,employed),today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length+archive(today).length;
+  const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=Number(c.bonus)*10+Number(c.done)+(jobs+lawJobs)*5+skills.size*skillReward+academyExp,base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,lawHired=ledger.practice?.hired===true,employed=c.hired||lawHired,level=employed?Math.max(levelOf(careerExp),payrollRank(ledger.payroll)):0,today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length+archive(today).length;
   let changed=false,salary=0,todaySalary=0;
   if(employed){
-   if(!ledger.payroll){ledger.payroll={startLevel:level,months:{},levels:{}};changed=true}
+   if(!ledger.payroll){ledger.payroll={version:2,startLevel:level,migrationLevel:level,months:{},levels:{}};changed=true}
    const p=ledger.payroll,month=day.slice(0,7);
+   if(p.version!==2){p.version=2;p.migrationLevel=level;for(const row of [...Object.values(p.months),...Object.values(p.levels)])row.legacy=true;changed=true}
    if(!p.months[month]){p.months[month]={day,level,amount:salaryAt(level)};changed=true}
-   for(let l=p.startLevel+1;l<=level;l++){if(!p.levels[l]){p.levels[l]={day,level:l,amount:salaryAt(l)};changed=true}}
+   // Rank changes earn only the incremental +50 PN; do not pay the full month's salary again.
+   for(let l=p.migrationLevel+1;l<=level;l++){if(!p.levels[l]){p.levels[l]={day,level:l,amount:50};changed=true}}
    for(const r of [...Object.values(p.months),...Object.values(p.levels)]){salary+=r.amount;if(r.day===day)todaySalary+=r.amount}
   }
   const life=today.life||blankLife(),todayLifeBonus=lifeRewards(life),todayBonus=tasks.reduce((a,t)=>a+bonusFor(today,t.id),0)+archive(today).reduce((a,r)=>a+archiveBonus(r),0);
   const lawCompleted=PNLPractice.lawTasks.reduce((sum,t)=>sum+lawCount(today.lawJobs?.[t.id]),0),todayLawBonus=PNLPractice.lawTasks.reduce((sum,t)=>sum+lawBonuses(today.lawJobs?.[t.id],t),0);
-  return {today,completed,lawCompleted,lawJobs,lawBonus,lawHired,employed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:level*levelStep,cash:side+salary+bonus+lawBonus+lifeBonus-spent,salary,bonus:bonus+lawBonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLawBonus+todayLifeBonus,todaySalary,sideIncome:side,todayIncome:earned(today)+todaySalary+todayBonus+todayLawBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:employed&&hasOvertime(day)}
+  return {today,completed,lawCompleted,lawJobs,lawBonus,lawHired,employed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:threshold(Math.max(1,level)+1),levelStartExp:threshold(Math.max(1,level)),expToNext:Math.max(0,threshold(Math.max(1,level)+1)-careerExp),cash:side+salary+bonus+lawBonus+lifeBonus-spent,salary,bonus:bonus+lawBonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLawBonus+todayLifeBonus,todaySalary,sideIncome:side,todayIncome:earned(today)+todaySalary+todayBonus+todayLawBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:employed&&hasOvertime(day)}
  }
- function validPayroll(p){if(p===undefined)return true;if(!p||!Number.isSafeInteger(p.startLevel)||p.startLevel<1||!p.months||!p.levels||Array.isArray(p.months)||Array.isArray(p.levels))return false;const ok=r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.amount===salaryAt(r.level);return Object.entries(p.months).every(([k,r])=>ok(r)&&r.day.slice(0,7)===k)&&Object.entries(p.levels).every(([k,r])=>ok(r)&&String(r.level)===k&&r.level>p.startLevel)}
+ function validPayroll(p){if(p===undefined)return true;if(!p||!Number.isSafeInteger(p.startLevel)||p.startLevel<1||!p.months||!p.levels||Array.isArray(p.months)||Array.isArray(p.levels))return false;
+ const ok=r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&Number.isSafeInteger(r.level)&&r.level>=1;
+ if(p.version===undefined)return Object.entries(p.months).every(([k,r])=>ok(r)&&r.amount===legacySalary(r.level)&&r.day.slice(0,7)===k)&&Object.entries(p.levels).every(([k,r])=>ok(r)&&r.amount===legacySalary(r.level)&&String(r.level)===k&&r.level>p.startLevel);
+ if(p.version!==2||!Number.isSafeInteger(p.migrationLevel)||p.migrationLevel<p.startLevel)return false;
+ return Object.entries(p.months).every(([k,r])=>ok(r)&&r.day.slice(0,7)===k&&r.amount===(r.legacy===true?legacySalary(r.level):salaryAt(r.level)))&&Object.entries(p.levels).every(([k,r])=>ok(r)&&String(r.level)===k&&r.level>p.startLevel&&(r.legacy===true?r.level<=p.migrationLevel&&r.amount===legacySalary(r.level):r.level>p.migrationLevel&&r.amount===50))}
+
  function load(id,now=date()){
   const c=career(id),raw=localStorage.getItem(key(id));let ledger=raw?parse(raw):{version:1,days:{}};
   if(!validate(ledger)||!validPayroll(ledger.payroll))throw Error('Không đọc được nhật ký ngày. Dữ liệu cũ không bị ghi đè.');
@@ -293,7 +320,7 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  function mealNow(s){const m=s.life.clock;return Object.keys(meals).find(k=>(testing()?m+15<=DAY_END:m>=meals[k].start&&m+15<=meals[k].end)&&!s.life.plan?.meals[k])||null}
  function eat(id,meal,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(!Object.hasOwn(meals,meal)||mealNow(s)!==meal)throw Error('Không đúng khung giờ của bữa ăn hoặc bữa này đã được ghi nhận.');assertAllowed(s,'meal',15);s.today.life.plan.meals[meal]=s.life.clock;if(testing()){s.today.life.plan.previewMeals??={};s.today.life.plan.previewMeals[meal]=true}tick(s,s.life.clock+15);return save(s)}
  function toggleReminder(id,slot,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(!slotIds.includes(slot))throw Error('Lịch không hợp lệ.');const l=s.today.life;if(l.done.sleep||l.clock>=DAY_END)throw Error('Đã hết ngày.');if(l.plan.reminders[slot]){delete l.plan.reminders[slot];delete l.plan.fired[slot]}else{l.plan.reminders[slot]=true;const t=slots.find(x=>x.id===slot).time;if(t<=l.clock)l.plan.fired[slot]=true}return save(s)}
- function skillBlocked(s){if(!s.c.hired&&!s.ledger.practice?.hired)return 'Hãy hoàn thành tuyển dụng để học thêm kỹ năng.';if(s.life.plan.skill||s.life.plan.academy)return 'Bạn đã học một lớp hôm nay.';if(testing()&&!s.life.done.sleep&&s.life.clock<skillStart)return '';return blocked(s,'skill',skillMinutes)}
+ function skillBlocked(s){if(!s.c.hired&&!s.ledger.practice?.hired)return 'Hãy hoàn thành tuyển dụng để học thêm kỹ năng.';if(s.life.plan.skill||s.life.plan.academy||s.life.plan.academyCourse)return 'Bạn đã học một lớp hôm nay.';if(testing()&&!s.life.done.sleep&&s.life.clock<skillStart)return '';return blocked(s,'skill',skillMinutes)}
  function completeSkill(id,courseId,answers,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(readPosition(id)!=='academy')throw Error('Hãy đến Học viện Tư pháp để học.');const course=skillById(courseId);if(!course)throw Error('Lớp học chưa mở.');if(testing()&&s.today.life.clock<skillStart&&!s.today.life.done.sleep)tick(s,skillStart);const msg=skillBlocked(s);if(msg)throw Error(msg);if(!Array.isArray(answers)||answers.length!==course.questions.length||!answers.every((a,i)=>a===course.questions[i].correct))throw Error('Cần hoàn thành đúng bài thực hành trước khi ghi nhận lớp.');tick(s,s.life.clock+skillMinutes);s.life.plan.skill={id:courseId,completedAt:s.life.clock};return save(s)}
  function recruitmentTime(id,expectedDay){const s=load(id);ensureDay(s,expectedDay);assertAllowed(s,'work',20);tick(s,s.life.clock+20);return save(s)}
  function readPosition(id){try{return localStorage.getItem('pnl.city.position.v1.'+id)||'center'}catch{return 'center'}}
@@ -303,6 +330,6 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  if(readPosition(id)!==(t==='lawyer'?'lawfirm':'notary'))throw Error('Hãy đến đúng nơi làm việc.');
  assertAllowed(s,'work',10);PNLPractice.step(s,t,k,i,a,value);tick(s,s.life.clock+10);return save(s)
  }
- return {lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCert,tasks,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,buy,readPosition,position,levelStep,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ return {lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 
