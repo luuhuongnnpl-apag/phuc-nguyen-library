@@ -295,6 +295,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-station='desk']")
         game.click("[data-law-recruit='1']")
         game.wait_for_selector(".pnl-cine-live")
+        game.wait_for_function("document.querySelector('.pnl-cine-live')?.innerText.includes('tốt nghiệp')")
         assert "tốt nghiệp" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
         assert game.evaluate("parseFloat(document.querySelector('.indoor-world').style.width)>100"),"Camera không phóng cảnh thật"
         for key in ("degree","experience","legalInterest","academyLaw"):
