@@ -23,9 +23,22 @@ const PNLDaily=(()=>{
   Array.isArray(c.history)&&c.history.length<=30&&c.history.every(x=>x&&Object.hasOwn(jobModes,x.from)&&Object.hasOwn(jobModes,x.to)&&x.from!==x.to&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&typeof x.eventId==='string'&&x.eventId.length<=180)&&
   Array.isArray(c.archivedTasks)&&c.archivedTasks.length<=250&&c.archivedTasks.every(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&tasks.some(t=>t.id===x.taskId)&&typeof x.stage==='string'&&x.reason==='ROLE_CHANGED');
  function ensureCareer(ledger){
-  if(ledger.career!==undefined)return false;
   const registration=ledger.practice?.notary?.register;
   const registered=typeof registration==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(registration);
+  if(ledger.career!==undefined){
+   const c=ledger.career,rec=ledger.practice?.recruitment;
+   // Earlier builds marked a law-firm hire but left the career rank as NVVP.
+   // Promote that saved record once, without recalculating its EXP or PN.
+   if(c.rankId==='NVVP'&&!registered&&ledger.practice?.hired===true){
+    const hireDay=typeof rec?.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(rec.day)?rec.day:date();
+    const eventId='migrated-lawfirm-hire:'+hireDay;
+    if(!c.history.some(x=>typeof x?.eventId==='string'&&x.eventId.startsWith('migrated-lawfirm-hire:')))c.history.push({from:'NVVP',to:'LAWYER_INTERN',day:hireDay,eventId});
+    c.history=c.history.slice(-30);c.rankId='LAWYER_INTERN';c.activeJobModeId=careerMode(c.rankId).id;
+    c.rankChangedAt=hireDay;c.rankChangeEventId=eventId;
+    return true
+   }
+   return false
+  }
   const rankId=registered?'INTERN':'NVVP';
   ledger.career={version:1,rankId,activeJobModeId:careerMode(rankId).id,rankChangedAt:registered?registration:null,
    rankChangeEventId:registered?'migrated-notary-registration:'+registration:null,
