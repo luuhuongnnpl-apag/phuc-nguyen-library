@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 17:54 19/12/2026
+# Kết quả dựng nội dung — 20:38 20/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,7 +12,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/nvvp-daily.js
-      - tools/kiem_tra.py
+      - assets/pnl-city/city.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50478610357 · commit 7acd890
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50632310139 · commit 93db8eb
