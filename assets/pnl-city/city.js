@@ -74,12 +74,20 @@ const PNCity = (() => {
  }
  function renderTasks(d){
   const panel=document.querySelector('#cityTasks');if(!panel||panel.hidden)return;
-  const m=d.life.clock,D=PNLDaily,learn=d.life.plan.academyCourse?.passed;
+  const m=d.life.clock,D=PNLDaily,learn=d.life.plan.academyCourse?.passed,rank=d.career?.rankId||'NVVP';
   let items=[];
   if(d.life.done.sleep||m>=D.DAY_END)items.push(['Về nhà nghỉ đêm','Khu dân cư']);
   else{
-   if(D.TEST_MODE||m<1050&&m>=480){if(d.lawHired){items.push(['Công ty luật · '+d.lawCompleted+' việc hoàn tất','Nhận việc / bàn giao']);for(const t of PNLPractice.lawTasks.filter(t=>['assigned','worked'].includes(d.today.lawJobs?.[t.id]?.stage)))items.push([t.name,d.today.lawJobs[t.id].stage==='worked'?'Về Công ty luật bàn giao':t.dest]);}else items.push(['Phỏng vấn tuyển dụng','Công ty luật']);items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}}
-   if((D.TEST_MODE||m>=1050&&m<1320)&&!learn)items.push(['Hoàn thành khóa nghề luật','Học viện Tư pháp']);
+   if(D.TEST_MODE||m<1050&&m>=480){
+    if(rank==='NVVP'){
+     items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);
+     if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}
+    }else if(rank==='INTERN')items.push(['Mở nhiệm vụ công chứng viên tập sự','VPCC Phúc Nguyên']);
+    else if(rank==='NOTARY')items.push(['Tiếp nhận hồ sơ công chứng','VPCC Phúc Nguyên']);
+    else if(rank==='OFFICE_HEAD')items.push(['Theo dõi hồ sơ và hoạt động VPCC','VPCC Phúc Nguyên']);
+    else items.push(['Tiếp tục lộ trình công chứng viên','VPCC Phúc Nguyên']);
+   }
+   if((D.TEST_MODE||m>=1050&&m<1320)&&!learn)items.push(['Tham gia học nghề công chứng','Học viện Tư pháp']);
    if(D.TEST_MODE||m<480||m>=1050){items.push(['Mua nguyên liệu nếu cần','Siêu thị'],['Ăn uống, nghỉ hoặc giải trí','Quán cà phê · Rạp chiếu phim'],['Vận động · Gym / Yoga','Trung tâm vận động'],['Đọc sách','Thư viện']);}
    if(m>=1350)items.push(['Chuẩn bị ngủ','Căn hộ']);
   }
