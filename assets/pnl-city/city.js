@@ -87,7 +87,7 @@ const PNCity = (() => {
     else if(rank==='OFFICE_HEAD')items.push(['Theo dõi hồ sơ và hoạt động VPCC','VPCC Phúc Nguyên']);
     else items.push(['Tiếp tục lộ trình công chứng viên','VPCC Phúc Nguyên']);
    }
-   if((D.TEST_MODE||m>=1050&&m<1320)&&!learn)items.push(['Tham gia học nghề công chứng','Học viện Tư pháp']);
+   if(rank==='NVVP'&&(D.TEST_MODE||m>=1050&&m<1320)&&!learn)items.push(['Tham gia học nghề công chứng','Học viện Tư pháp']);
    if(D.TEST_MODE||m<480||m>=1050){items.push(['Mua nguyên liệu nếu cần','Siêu thị'],['Ăn uống, nghỉ hoặc giải trí','Quán cà phê · Rạp chiếu phim'],['Vận động · Gym / Yoga','Trung tâm vận động'],['Đọc sách','Thư viện']);}
    if(m>=1350)items.push(['Chuẩn bị ngủ','Căn hộ']);
   }
