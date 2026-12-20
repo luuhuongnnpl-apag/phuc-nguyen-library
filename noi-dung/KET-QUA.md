@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:44 20/12/2026
+# Kết quả dựng nội dung — 20:47 20/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,6 +12,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - hanh-trinh-nghe-luat-3d.html
+      - assets/pnl-city/city.js
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50632806381 · commit 1c48d99
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/50633235060 · commit de7ec57
