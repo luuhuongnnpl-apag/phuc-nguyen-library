@@ -565,16 +565,20 @@ function bindDg(){const f=$("#dg-form");const go=$("[data-dg-go]");if(go)go.oncl
     if(!/^[0-9A-Z]{4,16}$/.test(id)){$("#dg-err").textContent="Nhập mã sinh viên (4–16 chữ, số không dấu).";$("#dg-id").focus();return}
     if(pw.length<4){$("#dg-err").textContent="Nhập mật khẩu (mật khẩu chung của lớp hoặc mật khẩu bạn đã đổi).";$("#dg-pw").focus();return}
     try{sessionStorage.setItem("pnl-dn",JSON.stringify({id,pw}))}catch(x){}location.href="lop/?dn=1"}}
-function homeHTML(){const sv=session&&session.sv;return shHomeHTML(`<section class="dg-box" aria-labelledby="dg-title"><div class="ftitle" id="dg-title">Lớp học và kiểm tra định kỳ</div>
-      ${sv?`<p class="dg-lead">Xin chào <b>${esc(session.label||"")}</b>. Bạn đã đăng nhập tài khoản lớp: các học phần của lớp mở được ngay. Nút <b>Quản trị</b> (đầu trang) mở lớp học, điểm danh và các bài kiểm tra định kỳ của mọi học phần bạn đang học.</p>
-      <div class="dg-form" style="grid-template-columns:auto auto 1fr"><button class="dg-go" type="button" data-dg-go>Bài kiểm tra của tôi</button><a class="dg-go" style="background:var(--paper);color:var(--band);border:2px solid var(--band);text-decoration:none;text-align:center" href="lop/#sv">Quản trị của tôi</a></div>`
-      :`<p class="dg-lead">Sinh viên có tài khoản lớp đăng nhập bằng <b>mã sinh viên</b> và <b>mật khẩu lớp</b> để học các học phần của lớp và làm bài kiểm tra định kỳ. Chưa có tài khoản thì không đăng nhập được: báo giảng viên của lớp để được cấp.</p>
-      <form id="dg-form" class="dg-form" novalidate>
-        <div><label class="dg-lab" for="dg-id">Mã sinh viên</label><input type="text" id="dg-id" maxlength="16" autocomplete="username" spellcheck="false" placeholder="Mã sinh viên"></div>
-        <div><label class="dg-lab" for="dg-pw">Mật khẩu</label><input type="password" id="dg-pw" maxlength="32" autocomplete="current-password" placeholder="Mật khẩu lớp" style="text-transform:none;letter-spacing:0"></div>
-        <button class="dg-go" type="submit">Đăng nhập</button>
-      </form>`}
-      <p class="dg-err" id="dg-err" role="alert"></p>
+function homeHTML(){return shHomeHTML(`<section class="dg-box" aria-labelledby="dg-title"><div class="ftitle" id="dg-title">Học liệu</div>
+      <p class="dg-lead">Chọn hình thức học liệu để tiếp tục học tập.</p>
+      <div class="docs">
+        <button type="button" class="doc" data-go="audio-books" style="border:0;background:none;cursor:pointer;font:inherit">
+          <span class="ph" aria-hidden="true" style="display:grid;place-items:center;font-size:clamp(42px,7vw,68px)">🎧</span>
+          <span class="ttl">Sách nói</span>
+          <span class="sub">Sách và giáo trình dạng âm thanh</span>
+        </button>
+        <button type="button" class="doc" data-go="audio-lessons" style="border:0;background:none;cursor:pointer;font:inherit">
+          <span class="ph" aria-hidden="true" style="display:grid;place-items:center;font-size:clamp(42px,7vw,68px)">🔊</span>
+          <span class="ttl">Bài nghe</span>
+          <span class="sub">Nghe nội dung học tập theo chủ đề</span>
+        </button>
+      </div>
     </section>`)}
 async function sendFeedback(btn){
   if(cmt){const target=btn.closest("[data-comment-target]")||btn;
