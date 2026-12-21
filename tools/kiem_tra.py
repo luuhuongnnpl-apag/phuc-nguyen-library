@@ -240,9 +240,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         pg.evaluate("()=>route('phap-luat-dai-cuong')")
         assert pg.locator("#catNav [data-go^='aud:'],#main [data-go^='aud:']").count()==0,"Bài nghe còn nằm trong Học phần"
         pg.evaluate("()=>route('home')")
-        assert pg.locator("#main .pnl-module-card").count()==2,"Học liệu phải chỉ có Sách nói và Bài nghe"
-        entry = pg.locator("#catNav a[data-city-entry]")
-        assert entry.count()==1 and "phong-thuc-hanh.html" in entry.get_attribute("href"),"Thiếu tab Phòng thực hành nghề luật riêng"
+        assert pg.locator("#main .pnl-audio-home .pnl-module-card").count()==2,"Học liệu phải chỉ có Sách nói và Bài nghe"
+        entry = pg.locator("#main a[data-city-entry]")
+        assert entry.count()==1 and "phong-thuc-hanh.html" in entry.get_attribute("href"),"Thiếu khối Trung tâm thực hành nghề luật riêng"
+        assert pg.locator("#catNav a[data-city-entry]").count()==0,"Lối vào cũ còn nằm trong danh mục bên trái"
         # City: isolated test profile, no interaction with a user's saved game.
         game = b.new_page(viewport={"width": 1366, "height": 900})
         # Keep the city smoke test independent of any profile or save inherited by the runner.
