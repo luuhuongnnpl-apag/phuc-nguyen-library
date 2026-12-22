@@ -163,6 +163,7 @@ $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  practiceBtn.onclick=()=>{if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){openCareerJobMode();return}open('Bàn nghiệp vụ','<div id="practicePanel"></div>');PNLPractice.mount($('practicePanel'),profile.characterId,'notary',render,profile)};
  const clockHost=document.createElement('div');document.querySelector('.player-info').append(clockHost);scheduleRefresh=PNLSchedule.mount(clockHost,profile.characterId,()=> 'office',render);
  const quest=document.querySelector('.quest-hud'),questHead=quest.querySelector('.quest-header'),details=$('questDetails'),toggle=document.createElement('button');toggle.type='button';toggle.textContent='▾';toggle.setAttribute('aria-label','Ẩn/hiện nhiệm vụ');toggle.setAttribute('aria-expanded','true');questHead.append(toggle);toggle.onclick=()=>{details.hidden=!details.hidden;toggle.textContent=details.hidden?'▸':'▾';toggle.setAttribute('aria-expanded',String(!details.hidden))};
+ questHead.after($('questSteps'));
  toggle.click();
  questHead.style.cursor='pointer';
  questHead.addEventListener('click',e=>{if(e.target!==toggle)toggle.click()});
@@ -185,7 +186,9 @@ try{scene=new OfficeScene($('scene'),$('worldLabels'));scene.look={artIndex:prof
  #rooms button:hover{box-shadow:inset 0 0 0 1px #cebb92}
  #rooms button:last-child{color:#f4da9c}
  #game .quest-hud{top:15px;bottom:auto;right:15px;left:auto}
- #game .quest-hud:has(#questDetails[hidden]){width:165px}
+ #game .quest-hud:has(#questDetails[hidden]){width:210px}
+ #game #questSteps{padding:0 10px;list-style:none;font-size:12px;line-height:1.3}
+ #game #questSteps:empty{display:none}
  #game .rpg-camera{top:auto;bottom:18px}
  #game [data-npc=internDesk] .talk-call{display:none}
  #game [data-npc=internDesk]{background:#174f51;color:#fff}
