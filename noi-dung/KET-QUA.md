@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 18:19 22/12/2026
+# Kết quả dựng nội dung — 18:27 22/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,10 +13,8 @@
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - assets/pnl-city/indoor.js
-      - assets/pnl-city/justice-actor-v1.webp
-      - assets/pnl-city/justice-close-v1.webp
-      - assets/pnl-city/justice-room-v1.webp
-      - assets/pnl-city/justice-v1.html
+      - assets/pnl-city/justice-room-v2.webp
+      - assets/pnl-city/justice-v2.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51044181732 · commit 087818d
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51045688362 · commit ced249b
