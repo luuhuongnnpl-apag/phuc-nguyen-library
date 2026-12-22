@@ -62,9 +62,10 @@ const PNCity = (() => {
 
  function centerView(node=at){const sc=document.querySelector('.city-map-scroll'),world=document.querySelector('.city-map-world');if(!sc||!world)return;if(nodes[node][1]>=45)loadDistrict();sc.scrollLeft=Math.max(0,world.clientWidth*nodes[node][0]/100-sc.clientWidth/2);sc.scrollTop=Math.max(0,world.clientHeight*nodes[node][1]/100-sc.clientHeight*.58)}
  function pos(node,duration=0){const [x,y]=nodes[node];const actor=document.querySelector('.city-character'),shadow=document.querySelector('.city-character-shadow'),tag=document.querySelector('.city-player-tag');if(!actor||!shadow||!tag)return;
+ if(duration)PNLFigure.move(actor,x-nodes[at][0],y-nodes[at][1],duration);
  actor.style.setProperty('--walk-lean',x>=parseFloat(actor.style.left||x)?1:-1);
   for(const el of [actor,shadow,tag]){el.style.transitionDuration=duration+'ms';el.style.left=x+'%'}
- actor.style.top=y+'%';shadow.style.top=y+'%';tag.style.top=(y-4.8)+'%';
+ actor.style.top=y+'%';shadow.style.top=y+'%';tag.style.top=(y-6.35)+'%';
  actor.classList.toggle('city-walking',moving);document.querySelectorAll('.city-move-point').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.node===node));b.disabled=moving});
  }
  function status(s,node=at){const e=document.querySelector('#cityStatus');if(!e)return;const place=places.find(p=>p.id===node),xy=nodes[node]||nodes[at]||[50,50];e.style.left=Math.max(13,Math.min(87,place?.x??xy[0]))+'%';e.style.top=Math.max(10,(place?.y??xy[1])-2.5)+'%';e.textContent=s;e.hidden=!s;clearTimeout(status.timer);if(s)status.timer=setTimeout(()=>{if(e.isConnected)e.hidden=true},6500)}
@@ -122,7 +123,7 @@ try{const d=PNLDaily.touch(profile.characterId);PNLDaily.travelTime(profile.char
   function step(){
    if(ticket!==frame||!document.querySelector('.city-character')){if(ticket===frame)moving=false;return}
    if(!sequence.length){moving=false;pos(at);refresh();status('Đã đến '+titles[at]+'.',at);if(enter&&destinations.includes(at))openPlace();return}
-   const next=sequence.shift(),dist=Math.hypot(nodes[next][0]-nodes[at][0],(nodes[next][1]-nodes[at][1])*0.75),ms=previewActive()&&PNLDaily.TEST_MODE?Math.max(120,Math.min(420,dist*22)):Math.max(180,Math.min(850,dist*42));pos(next,ms);centerView(next);
+   const next=sequence.shift(),dist=Math.hypot(nodes[next][0]-nodes[at][0],(nodes[next][1]-nodes[at][1])*0.75),ms=Math.max(225,Math.min(1100,dist*65));pos(next,ms);centerView(next);
    setTimeout(()=>{if(ticket!==frame)return;at=next;PNLDaily.position(profile.characterId,at);step()},ms+25)
   }step()
  }
@@ -238,7 +239,7 @@ if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');retur
   const scroll=document.querySelector('.city-map-scroll'),layout=document.createElement('div'),panel=document.createElement('aside');layout.className='city-play-layout';panel.className='city-task-panel';panel.id='cityTasks';panel.hidden=true;panel.innerHTML='<div class="city-task-head"><b>Nhiệm vụ gợi ý</b><button type="button" id="cityTasksClose" aria-label="Ẩn nhiệm vụ">×</button></div><div class="city-task-content"></div>';scroll.before(layout);layout.append(scroll,panel);const toggle=document.querySelector('#cityTasksToggle');const setTasks=open=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));layout.classList.toggle('task-open',open);if(open)refresh()};toggle.onclick=()=>setTasks(panel.hidden);panel.querySelector('#cityTasksClose').onclick=()=>setTasks(false);
   PNLWardrobe.renderSprite?.(document.querySelector('.city-character'),profile.characterId,profile.artIndex);PNLWardrobe.renderSprite?.(document.querySelector('.city-profile-thumb'),profile.characterId,profile.artIndex);
   const clockHost=document.createElement('div');document.querySelector('.city-profile>div').append(clockHost);scheduleRefresh=PNLSchedule.mount(clockHost,profile.characterId,()=>at==='cafe'?'cafe':'city',refresh);
-  document.querySelector('#cityNickname').textContent=profile.nickname+(previewActive()?' · Thử nghiệm':'');document.querySelector('.city-player-tag').textContent=profile.nickname;status(message||'Bạn đang ở '+titles[at]+'.');
+  document.querySelector('#cityNickname').textContent=profile.nickname+(previewActive()?' · Thử nghiệm':'');document.querySelector('.city-player-tag').textContent=profile.nickname;status(message||'');
   document.querySelector('#cityTry').onclick=previewActive()?normalCharacter:tryCharacter;document.querySelector('#cityNextDay')?.addEventListener('click',previewDay);document.querySelector('#cityDocuments').onclick=()=>{const dialog=document.querySelector('#cityPlaceDialog');document.querySelector('#cityPlaceTitle').textContent='Hồ sơ nhân vật';certificateView(document.querySelector('#cityPlaceBody'),PNLDaily.touch(profile.characterId),()=>dialog.close());dialog.showModal()};document.querySelector('#cityChange').onclick=create;document.querySelector('#cityCenter').onclick=()=>move('center');
   document.querySelector('#cityClosePlace').onclick=()=>document.querySelector('#cityPlaceDialog').close();
   document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>enterDestination(b.dataset.dest));
@@ -248,7 +249,7 @@ if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');retur
   const dirs={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>direction(...dirs[b.dataset.dir]));
   const world=document.querySelector('.city-map-world');world.onclick=e=>{if(e.target.closest('button')||moving)return;const rect=world.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;let close=Object.keys(nodes).map(id=>[id,Math.hypot(nodes[id][0]-x,nodes[id][1]-y)]).sort((a,b)=>a[1]-b[1])[0];if(close&&close[1]<6)move(close[0],true);else status('Chọn một điểm đường màu xanh để đi bộ.')};
   world.parentElement.onkeydown=e=>{const map={ArrowLeft:dirs.left,ArrowRight:dirs.right,ArrowUp:dirs.up,ArrowDown:dirs.down,a:dirs.left,d:dirs.right,w:dirs.up,s:dirs.down};if(map[e.key]&&!document.querySelector('#cityPlaceDialog').open){e.preventDefault();direction(...map[e.key])}};
-  pos(at);refresh();scrollTo(0,0);watchDistrict();requestAnimationFrame(()=>centerView())
+  pos(at);refresh();PNLView.mount(scroll,world,'.city-character');scrollTo(0,0);watchDistrict();requestAnimationFrame(()=>centerView())
  }
  function showHome(){
   indoorHandle?.dispose();indoorHandle=null;disconnectDistrict();scheduleRefresh=null;if(!profile)return create();const ticket=++frame;moving=false;insideHome=true;at='homes';setNav('city');PNLDaily.position(profile.characterId,'homeInterior');

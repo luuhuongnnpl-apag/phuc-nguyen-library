@@ -1,0 +1,57 @@
+/* Use the available screen for play, keeping character creation in its original layout. */
+body:has(.city-map-card,.home-v2,#pnlIndoor){overflow:hidden}
+#app .city-area:has(.city-map-card),#app .home-v2,#app #pnlIndoor:not(.justice){
+ position:fixed;inset:0;z-index:900;height:100dvh;margin:0;border:0;border-radius:0;background:#143b36;
+ display:flex;flex-direction:column;overflow:hidden;padding:0}
+.city-area:has(.city-map-card)>.city-head{display:none}
+#app .city-map-card{display:flex;flex-direction:column;flex:1;min-height:0;border:0;border-radius:0}
+#app .city-map-top{padding:5px 12px;flex:none}
+#app .city-play-layout,#app .indoor-layout,#app .home-v2-card{flex:1;min-height:0;position:relative;grid-template-rows:minmax(0,1fr);border:0;border-radius:0}
+#app .city-map-scroll,#app .indoor-scroll,.home-view{width:100%;height:100%;max-height:none;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#719f90 #173e39}
+#app .home-view{grid-column:1;grid-row:1}
+#app .home-v2-side{grid-column:2;grid-row:1;min-height:0}
+#app .city-map-world.city-plan-v4,#app .home-v2-scene,#app .indoor-world{min-width:0;min-height:0;aspect-ratio:3/2;height:auto}
+#app .city-plan-v4 .city-character{height:6.35%}
+#app .city-plan-v4 .city-pedestrian{height:6.1%}
+#app .home-v2-actor:is([data-pose=stand],[data-pose=walk]){height:17.5%}
+#app .city-character.city-walking,#app .indoor-actor.indoor-walking,#app .home-v2-actor[data-pose=walk]{animation:none;transition-timing-function:linear}
+#app .home-v2 .city-head{background:white;padding:5px 12px;margin:0}
+#app .home-v2 .city-head p{display:none}
+#app .home-v2 .city-head h2{font-size:18px}
+#app .home-v2-hud{border-radius:0;margin:0;padding:4px 12px;font-size:12px}
+#app .indoor-head{padding:5px 12px;flex:none}
+#app .city-task-panel{position:absolute;right:0;top:0;bottom:0;max-height:100%;width:min(340px,90%);z-index:500}
+#app .city-play-layout.task-open{grid-template-columns:minmax(0,1fr)}
+.pnl-camera{position:absolute;top:10px;left:auto;right:10px;z-index:12;display:flex;gap:3px;background:#113d38dc;padding:4px;border-radius:13px;box-shadow:0 2px 9px #082e3544}
+.home-v2-card .pnl-camera{left:10px;right:auto}
+#app .pnl-camera button{display:grid;place-items:center;background:#fffefa;color:#124842;padding:0;width:39px;height:39px;min-height:0;border:0;border-radius:9px;font:600 22px system-ui}
+#app .pnl-camera button:disabled{opacity:.65}
+.pnl-return{display:inline-flex;align-items:center;white-space:nowrap;color:#125849;font-size:13px;font-weight:700;text-decoration:none;padding:0 8px}
+@media(max-width:800px){
+ #app .city-map-top{display:block;padding:4px 6px}
+ #app .city-profile{gap:6px}
+ #app .city-profile>div{min-width:0;flex:1}
+ #app .city-profile-thumb{height:36px;width:30px}
+ #app .city-profile b{font-size:13px}
+ #app .city-map-actions{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:start;gap:4px;padding:3px 0}
+ #app .city-map-actions button,#app .pnl-return{font-size:11px;white-space:nowrap;flex:none;padding:4px 7px;min-height:35px}
+ #app .home-v2{padding-bottom:62px}
+ #app .indoor-head{gap:5px;padding:4px}
+ #app .pnl-camera button{width:35px;height:35px}
+}
+@media(max-height:500px){
+ #app .city-map-top{display:flex;padding:2px 6px}
+ #app .city-profile>div{max-height:58px;overflow:auto}
+ #app .city-map-actions{max-width:60%}
+}
+#app .city-landmark.park{margin-top:-24px}
+#app .home-view #homeStatus{top:62px}
+#app .home-v2-hud{color:#163e37}
+#app .city-area .city-scene-notice{pointer-events:none}
+#app .city-map-card .city-map-actions{scrollbar-width:thin}
+@media(max-width:480px){
+ #app .city-map-actions button,#app .pnl-return{padding:3px 5px;font-size:10.5px}
+ #app .city-map-actions{gap:2px}
+}
+#app .indoor-world :is(.indoor-person,.indoor-npc,.indoor-lawyer){height:calc(var(--person-size,13%)*1.2)}
+#app .city-plan-v4 .city-move-point{width:26px;height:26px;min-height:26px}

@@ -106,7 +106,7 @@ const PNLIndoor=(()=>{
   function feedback(msg){const e=$r('#indoorFeedback');if(e)e.textContent=msg;const n=$r('#indoorNotice');if(n){n.textContent=msg;n.hidden=!msg;clearTimeout(feedback.timer);if(msg)feedback.timer=setTimeout(()=>{if(n.isConnected)n.hidden=true},6500)}}
   function refresh(){if(!valid())return;const d=data();$r('#indoorWallet').textContent=dollar(d.cash);$r('#indoorExp').textContent=d.total+' EXP · Đời sống '+d.lifeExp;$r('#indoorClock').textContent=D.clockText(d.life.clock);$r('#indoorCartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)+' · '+dollar(cartTotal());clockRefresh?.()}
   function coords(n){return layout.points[n]}
-  function pos(n,duration=0){const [x,y]=coords(n),size=scaleAt(y,room);$r('#indoorActor')?.style.setProperty('--walk-lean',x>=coords(at)[0]?1:-1);for(const sel of ['#indoorActor','#indoorShadow','#indoorName']){const e=$r(sel);if(!e)continue;e.style.transitionDuration=duration+'ms';e.style.left=x+'%';e.style.top=(y-(sel==='#indoorName'?size:0))+'%';e.style.zIndex=sel==='#indoorName'?130:sel==='#indoorShadow'?19+Math.round(y):20+Math.round(y);if(sel==='#indoorActor')e.style.setProperty('--person-size',size+'%')}$r('#indoorActor')?.classList.toggle('indoor-walking',moving);app.querySelectorAll('[data-station]').forEach(b=>b.classList.toggle('at-player',b.dataset.station===n))}
+  function pos(n,duration=0){const [x,y]=coords(n),size=scaleAt(y,room)*1.29;if(duration)PNLFigure.move($r('#indoorActor'),x-coords(at)[0],y-coords(at)[1],duration);$r('#indoorActor')?.style.setProperty('--walk-lean',x>=coords(at)[0]?1:-1);for(const sel of ['#indoorActor','#indoorShadow','#indoorName']){const e=$r(sel);if(!e)continue;e.style.transitionDuration=duration+'ms';e.style.left=x+'%';e.style.top=(y-(sel==='#indoorName'?size:0))+'%';e.style.zIndex=sel==='#indoorName'?130:sel==='#indoorShadow'?19+Math.round(y):20+Math.round(y);if(sel==='#indoorActor')e.style.setProperty('--person-size',size+'%')}$r('#indoorActor')?.classList.toggle('indoor-walking',moving);app.querySelectorAll('[data-station]').forEach(b=>b.classList.toggle('at-player',b.dataset.station===n))}
   function seatForLesson(){if(room!=='academy')return false;at='study';pos(at);$r('#indoorActor').classList.add('indoor-seated');$r('#indoorName').style.top=(coords(at)[1]-scaleAt(coords(at)[1],room)*.83)+'%';$r('#indoorShadow').hidden=false;return true}
   function center(n){const s=$r('.indoor-scroll'),w=$r('.indoor-world');if(!s||!w)return;let [x,y]=coords(n);s.scrollLeft=Math.max(0,w.clientWidth*x/100-s.clientWidth*.5);s.scrollTop=Math.max(0,w.clientHeight*y/100-s.clientHeight*.65)}
   function renderScene(){productReset?.();productReset=null;
@@ -130,6 +130,7 @@ const PNLIndoor=(()=>{
 
    $r('.indoor-scroll').onkeydown=e=>{const ds={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};if(!ds[e.key]||moving)return;e.preventDefault();const [dx,dy]=ds[e.key],[x,y]=coords(at);const n=layout.edges.flatMap(([a,b])=>a===at?[b]:b===at?[a]:[]).map(k=>{const [nx,ny]=coords(k);return [k,((nx-x)*dx+(ny-y)*dy)/(Math.hypot(nx-x,ny-y)||1)]}).sort((a,b)=>b[1]-a[1])[0];if(n&&n[1]>.1)walk(n[0],false)};
    const community=place==='lawfirm'&&room==='lawfirmCommunity';pos(at);refresh();showAction(community?'lounge':at,false);$r('#indoorPanel').hidden=!community;$r('#indoorToggle').textContent=community?'Tác vụ ▾':'Tác vụ';$r('#indoorToggle').setAttribute('aria-expanded',String(community));requestAnimationFrame(()=>center(at));
+   if(room!=='justice')PNLView.mount($r('.indoor-scroll'),$r('.indoor-world'),'#indoorActor');
    if(room==='justice'){
     const sc=$r('.indoor-scroll'), frame=document.createElement('iframe'),toggle=$r('#indoorToggle'), panel=$r('#indoorPanel');
     const area=$r('#pnlIndoor'),style=document.createElement('style');
@@ -186,7 +187,7 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v6.html';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html?v=city22';sc.before(frame);
    }
 
 

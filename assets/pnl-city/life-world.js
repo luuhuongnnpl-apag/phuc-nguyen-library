@@ -92,8 +92,10 @@ const PNLLife=(()=>{
   W.renderSprite(actor,id,profile.artIndex);
   function setPose(p) { pose = p; W.renderSprite(actor,id,profile.artIndex); actor.dataset.pose = p; scene.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
   function place(p, duration = 0) {
-    for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 14) : 0)) + '%' }
+    if(duration&&at&&pose==='walk')PNLFigure.move(actor,p[0]-at[0],p[1]-at[1],duration);
+    for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 17.5) : 0)) + '%' }
     at = p;
+    if(scene.parentElement.classList.contains('home-view'))scene.parentElement.centerPlayer?.();
   }
   const reload = () => { income = PNLDaily.touch(id); renderHUD() };
   const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on);
@@ -422,6 +424,8 @@ const PNLLife=(()=>{
   scheduleRefresh = PNLSchedule.mount(clockHost, id, () => spot === 'kitchen' && !walking ? 'homeKitchen' : 'home', () => { if (!busy) showActions(spot) });
   // ---------- Khởi tạo ----------
   setPose('stand'); place(stations[spot].point);
+  const viewport=document.createElement('div');viewport.className='home-view';scene.before(viewport);viewport.append(scene);
+  PNLView.mount(viewport,scene,'.home-v2-actor');
   scene.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-current', String(b.dataset.zone === spot)));
   const ws = W.read(id);
   if (done(income, 'sleep')) { spot = 'bed'; mode = 'bed'; setPose('sleep'); place(SPOT.bedLie); renderHUD(); showActions('bed'); }

@@ -101,7 +101,7 @@ const PNLWardrobe = (() => {
         ctx.drawImage(bd,(224-bw)/2,400-bh,bw,bh);ctx.drawImage(hd,112-100*hs,headY,200*hs,200*hs);return cv.toDataURL('image/png')}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=70)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
       return spriteCache.get(key)
     }
-    function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}
+    function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;PNLFigure.bind(img,id,index,outfit,hairOverride);if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>PNLFigure.still(img,url)).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}
     function setHairVariant(id,variant){if(variant!==0&&variant!==1)throw Error('Kiểu tóc không hợp lệ.');const s=read(id);s.hairVariant=variant;if(!write(id,s))throw Error('Không lưu được kiểu tóc.');return s}
     function setAppearance(id,mode){return setHairVariant(id,mode==='casual'?1:0)}
     const hair = id => id ? read(id).hair : null;

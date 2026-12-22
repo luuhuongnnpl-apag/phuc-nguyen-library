@@ -170,79 +170,18 @@ $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const top=document.querySelector('.player-info');const bagLink=document.createElement('button');bagLink.className='pnl-hud-link';bagLink.textContent='Hồ sơ đang giữ';bagLink.onclick=bag;top.append(bagLink);
 
  const style=document.createElement('style');style.textContent='.nv-task-btn{font:inherit;text-align:left;background:transparent;color:#e4ebe5;border:0;padding:3px 1px;width:100%;cursor:pointer}.nv-task-btn:hover{text-decoration:underline;color:#f4d79d}.quest-hud{max-height:55vh}.quest-steps{margin:7px 0}.nv-actions{flex-wrap:wrap}';document.head.append(style);
-function fitActor(img){
- const src=document.createElement('canvas');src.width=224;src.height=400;
- const ctx=src.getContext('2d'),scale=Math.min(224/(img.naturalWidth||img.width),400/(img.naturalHeight||img.height));
- const w=(img.naturalWidth||img.width)*scale,h=(img.naturalHeight||img.height)*scale;
- ctx.drawImage(img,(224-w)/2,400-h,w,h);
- const pixels=ctx.getImageData(0,0,224,400).data;
- const solid=(x,y)=>pixels[4*(y*224+x)+3]>90;
- let top=400,foot=0;
- for(let y=0;y<400;y++)for(let x=0;x<224;x++)if(solid(x,y)){top=Math.min(y,top);foot=y+1;break}
- if(foot-top<150)return;
- const height=foot-top;
- let middle=0,count=0;
- for(let y=foot-32;y<foot-7;y++){
-  let l=0,r=223;
-  while(l<223&&!solid(l,y))l++;
-  while(r>0&&!solid(r,y))r--;
-  if(r-l>48){middle+=(l+r)/2;count++}
- }
- const split=count?Math.round(middle/count):112;
- let knee=foot-Math.round(height*.275);
- // A long skirt stays intact down to the visible gap above the shoes.
- if(solid(split-13,knee)&&solid(split+13,knee)&&solid(split,knee)){
-  while(knee<foot-54&&solid(split,knee))knee++;
- }
- return {src,foot,height,split,knee}
-}
-const profileRigs=new WeakMap(), strideCanvas=document.createElement('canvas');
-strideCanvas.width=320;strideCanvas.height=520;
-const pen=strideCanvas.getContext('2d');
-function drawWalking(ctx,image,x,y,size,dist,dir){
- if(!profileRigs.has(image))profileRigs.set(image,fitActor(image));
- const rig=profileRigs.get(image);
+function drawPerson(ctx,art,back,x,y,size,dir,walk,distance,clip){
+ const rig=PNLFigure.prepare(art);
  if(!rig)return;
- const p=dist/(size*.25),n=Math.floor(p), stride={step:n,t:p-n,ux:dir==='right'?1:dir==='left'?-1:0,uy:dir==='back'?-.36:dir==='front'?.36:0,length:4.5};
- const py=52;
- const {src,split,knee,height,foot}=rig;
- const {step,t,ux,uy,length,first,last}=stride;
- const side=step%2?1:-1, lift=Math.sin(Math.PI*t);
- const k=height/(154*(2.06/1.98)*100/941+(py-50)*.082);
- const L=length*k, turn=ux<0?-1:1;
- const hip=Math.min(knee,foot-87), ankle=foot-27;
- const roll=side*lift*.03, rise=-height*.021*lift, lean=turn*lift*3;
- pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.translate(48,60);
- // A planted shoe stays at its world contact point while the body advances.
- const position=(first?0:-.5)+t*((first||last) ? .5 : 1);
- const easing=t*t*(3-2*t);
- const swing=(first?0:-1)+easing*((first||last)?1:2);
- function limb(x,w,pivot,a,b,dx,dy,ex,ey){
-  const pad=4;
-  pen.save();
-  pen.translate(pivot+dx,a+dy);
-  pen.rotate(-Math.atan2(ex-dx,b-a+ey-dy));
-  pen.scale(1,Math.hypot(ex-dx,b-a+ey-dy)/(b-a));
-  pen.drawImage(src,x,a-pad,w,b-a+2*pad,x-pivot,-pad,w,b-a+2*pad);pen.restore()
- }
- for(const sign of [-side,side]){
-  const free=sign===side,arc=free?lift:0,travel=((free?swing:0)-position)*L;
-  const x=sign<0?0:split,width=sign<0?split:224-split,pivot=split+sign*23;
-  const fx=travel*ux,fy=travel*uy-arc*height*.065;
-  const hx=lean+side*lift*3,hy=rise+sign*roll*22;
-  const joint=(hip+ankle)/2;
-  const bend=arc*turn*height*.034;
-  const jx=(hx+fx)*.5+bend,jy=(hy+fy)*.5;
-  limb(x,width,pivot,hip,joint,hx,hy,jx,jy);
-  limb(x,width,pivot,joint,ankle,jx,jy,fx,fy);
-  pen.save();pen.translate(pivot+fx,foot+fy);pen.rotate(turn*arc*.12);
-  pen.drawImage(src,x,ankle-4,width,404-ankle,x-pivot,ankle-4-foot,width,404-ankle);pen.restore()
- }
- pen.save();pen.translate(split+lean+side*lift*3,knee+rise);pen.rotate(roll);
- pen.drawImage(src,0,0,224,knee+4,-split,-knee,224,knee+4);pen.restore()
-
- ctx.fillStyle='#34281732';ctx.beginPath();ctx.ellipse(x,y,40,10,0,0,Math.PI*2);ctx.fill();
- const factor=size/400;ctx.drawImage(strideCanvas,x-160*factor,y-460*factor,320*factor,520*factor)
+ const k=size/rig.height;
+ ctx.save();
+ if(clip){ctx.beginPath();ctx.rect(x-110,0,220,y-85);ctx.clip()}
+ else{ctx.fillStyle='#34281732';ctx.beginPath();ctx.ellipse(x,y,40,10,0,0,Math.PI*2);ctx.fill()}
+ ctx.translate(x-112*k,y-rig.foot*k);ctx.scale(k,k);
+ const phase=distance/(size*.25),step=Math.floor(phase);
+ const ux=dir==='left'?-1:dir==='right'?1:0,uy=dir==='back'?-1:dir==='front'?1:0;
+ PNLFigure.paint(ctx,rig,PNLFigure.prepare(back),dir,walk?{step,t:phase-step,ux,uy,length:.25}:null);
+ ctx.restore()
 }
 // Walkable, connected office. Coordinates remain in the same units used by
 // case handlers and the route planner. Only the camera and artwork change.
@@ -332,6 +271,9 @@ class Suite extends OfficeScene{
  }
  updateLabels(){
   super.updateLabels();
+  const tag=this.project([this.player.x,(260+(this.player.z-1)*5.25)/98,this.player.z]);
+  this.playerLabel.style.transform='translate('+tag.x+'px,'+tag.y+'px) translate(-50%,-100%)';
+
   for(const {el,s} of this.labels){
    if(s.room!==room||el.hidden)continue;
    const pt=this.project([s.x,0,s.z]);
@@ -380,11 +322,12 @@ class Suite extends OfficeScene{
    const mine=a===p,x=836+this.plan.step*a.x;
    const dir=Math.cos(a.angle)<-.60?'back':Math.cos(a.angle)>.60?'front':Math.sin(a.angle)<0?'left':'right';
    const art=mine?(this.views?.[behind?'front':dir]||this.look.customImage||ART_IMAGES[this.look.artIndex]):ART_IMAGES[a.look.artIndex];
-   const height=mine&&behind?212:210+2.7*a.z;
+   const height=mine&&behind?224:mine?250+(a.z-1)*5.25:210+2.7*a.z;
    const y=mine&&behind?this.plan.edge+88:this.plan.base+56*a.z;
-   if(mine&&this.walking&&!behind&&art?.width&&this.look.customImage){
-    this.distance=(this.distance||0)+Math.hypot(x-(this.lastX??x),y-(this.lastY??y));
-    drawWalking(c,art,x,y,height,this.distance,dir)
+   if(mine&&art?.width&&this.look.customImage){
+    if(this.walking&&!behind)this.distance=(this.distance||0)+Math.hypot(x-(this.lastX??x),y-(this.lastY??y));
+    else this.distance=0;
+    drawPerson(c,art,this.views?.back,x,y,height,dir,this.walking&&!behind,this.distance,behind)
    }else draw(art,x,y,height,mine&&behind);
    if(mine){this.lastX=x;this.lastY=y}
   }
