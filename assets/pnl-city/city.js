@@ -158,7 +158,7 @@ try{const d=PNLDaily.touch(profile.characterId);PNLDaily.travelTime(profile.char
   if(moving||!destinations.includes(at))return;
   if(at==='homes'){showHome();return}
   
-if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=office19';return}
+if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city15';return}
   const dialog=document.querySelector('#cityPlaceDialog'),body=document.querySelector('#cityPlaceBody');let d;
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
 
