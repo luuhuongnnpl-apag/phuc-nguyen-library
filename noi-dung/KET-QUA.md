@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 18:40 22/12/2026
+# Kết quả dựng nội dung — 18:46 22/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,9 +12,8 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/city.js
       - assets/pnl-city/indoor.js
-      - assets/pnl-city/justice-v3.html
+      - assets/pnl-city/justice-v4.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51048122243 · commit de77e15
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51049243598 · commit d72c598
