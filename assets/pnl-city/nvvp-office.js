@@ -17,7 +17,7 @@ function completed(id){const t=PNLDaily.tasks.find(x=>x.id===id),next=PNLDaily.a
 
 function persist(next){try{if(!valid(next))throw Error('invalid');const old=localStorage.getItem(key);if(old){let existing=JSON.parse(old);if(!valid(existing)||JSON.stringify(existing)!==JSON.stringify(state)){notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trang.');return false}}localStorage.setItem(key,JSON.stringify(next));state=next;render();return true}catch{notify('Không lưu được tiến độ. Vui lòng bật bộ nhớ trình duyệt và thử lại.');return false}}
 function notify(msg){$('message').textContent=msg;const error=$('modalFeedback');if(error)error.textContent=msg;const n=$('sceneNotice');if(n){clearTimeout(noticeTimer);n.textContent=msg;n.hidden=!msg;if(msg)noticeTimer=setTimeout(()=>{n.hidden=true},6000)}}
-function close(){PNLCinematic.stop();modalOpen=false;$('overlay').hidden=true;$('modalContent').replaceChildren();scene?.keys.clear();scene?.endDialogue();dialogueStation=null;$('game').classList.remove('in-conversation')}
+function close(){PNLCinematic.stop();modalOpen=false;$('overlay').hidden=true;$('modalContent').replaceChildren();scene?.keys.clear();scene?.endDialogue();if(scene)$('areaName').textContent=ROOMS[room];dialogueStation=null;$('game').classList.remove('in-conversation')}
 function open(title,body){scene?.stop();modalDay=daily?.day||'';modalOpen=true;$('overlay').hidden=false;$('modalContent').innerHTML='<header style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><h2 id="modalTitle"></h2><button id="closeModal" class="close-btn" aria-label="Đóng">×</button></header>'+body+'<p id="modalFeedback" class="nv-status" role="status"></p>';$('modalTitle').textContent=title;$('closeModal').onclick=close;if(dialogueStation&&scene){scene.beginDialogue(dialogueStation);$('overlay').classList.add('scene-dialogue');$('game').classList.add('in-conversation')}else{$('overlay').classList.remove('scene-dialogue');$('game').classList.remove('in-conversation')}const accepts={acceptOrder:'photo',acceptCoffee:'coffee',acceptMail:'mail',acceptDelivery:'deliver',acceptEscort:'escort'};for(const [id,task] of Object.entries(accepts)){const b=$(id);if(b){const p=document.createElement('p');p.className='nv-panel-note';p.textContent='5 EXP; thưởng 5 PN nếu bàn giao đúng trong '+PNLDaily.minutes(task)+' phút thực tế sau khi nhận. Quá hạn vẫn nhận EXP khi làm đúng.';b.before(p)}}}
 function bind(id,fn){$(id).onclick=fn}
 
@@ -187,7 +187,7 @@ try{scene=new OfficeScene($('scene'),$('worldLabels'));scene.look={artIndex:prof
  #rooms button:last-child{color:#f4da9c}
  #game .quest-hud{top:15px;bottom:auto;right:15px;left:auto}
  #game .quest-hud:has(#questDetails[hidden]){width:210px}
- #game #questSteps{padding:0 10px;list-style:none;font-size:12px;line-height:1.3}
+ #game #questSteps{display:block;padding:0 10px;list-style:none;font-size:12px;line-height:1.3}
  #game #questSteps:empty{display:none}
  #game .rpg-camera{top:auto;bottom:18px}
  #game [data-npc=internDesk] .talk-call{display:none}
