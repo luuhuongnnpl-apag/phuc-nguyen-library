@@ -93,6 +93,7 @@ const PNLIndoor=(()=>{
  const receiptId=()=> 'order-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
  const dollar=n=>D.money(n);
  function mount({app,place,profile,exit,alive,onSpecial}){
+  if(place==='lawfirm')return mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers:layouts.lawfirmCommunity.lawyers});
   const id=profile.characterId;let room=place,layout=layouts[room],at='exit',moving=false,turn=0,cart={},orderId=receiptId(),chosenOutfit=null,interval=null,clockRefresh=null,pendingFloor=null,guestTimer=null,activityTimer=null,activityBusy=false,chosenBook=0;
   let day=D.touch(id).day, filmState=null, outfitGroup='work';
   if(!layout)throw Error('Không gian chưa được mở.');
@@ -187,7 +188,7 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v6.html?v=city22';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html?v=rail23';sc.before(frame);
    }
 
 

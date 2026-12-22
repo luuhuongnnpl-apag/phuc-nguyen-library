@@ -26,7 +26,7 @@ const PNCity = (() => {
  plot('cafe','Quán cà phê',132,376,132,455,b[0]);
  plot('notary','VPCC Phúc Nguyên',393,355,400,456,b[3]);
  plot('center','Công viên trung tâm',750,345,750,435,b[6]);
- plot('lawfirm','Công ty luật',1102,350,1102,456,b[9]);
+ plot('lawfirm','Công ty luật Toàn Quốc',1102,350,1102,456,b[9]);
  plot('bank','Ngân hàng',1390,349,1390,455,b[12]);
  plot('homes','Khu dân cư',140,578,140,688,c[0]);
  plot('supermarket','Siêu thị',485,579,485,682,c[4]);

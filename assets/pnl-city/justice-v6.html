@@ -38,7 +38,7 @@ nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center
 @media(max-width:700px) and (min-height:481px){#talk{bottom:102px;width:auto;left:7px;right:7px;max-height:44%}body:has(#talk:not([hidden])) #back{display:none}#answers{grid-template-columns:1fr 1fr}#answers button:first-child{grid-column:1/-1}}
 @media(max-height:480px){#talk{width:35%;bottom:46px;max-height:calc(100% - 54px);padding:8px}#talk small{display:none}#speech{margin:5px 0;font-size:13px}#answers button{min-height:32px;font-size:12px}#answers{gap:4px}body:has(#talk:not([hidden])) #tools{display:none}}
 </style>
-<section id="talk" aria-label="Hội thoại với chuyên viên" hidden>
+<link rel="stylesheet" href="dialogue-v1.css"><section id="talk" aria-label="Hội thoại với chuyên viên" hidden>
 <header><div id="face"></div><div><b id="speaker"></b><small>Sở Tư pháp H</small></div><button id="dismiss" aria-label="Đóng hội thoại">×</button></header>
 <p id="speech" aria-live="polite"></p><div id="answers"></div>
 </section>
@@ -97,7 +97,7 @@ function dialogue(line,choices){
   button.textContent=label;button.onclick=action;
   $('#answers').append(button)
  }
- talk.hidden=false;talk.scrollTop=0
+ stay();talk.hidden=false;talk.scrollTop=0;paint()
 }
 function greet(){
  const first=index===4,number=first?'01':'02';
@@ -116,7 +116,7 @@ let awayTimer=0;
 function stay(){clearTimeout(awayTimer);awayTimer=0}
 function atCounter(){return !busy&&!pendingGreeting&&!$('#back').hidden&&points[index][5]}
 function away(){
- if(!atCounter()||awayTimer)return;
+ if(!talk.hidden||!atCounter()||awayTimer)return;
  awayTimer=setTimeout(()=>{
   awayTimer=0;
   if(atCounter()&&!recordsVisible())reset()
@@ -145,7 +145,14 @@ main.addEventListener('click',e=>{
 
 let cx=50,cy=50,motion=0;
 function paint(){
- let w=Math.max(main.clientWidth,main.clientHeight*ratio)*zoom;
+ const speaking=!talk.hidden;
+ const width=main.clientWidth,height=main.clientHeight;
+ let w=Math.max(width,height*ratio)*zoom;
+ if(speaking){
+  const focus=index===4?[39.1,33]:[57.3,38];
+  cx=focus[0];cy=focus[1];
+  w=Math.min(w,height*ratio*1.96,width*5.9);
+ }
  world.style.width=w+'px';main.scrollLeft=w*cx/100-main.clientWidth/2;main.scrollTop=w/ratio*cy/100-main.clientHeight/2;
 }
 function camera(z,x,y){

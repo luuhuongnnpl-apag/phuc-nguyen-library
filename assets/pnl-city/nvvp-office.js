@@ -18,7 +18,16 @@ function completed(id){const t=PNLDaily.tasks.find(x=>x.id===id),next=PNLDaily.a
 function persist(next){try{if(!valid(next))throw Error('invalid');const old=localStorage.getItem(key);if(old){let existing=JSON.parse(old);if(!valid(existing)||JSON.stringify(existing)!==JSON.stringify(state)){notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trang.');return false}}localStorage.setItem(key,JSON.stringify(next));state=next;render();return true}catch{notify('Không lưu được tiến độ. Vui lòng bật bộ nhớ trình duyệt và thử lại.');return false}}
 function notify(msg){$('message').textContent=msg;const error=$('modalFeedback');if(error)error.textContent=msg;const n=$('sceneNotice');if(n){clearTimeout(noticeTimer);n.textContent=msg;n.hidden=!msg;if(msg)noticeTimer=setTimeout(()=>{n.hidden=true},6000)}}
 function close(){PNLCinematic.stop();modalOpen=false;$('overlay').hidden=true;$('modalContent').replaceChildren();scene?.keys.clear();scene?.endDialogue();if(scene)$('areaName').textContent=ROOMS[room];dialogueStation=null;$('game').classList.remove('in-conversation')}
-function open(title,body){scene?.stop();modalDay=daily?.day||'';modalOpen=true;$('overlay').hidden=false;$('modalContent').innerHTML='<header style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><h2 id="modalTitle"></h2><button id="closeModal" class="close-btn" aria-label="Đóng">×</button></header>'+body+'<p id="modalFeedback" class="nv-status" role="status"></p>';$('modalTitle').textContent=title;$('closeModal').onclick=close;if(dialogueStation&&scene){scene.beginDialogue(dialogueStation);$('overlay').classList.add('scene-dialogue');$('game').classList.add('in-conversation')}else{$('overlay').classList.remove('scene-dialogue');$('game').classList.remove('in-conversation')}const accepts={acceptOrder:'photo',acceptCoffee:'coffee',acceptMail:'mail',acceptDelivery:'deliver',acceptEscort:'escort'};for(const [id,task] of Object.entries(accepts)){const b=$(id);if(b){const p=document.createElement('p');p.className='nv-panel-note';p.textContent='5 EXP; thưởng 5 PN nếu bàn giao đúng trong '+PNLDaily.minutes(task)+' phút thực tế sau khi nhận. Quá hạn vẫn nhận EXP khi làm đúng.';b.before(p)}}}
+function open(title,body){scene?.stop();$('overlay').classList.toggle('scene-dialogue',!!(dialogueStation&&scene));modalDay=daily?.day||'';modalOpen=true;$('overlay').hidden=false;$('modalContent').innerHTML='<header style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><h2 id="modalTitle"></h2><button id="closeModal" class="close-btn" aria-label="Đóng">×</button></header>'+body+'<p id="modalFeedback" class="nv-status" role="status"></p>';$('modalTitle').textContent=title;$('closeModal').onclick=close;if(dialogueStation&&scene){scene.beginDialogue(dialogueStation);
+ if(Number.isInteger(dialogueStation.artIndex)){
+  const portrait=document.createElement('canvas');
+  portrait.className='speaker-art';portrait.setAttribute('aria-hidden','true');
+  $('modalTitle').before(portrait);renderAvatar(portrait,{artIndex:dialogueStation.artIndex},0,true);
+ }
+ $('overlay').scrollTop=0;
+ $('overlay').classList.add('scene-dialogue');$('game').classList.add('in-conversation')}else{$('overlay').classList.remove('scene-dialogue');$('game').classList.remove('in-conversation')}const accepts={acceptOrder:'photo',acceptCoffee:'coffee',acceptMail:'mail',acceptDelivery:'deliver',acceptEscort:'escort'};for(const [id,task] of Object.entries(accepts)){const b=$(id);if(b){const p=document.createElement('p');p.className='nv-panel-note';p.textContent='Hoàn thành đúng được 5 EXP. Bàn giao trong '+PNLDaily.minutes(task)+' phút thực tế được thêm 5 PN.';const note=b.previousElementSibling;
+ if(note?.classList.contains('nv-panel-note')){p.textContent=note.textContent+' · '+p.textContent;note.remove()}
+ b.after(p)}}}
 function bind(id,fn){$(id).onclick=fn}
 
 function render(){
@@ -75,7 +84,7 @@ function repeatOrder(task,title,callback){
  bind('restartOrder',()=>{try{daily=PNLDaily.restartTask(profile.characterId,task,modalDay||daily.day);render();callback()}catch(e){notify(e.message)}});
 }
 function notary(){
- if(daily.today.tasks.photo==='new'){open('Công chứng viên · Oanh','<p>Em photo giúp chị 02 bản của giấy tờ định danh khách H-001, hai mặt đều rõ. Sau đó mang bản gốc và hai bản sao về bàn chị.</p><p class="nv-panel-note">Mã nhiệm vụ: NVVP-N01-001 · Thưởng +5 EXP khi bàn giao đúng.</p><button id="acceptOrder" class="gold-btn">Nhận nhiệm vụ</button>');bind('acceptOrder',()=>{if(advance('photo','new','assigned'))notary()});return}
+ if(daily.today.tasks.photo==='new'){open('Công chứng viên · Oanh','<p>Em photo giúp chị 02 bản của giấy tờ định danh khách H-001, hai mặt đều rõ. Sau đó mang bản gốc và hai bản sao về bàn chị.</p><p class="nv-panel-note">Mã nhiệm vụ NVVP-N01-001</p><button id="acceptOrder" class="gold-btn">Nhận nhiệm vụ</button>');bind('acceptOrder',()=>{if(advance('photo','new','assigned'))notary()});return}
  if(daily.today.tasks.photo==='assigned'){open('Nhận tài liệu từ công chứng viên','<p>Chị giao em bản gốc D001 – giấy tờ định danh khách H-001 (2 mặt). Mang đến máy photocopy.</p><button id="takeDoc" class="gold-btn">Nhận tài liệu D001</button>');bind('takeDoc',()=>{if(advance('photo','assigned','received')){close();notify('Đã nhận D001. Đi tới máy photocopy.')}});return}
  if(daily.today.tasks.photo==='received'){open('Công chứng viên · Oanh','<p>Em đã nhận bản gốc. Hãy photo đúng 02 bản, đủ hai mặt, rõ và không lẫn giấy tờ khách khác.</p><button id="goCopy" class="gold-btn">Đến máy photocopy</button>');bind('goCopy',()=>{close();goPhoto()});return}
  if(daily.today.tasks.photo==='copied'){open('Bàn giao lại công chứng viên','<p>Bàn giao bản gốc D001 và 02 bản sao đủ hai mặt đã thực hiện.</p><button id="deliver" class="gold-btn">Bàn giao tài liệu</button>');bind('deliver',()=>{if(advance('photo','copied','done'))completed('photo')});return}
@@ -153,7 +162,9 @@ function goStation(id){
  const s=station(id);if(!s)return;
  enterRoom(s.room);
  if(scene?.workRole===STATIONS.indexOf(s)){close();scene.go(s.x,s.z,openCareerJobMode);return}
- travel(s.tx,s.tz,()=>speak(s))
+ // Approach beside the speaker so the player's head stays clear of the portrait.
+ const offset=s.id==='internDesk'?0:(s.x>0?-1:1)*112/officePlan[s.room].step;
+ travel(s.tx+offset,s.tz,()=>speak(s))
 }
 function goPhoto(){enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
 $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
@@ -259,12 +270,13 @@ class Suite extends OfficeScene{
  updateCamera(dt){
   const p=this.player,t=this.dialogueFocus;
   const k=Math.max(this.width/1672,this.height/941),z=t?1.66:this.zoom;
-  const unit=k*z;
-  const focusX=836+this.plan.step*(t?(p.x+t.x)/2:p.x*(unit*1672<this.width*1.42?.14:1))+(this.pan||0);
-  const focusY=t?this.plan.edge:this.plan.base+56*p.z-120;
-  const aimX=mini(this.width/2-unit*focusX,this.width-unit*1672,0);
-  const aimY=mini(this.height*.57-unit*focusY,this.height-unit*941,0);
-  const mix=this.camReady?1-Math.exp(-dt*12):1;
+  const top=this.plan.edge-150,bottom=this.plan.base+56*p.z+32;
+  const unit=t?Math.min(k*z,this.height/(bottom-top),this.width/(Math.abs(p.x-t.x)*this.plan.step+210)):k*z;
+  const focusX=836+this.plan.step*(t?(p.x+t.x)/2:p.x*(unit*1672<this.width*1.42?.14:1))+(t?0:this.pan||0);
+  const focusY=t?(top+bottom)/2:this.plan.base+56*p.z-120;
+  const aimX=unit*1672<this.width?(this.width-unit*1672)/2:mini(this.width/2-unit*focusX,this.width-unit*1672,0);
+  const aimY=t?this.height/2-unit*focusY:mini(this.height*.57-unit*focusY,this.height-unit*941,0);
+  const mix=this.camReady&&!t?1-Math.exp(-dt*12):1;
   this.units=(this.units||unit)*(1-mix)+unit*mix;
   this.ox=(this.ox||0)*(1-mix)+aimX*mix;this.oy=(this.oy||0)*(1-mix)+aimY*mix;
   this.scale=100*this.units;this.camReady=true
