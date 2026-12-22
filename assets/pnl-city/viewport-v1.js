@@ -15,9 +15,9 @@ const PNLView=(()=>{
   }
   sc.centerPlayer=center;
   function resize(){
-   const fit=world.classList.contains('art26');
-   const width=fit?Math.min(sc.clientWidth,sc.clientHeight*1672/941):Math.max(sc.clientWidth,sc.clientHeight*1.5,map?1160:780);
-   if(fit)world.style.marginTop=Math.max(0,(sc.clientHeight-width*zoom*941/1672)/2)+'px';
+   const fit=home||world.classList.contains('art26'),aspect=home?1.5:1672/941;
+   const width=fit?Math.min(sc.clientWidth,sc.clientHeight*aspect):Math.max(sc.clientWidth,sc.clientHeight*1.5,map?1160:780);
+   if(fit)world.style.marginTop=Math.max(0,(sc.clientHeight-width*zoom/aspect)/2)+'px';
    world.style.width=Math.round(width*zoom)+'px';
    center();
    minus.disabled=zoom<=1;plus.disabled=zoom>=2.5;

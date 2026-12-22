@@ -480,7 +480,7 @@ button{font-size:14px;min-height:42px}
 #app .indoor-world.art26 :is(#indoorName,.indoor-npc-label){font:600 11px/1.25 system-ui;padding:2px 5px}
 #app .indoor-world.art26 .indoor-marker span{font:600 11px/1.3 system-ui}
 #app .indoor-world.art26 .indoor-marker:not([data-station=exit]){transform:translate(-50%,-5%);flex-direction:column-reverse;padding-top:0}
-#app .indoor-world.art26 .indoor-marker[data-station=exit]{display:none}
+#app .indoor-world.art26 .indoor-marker[data-station=exit]{left:61%!important;top:93%!important;transform:translate(-50%,-50%)}
 #app .indoor-world.art26{margin-inline:auto}
 #app .indoor-scroll:has(.art26){background:#102f35}
 #app .pnl-focused .art26{margin-top:0!important}
@@ -488,3 +488,16 @@ button{font-size:14px;min-height:42px}
 @media(max-width:600px){
  #app .indoor-world.art26 :is(.indoor-marker span,#indoorName,.indoor-npc-label){font-size:9px;padding:1px 3px}
 }
+
+#app .art26[data-room=academy] .person-sit{height:19%;width:auto}
+#app .art26[data-room=academy] .person-sit img{clip-path:inset(0 0 39% 0)!important;transform:none}
+#app .art26[data-room=academy] .person-teach{height:22%}
+#app .art26[data-room=academy] .person-sit:before{display:none}
+
+#app .indoor-world.art26 .indoor-marker[data-station=exit] i{display:none}
+#app .indoor-world.art26 .indoor-marker[data-station=exit] span{background:#183831}
+#app .indoor-world.art26 .indoor-marker[data-station=lift]{transform:translate(-50%,-55%)}
+#app .indoor-world.art26 .indoor-marker[data-station=lift] i{display:none}
+#app .indoor-world.art26 .indoor-bg.district{position:absolute;max-width:none;max-height:none;width:201%;height:201%}
+#app .home-view .home-v2-scene{margin-inline:auto}
+@media(max-width:600px){#app .home-view .home-v2-point{font-size:9px;min-height:22px;padding:2px 4px}}

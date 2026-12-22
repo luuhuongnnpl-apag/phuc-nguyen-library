@@ -33,7 +33,7 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  function camera(){
   const w=stage.clientWidth,h=stage.clientHeight;
   const k=focus?Math.min(1.42,Math.max(1,w/750)):zoom;
-  const size=Math.min(w,h*1672/941)*k;world.style.marginTop=Math.max(0,(h-size*941/1672)/2)+'px';
+  const size=(focus?Math.max(w*1.12,h*1672/941):Math.min(w,h*1672/941))*k;world.style.marginTop=Math.max(0,(h-size*941/1672)/2)+'px';
   world.style.width=size+'px';
   const fx=focus?(focus.x+x)/2:x,fy=focus?(focus.y+y-12)/2:y-17;
   stage.scrollLeft=size*(current==='lobby'&&y===90&&!focus&&zoom===1?50:fx)/100-w/2;stage.scrollTop=!focus&&zoom===1&&y===90?Math.max(0,size*941/1672*.925-h):size*941/1672*fy/100-h*.5
@@ -74,11 +74,6 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   button(PNLDaily.touch(id).lawHired?'Nhận và bàn giao công việc':'Tuyển dụng và việc làm',board)
  }
  function team(){talk({id:'team',name:'Luật sư trong phòng',x,y:56})}
- function choose(key){
-  const [name,...ids]=zones[key];
-  talk({name,x,y:y-14});body.replaceChildren();
-  for(const k of ids)button(rooms[k].name,()=>enter(k)).dataset.destination=k
- }
  function board(){
   talk({name:'Tuyển dụng và việc làm',look:5,x,y:y-14});body.replaceChildren();
   onSpecial(body,'lawfirm',refresh);panel.scrollTop=0

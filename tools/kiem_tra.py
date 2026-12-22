@@ -318,7 +318,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.locator("[data-law-assign]").count()==7,"Thiếu 7 công việc Công ty luật"
         game.click("[data-law-assign='photo']")
         game.click(".tq-head button")
-        game.click("[data-destination='legal']")
+        game.wait_for_selector(".tq-world[data-room='lobby']")
+        assert game.locator(".tq-world [data-destination]").count()==4, "Thiếu biển phòng hành lang"
+        assert game.evaluate("()=>document.querySelector('.tq-world').clientWidth<=document.querySelector('.tq-stage').clientWidth+1"),"Hành lang bị cắt"
         game.click("[data-destination='work']")
         game.click("[data-destination='photo']")
         game.click("[data-law-work='photo']")
@@ -347,7 +349,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
         game.click(".tq-head button")
         assert "Lễ tân Mai" in game.locator("[data-person='reception']").inner_text()
-        game.click("[data-destination='legal']")
+        game.wait_for_selector(".tq-world[data-room='lobby']")
+        assert game.locator(".tq-world [data-destination]").count()==4, "Thiếu biển phòng hành lang"
+        assert game.evaluate("()=>document.querySelector('.tq-world').clientWidth<=document.querySelector('.tq-stage').clientWidth+1"),"Hành lang bị cắt"
         game.click("[data-destination='work']")
         game.wait_for_selector(".tq-world[data-room='work']")
         assert game.locator("[data-lawyer]").all_inner_texts()==["Luật sư Hà","Luật sư Hương","Luật sư Chung","Luật sư Thương","Luật sư Sơn"]
@@ -360,17 +364,21 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert "Trước tiên kiểm tra" in game.locator("#indoorAction [role=status]").inner_text(),"Không tương tác được với luật sư"
         game.click(".tq-head button")
         game.click("#tqBack")
-        game.click("[data-destination='legal']")
+        game.wait_for_selector(".tq-world[data-room='lobby']")
+        assert game.locator(".tq-world [data-destination]").count()==4, "Thiếu biển phòng hành lang"
+        assert game.evaluate("()=>document.querySelector('.tq-world').clientWidth<=document.querySelector('.tq-stage').clientWidth+1"),"Hành lang bị cắt"
         game.click("[data-destination='admin']")
         game.wait_for_selector(".tq-world[data-room='admin']")
         assert "Vũ Hùng" in game.locator("[data-person='director']").inner_text()
         assert game.locator(".tq-person").count()==1
         game.click("#tqBack")
-        game.click("[data-destination='consult']")
+        game.wait_for_selector(".tq-world[data-room='lobby'] [data-destination='calls']")
         game.click("[data-destination='calls']")
         game.wait_for_selector(".tq-world[data-room='calls']")
         assert game.locator(".tq-person").count()==3
         assert "Quỳnh" in game.locator("[data-person='cashier']").inner_text()
+        assert game.locator(".tq-emblem").count()==1 and game.locator(".tq-lettering").count()==0
+        game.click("#tqBack")
         game.click("[data-destination='guest']")
         game.wait_for_selector(".tq-world[data-room='guest']")
         assert game.locator(".tq-person").count()==0
