@@ -118,11 +118,14 @@ function pose(stride){
  }
  const {src,split,knee,height,foot}=rig;
  const {step,t,ux,uy,length,first,last}=stride;
- const side=step%2?1:-1, lift=Math.sin(Math.PI*t);
+ const side=step%2?1:-1, lift=Math.sin(Math.PI*t)*((first||last) ? .55 : 1);
  const k=height/standingHeight(py);
- const L=length*k, turn=ux<0?-1:1;
- const hip=Math.min(knee,foot-87), ankle=foot-27;
- const roll=side*lift*.03, rise=-height*.021*lift, lean=turn*lift*3;
+ const L=length*k;
+ // Side views overlap at the trouser seam. Use the rear hem as reference.
+ const profile=facing==='left'||facing==='right';
+ const hip=profile&&poses.back?foot-(poses.back.foot-poses.back.knee):knee, ankle=foot-27;
+ const reach=Math.min(1,(ankle-hip)/72);
+ const roll=side*lift*.012, rise=-height*.009*lift, lean=ux*lift*2;
  pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.translate(48,60);
  // A planted shoe stays at its world contact point while the body advances.
  const position=(first?0:-.5)+t*((first||last) ? .5 : 1);
@@ -139,18 +142,18 @@ function pose(stride){
  for(const sign of [-side,side]){
   const free=sign===side,arc=free?lift:0,travel=((free?swing:0)-position)*L;
   const x=sign<0?0:split,width=sign<0?split:224-split,pivot=split+sign*23;
-  const fx=travel*ux,fy=travel*uy-arc*height*.065;
+  const fx=travel*ux*reach,fy=(travel*uy*.36-arc*height*.026)*reach;
   const hx=lean+side*lift*3,hy=rise+sign*roll*22;
   const joint=(hip+ankle)/2;
-  const bend=arc*turn*height*.034;
+  const bend=arc*ux*height*.012*reach;
   const jx=(hx+fx)*.5+bend,jy=(hy+fy)*.5;
   limb(x,width,pivot,hip,joint,hx,hy,jx,jy);
   limb(x,width,pivot,joint,ankle,jx,jy,fx,fy);
-  pen.save();pen.translate(pivot+fx,foot+fy);pen.rotate(turn*arc*.12);
+  pen.save();pen.translate(pivot+fx,foot+fy);pen.rotate(ux*arc*.055);
   pen.drawImage(src,x,ankle-4,width,404-ankle,x-pivot,ankle-4-foot,width,404-ankle);pen.restore()
  }
- pen.save();pen.translate(split+lean+side*lift*3,knee+rise);pen.rotate(roll);
- pen.drawImage(src,0,0,224,knee+4,-split,-knee,224,knee+4);pen.restore()
+ pen.save();pen.translate(split+lean+side*lift*3,hip+rise);pen.rotate(roll);
+ pen.drawImage(src,0,0,224,hip+4,-split,-hip,224,hip+4);pen.restore()
 }
 const ratio=1672/941;
 const points=[[9,72,'Ra thành phố',5,55],[18,68],[25,64,'Máy lấy số',20,47,[23,54]],[32,63],[37,49.5,'Quầy 01',39,36,[38.5,36]],[36,60],[38,76,'Khu chờ',18,88,[29,79]],[49,65],[54,56,'Quầy 02',57,41,[57,41]],[64,64],[73,59],[77,49,'Phòng chuyên môn',82,42,[81,38]]];
@@ -283,14 +286,15 @@ function arrive(){
  if(focus){pendingGreeting=index===4||index===8;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,innerWidth<innerHeight&&index===6?x:focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
  else camera(1,x,y-14)
 }
+const stepMs=380, stepLength=4.15;
 function walk(path,token){
  if(token!==journey)return;
  if(!path.length){arrive();return}
  const x=px,y=py,[u,v]=path.shift(),start=performance.now();
  const distance=dist([x,y],[u,v]);if(distance<.1){walk(path,token);return}
  const ux=(u-x)*ratio/distance,uy=(v-y)/distance;
- const count=Math.max(1,Math.round(distance/4.5)),length=distance/count;
- const duration=reduced.matches?1:count*225;
+ const count=Math.max(1,Math.ceil(distance/stepLength)),length=distance/count;
+ const duration=reduced.matches?1:count*stepMs;
  function step(t){
   if(token!==journey)return;
   const k=Math.min(1,Math.max(0,(t-start)/duration)),p=k*count;
@@ -320,13 +324,14 @@ const arrows={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],
 let strideTime=0;
 function manual(t){
  if(!keys.size)return;
- const dt=Math.min(50,t-lastTime);lastTime=t;
+ const dt=Math.max(0,Math.min(50,t-lastTime));lastTime=t;
  let x=0,y=0;for(const key of keys){x+=arrows[key][0];y+=arrows[key][1]}
- const r=Math.hypot(x,y)||1,ux=x/r,uy=y/r,dx=dt*.020*ux/ratio,dy=dt*.020*uy;
+ const r=Math.hypot(x,y)||1,ux=x/r,uy=y/r,travel=dt*stepLength/stepMs,dx=travel*ux/ratio,dy=travel*uy;
  const nx=clearFloor(px+dx,py)?px+dx:px,ny=clearFloor(nx,py+dy)?py+dy:py;
  const moving=nx!==px||ny!==py;
- if(moving)strideTime+=dt/225;
- draw(nx,ny,moving?{ux,uy,length:4.5,step:Math.floor(strideTime),t:strideTime%1}:false);
+ const covered=dist([px,py],[nx,ny]);
+ if(moving)strideTime+=covered/stepLength;
+ draw(nx,ny,moving?{ux,uy,length:stepLength,first:strideTime<.5,step:Math.floor(strideTime+.5),t:strideTime<.5?strideTime*2:(strideTime+.5)%1}:false);
  cx=px;cy=py-14;paint();
  if(px<11&&ux<0&&py>=66){keys.clear();go(0);return}
  requestAnimationFrame(manual)
@@ -335,7 +340,7 @@ onkeydown=e=>{
  if(e.key==='Escape'){talk.hidden?reset():dismiss();return}
  const key=e.key.toLowerCase();if(!arrows[key]||recordsVisible())return;
  e.preventDefault();if(e.repeat)return;
- if(!keys.size){journey++;motion++;window.closeGreeting();$('#back').hidden=true;busy=true;zoom=1;lastTime=performance.now();world.classList.add('walking');requestAnimationFrame(manual)}
+ if(!keys.size){strideTime=0;journey++;motion++;window.closeGreeting();$('#back').hidden=true;busy=true;zoom=1;lastTime=performance.now();world.classList.add('walking');requestAnimationFrame(manual)}
  keys.add(key)
 };
 function stopManual(){
