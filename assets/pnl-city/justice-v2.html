@@ -1,0 +1,78 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sảnh Sở Tư pháp H</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#123b38;color:#fff;font:14px system-ui;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+main{flex:1;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}#world{position:relative;user-select:none}img{width:100%;display:block;pointer-events:none}#actor{position:absolute;transform:translate(-50%,-94%);aspect-ratio:1;pointer-events:none}#figure{position:absolute;inset:0;background:url(justice-actor-v1.webp) no-repeat;background-size:200% 200%}#actor:before{content:'';position:absolute;bottom:4%;left:32%;width:36%;height:8%;border-radius:100%;background:#462e2066;filter:blur(3px)}
+button{cursor:pointer;border:none;border-radius:9px;min-height:40px;padding:0 14px;color:#133c39;font:600 14px system-ui;background:#fffef6;box-shadow:0 2px 7px #0a272622}button:hover,button[aria-pressed=true]{background:#ffe3a7}button:focus-visible{outline:3px solid #ffbd4a}
+.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent!important;box-shadow:none}
+.pin:before{content:'';display:block;margin:auto;width:12px;height:12px;border-radius:100%;background:#156f66;border:3px solid white;box-shadow:0 0 0 5px #ffffff55,0 3px 8px #183d36aa}
+.pin:hover:before,.pin[aria-pressed=true]:before{background:#dd882c;scale:1.15}
+nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center}footer{padding:7px;flex-wrap:wrap}#tools{position:fixed;top:10px;right:10px}#tools button{font-size:20px;width:40px;padding:0;background:#fffef5ee}
+#tip{position:fixed;top:10px;left:10px;border-radius:9px;padding:8px 11px;background:#0e302ed9;font-size:13px;max-width:calc(100vw - 172px);pointer-events:none}
+@media(max-width:700px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:5px}nav button{font-size:12px;padding:0 3px}footer{padding:5px}}
+@media(max-height:480px){nav{display:flex;gap:4px}nav button{min-height:34px;font-size:11px;padding:0 6px}footer{padding:4px}#tip{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+#back{position:fixed;bottom:68px;left:14px}body:has(#back:not([hidden])) .pin{visibility:hidden}@media(max-width:700px){#back{bottom:112px}}@media(max-height:480px){#back{bottom:54px}}</style>
+<main><div id="world"><img id="bg" src="justice-room-v2.webp" alt="Sảnh Sở Tư pháp với hai quầy và phòng chuyên môn"><div id="actor"><div id="figure"></div></div></div></main>
+<div id="tip" role="status"></div><div id="tools"><button id="less" aria-label="Thu nhỏ">−</button><button id="fit" aria-label="Xem toàn cảnh"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg></button><button id="more" aria-label="Phóng to">+</button></div>
+<footer><nav aria-label="Vị trí"></nav></footer>
+<button id="back" hidden>Toàn cảnh</button>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),world=$('#world'),actor=$('#actor'),figure=$('#figure'),tip=$('#tip');
+let nickname='Đoàn Gia Hứa',hidePanel=()=>{},zoom=1,index=0,dest=0,busy=false,px,py;
+window.setupJustice=(n,hide)=>{nickname=n;hidePanel=hide;statusText()};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),controls=[],frames=['0 0','100% 0','0 100%','100% 100%'];
+const ratio=1672/941;
+const points=[[9,72,'Cửa vào',5,55],[18,68],[25,64,'Máy lấy số',20,47],[32,63],[34,52,'Quầy 01',39,36,[38.5,36]],[36,60],[38,76,'Khu chờ',18,88],[49,65],[54,58,'Quầy 02',57,41,[57,41]],[64,64],[73,59],[77,49,'Phòng chuyên môn',82,42]];
+let cx=50,cy=50,motion=0;
+function paint(){
+ let w=Math.max(main.clientWidth,main.clientHeight*ratio)*zoom;
+ world.style.width=w+'px';main.scrollLeft=w*cx/100-main.clientWidth/2;main.scrollTop=w/ratio*cy/100-main.clientHeight/2;
+}
+function camera(z,x,y){
+ const key=++motion,start=performance.now(),sx=(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,sy=(main.scrollTop+main.clientHeight/2)/world.clientHeight*100,sz=zoom;
+ function tick(t){
+  if(key!==motion)return;
+  const u=reduced.matches?1:Math.min(1,Math.max(0,(t-start)/530)),k=u*u*(3-2*u);
+  cx=sx+(x-sx)*k;cy=sy+(y-sy)*k;zoom=sz+(z-sz)*k;paint();
+  if(u<1)requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick);
+}
+function reset(){hidePanel();$('#back').hidden=true;camera(1,50,50)}
+function statusText(){tip.textContent=nickname+' · '+points[index][2]}
+function draw(x,y,f,flip){
+ px=x;py=y;actor.style.left=x+'%';actor.style.top=y+'%';actor.style.width=(y*.084+14)+'%';
+ figure.style.backgroundPosition=frames[f];figure.style.transform=flip?'scaleX(-1)':'none'
+}
+function walk(){
+ if(index===dest){
+  busy=false;
+  const [x,y,name,a,b,focus]=points[index];
+  draw(x,y,0,a<x);statusText();
+  if(focus){$('#back').hidden=false;camera(innerWidth<innerHeight?1.42:1.9,...focus)}
+  else camera(1,x,y-14);
+  return
+ }
+ const next=index===5&&dest>6?7:index===7&&dest<6?5:index+Math.sign(dest-index),[x,y]=points[index],[u,v]=points[next],start=performance.now(),duration=reduced.matches?1:Math.hypot(u-x,(v-y)/ratio)*44;
+ function step(t){
+  const k=Math.min(1,Math.max(0,(t-start)/duration));
+  draw(x+(u-x)*k,y+(v-y)*k,1+Math.floor(t/180)%2,u<x);
+  cx=px;cy=py-14;paint();
+  if(k<1)requestAnimationFrame(step);else{index=next;walk()}
+ }
+ requestAnimationFrame(step)
+}
+function go(i){
+ hidePanel();dest=i;$('#back').hidden=true;controls.forEach(([b,j])=>b.setAttribute('aria-pressed',j===i));tip.textContent='Đang đến '+points[i][2].toLowerCase()+'…';
+ if(busy)return;
+ busy=true;
+ if(zoom>1.01&&index!==i&&!reduced.matches){camera(1,px,py-14);setTimeout(()=>{motion++;zoom=1;walk()},545)}
+ else{motion++;walk()}
+}
+points.forEach(([x,y,name,a,b],i)=>{if(!name)return;for(let pin of [false,true]){let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);if(pin){el.className='pin';el.style.left=a+'%';el.style.top=b+'%';world.append(el)}else{el.textContent=name;$('nav').append(el)}controls.push([el,i]);el.setAttribute('aria-pressed',i===dest);el.onclick=()=>go(i)}})
+$('#back').onclick=$('#fit').onclick=reset;
+for(const [button,delta] of [['#more',.35],['#less',-.35]])$(button).onclick=()=>{if(busy)return;camera(Math.min(3,Math.max(1,zoom+delta)),(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,(main.scrollTop+main.clientHeight/2)/world.clientHeight*100)};
+onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let j=dest;do{j+=e.key==='ArrowRight'?1:-1}while(points[j]&&!points[j][2]);if(points[j])go(j)}if(e.key==='Escape')reset()};
+new ResizeObserver(paint).observe(main);draw(points[0][0],points[0][1],0,false);cx=px;cy=py-14;statusText();paint()
+</script></html>
