@@ -104,7 +104,7 @@ const ART_DATA=["data:image/webp;base64,UklGRjhxAABXRUJQVlA4WAoAAAAQAAAA3QAAlAEA
 const PNL_MOBILE_RENDER=matchMedia('(max-width: 800px), (pointer: coarse)').matches||navigator.connection?.saveData===true;
 const ART_LABELS=['An · Blazer trắng','Minh · Vest xanh','Linh · Blazer xanh ngọc','Nam · Ghi-lê công sở','Hương · Vest và kính','Khánh · Vest công chứng'];
 const ART_ROLE=[0,1,4,2,3];
-const NPC_LOOKS=ART_ROLE.map(artIndex=>({artIndex}));
+
 const ART_IMAGES=ART_DATA.map(src=>{let im=new Image();im.src=src;return im});
 const artReady=Promise.all(ART_IMAGES.map(im=>im.decode().catch(()=>new Promise((res,rej)=>{if(im.complete&&im.naturalWidth)res();else{im.onload=res;im.onerror=rej}}))));
 const ILLUSTRATED_CACHE=new Map();
@@ -135,14 +135,26 @@ function renderAvatar(cv,look={},angle=0,portrait=false){
 </script><script>
 'use strict';
 /* Original 2.5D office: depth-rasterized 3D environment with hand-drawn chibi sprites. */
+const ROOMS={lobby:'Sảnh lễ tân',work:'Nghiệp vụ',admin:'Hành chính'};
+let room='lobby';
 const STATIONS=[
- {id:'reception',label:'Lễ tân',npc:'Linh',role:'Tiếp nhận',x:-6.15,z:1.08,tx:-6.15,tz:3.25,col:'#285d7f',mark:'01'},
- {id:'files',label:'Trưởng VPCC',npc:'Minh',role:'Trưởng văn phòng',x:-5.05,z:-4.05,tx:-5.05,tz:-1.35,col:'#486d60',mark:'02'},
- {id:'notary',label:'Công chứng viên',npc:'Oanh',role:'Công chứng viên',x:.15,z:-4.03,tx:.15,tz:-1.18,col:'#59436c',mark:'03'},
- {id:'sign',label:'Kế toán',npc:'Hằng',role:'Kế toán',x:5.25,z:-4.00,tx:5.25,tz:-1.15,col:'#875858',mark:'04'},
- {id:'archive',label:'Lưu trữ',npc:'Vy',role:'Lưu trữ',x:5.85,z:1.22,tx:5.85,tz:3.78,col:'#346c83',mark:'05'},
- {id:'internDesk',label:'Bàn tập sự',npc:'',role:'Công chứng viên tập sự',x:3.45,z:-.56,tx:3.45,tz:1.55,col:'#456a75',mark:'06'}
-];
+ ['reception','Lễ tân','Linh','lobby',0,0],
+ ['files','Trưởng văn phòng','Minh','admin',-4.9,1],
+ ['notary','Công chứng viên','Oanh','work',-5.85,4],
+ ['sign','Kế toán','Hằng','admin',0,2],
+ ['archive','Lưu trữ','Vy','admin',4.9,3],
+ ['internDesk','CCV tập sự','Đoàn Gia Hứa','work',5.85,3],
+ ['ha','Công chứng viên','Hạ','work',-1.95,2],
+ ['tuan','Công chứng viên','Tuấn','work',1.95,5]
+].map(([id,label,npc,room,x,artIndex])=>({id,label,npc,role:label,room,x,z:-2.8,tx:x,tz:-.05,artIndex}));
+const station=id=>STATIONS.find(s=>s.id===id);
+
+
+
+
+
+
+
 const V3={
  sub:(a,b)=>a.map((x,i)=>x-b[i]),add:(a,b)=>a.map((x,i)=>x+b[i]),mul:(a,t)=>a.map(x=>x*t),
  dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
@@ -214,6 +226,7 @@ function windowWall(x,z,w){
  B(x,1.9,z,w,1.18,.045,'#9fbfc8');B(x,1.9,z+.032,w*.92,1.06,.02,'#bbd5da');for(let j=-1;j<=1;j++)B(x+j*w*.32,1.9,z+.056,.055,1.18,.07,'#66818a');B(x,1.33,z+.055,w,.07,.09,'#66818a');B(x,2.47,z+.055,w,.07,.09,'#66818a');B(x,1.9,z+.055,w,.035,.07,'#78949c')
 }
 function buildOffice(){
+ office.tris.length=office.data.length=obstacles.length=0;
  B(0,-.15,0,17.25,.30,11.7,'#526a67');P(0,.006,0,17,11.5,'#d9d0ba');
  for(let x=-8;x<8;x+=1)for(let z=-5;z<5;z+=1){let n=((x+z)%2+2)%2;P(x+.5,.014,z+.5,.974,.974,n?'#d9d4bb':'#e9e4ce')}
  for(const x of [-8.42,8.42])B(x,.04,0,.09,.08,11.5,'#586c6b');for(const z of [-5.65,5.65])B(0,.04,z,17,.08,.09,'#586c6b');
@@ -225,41 +238,73 @@ function buildOffice(){
  for(let z of [-3.2,1.0]){B(-8.35,1.80,z,.045,1.2,2.6,'#a0bbc0');for(let j of [-1,0,1])B(-8.31,1.8,z+j*1.29,.07,1.2,.045,'#6c8287')}
  for(let i=wallStart;i<office.tris.length;i++)office.tris[i].layer=1;
  for(const t of office.tris.slice(wallStart))t.layer=1;
- // inset paneling and waiting-zone rug
- P(-3.2,.025,3.75,3.8,2.5,'#7e9c91'); P(-3.2,.026,3.75,3.54,2.25,'#b3b19d');
- for(let x of [-5.05,.15,5.25]){P(x,.026,-2.77,3.9,3.65,'#a2c5b9');P(x,.027,-2.77,3.7,3.45,'#c5d6c4')}
- // welcome zone
- P(-3.1,.029,3.92,3.2,1.8,'#c3bca4');B(-1.8,.28,4.1,1.25,.48,.72,'#a2b5b9');B(-1.8,.54,4.1,1.38,.09,.79,'#9f8061');block(-1.8,4.1,1.38,.79);
- couch(-3.0,3.0,2.6,.9);couch(-4.05,4.75,1.6,.8,Math.PI/2);
- plant(-7.85,4.85,1.0);plant(7.7,4.85,1.0);
- // reception counter
- desk(-6.15,2.05,2.75,1.12,'blue');B(-6.15,.50,2.63,2.76,.91,.12,'#33546b');B(-6.15,.63,2.71,2.14,.12,.04,'#c5a66c');monitor(-6.75,2.12);folders(-5.3,1.93);chair(-6.15,.85,Math.PI,'#405668');
- // file desk + shelves
- desk(-5.05,-2.83,2.7,1.21);monitor(-5.65,-3.03);paper(-4.45,-2.55);folders(-4.28,-3.13,'#8a7157');chair(-5.05,-4.11,Math.PI);cabinet(-7.78,-4.3,.85,.81,1.3);bookshelf(-2.85,-5.16,1.6);
- // consulting station
- desk(.15,-2.83,3.05,1.55);monitor(-.73,-3.05);paper(.65,-2.47);folders(1.03,-3.06,'#6c869b');chair(.15,-4.08,Math.PI,'#555a75');
- chair(-.48,-1.81,0,'#727f8c');chair(.90,-1.81,0,'#727f8c');
- // stations separated by low panels, leaving central walkway
- B(-2.55,.8,-3.0,.08,1.60,2.5,'#c3d0d2');B(-2.55,1.62,-3,.10,.07,2.55,'#80969b');block(-2.55,-3,.14,2.5);
- B(2.55,.8,-3.0,.08,1.60,2.5,'#c3d0d2');B(2.55,1.62,-3,.10,.07,2.55,'#80969b');block(2.55,-3,.14,2.5);
- // signing table
- desk(5.25,-2.74,3.0,1.48);paper(4.70,-2.60);paper(5.8,-2.66);B(5.25,.94,-2.5,.12,.055,.18,'#304b65');chair(5.25,-4.01,Math.PI,'#86666a');chair(4.6,-1.78,0,'#727f8c');chair(5.95,-1.78,0,'#727f8c');plant(7.7,-4.65,.9);
- // Dedicated workstation for the notary trainee, separate from Oanh and the shared signing table.
- P(3.45,.031,.62,2.18,2.58,'#d7e0d4');desk(3.45,.58,1.82,1.05,'blue');monitor(2.98,.43);paper(3.77,.46);folders(3.82,.81,'#5c7e78');chair(3.45,-.56,Math.PI,'#456a75');B(3.45,1.13,.55,.70,.34,.06,'#806d53');B(3.45,1.14,.59,.57,.23,.025,'#e3d9be');
- // archive counter
- desk(5.85,2.47,2.7,1.10,'blue');monitor(5.28,2.22);folders(6.51,2.49,'#a47f68');B(6.0,.96,2.93,.26,.08,.23,'#b09573');chair(5.85,1.13,Math.PI);cabinet(7.67,1.6,.96,.8,1.52);cabinet(7.67,2.55,.96,.8,1.52);
- // entry mat, open aisle, aisle guides
- P(-.05,.031,5.12,2.0,.62,'#73878c');P(1.75,.033,2.58,1.0,1.9,'#c7cbca');B(1.77,.56,2.56,.15,1.04,.15,'#9aabac');B(1.77,1.07,2.56,.72,.06,.42,'#c0cdce');block(1.77,2.56,.45,.45);
- // visitor-service extras: counter signs, monitor stands, in/out paper trays and wall plaques
- B(-6.15,1.13,2.49,.55,.32,.055,'#d7c18d'); B(-6.15,1.14,2.527,.43,.22,.015,'#496668');
- B(-3.95,.93,-2.92,.25,.13,.37,'#c8b488');B(-3.95,.993,-2.91,.19,.018,.27,'#e8e5d6');
- B(1.35,.95,-2.80,.29,.11,.24,'#615940');B(1.35,1.015,-2.8,.22,.021,.17,'#d9c79b');
- B(6.65,.94,-2.32,.26,.12,.20,'#b39256');
- B(6.5,.99,2.48,.22,.08,.31,'#d9d6c2');B(6.51,1.055,2.48,.11,.05,.18,'#a68a54');
- for(let x of [-4.10,0.18,4.30]){B(x,1.14,-5.49,.72,.51,.045,'#7b7566');B(x,1.14,-5.45,.61,.42,.02,'#c4bd9d');}
- // Shared photocopier, reachable from the main aisle.
+ // Rebuild furniture and collision geometry together for the active floor.
+ const trim={lobby:'#337970',work:'#355b77',admin:'#805a41'}[room];
+ B(0,.72,-5.48,16.9,1.08,.06,trim);B(0,1.27,-5.44,16.9,.055,.07,'#dcbd7d');
+ P(0,.022,4.97,2.55,.85,trim);
+ for(const side of [-1,1]){plant(side*7.74,4.7,1.35);plant(side*7.78,-4.6,1.5)}
+ for(const s of STATIONS.filter(s=>s.room===room)){
+   const x=s.x,w=room==='lobby'?5:room==='admin'?3.6:2.85;
+   P(x,.024,-1.7,w+.42,4.6,trim);P(x,.026,-1.7,w+.30,4.48,'#d4d6cb');
+   desk(x,-1.64,w,1.3,s.id==='internDesk'||room==='lobby'?'blue':'oak');
+   B(x,.52,-.97,w*.95,.65,.07,trim);B(x,.73,-.925,w*.92,.035,.03,'#d8b778');
+   monitor(x-.77,-1.84);paper(x+.22,-1.4);folders(x+.92,-1.78,trim);
+   chair(x,-3.15,0,trim);
+   if(room!=='lobby')chair(x+1.04,-.32,0,'#856950',true);
+ }
+ if(room==='lobby'){
+   for(const side of [-1,1]){
+     const x=side*5.45;
+     P(x,.026,1.5,4.5,5,trim);P(x,.028,1.5,4.3,4.8,'#b3c6b9');
+     couch(x,-.22,3.15,.94);couch(x+side*1.73,2,2.8,.94,-side*Math.PI/2);
+     B(x,.25,1.65,1.96,.46,.92,'#9e7654');B(x,.52,1.65,2.1,.09,1,'#e0bc90');block(x,1.65,2.1,1);
+     bookshelf(x,-5,2.9);plant(side*3.7,-2.2,1.4)
+   }
+   P(0,.025,2.65,2.55,3.84,'#769e93');
+ }else if(room==='admin'){
+   for(const x of [3.65,4.9,6.15])cabinet(x,-4.94,1.2,.64,1.95);
+   bookshelf(-4.9,-5,3.2);couch(-5.2,2.85,3.1,.95);plant(-7.24,2.8,1.2);
+   for(const x of [-2.45,2.45]){B(x,.78,-2.53,.09,1.56,3.3,'#b3cad0');block(x,-2.53,.09,3.3)}
+ }else{
+   for(const x of [-3.9,0,3.9])plant(x,-3,1.05);
+   bookshelf(-4,-5,2.6);bookshelf(4,-5,2.6);
+   couch(-5.45,3.55,3.5,.92);cabinet(6.65,4.52,1.7,.7,1.4);
  B(3.15,.41,4.57,.94,.8,.75,'#b8c7ca');B(3.15,.86,4.57,1.02,.15,.83,'#475862');B(3.15,1.01,4.57,.88,.13,.72,'#e5eeee');B(3.15,1.10,4.52,.72,.05,.51,'#97acaf');B(3.15,.53,4.18,.6,.08,.03,'#4b6269');block(3.15,4.57,.95,.79);
- plant(-7.9,-.04,.82);plant(7.75,-.20,.82);B(-.9,.08,-5.08,2.0,.13,.50,'#9ca8ad');
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 buildOffice();
 function rasterize(tris,project,W,H,rgba,depth,dpr=1){
@@ -274,17 +319,17 @@ function rasterize(tris,project,W,H,rgba,depth,dpr=1){
  }
  }
 }
-const ZONES=[
- {name:'Lễ tân',label:'TIẾP NHẬN',x:-6.15,z:1.05,tag:'Sảnh tiếp nhận'},
- {name:'Trưởng VPCC',label:'TRƯỞNG VPCC',x:-5.05,z:-4.05,tag:'Bàn Trưởng VPCC'},
- {name:'Công chứng',label:'CÔNG CHỨNG',x:.15,z:-4.03,tag:'Khu công chứng'},
- {name:'Kế toán',label:'KẾ TOÁN',x:5.25,z:-4.00,tag:'Quầy kế toán'},
- {name:'Lưu trữ',label:'LƯU TRỮ',x:5.85,z:1.22,tag:'Khu lưu trữ · trả kết quả'},
- {name:'Bàn tập sự',label:'BÀN TẬP SỰ',x:3.45,z:-.56,tag:'Bàn Công chứng viên tập sự'}
-];
+const ZONES=STATIONS.map(s=>({label:(s.id==='internDesk'?'CCV tập sự':s.label).toUpperCase(),tag:s.label+' · '+s.npc}));
+
+
+
+
+
+
+
 class OfficeScene{
  constructor(canvas,labelRoot){
-  this.canvas=canvas;this.labelRoot=labelRoot;this.ctx=canvas.getContext('2d',{alpha:false});this.yaw=.24;this.elev=.37;this.zoom=1;this.viewMode=0;this.overview=false;this.width=1;this.height=1;this.scale=1;this.camera();
+  this.canvas=canvas;this.labelRoot=labelRoot;this.ctx=canvas.getContext('2d',{alpha:false});this.yaw=0;this.elev=.37;this.zoom=1;this.viewMode=0;this.overview=false;this.width=1;this.height=1;this.scale=1;this.camera();
   this.player={x:-.15,z:4.93,angle:Math.PI};this.workRole=-1;this.customer=null;this.look={color:'#324b6b',hair:'short',gear:'briefcase'};this.path=[];this.goal=null;this.arrive=null;this.last=0;this.walking=false;this.keys=new Set();this.camX=0;this.camY=0;this.camReady=false;this.baseScale=PNL_MOBILE_RENDER?72:112;this.scratch=document.createElement('canvas');this.world=null;
   this.createLabels();this.resize();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);
   this.canvas.addEventListener('pointerdown',e=>{
@@ -296,7 +341,7 @@ class OfficeScene{
   this.frame=this.frame.bind(this);requestAnimationFrame(this.frame)
  }
  camera(){let c=Math.cos(this.elev),s=Math.sin(this.elev),a=this.yaw;this.fwd=[-Math.sin(a)*c,-s,-Math.cos(a)*c];this.right=[Math.cos(a),0,-Math.sin(a)];this.up=V3.cross(this.right,this.fwd)}
- resize(){let b=this.canvas.getBoundingClientRect();this.width=Math.max(1,b.width);this.height=Math.max(1,b.height);this.dpr=Math.min(PNL_MOBILE_RENDER?1:1.5,devicePixelRatio||1);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.scale=this.overview?Math.min(this.width/20.5,this.height/12.5):Math.min(this.width/(this.viewMode===2?11.5:15.4),this.height/7.7)*this.zoom;if(this.width<650&&!this.overview)this.scale=Math.max(60,this.scale);if(this.dialogueFocus)this.dialogueScale();this.camReady=false}
+ resize(){let b=this.canvas.getBoundingClientRect();this.width=Math.max(1,b.width);this.height=Math.max(1,b.height);this.dpr=Math.min(PNL_MOBILE_RENDER?1:1.5,devicePixelRatio||1);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.scale=this.overview?Math.min(this.width/17.7,this.height/12.5):Math.min(this.width/(this.viewMode===2?11.5:15.4),this.height/7.7)*this.zoom;if(this.width<650&&!this.overview)this.scale=Math.max(60,this.scale);if(this.dialogueFocus)this.dialogueScale();this.camReady=false}
  dialogueScale(){this.scale=Math.min(this.width/5.7,this.height/5.9)}
  worldProject(p){return{x:this.originX+V3.dot(p,this.right)*this.baseScale,y:this.originY-V3.dot(p,this.up)*this.baseScale,z:V3.dot(p,this.fwd)}}
  project(p){let q=V3.dot(p,this.right),u=V3.dot(p,this.up);return {x:this.width*.50+(q-this.camX)*this.scale,y:this.height*(this.dialogueFocus?.41:this.overview?.51:.57)-(u-this.camY)*this.scale,z:V3.dot(p,this.fwd)}}
@@ -321,8 +366,8 @@ class OfficeScene{
   const c=this.world.getContext('2d'),W=this.world.width,H=this.world.height,im=c.createImageData(W,H);
   this.depth=new Float32Array(W*H).fill(Infinity);rasterize(office.tris,p=>this.worldProject(p),W,H,im.data,this.depth,1);c.putImageData(im,0,0);
   // Chibi NPCs are depth-masked against the counters, so they remain naturally behind their desks.
-  const npcs=STATIONS.map((s,i)=>({s,i,p:this.worldProject([s.x,0,s.z])})).filter(o=>o.i!==this.workRole&&o.s.id!=='internDesk').sort((a,b)=>b.p.z-a.p.z);
-  for(let {s,i} of npcs){this.drawWorldSprite(c,s.x,s.z,NPC_LOOKS[i],'front',0,1.98,true)}
+  const npcs=STATIONS.map((s,i)=>({s,i,p:this.worldProject([s.x,0,s.z])})).filter(o=>o.i!==this.workRole&&o.s.room===room&&o.s.id!=='internDesk').sort((a,b)=>b.p.z-a.p.z);
+  for(let {s,i} of npcs){this.drawWorldSprite(c,s.x,s.z,{artIndex:s.artIndex},'front',0,1.98,true)}
  }
  drawWorldSprite(ctx,x,z,look,direction,step,height=1.98,staticWorld=false){
   const p=this.worldProject([x,0,z]),sp=spriteFor(look,direction,step),H=Math.max(16,Math.round(height*this.baseScale*Math.cos(this.elev))),W=Math.round(H*sp.width/sp.height),left=Math.round(p.x-W/2),top=Math.round(p.y-H+1);
@@ -335,14 +380,14 @@ class OfficeScene{
  }
  createLabels(){
   this.labelRoot.innerHTML='';
-  this.labels=STATIONS.map((s,i)=>{let el=document.createElement('button');el.className='npc-label neutral-npc';if(s.id==='internDesk')el.hidden=true;el.dataset.npc=s.id;el.innerHTML='<b>'+ZONES[i].label+'</b><span>'+s.npc+'</span><small class="talk-call">Trò chuyện · E</small>';el.title='Trò chuyện với '+s.npc;el.onclick=()=>this.onNPC?.(s);this.labelRoot.append(el);return{el,s}});
+  this.labels=STATIONS.map((s,i)=>{let el=document.createElement('button');el.className='npc-label neutral-npc';if(s.room!==room)el.hidden=true;el.dataset.npc=s.id;el.innerHTML='<b>'+ZONES[i].label+'</b><span>'+s.npc+'</span><small class="talk-call">Trò chuyện · E</small>';el.title=s.id==='internDesk'?'Bàn tập sự · '+s.npc:'Trò chuyện với '+s.npc;el.onclick=()=>this.onNPC?.(s);this.labelRoot.append(el);return{el,s}});
   this.playerLabel=document.createElement('div');this.playerLabel.className='player-label';this.playerLabel.innerHTML='<span></span>Bạn';this.labelRoot.append(this.playerLabel);this.customerLabel=document.createElement('button');this.customerLabel.className='npc-label customer-label';this.customerLabel.hidden=true;this.customerLabel.onclick=()=>this.onCustomer?.();this.labelRoot.append(this.customerLabel);this.customerSpeech=document.createElement('div');this.customerSpeech.className='customer-speech';this.customerSpeech.hidden=true;this.customerSpeech.setAttribute('role','status');this.labelRoot.append(this.customerSpeech)
  }
- nearNPC(s){return Math.hypot(this.player.x-s.tx,this.player.z-s.tz)<1.65}
- hitNPC(x,y){for(const [i,s] of STATIONS.entries()){if(i===this.workRole||s.id==='internDesk')continue;let p=this.project([s.x,0,s.z]),h=1.98*this.scale*Math.cos(this.elev);if(x>p.x-h*.32&&x<p.x+h*.32&&y>p.y-h&&y<p.y-.85*h*.23)return s}return null}
+ nearNPC(s){return s.room===room&&Math.hypot(this.player.x-s.tx,this.player.z-s.tz)<1.65}
+ hitNPC(x,y){for(const [i,s] of STATIONS.entries()){if(s.room!==room)continue;let p=this.project([s.x,0,s.z]),h=1.98*this.scale*Math.cos(this.elev);if(x>p.x-h*.32&&x<p.x+h*.32&&y>p.y-h&&y<p.y-.85*h*.23)return s}return null}
  updateLabels(){
-  for(let {el,s} of this.labels){if(s.id==='internDesk'||STATIONS.indexOf(s)===this.workRole){el.hidden=true;continue}let p=this.project([s.x,2.10,s.z]);el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';el.style.zIndex=String(Math.max(1,Math.round(100-p.z*3)));el.classList.toggle('near',this.nearNPC(s));el.setAttribute('aria-label','Trò chuyện với '+s.npc+' · '+s.label);el.hidden=(this.dialogueFocus&&s.id!==this.dialogueFocus.id)||p.x<-50||p.x>this.width+50||p.y<35||p.y>this.height-55}
-  let p=this.project([this.player.x,2.02,this.player.z]);this.playerLabel.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';let c=this.customer;if(c){let q=this.project([c.x,2.16,c.z]),qx=q.x;if(Math.abs(q.x-p.x)<140&&Math.abs(q.y-p.y)<140)qx+=q.x<=p.x?-52:52;this.customerLabel.style.transform='translate('+qx+'px,'+q.y+'px) translate(-50%,-100%)';this.customerLabel.hidden=q.x<-70||q.x>this.width+70||q.y<25||q.y>this.height-55;this.customerLabel.classList.toggle('arrived',c.state==='waiting');let marker=c.state==='waiting'?'TIẾP KHÁCH':c.state==='leaving'?'RỜI VĂN PHÒNG':'ĐANG ĐẾN BÀN';if(this.customerLabel.dataset.status!==marker||this.customerLabel.dataset.name!==c.name){this.customerLabel.dataset.status=marker;this.customerLabel.dataset.name=c.name;this.customerLabel.textContent='';let b=document.createElement('b');b.textContent=marker;let n=document.createElement('span');n.textContent=c.name;this.customerLabel.append(b,n)}this.customerLabel.setAttribute('aria-label',c.name+' · '+marker)}else this.customerLabel.hidden=true
+  for(let {el,s} of this.labels){if(s.room!==room){el.hidden=true;continue}let p=this.project([s.x,2.10,s.z]);el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';el.style.zIndex=String(Math.max(1,Math.round(100-p.z*3)));el.classList.toggle('near',this.nearNPC(s));el.setAttribute('aria-label',s.id==='internDesk'?'Bàn tập sự · '+s.npc:'Trò chuyện với '+s.npc+' · '+s.label);el.hidden=(this.dialogueFocus&&s.id!==this.dialogueFocus.id)||p.x<-50||p.x>this.width+50||p.y<35||p.y>this.height-55}
+  let p=this.project([this.player.x,2.02,this.player.z]);this.playerLabel.hidden=this.workRole>=0&&room==='work'&&this.atDesk();this.playerLabel.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-100%)';let c=this.customer;if(c){let q=this.project([c.x,2.16,c.z]),qx=q.x;if(Math.abs(q.x-p.x)<140&&Math.abs(q.y-p.y)<140)qx+=q.x<=p.x?-52:52;this.customerLabel.style.transform='translate('+qx+'px,'+q.y+'px) translate(-50%,-100%)';this.customerLabel.hidden=q.x<-70||q.x>this.width+70||q.y<25||q.y>this.height-55;this.customerLabel.classList.toggle('arrived',c.state==='waiting');let marker=c.state==='waiting'?'TIẾP KHÁCH':c.state==='leaving'?'RỜI VĂN PHÒNG':'ĐANG ĐẾN BÀN';if(this.customerLabel.dataset.status!==marker||this.customerLabel.dataset.name!==c.name){this.customerLabel.dataset.status=marker;this.customerLabel.dataset.name=c.name;this.customerLabel.textContent='';let b=document.createElement('b');b.textContent=marker;let n=document.createElement('span');n.textContent=c.name;this.customerLabel.append(b,n)}this.customerLabel.setAttribute('aria-label',c.name+' · '+marker)}else this.customerLabel.hidden=true
   if(c&&this.speechText){let q=this.project([c.x,2.16,c.z]);let w=Math.min(380,this.width-30),x=Math.max(w/2+8,Math.min(this.width-w/2-8,q.x));let y=Math.max(160,Math.min(this.height-155,q.y-7));this.customerSpeech.hidden=false;this.customerSpeech.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';this.customerSpeech.style.setProperty('--tail',Math.max(12,Math.min(88,50+(q.x-x)/w*100))+'%');this.customerLabel.hidden=true}else this.customerSpeech.hidden=true
  }
  showCustomerSpeech(text){this.speechText=text||'';this.customerSpeech.textContent=this.speechText;this.updateLabels()}
@@ -350,7 +395,7 @@ class OfficeScene{
  rotate(delta){if(this.dialogueFocus)return;this.yaw=Math.max(-.26,Math.min(.72,this.yaw+delta));this.camera();this.world=null;this.camReady=false}
  setZoom(delta){if(this.dialogueFocus)return;this.zoom=Math.max(.72,Math.min(1.5,this.zoom+delta));this.resize()}
  toggleView(){if(this.dialogueFocus)return;this.viewMode=(this.viewMode+1)%3;this.overview=this.viewMode===1;this.elev=[.37,.78,.19][this.viewMode];this.camera();this.world=null;this.resize();let b=document.getElementById('viewBtn');if(b){b.textContent=['Gần','Toàn cảnh','Ngang'][this.viewMode];b.title='Đổi góc nhìn (V)';b.setAttribute('aria-label','Đổi góc nhìn · '+b.textContent)}return this.viewMode}
- area(){if(this.atDesk())return 'Bàn của bạn · '+ZONES[this.workRole].label;let p=this.player,nearest=STATIONS.map((s,i)=>({i,d:Math.hypot(p.x-s.tx,p.z-s.tz)})).sort((a,b)=>a.d-b.d)[0];return nearest.d<2.12?ZONES[nearest.i].tag:p.z>3.7?'Sảnh chờ · Lối vào':'Hành lang làm việc'}
+ area(){if(room==='work'&&this.atDesk())return 'Bàn của bạn · '+ZONES[this.workRole].label;let p=this.player,nearest=STATIONS.map((s,i)=>({i,d:Math.hypot(p.x-s.tx,p.z-s.tz)})).sort((a,b)=>a.d-b.d)[0];return ROOMS[room]}
  walkable(x,z){if(x<-8.05||x>8.03||z<-5.18||z>5.18)return false;return !obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24)}
  line(x,z,X,Z){let l=Math.hypot(X-x,Z-z),n=Math.ceil(l/.16);for(let i=1;i<=n;i++)if(!this.walkable(x+(X-x)*i/n,z+(Z-z)*i/n))return false;return true}
  nearest(x,z){if(this.walkable(x,z))return [x,z];let best=null,d=Infinity;for(let X=-8;X<=8;X+=.45)for(let Z=-5;Z<=5;Z+=.45){let l=Math.hypot(x-X,z-Z);if(l<d&&this.walkable(X,Z)){best=[X,Z];d=l}}return best}
@@ -408,4 +453,4 @@ class OfficeScene{
  }
 }
 
-</script><script src="assets/pnl-city/nvvp-bank.js?v=1"></script><script src="assets/pnl-city/academy-v6.js?v=city-v7"></script><script src="assets/pnl-city/practice.js?v=city-v15"></script><script src="assets/pnl-city/nvvp-daily.js?v=city-v15"></script><script src="assets/pnl-city/schedule-ui.js?v=city-v7"></script><script src="assets/pnl-city/pnl-avatar.js?v=map-v1"></script><script src="assets/pnl-city/pnl-wardrobe.js?v=city-v12"></script><script src="assets/pnl-city/cinematic-v6.js?v=city-v12"></script><script src="assets/pnl-city/profile.js?v=8"></script><script src="assets/pnl-city/nvvp-office.js?v=city-v17"></script></body></html>
+</script><script src="assets/pnl-city/nvvp-bank.js?v=1"></script><script src="assets/pnl-city/academy-v6.js?v=city-v7"></script><script src="assets/pnl-city/practice.js?v=city-v15"></script><script src="assets/pnl-city/nvvp-daily.js?v=city-v15"></script><script src="assets/pnl-city/schedule-ui.js?v=city-v7"></script><script src="assets/pnl-city/pnl-avatar.js?v=map-v1"></script><script src="assets/pnl-city/pnl-wardrobe.js?v=city-v12"></script><script src="assets/pnl-city/cinematic-v6.js?v=city-v12"></script><script src="assets/pnl-city/profile.js?v=8"></script><script src="assets/pnl-city/nvvp-office.js?v=office18"></script></body></html>
