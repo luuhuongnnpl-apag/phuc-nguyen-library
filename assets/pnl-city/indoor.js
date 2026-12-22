@@ -185,7 +185,7 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v4.html';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v5.html';sc.before(frame);
    }
 
 
