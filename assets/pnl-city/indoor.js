@@ -130,6 +130,26 @@ const PNLIndoor=(()=>{
 
    $r('.indoor-scroll').onkeydown=e=>{const ds={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};if(!ds[e.key]||moving)return;e.preventDefault();const [dx,dy]=ds[e.key],[x,y]=coords(at);const n=layout.edges.flatMap(([a,b])=>a===at?[b]:b===at?[a]:[]).map(k=>{const [nx,ny]=coords(k);return [k,((nx-x)*dx+(ny-y)*dy)/(Math.hypot(nx-x,ny-y)||1)]}).sort((a,b)=>b[1]-a[1])[0];if(n&&n[1]>.1)walk(n[0],false)};
    const community=place==='lawfirm'&&room==='lawfirmCommunity';pos(at);refresh();showAction(community?'lounge':at,false);$r('#indoorPanel').hidden=!community;$r('#indoorToggle').textContent=community?'Tác vụ ▾':'Tác vụ';$r('#indoorToggle').setAttribute('aria-expanded',String(community));requestAnimationFrame(()=>center(at));
+   if(room==='justice'){
+    const sc=$r('.indoor-scroll'), frame=document.createElement('iframe'),toggle=$r('#indoorToggle'), panel=$r('#indoorPanel');
+    frame.title='Sảnh Sở Tư pháp H';
+    frame.style.cssText='border:0;display:block;width:100%;min-width:0;height:clamp(430px,75dvh,930px);background:white';
+    frame.onload=()=>{
+     if(!valid()||!frame.contentWindow?.setupJustice){frame.remove();return;}
+     sc.style.display='none';
+     function label(){toggle.textContent=panel.hidden?'Quầy hồ sơ':'Đóng hồ sơ';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
+     function openDesk(){
+      if(!valid())return;
+      showAction('desk',true);label();
+      if(innerWidth<850)panel.scrollIntoView({block:'nearest'});
+     }
+     toggle.onclick=()=>{if(panel.hidden)openDesk();else{panel.hidden=true;PNLCinematic.stop();label();frame.scrollIntoView({block:'nearest'})}};
+     label();frame.contentWindow.setupJustice(profile.nickname,openDesk);
+    };
+    frame.src='assets/pnl-city/justice-v1.html';
+    sc.before(frame);
+   }
+
   }
   function walk(target,interact){if(!valid()||moving||activityBusy||!layout.points[target])return;if(at===target){if(interact)showAction(target,true);return}const steps=route(layout,at,target);if(!steps.length)return;productReset?.();productReset=null;const stamp=++turn;moving=true;PNLCinematic.stop();$r('#indoorActor')?.classList.remove('indoor-seated');$r('#indoorShadow').hidden=false;haltFilm();feedback('Đang đi tới '+(layout.points[target][2]||'lối đi')+'…');app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=true);const next=()=>{if(!valid()||turn!==stamp)return;if(!steps.length){moving=false;pos(at);app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.floor===room);feedback('');showAction(at,interact);return}const n=steps.shift(),[x,y]=coords(at),[nx,ny]=coords(n),ms=Math.max(180,Math.min(800,Math.hypot(nx-x,ny-y)*23));pos(n,ms);center(n);setTimeout(()=>{at=n;next()},ms+12)};next()}
   function goFloor(target){
