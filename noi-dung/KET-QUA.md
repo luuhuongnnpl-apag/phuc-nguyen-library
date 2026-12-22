@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:23 22/12/2026
+# Kết quả dựng nội dung — 21:44 22/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -12,9 +12,11 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/toan-quoc-logo.webp
+      - assets/pnl-city/figure-v1.js
       - assets/pnl-city/toan-quoc.css
       - assets/pnl-city/toan-quoc.js
+      - assets/pnl-city/tq-rooms.webp
       - phong-thuc-hanh.html
+      - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51081260653 · commit 6082e84
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51085874890 · commit c15707f
