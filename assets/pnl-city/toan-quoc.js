@@ -13,16 +13,16 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  const calls=[11,27.5,45].map((x,i)=>({x,y:42,portraitY:28,id:['call1','cashier','call3'][i],name:['Máy 01','Quỳnh','Máy 03'][i],line:['Tôi đang nghe khách trình bày yêu cầu.','Tôi là Quỳnh, phụ trách điều phối lịch hẹn và hỗ trợ thanh toán.','Tôi đang xác nhận lịch tư vấn với khách.'][i]}));
  const zones={legal:['Khu nghiệp vụ luật sư','admin','work'],consult:['Khu tư vấn','calls','guest']};
  const rooms={
-  lobby:{name:'Sảnh tiếp tân',art:'office-lobby',scale:29,staff:[{id:'reception',name:'Lễ tân Mai',x:50,y:42,look:0,line:'Chào bạn đến Công ty luật Toàn Quốc. Bạn muốn gặp ai hoặc đến khu vực nào?'}],doors:[['legal','Nghiệp vụ luật sư',21,40],['consult','Khu tư vấn',79,40]]},
-  admin:{name:'Phòng Giám đốc',zone:'legal',scale:44,staff:[director],doors:[['work','Phòng luật sư',83,58]]},
-  work:{name:'Phòng luật sư',zone:'legal',scale:40,staff:[...people,personal],doors:[['admin','Giám đốc',12,8],['photo','Máy photocopy',88,8]]},
+  lobby:{name:'Hành lang · Lễ tân',art:'art26-hall',scale:32,staff:[{id:'reception',name:'Lễ tân Mai',x:49,y:50,look:0,line:'Chào bạn đến Công ty luật Toàn Quốc. Bạn muốn gặp ai hoặc đến khu vực nào?'}],doors:[['admin','Giám đốc',14,17],['work','Luật sư',33,17],['calls','Tư vấn 1',67,17],['guest','Tư vấn 2',86,17]]},
+  admin:{name:'Phòng Giám đốc',zone:'legal',scale:39,staff:[director],doors:[['work','Phòng luật sư',83,58]]},
+  work:{name:'Phòng luật sư',zone:'legal',scale:38,staff:[...people,personal],doors:[['admin','Giám đốc',12,8],['photo','Máy photocopy',88,8]]},
   calls:{name:'Phòng tư vấn 1 · Tổng đài và bàn tư vấn',zone:'consult',scale:38,staff:calls,doors:[['desk1','Bàn 01',70,38],['desk2','Bàn 02',89,38],['guest','Phòng tư vấn 2',84,9]]},
   guest:{name:'Phòng tư vấn 2 · Tiếp khách',zone:'consult',scale:39,staff:[],doors:[['calls','Phòng tư vấn 1',15,12],['table','Bàn tiếp khách',65,38]]}
  };
  app.innerHTML=`<div id="pnlIndoor"><section id="tq"><div class="tq-top"><button id="indoorLeave">← Thành phố</button><div><strong>Công ty luật Toàn Quốc</strong><small id="tqRoom"></small></div><span id="tqMoney"></span><button id="tqJobs" data-station="desk">Bảng việc</button></div>
  <div class="tq-main"><div class="tq-stage" tabindex="0" aria-label="Bấm vào sàn để đi, chọn người để trò chuyện"><div class="tq-world"><img class="tq-bg" alt=""><div class="tq-objects"></div><div id="indoorActor" class="tq-player"><span></span><canvas width="320" height="520"></canvas></div></div></div>
  <aside class="tq-talk" aria-label="Hội thoại" hidden><div class="tq-head"><span class="tq-face" aria-hidden="true"></span><strong></strong><button aria-label="Đóng hội thoại">×</button></div><div id="indoorAction" class="tq-content"></div></aside></div>
- <div class="tq-nav"><button id="tqBack">Về sảnh</button><div class="tq-shortcuts"></div><button id="tqMinus" aria-label="Thu nhỏ">−</button><button id="tqPlus" aria-label="Phóng to">+</button></div></section></div>`;
+ <div class="tq-nav"><button id="tqBack">Hành lang</button><div class="tq-shortcuts"></div><button id="tqMinus" aria-label="Thu nhỏ">−</button><button id="tqPlus" aria-label="Phóng to">+</button></div></section></div>`;
  const $=q=>app.querySelector(q),stage=$('.tq-stage'),world=$('.tq-world'),actor=$('.tq-player'),g=actor.querySelector('canvas').getContext('2d'),panel=$('.tq-talk'),body=$('.tq-content');
  actor.querySelector('span').textContent=profile.nickname;
  const ctrl=new AbortController(),keys=new Set(),reduce=matchMedia('(prefers-reduced-motion:reduce)');
@@ -33,7 +33,7 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  function camera(){
   const w=stage.clientWidth,h=stage.clientHeight;
   const k=focus?Math.min(1.42,Math.max(1,w/750)):zoom;
-  const size=Math.max(focus?w:Math.min(w,h*1.89),h*1672/941)*k;
+  const size=Math.min(w,h*1672/941)*k;world.style.marginTop=Math.max(0,(h-size*941/1672)/2)+'px';
   world.style.width=size+'px';
   const fx=focus?(focus.x+x)/2:x,fy=focus?(focus.y+y-12)/2:y-17;
   stage.scrollLeft=size*(current==='lobby'&&y===90&&!focus&&zoom===1?50:fx)/100-w/2;stage.scrollTop=!focus&&zoom===1&&y===90?Math.max(0,size*941/1672*.925-h):size*941/1672*fy/100-h*.5
@@ -65,8 +65,8 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
    const msg=line('');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');
    p.topics.forEach(([topic,reply],i)=>{button(topic,()=>{msg.textContent=reply;panel.scrollTop=0}).dataset.lawyerTopic=i});
   }
-  if(p.id==='reception')for(const k of Object.keys(zones))button(zones[k][0],()=>choose(k),body);
-  if(p.id==='director')button('Gặp các luật sư',()=>enter('work'));
+  if(p.id==='reception')line('Hai cửa bên trái là phòng Giám đốc và phòng luật sư. Hai cửa bên phải là tổng đài và phòng tiếp khách.');
+  if(p.id==='director')button('Về hành lang',()=>enter('lobby'));
   if(p.id==='personal'){button('Gặp luật sư',team);button('Đến máy photocopy',()=>visit('photo',88))}
   if(p.id==='cashier')button('Tra cứu công việc',board);
   if(['photo','cashier'].includes(p.id)&&!PNLPractice.mountLawStation(body,id,'lawfirm',p.id,refresh,profile))line('Hiện chưa có nhiệm vụ cần xử lý tại đây.');
@@ -84,16 +84,19 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   onSpecial(body,'lawfirm',refresh);panel.scrollTop=0
  }
  function enter(key){
-  dismiss();current=key;keys.clear();target=null;x=key==='lobby'?61:key==='admin'?47:50;y=90;zoom=1;dir='front';
+  const previous=current;dismiss();current=key;keys.clear();target=null;
+  const from=key==='lobby'&&rooms.lobby.doors.find(d=>d[0]===previous);
+  x=from?from[2]:key==='lobby'?60:key==='admin'?47:50;y=from?72:90;
+  $('.tq-top strong').hidden=key!=='lobby';zoom=1;dir='front';
   const room=rooms[key],objects=$('.tq-objects'),links=$('.tq-shortcuts');
   objects.replaceChildren();links.replaceChildren();$('#tqRoom').textContent=(room.zone?zones[room.zone][0]+' / ':'')+room.name;
   $('#tqBack').hidden=key==='lobby';$('.tq-bg').src=A+(room.art||'tq-rooms')+'.webp';world.dataset.room=key;
-  if(['lobby','work','admin'].includes(key)){
+  {
    const sign=document.createElement('div');
    sign.className='tq-sign';
    sign.setAttribute('role','img');
-   sign.setAttribute('aria-label','TOAN QUOC LAWFIRM · Pháp luật cho cuộc sống!');
-   sign.innerHTML='<span class="tq-emblem"></span><span class="tq-lettering"></span>';
+   sign.setAttribute('aria-label','Logo Toàn Quốc');
+   sign.innerHTML='<span class="tq-emblem"></span>'+(key==='lobby'?'<span class="tq-lettering"></span>':'');
    objects.append(sign);
   }
   for(const p of room.staff){
@@ -106,9 +109,9 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
    const tag=document.createElement('span');tag.textContent=p.name;b.append(tag)
   }
   for(const [dest,label,u,v] of room.doors){
-   const go=()=>visit(dest,u);
+   if(key!=='lobby'&&rooms[dest])continue;const go=()=>visit(dest,u);
    const door=button(label,go,objects);door.className='tq-door';door.style.left=u+'%';door.style.top=v+'%';
-   button(label,go,links).dataset.destination=dest
+   if(key==='lobby'){door.dataset.destination=dest;door.setAttribute('aria-label',rooms[dest].name);door.title=rooms[dest].name}else button(label,go,links).dataset.destination=dest
   }
   if(key==='work'){button('Luật sư',team,links);button('Bàn Hứa',()=>meet(personal),links)}
   if(key==='admin')button('Vũ Hùng',()=>meet(director),links);
@@ -117,14 +120,13 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  }
  function meet(p){walk(p.x+(p.x>50?-8:8),current==='lobby'?76:88,()=>{dir='back';draw();talk(p)})}
  function visit(dest,u){
-  walk(Math.max(9,Math.min(91,u)),current==='lobby'?73:85,()=>{
-   if(zones[dest])choose(dest);
-   else if(dest==='photo')talk({id:dest,name:'Máy photocopy',x:u,y:52});
+  walk(Math.max(9,Math.min(91,u)),current==='lobby'?68:85,()=>{
+   if(dest==='photo')talk({id:dest,name:'Máy photocopy',x:u,y:52});
    else if(rooms[dest])enter(dest);
    else talk({name:dest==='table'?'Bàn tiếp khách':dest==='desk1'?'Bàn tư vấn 01':'Bàn tư vấn 02',x:u,y:53,line:'Bàn đang trống. Chưa có lịch hẹn.'})
   })
  }
- function limit(){return current==='lobby'?72:current==='guest'?76:current==='admin'?82:current==='work'?81:75}
+ function limit(){return current==='lobby'?68:current==='guest'?76:current==='admin'?82:current==='work'?81:75}
  function walk(u,v,done){dismiss();keys.clear();target={u,v,done};start()}
  function start(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
  function tick(now){
