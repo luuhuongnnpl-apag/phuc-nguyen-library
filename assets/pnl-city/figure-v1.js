@@ -1,8 +1,9 @@
 // One normalized figure for the map, interiors and both canvas scenes.
 const PNLFigure=(()=>{
- const cache=new WeakMap(), reduce=matchMedia('(prefers-reduced-motion:reduce)');
- function prepare(image){
+ const standard=new WeakMap(),officeCache=new WeakMap(), reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ function prepare(image,office=false){
   if(!image||!image.width)return null;
+  const cache=office?officeCache:standard;
   if(cache.has(image)&&cache.get(image).url===image.src)return cache.get(image);
   const img=image;
  const src=document.createElement('canvas');src.width=224;src.height=400;
@@ -15,6 +16,12 @@ const PNLFigure=(()=>{
   const copy=document.createElement('canvas');copy.width=224;copy.height=400;
   copy.getContext('2d').drawImage(src,0,0);
   ctx.clearRect(0,0,224,400);
+  // Shorten the collar seam without scaling the jaw, shoulders or legs.
+  if(office){
+   ctx.drawImage(copy,0,0,224,154,0,9,224,154);
+   ctx.drawImage(copy,0,154,224,20,0,163,224,11);
+   ctx.drawImage(copy,0,174,224,226,0,174,224,226);
+  }else{
   ctx.drawImage(copy,0,0,224,155,28,0,168,116);
   // Blend the width across the collar so long hair remains continuous.
   for(let row=0;row<60;row++){
@@ -22,6 +29,7 @@ const PNLFigure=(()=>{
    ctx.drawImage(copy,0,155+row*52/60,224,52/60,(224-width)/2,116+row,width,1);
   }
   ctx.drawImage(copy,0,207,224,193,2,176,220,224);
+  }
  }
  const pixels=ctx.getImageData(0,0,224,400).data;
  const solid=(x,y)=>pixels[4*(y*224+x)+3]>90;

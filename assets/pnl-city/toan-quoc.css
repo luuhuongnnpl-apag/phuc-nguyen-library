@@ -33,7 +33,7 @@ body:has(#tq){overflow:hidden}
 #tqMinus{margin-left:auto}
 .tq-talk{width:var(--rail);flex:none;background:#fffbf2;overflow:auto;border-left:2px solid #cda65e;overscroll-behavior:contain}
 .tq-head{position:sticky;top:0;z-index:2;padding:12px;background:#123f39;color:#ffdf9d;border-bottom:3px solid #cda65e}
-.tq-head img{width:48px;height:48px;object-fit:cover;object-position:top;border:2px solid #d7b475;background:#ffefd5;border-radius:50%}
+.tq-head .tq-face{width:48px;height:48px;flex:none;border:2px solid #d7b475;background:#ffefd5 center top/105% auto no-repeat;border-radius:50%}
 #tq .tq-head button{margin-left:auto;border-radius:50%;background:#ffffff14;color:white;padding:0;width:39px;font-size:22px;flex:none}
 .tq-content{padding:14px;overflow-wrap:anywhere}
 #tq .tq-content button{display:block;margin:8px 0;width:100%;text-align:left;background:#fff}
@@ -56,7 +56,7 @@ body:has(#tq){overflow:hidden}
  .tq-main{flex-direction:column}
  .tq-talk{height:32dvh;width:100%;border-left:0}
  .tq-head{padding:6px 12px}
- .tq-head img{width:37px;height:37px}
+ .tq-head .tq-face{width:37px;height:37px}
  .tq-content{padding:8px 12px}
  #tq:has(.tq-talk:not([hidden])) .tq-nav{display:none}
 }
@@ -68,3 +68,14 @@ body:has(#tq){overflow:hidden}
 .tq-world[data-room="lobby"] .tq-person span{top:142%;transform:translate(-50%,-50%)}
 .tq-sign .tq-emblem{width:min(25%,23vw)}
 .tq-sign .tq-lettering{width:min(66%,62vw)}
+.tq-world:not([data-room=lobby]) .tq-bg{width:200%;height:200%;max-width:none;max-height:none}
+.tq-world:is([data-room=work],[data-room=guest]) .tq-bg{left:-100%}
+.tq-world:is([data-room=calls],[data-room=guest]) .tq-bg{top:-100%}
+[data-room=work] .tq-sign,[data-room=admin] .tq-sign{top:1.6%;height:14%;width:25%}
+[data-room=admin] .tq-sign{left:72%}
+#tq .tq-world[data-room=lobby] .tq-person{height:11.4%}
+#tq .tq-world:not([data-room=lobby]) .tq-person{height:24%;width:13%}
+.tq-person span,.tq-player span{font:600 clamp(10px,.94cqw,14px)/1.25 system-ui;padding:3px 6px;border-radius:6px}
+.tq-player span{top:1%}
+#tq .tq-head .tq-face.tq-crop{background-size:1960.78% auto}
+#tq .tq-world:not([data-room=lobby]) .tq-door{min-height:29px;font-size:clamp(10px,1cqw,14px);padding:5px 8px}
