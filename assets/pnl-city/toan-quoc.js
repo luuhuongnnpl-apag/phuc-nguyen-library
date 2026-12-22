@@ -29,10 +29,10 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  function camera(){
   const w=stage.clientWidth,h=stage.clientHeight;
   const k=focus?Math.min(1.42,Math.max(1,w/750)):zoom;
-  const size=Math.max(w,h*1672/941)*k;
+  const size=Math.max(focus?w:Math.min(w,h*2.18),h*1672/941)*k;
   world.style.width=size+'px';
   const fx=focus?(focus.x+x)/2:x,fy=focus?(focus.y+y-12)/2:y-17;
-  stage.scrollLeft=size*fx/100-w/2;stage.scrollTop=size*941/1672*fy/100-h*.5
+  stage.scrollLeft=size*fx/100-w/2;stage.scrollTop=!focus&&zoom===1&&x===50&&y===84?Math.max(0,size*941/1672*.865-h):size*941/1672*fy/100-h*.5
  }
  function draw(stride){
   actor.style.left=x+'%';actor.style.top=y+'%';actor.style.height=(24+(y-62)*.08)+'%';
@@ -70,7 +70,14 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   const room=rooms[key],objects=$('.tq-objects'),links=$('.tq-shortcuts');
   objects.replaceChildren();links.replaceChildren();$('#tqRoom').textContent=room.name;
   $('#tqBack').hidden=key==='lobby';$('.tq-bg').src=A+room.art+'.webp';world.dataset.room=key;
-  if(key==='lobby'){const sign=document.createElement('div');sign.className='tq-sign';sign.innerHTML='CÔNG TY LUẬT<b>TOÀN QUỐC</b>';objects.append(sign)}
+  if(['lobby','work','admin'].includes(key)){
+   const sign=document.createElement('div');
+   sign.className='tq-sign';
+   sign.setAttribute('role','img');
+   sign.setAttribute('aria-label','TOAN QUOC LAWFIRM · Pháp luật cho cuộc sống!');
+   sign.innerHTML='<span class="tq-emblem"></span><span class="tq-lettering"></span>';
+   objects.append(sign);
+  }
   for(const p of room.staff){
    if(p.id==='personal'||p.id==='files'){
     const desk=button(p.name,()=>p.id==='files'?visit('archive',75):meet(p),objects);
