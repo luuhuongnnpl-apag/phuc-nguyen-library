@@ -156,14 +156,36 @@ const PNLIndoor=(()=>{
      function closePanel(){panel.hidden=true;PNLCinematic.stop();label()}
      function openDesk(){
       if(!valid())return;
-      showAction('desk',true);label();
+      frame.contentWindow.closeGreeting?.();showAction('desk',true);label();
       const card=area.querySelector('.pnl-cine-live');if(card)panel.prepend(card);
       panel.scrollTop=0;
      }
      toggle.onclick=()=>panel.hidden?openDesk():closePanel();
-     label();frame.contentWindow.setupJustice(profile.nickname,closePanel);
+     let lookRevision=0;
+     function syncAppearance(){
+      if(!valid()||!frame.isConnected)return;
+      const rev=++lookRevision,look=profile.artIndex;
+      const render=src=>{
+       if(valid()&&frame.isConnected&&rev===lookRevision)frame.contentWindow.setActor(src)
+      };
+      W.compose(id,look).then(render).catch(()=>render(new URL(W.sprite(id,look),document.baseURI).href))
+     }
+     frame.contentWindow.addEventListener('storage',event=>{
+      if(!event.key||event.key==='pnl.city.wardrobe.v1.'+id)syncAppearance()
+     });
+     frame.contentWindow.addEventListener('pageshow',syncAppearance);
+     syncAppearance();
+     label();frame.contentWindow.setupJustice(profile.nickname,closePanel,openDesk,()=>!panel.hidden,()=>{if(valid())exit()});
+     const header=area.querySelector('.indoor-head');
+     header.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse')return;
+      if(toggle.contains(e.target)||!panel.hidden)frame.contentWindow.keepCounter();
+      else frame.contentWindow.leaveCounter();
+     });
+     toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
+     panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v2.html';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v3.html';sc.before(frame);
    }
 
 
