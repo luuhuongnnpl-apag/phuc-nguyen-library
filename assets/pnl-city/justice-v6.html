@@ -1,0 +1,336 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sảnh Sở Tư pháp H</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#123b38;color:#fff;font:14px system-ui;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+main{flex:1;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}#world{position:relative;user-select:none}img{width:100%;display:block;pointer-events:none}#actor{position:absolute;transform:translate(-50%,calc(-100% + var(--feet,0%)));aspect-ratio:224/400;pointer-events:none}#figure{position:absolute;inset:0;height:100%;object-fit:contain;object-position:center bottom}#actor:before{content:'';position:absolute;bottom:calc(var(--feet,0%) - 2%);left:22%;width:56%;height:7%;border-radius:100%;background:#462e2066;filter:blur(3px)}
+button{cursor:pointer;border:none;border-radius:9px;min-height:40px;padding:0 14px;color:#133c39;font:600 14px system-ui;background:#fffef6;box-shadow:0 2px 7px #0a272622}button:hover,button[aria-pressed=true]{background:#ffe3a7}button:focus-visible{outline:3px solid #ffbd4a}
+.walking .pin{visibility:hidden}.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent!important;box-shadow:none}
+.pin:before{content:'';display:block;margin:auto;width:12px;height:12px;border-radius:100%;background:#156f66;border:3px solid white;box-shadow:0 0 0 5px #ffffff55,0 3px 8px #183d36aa}
+.pin:hover:before,.pin[aria-pressed=true]:before{background:#dd882c;scale:1.15}
+nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center}footer{padding:7px;flex-wrap:wrap}#tools{position:fixed;top:10px;right:10px}#tools button{font-size:20px;width:40px;padding:0;background:#fffef5ee}
+#tip{position:fixed;top:10px;left:10px;border-radius:9px;padding:8px 11px;background:#0e302ed9;font-size:13px;max-width:calc(100vw - 172px);pointer-events:none}
+@media(max-width:700px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:5px}nav button{font-size:12px;padding:0 3px}footer{padding:5px}}
+@media(max-height:480px){nav{display:flex;gap:4px}nav button{min-height:34px;font-size:11px;padding:0 6px}footer{padding:4px}#tip{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+#back{position:fixed;bottom:68px;left:14px}body:has(#back:not([hidden])) .pin{visibility:hidden}@media(max-width:700px){#back{bottom:112px}}@media(max-height:480px){#back{bottom:54px}}</style>
+<main><div id="world"><img id="bg" src="justice-room-v2.webp" alt="Sảnh Sở Tư pháp với hai quầy và phòng chuyên môn"><div id="actor"><img id="figure" alt="" hidden></div></div></main>
+<div id="tip" role="status"></div><div id="tools"><button id="less" aria-label="Thu nhỏ">−</button><button id="fit" aria-label="Xem toàn cảnh"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg></button><button id="more" aria-label="Phóng to">+</button></div>
+<footer><nav aria-label="Vị trí"></nav></footer>
+<button id="back" hidden>Toàn cảnh</button>
+<style>
+#talk{position:absolute;right:2%;bottom:22%;width:min(31%,380px);max-height:68%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(135deg,#164744fa,#082e30fa);border:1px solid #e4bb79;border-radius:17px;box-shadow:0 9px 32px #09251f55;padding:15px;color:#fffdf3;animation:enter .2s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}}
+#talk header{display:flex;align-items:center;gap:10px}
+#face{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid #ffda93;background:url(justice-room-v2.webp) 42.6% 23% / 1550% auto}
+#talk[data-counter="02"] #face{background-position:60.6% 28.3%}
+#talk b{display:block;color:#ffe1a0;font-size:16px}
+#talk small{color:#cfdfdb;font-size:12px}
+#dismiss{margin-left:auto;background:transparent;color:#fff;box-shadow:none;min-width:38px;padding:0;font:24px system-ui}
+#speech{font-size:16px;line-height:1.45;margin:12px 0 14px}
+#answers{display:grid;gap:6px}
+#answers button{text-align:left;padding:8px 11px;display:flex;align-items:center;gap:9px;line-height:1.35;background:#ffffff0e;border:1px solid #b2d5c34a;color:#fffdf4}
+#answers button:before{content:'›';font:700 20px/1 system-ui;color:#ffda93}
+#answers button:hover,#answers button:focus-visible{background:#35675d;border-color:#ffda93}
+#answers button:first-child{background:#ffe3a7;color:#123b38}
+#answers button:first-child:before{color:#8a581c}
+#answers button:first-child:hover{background:#fff1c8}
+@media(max-width:960px){#talk{padding:10px;width:34%;right:1%;bottom:16%;max-height:72%}#speech{font-size:14px;margin:8px 0}#answers button{font-size:13px;padding:5px 8px}#face{width:38px;height:38px}#talk b{font-size:14px}}
+@media(max-width:700px) and (min-height:481px){#talk{bottom:102px;width:auto;left:7px;right:7px;max-height:44%}body:has(#talk:not([hidden])) #back{display:none}#answers{grid-template-columns:1fr 1fr}#answers button:first-child{grid-column:1/-1}}
+@media(max-height:480px){#talk{width:35%;bottom:46px;max-height:calc(100% - 54px);padding:8px}#talk small{display:none}#speech{margin:5px 0;font-size:13px}#answers button{min-height:32px;font-size:12px}#answers{gap:4px}body:has(#talk:not([hidden])) #tools{display:none}}
+</style>
+<section id="talk" aria-label="Hội thoại với chuyên viên" hidden>
+<header><div id="face"></div><div><b id="speaker"></b><small>Sở Tư pháp H</small></div><button id="dismiss" aria-label="Đóng hội thoại">×</button></header>
+<p id="speech" aria-live="polite"></p><div id="answers"></div>
+</section>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),world=$('#world'),actor=$('#actor'),figure=$('#figure'),tip=$('#tip');
+let nickname='Đoàn Gia Hứa',hidePanel=()=>{},zoom=1,index=0,dest=0,busy=false,px,py;
+window.setupJustice=(n,hide,records,isOpen,leave)=>{exitCity=leave;recordsVisible=isOpen;openRecords=records;nickname=n;hidePanel=hide;statusText()};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),controls=[];
+// Shared wardrobe image remains the source for every pose. Fit visible pixels,
+// not transparent padding. Keep the hem, bag and head on the torso layer.
+const strideCanvas=document.createElement('canvas');
+strideCanvas.width=320;strideCanvas.height=520;
+strideCanvas.style.cssText='position:absolute;left:-21.42857%;top:-15%;width:142.85714%;height:130%;display:none';
+actor.append(strideCanvas);
+const pen=strideCanvas.getContext('2d');
+let rig=null;
+let facing='front',poses={};
+window.setViews=views=>{
+ if(!views)return;
+ for(const [direction,img] of Object.entries(views))poses[direction]=fitActor(img);
+ draw(px,py,false)
+};
+function fitActor(img=figure){
+ const src=document.createElement('canvas');src.width=224;src.height=400;
+ const ctx=src.getContext('2d'),scale=Math.min(224/(img.naturalWidth||img.width),400/(img.naturalHeight||img.height));
+ const w=(img.naturalWidth||img.width)*scale,h=(img.naturalHeight||img.height)*scale;
+ ctx.drawImage(img,(224-w)/2,400-h,w,h);
+ const pixels=ctx.getImageData(0,0,224,400).data;
+ const solid=(x,y)=>pixels[4*(y*224+x)+3]>90;
+ let top=400,foot=0;
+ for(let y=0;y<400;y++)for(let x=0;x<224;x++)if(solid(x,y)){top=Math.min(y,top);foot=y+1;break}
+ if(foot-top<150)return;
+ const height=foot-top;
+ let middle=0,count=0;
+ for(let y=foot-32;y<foot-7;y++){
+  let l=0,r=223;
+  while(l<223&&!solid(l,y))l++;
+  while(r>0&&!solid(r,y))r--;
+  if(r-l>48){middle+=(l+r)/2;count++}
+ }
+ const split=count?Math.round(middle/count):112;
+ let knee=foot-Math.round(height*.275);
+ // A long skirt stays intact down to the visible gap above the shoes.
+ if(solid(split-13,knee)&&solid(split+13,knee)&&solid(split,knee)){
+  while(knee<foot-54&&solid(split,knee))knee++;
+ }
+ if(img!==figure)return {src,foot,height,split,knee};
+ rig=poses.front={src,foot,height,split,knee};
+ actor.style.setProperty('--feet',((400-foot)/4)+'%');
+ draw(px,py,false);
+}
+window.setActor=src=>{
+ figure.onload=()=>fitActor();figure.src=src;figure.hidden=false;
+ if(figure.complete&&figure.naturalWidth)fitActor()
+};
+function pose(stride){
+ const walking=stride&&rig&&!reduced.matches;
+ strideCanvas.style.display=walking?'block':'none';
+ figure.style.visibility=walking?'hidden':'visible';
+ if(!walking){
+  if(rig&&facing!=='front'&&poses[facing]){figure.style.visibility='hidden';strideCanvas.style.display='block';pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.drawImage(rig.src,48,60)}
+  return
+ }
+ const {src,split,knee,height,foot}=rig;
+ const {step,t,ux,uy,length,first,last}=stride;
+ const side=step%2?1:-1, lift=Math.sin(Math.PI*t);
+ const k=height/(154*(2.06/1.98)*100/941+(py-50)*.082);
+ const L=length*k, turn=ux<0?-1:1;
+ const hip=Math.min(knee,foot-87), ankle=foot-27;
+ const roll=side*lift*.03, rise=-height*.021*lift, lean=turn*lift*3;
+ pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.translate(48,60);
+ // A planted shoe stays at its world contact point while the body advances.
+ const position=(first?0:-.5)+t*((first||last) ? .5 : 1);
+ const easing=t*t*(3-2*t);
+ const swing=(first?0:-1)+easing*((first||last)?1:2);
+ function limb(x,w,pivot,a,b,dx,dy,ex,ey){
+  const pad=4;
+  pen.save();
+  pen.translate(pivot+dx,a+dy);
+  pen.rotate(-Math.atan2(ex-dx,b-a+ey-dy));
+  pen.scale(1,Math.hypot(ex-dx,b-a+ey-dy)/(b-a));
+  pen.drawImage(src,x,a-pad,w,b-a+2*pad,x-pivot,-pad,w,b-a+2*pad);pen.restore()
+ }
+ for(const sign of [-side,side]){
+  const free=sign===side,arc=free?lift:0,travel=((free?swing:0)-position)*L;
+  const x=sign<0?0:split,width=sign<0?split:224-split,pivot=split+sign*23;
+  const fx=travel*ux,fy=travel*uy-arc*height*.065;
+  const hx=lean+side*lift*3,hy=rise+sign*roll*22;
+  const joint=(hip+ankle)/2;
+  const bend=arc*turn*height*.034;
+  const jx=(hx+fx)*.5+bend,jy=(hy+fy)*.5;
+  limb(x,width,pivot,hip,joint,hx,hy,jx,jy);
+  limb(x,width,pivot,joint,ankle,jx,jy,fx,fy);
+  pen.save();pen.translate(pivot+fx,foot+fy);pen.rotate(turn*arc*.12);
+  pen.drawImage(src,x,ankle-4,width,404-ankle,x-pivot,ankle-4-foot,width,404-ankle);pen.restore()
+ }
+ pen.save();pen.translate(split+lean+side*lift*3,knee+rise);pen.rotate(roll);
+ pen.drawImage(src,0,0,224,knee+4,-split,-knee,224,knee+4);pen.restore()
+}
+const ratio=1672/941;
+const points=[[9,72,'Ra thành phố',5,55],[18,68],[25,64,'Máy lấy số',20,47,[23,54]],[32,63],[34,50,'Quầy 01',39,36,[38.5,36]],[36,60],[38,76,'Khu chờ',18,88,[29,79]],[49,65],[54,56,'Quầy 02',57,41,[57,41]],[64,64],[73,59],[77,49,'Phòng chuyên môn',82,42,[81,38]]];
+const talk=$('#talk');
+let exitCity=null,openRecords=null,recordsVisible=()=>false;
+function dismiss(){
+ talk.hidden=true;
+ if(!busy&&points[index][5])controls.find(([el,i])=>i===index&&!el.classList.contains('pin'))?.[0].focus({preventScroll:true})
+}
+function dialogue(line,choices){
+ $('#speech').textContent=line;
+ $('#answers').replaceChildren();
+ for(const [label,action] of choices){
+  const button=document.createElement('button');
+  button.textContent=label;button.onclick=action;
+  $('#answers').append(button)
+ }
+ talk.hidden=false;talk.scrollTop=0
+}
+function greet(){
+ const first=index===4,number=first?'01':'02';
+ talk.dataset.counter=number;
+ $('#speaker').textContent='Chuyên viên · Quầy '+number;
+ const records=[first?'Tôi muốn xem hồ sơ tập sự.':'Tôi muốn tra cứu kết quả.',()=>{dismiss();openRecords()}];
+ const help=['Tôi cần hướng dẫn.',()=>dialogue(first?'Bạn có thể mở hồ sơ để xem bước tập sự tiếp theo. Để tra cứu kết quả, mời bạn sang quầy 02.':'Bạn có thể xem tiến độ trong hồ sơ. Nếu cần hướng dẫn đăng ký tập sự, mời bạn sang quầy 01.',[...(openRecords?[records]:[]),['Đến quầy '+(first?'02':'01'),()=>go(first?8:4)],['Quay lại',greet]])];
+ dialogue('Xin chào, bạn đến có việc gì cần không?',[...(openRecords?[records]:[]),help,['Cảm ơn, tôi đi đây.',reset]])
+}
+$('#dismiss').onclick=dismiss;
+window.closeGreeting=()=>{stay();talk.hidden=true;pendingGreeting=false};
+let pendingGreeting=false;
+
+// Keep the counter, dialogue and controls in one interaction area.
+let awayTimer=0;
+function stay(){clearTimeout(awayTimer);awayTimer=0}
+function atCounter(){return !busy&&!pendingGreeting&&!$('#back').hidden&&points[index][5]}
+function away(){
+ if(!atCounter()||awayTimer)return;
+ awayTimer=setTimeout(()=>{
+  awayTimer=0;
+  if(atCounter()&&!recordsVisible())reset()
+ },480)
+}
+function overCounter(x,y){
+ const r=main.getBoundingClientRect(),u=(x-r.left)/r.width,v=(y-r.top)/r.height;
+ return u>.25&&u<.73&&v>.12&&v<.87
+}
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||!atCounter())return;
+ if(e.target.closest('#talk,#tools,#back,nav,footer,button')||overCounter(e.clientX,e.clientY))stay();
+ else away()
+});
+document.addEventListener('pointerdown',stay);
+document.addEventListener('keydown',stay);
+document.documentElement.addEventListener('pointerleave',e=>{
+ if(e.pointerType==='mouse'&&atCounter())away()
+});
+window.keepCounter=stay;
+window.leaveCounter=away;
+main.addEventListener('click',e=>{
+ if(!busy&&$('#back').hidden&&e.target.closest('#world')&&!e.target.closest('button')){const r=world.getBoundingClientRect();if((e.clientX-r.left)/r.width<.115&&(e.clientY-r.top)/r.height>.32&&(e.clientY-r.top)/r.height<.78)go(0);else chooseFloor((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);return}
+ if(atCounter()&&!e.target.closest('button')&&!overCounter(e.clientX,e.clientY))reset()
+});
+
+let cx=50,cy=50,motion=0;
+function paint(){
+ let w=Math.max(main.clientWidth,main.clientHeight*ratio)*zoom;
+ world.style.width=w+'px';main.scrollLeft=w*cx/100-main.clientWidth/2;main.scrollTop=w/ratio*cy/100-main.clientHeight/2;
+}
+function camera(z,x,y){
+ const key=++motion,start=performance.now(),sx=(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,sy=(main.scrollTop+main.clientHeight/2)/world.clientHeight*100,sz=zoom;
+ function tick(t){
+  if(key!==motion)return;
+  const u=reduced.matches?1:Math.min(1,Math.max(0,(t-start)/530)),k=u*u*(3-2*u);
+  cx=sx+(x-sx)*k;cy=sy+(y-sy)*k;zoom=sz+(z-sz)*k;paint();
+  if(u<1)requestAnimationFrame(tick);else if(pendingGreeting){pendingGreeting=false;greet()}
+ }
+ requestAnimationFrame(tick);
+}
+function reset(){window.closeGreeting();hidePanel();$('#back').hidden=true;camera(1,50,50)}
+function statusText(){tip.textContent=nickname+' · '+(index===0?'Sảnh':points[index][2])}
+function draw(x,y,moving){
+
+ if(moving)facing=Math.abs(moving.uy)>.65?(moving.uy>0?'front':'back'):(moving.ux>0?'right':'left');
+ rig=poses[facing]||poses.front;
+ if(rig)actor.style.setProperty('--feet',((400-rig.foot)/4)+'%');
+ px=x;py=y;
+ // Office player to staff scale, based on a standing clerk reference of 154 px at 941 px. The camera scales the whole room together.
+ const visibleHeight=(163 * (2.06 / 1.98) * 100 / 941) + (y - 50) * .082;
+ actor.style.left=x+'%';actor.style.top=y+'%';
+ actor.style.width=(visibleHeight*212/(rig?.height||400)/ratio)+'%';
+ pose(moving)
+}
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*ratio,a[1]-b[1]);
+function clearFloor(x,y){
+ if(x<5||x>94||y>95||y<42)return false;
+ if(x<13)return y>=66&&y<77;
+ if(x<24)return y>=65&&y<71;
+ if(x<33&&y>69)return false;
+ if(x<72)return y>= (x<26?53:41+x*.21);
+ if(x>84&&y<82)return false;
+ return y>=(x-74)*3+40
+}
+function clearLine(a,b){
+ const n=Math.ceil(dist(a,b)*2);
+ for(let i=0;i<=n;i++){const f=i/(n||1);if(!clearFloor(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f))return false}
+ return true
+}
+function route(a,b){
+ const nodes=[a,b,[16,68],[25,67],[34,66],[41,64],[70,64],[74,61],[81,84],[35,80]];
+ const cost=nodes.map(()=>Infinity),seen=new Set(),from=[];cost[0]=0;
+ for(;;){
+  let j=-1;nodes.forEach((p,i)=>{if(!seen.has(i)&&cost[i]<(j<0?Infinity:cost[j]))j=i});
+  if(j<0)return [];
+  if(j===1){const out=[];while(j){out.unshift(nodes[j]);j=from[j]}return out}
+  seen.add(j);
+  nodes.forEach((p,i)=>{const alt=cost[j]+dist(p,nodes[j]);if(!seen.has(i)&&alt<cost[i]&&clearLine(p,nodes[j])){cost[i]=alt;from[i]=j}})
+ }
+}
+let journey=0,freePoint=[0,0,'Sảnh'],keys=new Set(),lastTime=0;
+const freeIndex=points.push(freePoint)-1;
+function arrive(){
+ busy=false;world.classList.remove('walking');index=dest;
+ const [x,y,name,a,b,focus]=points[index];
+ if(index===4||index===8||index===11||index===2)facing='back';
+ if(index===5||index===6)facing='front';
+ draw(x,y,false);statusText();
+ if(index===0&&exitCity){exitCity();return}
+ if(focus){pendingGreeting=index===4||index===8;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
+ else camera(1,x,y-14)
+}
+function walk(path,token){
+ if(token!==journey)return;
+ if(!path.length){arrive();return}
+ const x=px,y=py,[u,v]=path.shift(),start=performance.now();
+ const distance=dist([x,y],[u,v]);if(distance<.1){walk(path,token);return}
+ const ux=(u-x)*ratio/distance,uy=(v-y)/distance;
+ const count=Math.max(1,Math.round(distance/4.5)),length=distance/count;
+ const duration=reduced.matches?1:count*225;
+ function step(t){
+  if(token!==journey)return;
+  const k=Math.min(1,Math.max(0,(t-start)/duration)),p=k*count;
+  const n=Math.min(count,Math.floor(p+.5)),first=n===0,last=n===count;
+  const progress=first?p*2:last?(p-count+.5)*2:p-n+.5;
+  draw(x+(u-x)*k,y+(v-y)*k,{step:n,t:progress,first,last,ux,uy,length});
+  cx=px;cy=py-14;paint();
+  if(k<1)requestAnimationFrame(step);else walk(path,token)
+ }
+ requestAnimationFrame(step)
+}
+function go(i){
+ const path=route([px,py],points[i]);if(!path.length){tip.textContent='Chọn khoảng sàn trống.';return}
+ const token=++journey;
+ keys.clear();window.closeGreeting();hidePanel();dest=i;$('#back').hidden=true;
+ controls.forEach(([b,j])=>b.setAttribute('aria-pressed',j===i));
+ tip.textContent=nickname+' · '+points[i][2];busy=true;world.classList.add('walking');
+ if(zoom>1.01&&index!==i&&!reduced.matches){camera(1,px,py-14);setTimeout(()=>{if(token===journey){motion++;zoom=1;walk(path,token)}},540)}
+ else{motion++;walk(path,token)}
+}
+function chooseFloor(x,y){
+ for(const i of [0,2,4,8,11,6])if(dist(points[i],[x,y])<4){go(i);return}
+ if(!clearFloor(x,y)){tip.textContent='Chọn khoảng sàn trống.';return}
+ freePoint[0]=x;freePoint[1]=y;go(freeIndex)
+}
+const arrows={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
+let strideTime=0;
+function manual(t){
+ if(!keys.size)return;
+ const dt=Math.min(50,t-lastTime);lastTime=t;
+ let x=0,y=0;for(const key of keys){x+=arrows[key][0];y+=arrows[key][1]}
+ const r=Math.hypot(x,y)||1,ux=x/r,uy=y/r,dx=dt*.020*ux/ratio,dy=dt*.020*uy;
+ const nx=clearFloor(px+dx,py)?px+dx:px,ny=clearFloor(nx,py+dy)?py+dy:py;
+ const moving=nx!==px||ny!==py;
+ if(moving)strideTime+=dt/225;
+ draw(nx,ny,moving?{ux,uy,length:4.5,step:Math.floor(strideTime),t:strideTime%1}:false);
+ cx=px;cy=py-14;paint();
+ if(px<11&&ux<0&&py>=66){keys.clear();go(0);return}
+ requestAnimationFrame(manual)
+}
+onkeydown=e=>{
+ if(e.key==='Escape'){talk.hidden?reset():dismiss();return}
+ const key=e.key.toLowerCase();if(!arrows[key]||recordsVisible())return;
+ e.preventDefault();if(e.repeat)return;
+ if(!keys.size){journey++;motion++;window.closeGreeting();$('#back').hidden=true;busy=true;zoom=1;lastTime=performance.now();world.classList.add('walking');requestAnimationFrame(manual)}
+ keys.add(key)
+};
+function stopManual(){
+ keys.clear();busy=false;world.classList.remove('walking');draw(px,py,false);
+ freePoint[0]=px;freePoint[1]=py;index=dest=freeIndex;statusText();
+ for(const i of [4,8])if(dist(points[i],[px,py])<4){go(i);return}
+}
+onkeyup=e=>{if(keys.delete(e.key.toLowerCase())&&!keys.size)stopManual()};
+onblur=()=>{if(keys.size)stopManual()};
+points.forEach(([x,y,name,a,b],i)=>{if(!name||i===freeIndex)return;for(let pin of [false,true]){let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);if(pin){el.className='pin';el.style.left=a+'%';el.style.top=b+'%';world.append(el)}else{el.textContent=name;$('nav').append(el)}controls.push([el,i]);el.setAttribute('aria-pressed',i===dest);el.onclick=()=>go(i)}})
+$('#back').onclick=$('#fit').onclick=reset;
+for(const [button,delta] of [['#more',.35],['#less',-.35]])$(button).onclick=()=>{if(busy)return;camera(Math.min(3,Math.max(1,zoom+delta)),(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,(main.scrollTop+main.clientHeight/2)/world.clientHeight*100)};
+new ResizeObserver(paint).observe(main);draw(25,68,false);cx=px;cy=py-14;statusText();paint()
+</script></html>

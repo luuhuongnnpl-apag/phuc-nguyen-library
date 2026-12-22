@@ -168,6 +168,7 @@ const PNLIndoor=(()=>{
       const render=src=>{
        if(valid()&&frame.isConnected&&rev===lookRevision)frame.contentWindow.setActor(src)
       };
+      W.directions?.(id,look).then(views=>{if(valid()&&frame.isConnected&&rev===lookRevision)frame.contentWindow.setViews(views)}).catch(()=>{});
       W.compose(id,look).then(render).catch(()=>render(new URL(W.sprite(id,look),document.baseURI).href))
      }
      frame.contentWindow.addEventListener('storage',event=>{
@@ -175,7 +176,7 @@ const PNLIndoor=(()=>{
      });
      frame.contentWindow.addEventListener('pageshow',syncAppearance);
      syncAppearance();
-     label();frame.contentWindow.setupJustice(profile.nickname,closePanel,openDesk,()=>!panel.hidden,()=>{if(valid())exit()});
+     label();frame.contentWindow.setupJustice(profile.nickname,closePanel,openDesk,()=>!panel.hidden,()=>{if(valid())exit()});frame.focus({preventScroll:true});
      const header=area.querySelector('.indoor-head');
      header.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse')return;
@@ -185,7 +186,7 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v5.html';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html';sc.before(frame);
    }
 
 

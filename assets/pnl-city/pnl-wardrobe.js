@@ -119,5 +119,35 @@ const PNLWardrobe = (() => {
         if (o.group === 'sleep') return 'Nhân vật đang mặc đồ ngủ. Hãy thay quần áo trước khi ra ngoài.';
         return '';
     }
-    return { allowed,compatible,sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
+    // Reuse the existing outfit ID, colour mapping and hair selection for all views.
+    const views=['autumn-cardigan','cream-skirt','denim-jacket','hoc-so-mi','lam-vest-xanh','lavender-hoodie','navy-suit','nha-thun-xanh','smart-green','sport-coral'];
+    function cell(sheet,cols,col,row){
+      const w=Math.floor(sheet.width/cols),h=Math.floor(sheet.height/2);
+      const c=canvas(w,h),g=c.getContext('2d');
+      g.drawImage(sheet,col*w,row*h,w,h,0,0,w,h);
+      const pixels=g.getImageData(0,0,w,h).data;
+      let a=w,b=h,r=0,d=0;
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(pixels[(j*w+i)*4+3]>125){
+        a=Math.min(a,i);b=Math.min(b,j);r=Math.max(r,i);d=Math.max(d,j)
+      }
+      const cut=canvas(r-a+1,d-b+1);cut.getContext('2d').drawImage(c,-a,-b);return cut
+    }
+    async function directions(id,index,outfit=null,hair=null){
+      const [look,key,h]=styleKey(id,index,outfit,hair),o=byId(key),model=bodyId(o,look),k=views.indexOf(model);
+      if(k<0)return null;
+      const [heads,side,rear]=await Promise.all(['hair'+h,'side','rear'].map(x=>loadImage(base+'turn-'+x+'.webp')));
+      const out={};
+      for(const dir of ['right','left','back']){
+        const back=dir==='back',body=cell(back?rear:side,5,k%5,Math.floor(k/5)),head=cell(heads,6,look,Number(back));
+        recolor(body,o.hue||0,tones[key]||null,model);
+        const c=canvas(224,400),g=c.getContext('2d');
+        if(dir==='left'){g.translate(224,0);g.scale(-1,1)}
+        const bw=245*body.width/body.height,hh=back&&[0,4].includes(look)?180:159,hw=Math.min(177,hh*head.width/head.height);
+        g.drawImage(body,(224-bw)/2,155,bw,245);
+        g.drawImage(head,(224-hw)/2+(back?0:3),5,hw,hh);
+        out[dir]=c
+      }
+      return out
+    }
+    return { directions,allowed,compatible,sprite,compose,renderSprite,bodyPath,headAtlas,setHairVariant,setAppearance,groups, catalog, ROBE, DEFAULT, byId, read, current, layers, hair, setHair, wear, afterBath, markSleep, clearSleep, blockFor };
 })();
