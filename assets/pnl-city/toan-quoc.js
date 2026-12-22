@@ -15,10 +15,10 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   meeting:{name:'Phòng họp',art:'venue-admin-v5',staff:[],doors:[['work','Phòng nghiệp vụ',19,85],['team','Trao đổi nhóm',50,58],['lobby','Về sảnh',82,85]]},
   archive:{name:'Phòng hồ sơ',art:'venue-library-v6',staff:[],doors:[['admin','Hành chính',18,85],['board','Tra cứu công việc',50,57],['lobby','Về sảnh',82,85]]}
  };
- app.innerHTML=`<section id="tq"><div class="tq-top"><button id="tqExit">← Thành phố</button><div><strong>Công ty luật Toàn Quốc</strong><small id="tqRoom"></small></div><span id="tqMoney"></span><button id="tqJobs">Bảng việc</button></div>
- <div class="tq-main"><div class="tq-stage" tabindex="0" aria-label="Bấm vào sàn để đi, chọn người để trò chuyện"><div class="tq-world"><img class="tq-bg" alt=""><div class="tq-objects"></div><div class="tq-player"><span></span><canvas width="320" height="520"></canvas></div></div></div>
- <aside class="tq-talk" aria-label="Hội thoại" hidden><div class="tq-head"><img alt=""><strong></strong><button aria-label="Đóng hội thoại">×</button></div><div class="tq-content"></div></aside></div>
- <div class="tq-nav"><button id="tqBack">Về sảnh</button><div class="tq-shortcuts"></div><button id="tqMinus" aria-label="Thu nhỏ">−</button><button id="tqPlus" aria-label="Phóng to">+</button></div></section>`;
+ app.innerHTML=`<div id="pnlIndoor"><section id="tq"><div class="tq-top"><button id="indoorLeave">← Thành phố</button><div><strong>Công ty luật Toàn Quốc</strong><small id="tqRoom"></small></div><span id="tqMoney"></span><button id="tqJobs" data-station="desk">Bảng việc</button></div>
+ <div class="tq-main"><div class="tq-stage" tabindex="0" aria-label="Bấm vào sàn để đi, chọn người để trò chuyện"><div class="tq-world"><img class="tq-bg" alt=""><div class="tq-objects"></div><div id="indoorActor" class="tq-player"><span></span><canvas width="320" height="520"></canvas></div></div></div>
+ <aside class="tq-talk" aria-label="Hội thoại" hidden><div class="tq-head"><img alt=""><strong></strong><button aria-label="Đóng hội thoại">×</button></div><div id="indoorAction" class="tq-content"></div></aside></div>
+ <div class="tq-nav"><button id="tqBack">Về sảnh</button><div class="tq-shortcuts"></div><button id="tqMinus" aria-label="Thu nhỏ">−</button><button id="tqPlus" aria-label="Phóng to">+</button></div></section></div>`;
  const $=q=>app.querySelector(q),stage=$('.tq-stage'),world=$('.tq-world'),actor=$('.tq-player'),g=actor.querySelector('canvas').getContext('2d'),panel=$('.tq-talk'),body=$('.tq-content');
  actor.querySelector('span').textContent=profile.nickname;
  const ctrl=new AbortController(),keys=new Set(),reduce=matchMedia('(prefers-reduced-motion:reduce)');
@@ -50,8 +50,8 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   $('.tq-head img').src=A+'chibi-'+p.look+'.webp';$('.tq-head strong').textContent=p.name;
   camera();if(p.role)line(p.role).className='tq-role';if(p.line)line(p.line);
   if(p.topics){
-   const msg=line('');msg.setAttribute('aria-live','polite');
-   for(const [topic,reply] of p.topics)button(topic,()=>{msg.textContent=reply;panel.scrollTop=0});
+   const msg=line('');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');
+   p.topics.forEach(([topic,reply],i)=>{button(topic,()=>{msg.textContent=reply;panel.scrollTop=0}).dataset.lawyerTopic=i});
   }
   if(p.id==='reception'){button('Gặp luật sư',()=>visit('work',21));button('Gặp giám đốc',()=>visit('admin',79))}
   if(p.id==='director'){button('Đến phòng nghiệp vụ',()=>enter('work'));button('Họp cùng luật sư',()=>enter('meeting'))}
@@ -74,16 +74,16 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   for(const p of room.staff){
    if(p.id==='personal'||p.id==='files'){
     const desk=button(p.name,()=>p.id==='files'?visit('archive',75):meet(p),objects);
-    desk.className='tq-door tq-desk';desk.style.left=p.x+'%';desk.style.top='55%';continue
+    desk.className='tq-door tq-desk';desk.dataset.desk=p.id;desk.style.left=p.x+'%';desk.style.top='55%';continue
    }
-   const b=button('',()=>meet(p),objects);b.className='tq-person';b.style.left=p.x+'%';b.style.top=p.y+'%';
+   const b=button('',()=>meet(p),objects);b.className='tq-person';b.dataset.person=p.id;if(p.topics)b.dataset.lawyer=p.id;b.style.left=p.x+'%';b.style.top=p.y+'%';
    const im=new Image();im.src=A+'chibi-'+p.look+'.webp';im.alt='';b.append(im);
    const tag=document.createElement('span');tag.textContent=p.name;b.append(tag)
   }
   for(const [dest,label,u,v] of room.doors){
    const go=()=>visit(dest,u);
    const door=button(label,go,objects);door.className='tq-door';door.style.left=u+'%';door.style.top=v+'%';
-   if(dest!=='lobby')button(label,go,links)
+   if(dest!=='lobby')button(label,go,links).dataset.destination=dest
   }
   if(key==='work'){button('Luật sư',()=>talk({id:'team',name:'Luật sư trong phòng',look:1,x,y:56}),links);button('Bàn Hứa',()=>meet(personal),links)}
   if(key==='admin'){button('Giám đốc',()=>meet(director),links);button('Quỳnh',()=>meet(room.staff[0]),links)}
@@ -121,7 +121,7 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  listen('keydown',e=>{if(e.key==='Escape'){dismiss();return}const k=e.key.toLowerCase();if(!panel.hidden||!Object.hasOwn(arrows,k)||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();target=null;keys.add(k);start()});
  listen('keyup',e=>keys.delete(e.key.toLowerCase()));listen('blur',()=>keys.clear());
  $('.tq-head button').onclick=dismiss;
- $('#tqJobs').onclick=board;$('#tqExit').onclick=exit;$('#tqBack').onclick=()=>enter('lobby');
+ $('#tqJobs').onclick=board;$('#indoorLeave').onclick=exit;$('#tqBack').onclick=()=>enter('lobby');
  $('#tqMinus').onclick=()=>{zoom=Math.max(1,zoom-.25);camera()};$('#tqPlus').onclick=()=>{zoom=Math.min(2,zoom+.25);camera()};
  const ro=new ResizeObserver(camera);ro.observe(stage);enter('lobby');
  return {refresh,dispose(){disposed=true;ctrl.abort();cancelAnimationFrame(frame);ro.disconnect();PNLCinematic.stop()}}

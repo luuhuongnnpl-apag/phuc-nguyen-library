@@ -298,7 +298,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".pnl-cine-live")
         game.wait_for_function("document.querySelector('.pnl-cine-live')?.innerText.includes('đánh dấu')")
         assert "đánh dấu" in game.locator(".pnl-cine-live").inner_text(),"Không có lời phỏng vấn cận cảnh"
-        assert game.evaluate("parseFloat(document.querySelector('.indoor-world').style.width)>100"),"Camera không phóng cảnh thật"
+        assert game.evaluate("document.querySelector('.tq-world').clientWidth>document.querySelector('.tq-stage').clientWidth"),"Camera không phóng cảnh thật"
         for key in ("degree","experience","legalInterest","academyLaw"):
             game.wait_for_selector(f"input[name='law-recruit-{key}']")
         assert game.locator("[data-law-recruit-next]").is_disabled(),"Thi tuyển cho bỏ trống"
@@ -317,7 +317,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector("[data-law-assign='photo']")
         assert game.locator("[data-law-assign]").count()==7,"Thiếu 7 công việc Công ty luật"
         game.click("[data-law-assign='photo']")
-        game.click("[data-station='photo']")
+        game.click(".tq-head button")
+        game.click("[data-destination='work']")
+        game.click("[data-destination='photo']")
         game.click("[data-law-work='photo']")
         assert game.locator("[data-law-answer]").count()==0,"Không hiển thị đáp án giả"
         game.click("[data-law-perform]")
@@ -342,19 +344,27 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-station='desk']")
         game.click("[data-law-handoff='mailPickup']")
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
-        game.click("[data-floor='lawfirmCommunity']")
-        game.wait_for_selector(".indoor-world[data-room='lawfirmCommunity']")
-        game.wait_for_selector("#indoorAction [data-community-lawyer='mai']")
-        assert game.locator("[data-lawyer]").count()==4,"Phòng cộng đồng chưa có đủ luật sư tương tác"
-        game.click("#indoorAction [data-community-lawyer='mai']")
-        game.wait_for_timeout(250)
-        chat_state = game.locator("#indoorAction").inner_text()
-        assert "Luật sư Mai" in chat_state and "Hỏi về tiếp nhận khách" in chat_state,"Không mở hội thoại luật sư: "+chat_state
+        game.click(".tq-head button")
+        assert "Lễ tân Mai" in game.locator("[data-person='reception']").inner_text()
+        game.click("[data-destination='work']")
+        game.wait_for_selector(".tq-world[data-room='work']")
+        assert game.locator("[data-lawyer]").all_inner_texts()==["Luật sư Thương","Luật sư Chung","Luật sư Hà"]
+        assert "Đoàn Gia Hứa" in game.locator("[data-desk='personal']").inner_text()
+        game.click("[data-lawyer='thuong']")
+        game.wait_for_selector("#indoorAction [data-lawyer-topic='0']")
+        chat_state = game.locator(".tq-talk").inner_text()
+        assert "Luật sư Thương" in chat_state and "Hỏi về tiếp nhận khách" in chat_state,"Không mở hội thoại luật sư: "+chat_state
         game.click("#indoorAction [data-lawyer-topic='0']")
-        assert "Trước tiên kiểm tra" in game.locator("#indoorAction [role=status]").inner_text(),"Không tương tác được với luật sư trong phòng cộng đồng"
-        game.click("[data-floor='lawfirm']")
-        game.wait_for_selector(".indoor-world[data-room='lawfirm']")
-        assert game.evaluate("()=>['#indoorActor','.indoor-npc'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
+        assert "Trước tiên kiểm tra" in game.locator("#indoorAction [role=status]").inner_text(),"Không tương tác được với luật sư"
+        game.click(".tq-head button")
+        game.click("#tqBack")
+        game.click("[data-destination='admin']")
+        game.wait_for_selector(".tq-world[data-room='admin']")
+        assert "Vũ Hùng" in game.locator("[data-person='director']").inner_text()
+        assert "Quỳnh" in game.locator("[data-person='cashier']").inner_text()
+        game.click("#tqBack")
+        game.wait_for_selector(".tq-world[data-room='lobby']")
+        assert game.evaluate("()=>['#indoorActor','.tq-person'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
         game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
         game.click("[data-dest='academy']")
