@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:03 22/12/2026
+# Kết quả dựng nội dung — 20:06 22/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -14,4 +14,4 @@
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
       - assets/pnl-city/justice-v6.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51064355095 · commit d561bfa
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51064991812 · commit b10f5c8
