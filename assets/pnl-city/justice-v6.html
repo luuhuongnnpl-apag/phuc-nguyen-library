@@ -66,6 +66,20 @@ function fitActor(img=figure){
  const ctx=src.getContext('2d'),scale=Math.min(224/(img.naturalWidth||img.width),400/(img.naturalHeight||img.height));
  const w=(img.naturalWidth||img.width)*scale,h=(img.naturalHeight||img.height)*scale;
  ctx.drawImage(img,(224-w)/2,400-h,w,h);
+ // The shared wardrobe places the collar at row 155. Preserve the head
+ // silhouette and give the jacket and legs the proportions of the lobby staff.
+ if(w===224&&h===400){
+  const copy=document.createElement('canvas');copy.width=224;copy.height=400;
+  copy.getContext('2d').drawImage(src,0,0);
+  ctx.clearRect(0,0,224,400);
+  ctx.drawImage(copy,0,0,224,155,28,0,168,116);
+  // Blend the width across the collar so long hair remains continuous.
+  for(let row=0;row<60;row++){
+   const t=row/60, width=168+52*t*t*(3-2*t);
+   ctx.drawImage(copy,0,155+row*52/60,224,52/60,(224-width)/2,116+row,width,1);
+  }
+  ctx.drawImage(copy,0,207,224,193,2,176,220,224);
+ }
  const pixels=ctx.getImageData(0,0,224,400).data;
  const solid=(x,y)=>pixels[4*(y*224+x)+3]>90;
  let top=400,foot=0;
@@ -99,13 +113,13 @@ function pose(stride){
  strideCanvas.style.display=walking?'block':'none';
  figure.style.visibility=walking?'hidden':'visible';
  if(!walking){
-  if(rig&&facing!=='front'&&poses[facing]){figure.style.visibility='hidden';strideCanvas.style.display='block';pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.drawImage(rig.src,48,60)}
+  if(rig){figure.style.visibility='hidden';strideCanvas.style.display='block';pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,320,520);pen.drawImage(rig.src,48,60)}
   return
  }
  const {src,split,knee,height,foot}=rig;
  const {step,t,ux,uy,length,first,last}=stride;
  const side=step%2?1:-1, lift=Math.sin(Math.PI*t);
- const k=height/(154*(2.06/1.98)*100/941+(py-50)*.082);
+ const k=height/standingHeight(py);
  const L=length*k, turn=ux<0?-1:1;
  const hip=Math.min(knee,foot-87), ankle=foot-27;
  const roll=side*lift*.03, rise=-height*.021*lift, lean=turn*lift*3;
@@ -139,7 +153,7 @@ function pose(stride){
  pen.drawImage(src,0,0,224,knee+4,-split,-knee,224,knee+4);pen.restore()
 }
 const ratio=1672/941;
-const points=[[9,72,'Ra thành phố',5,55],[18,68],[25,64,'Máy lấy số',20,47,[23,54]],[32,63],[34,50,'Quầy 01',39,36,[38.5,36]],[36,60],[38,76,'Khu chờ',18,88,[29,79]],[49,65],[54,56,'Quầy 02',57,41,[57,41]],[64,64],[73,59],[77,49,'Phòng chuyên môn',82,42,[81,38]]];
+const points=[[9,72,'Ra thành phố',5,55],[18,68],[25,64,'Máy lấy số',20,47,[23,54]],[32,63],[37,49.5,'Quầy 01',39,36,[38.5,36]],[36,60],[38,76,'Khu chờ',18,88,[29,79]],[49,65],[54,56,'Quầy 02',57,41,[57,41]],[64,64],[73,59],[77,49,'Phòng chuyên môn',82,42,[81,38]]];
 const talk=$('#talk');
 let exitCity=null,openRecords=null,recordsVisible=()=>false;
 function dismiss(){
@@ -217,16 +231,18 @@ function camera(z,x,y){
 }
 function reset(){window.closeGreeting();hidePanel();$('#back').hidden=true;camera(1,50,50)}
 function statusText(){tip.textContent=nickname+' · '+(index===0?'Sảnh':points[index][2])}
+// In the 1672 × 941 lobby the counter fascia is about 116px tall.
+// Keep the desktop at elbow level. Apply the same perspective to foot travel.
+function standingHeight(y){return (250+(y-56)*.94)*100/941}
 function draw(x,y,moving){
 
  if(moving)facing=Math.abs(moving.uy)>.65?(moving.uy>0?'front':'back'):(moving.ux>0?'right':'left');
  rig=poses[facing]||poses.front;
  if(rig)actor.style.setProperty('--feet',((400-rig.foot)/4)+'%');
  px=x;py=y;
- // Office player to staff scale, based on a standing clerk reference of 154 px at 941 px. The camera scales the whole room together.
- const visibleHeight=(163 * (2.06 / 1.98) * 100 / 941) + (y - 50) * .082;
+ const visibleHeight=standingHeight(y);
  actor.style.left=x+'%';actor.style.top=y+'%';
- actor.style.width=(visibleHeight*212/(rig?.height||400)/ratio)+'%';
+ actor.style.width=(visibleHeight*224/(rig?.height||400)/ratio)+'%';
  pose(moving)
 }
 const dist=(a,b)=>Math.hypot((a[0]-b[0])*ratio,a[1]-b[1]);
@@ -264,7 +280,7 @@ function arrive(){
  if(index===5||index===6)facing='front';
  draw(x,y,false);statusText();
  if(index===0&&exitCity){exitCity();return}
- if(focus){pendingGreeting=index===4||index===8;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
+ if(focus){pendingGreeting=index===4||index===8;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,innerWidth<innerHeight&&index===6?x:focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
  else camera(1,x,y-14)
 }
 function walk(path,token){
