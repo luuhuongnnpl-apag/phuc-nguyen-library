@@ -19,7 +19,7 @@ const PNLLHospital=(()=>{
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function camera(){const w=stage.clientWidth,h=stage.clientHeight,k=zoom;world.style.width=(w*k)+'px';world.style.height=(w*k*900/1600)+'px';world.style.marginTop=Math.max(0,(h-world.offsetHeight)/2)+'px'}
   function setRoom(key){room=key;x=50;y=room==='exterior'?84:86;target=null;keys.clear();dialog=false;panel.hidden=true;render()}
-  function person(p,key){const b=document.createElement('button');b.type='button';b.className='hosp-person';b.style.left=p.x+'%';b.style.top=p.y+'%';b.dataset.person=key;const im=new Image();im.src=A+'chibi-'+p.look+'.webp';im.alt='';b.append(im);const label=document.createElement('span');label.textContent=p.name;b.append(label);b.onclick=()=>meet(key);$('.hosp-people').append(b)}
+  function person(p,key){const b=document.createElement('button');b.type='button';b.className='hosp-person';b.style.left=p.x+'%';b.style.top=p.y+'%';b.dataset.person=key;if(key!=='patient'){const im=new Image();im.src=A+'chibi-'+p.look+'.webp';im.alt='';b.append(im)}const label=document.createElement('span');label.textContent=p.name;b.append(label);b.onclick=()=>meet(key);$('.hosp-people').append(b)}
   function render(){
    $('#hospRoom').textContent=rooms[room].title;$('.hosp-bg').src=A+rooms[room].art;
    $('.hosp-doors').replaceChildren();$('.hosp-people').replaceChildren();
@@ -35,7 +35,7 @@ const PNLLHospital=(()=>{
   function meet(key){
    const p=people[key];walk(p.x+(p.x>50?-9:9),Math.max(61,p.y+14),()=>{
     if(key==='ngoc')speak(p.name,'Chào bạn! Tôi là Ngọc, điều dưỡng phụ trách tiếp đón. Bạn cần khám bệnh hay thăm người đang điều trị?',[
-     ['Tôi muốn thăm bệnh',()=>{closeDialog();$('.hosp-notice').textContent='Điều dưỡng Ngọc đang dẫn bạn đến khu điều trị nội trú.';walk(76,66,()=>{setRoom('ward');walk(57,66,()=>speak('Điều dưỡng Ngọc','Đây là giường bệnh của ông Minh. Mời bạn trao đổi với bệnh nhân.',[['Bắt đầu thăm bệnh',()=>meet('patient')]]))})}],
+     ['Tôi muốn thăm bệnh',()=>{closeDialog();$('.hosp-notice').textContent='Điều dưỡng Ngọc đang dẫn bạn đến khu điều trị nội trú.';walk(76,66,()=>{setRoom('ward');walk(68,68,()=>speak('Điều dưỡng Ngọc','Đây là giường bệnh của ông Minh. Mời bạn trao đổi với bệnh nhân.',[['Bắt đầu thăm bệnh',()=>meet('patient')]]))})}],
      ['Tôi muốn khám bệnh',()=>{closeDialog();setRoom('clinic');walk(80,70,()=>speak('Bác sĩ Khoa','Chào bạn. Tôi là bác sĩ Khoa. Quy trình khám bệnh chi tiết sẽ được bổ sung ở giai đoạn tiếp theo.')))}]
     ]);
     else if(key==='khoa')speak(p.name,'Chào bạn. Quy trình khám bệnh sẽ được thiết lập riêng ở giai đoạn tiếp theo.');
