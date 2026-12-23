@@ -1,2 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Bệnh viện Phúc Nguyên - mặt tiền kính</title><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8edf3"/><stop offset="1" stop-color="#f7f5e9"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b9dbe1" stop-opacity=".72"/><stop offset=".5" stop-color="#e8f5f3" stop-opacity=".8"/><stop offset="1" stop-color="#77aeb9" stop-opacity=".72"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e8e8dc"/><stop offset="1" stop-color="#b9c9c5"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8faf5"/><stop offset="1" stop-color="#dce9e5"/></linearGradient></defs>
- <rect width="1600" height="900" fill="url(#sky)"/><circle cx="1330" cy="130" r="65" fill="#fff3c9"/><path d="M0 600L1600 520V900H0Z" fill="#b8cbbd"/><path d="M0 690L1600 610V900H0Z" fill="#879f91"/><path d="M210 600L330 220L1330 220L1460 610Z" fill="#dce5df" stroke="#6e8b8c" stroke-width="12"/><path d="M330 220L1330 220L1370 600L270 600Z" fill="#f7faf5" stroke="#6d8988" stroke-width="9"/><path d="M360 260L1300 260L1330 575L330 575Z" fill="url(#glass)" stroke="#6b949a" stroke-width="8"/><g stroke="#8caeb0" stroke-width="9"><path d="M540 260V575M735 260V575M930 260V575M1125 260V575M330 420H1320"/></g><path d="M700 575V440Q700 365 815 365Q930 365 930 440V575Z" fill="#315d68" stroke="#e5f2ef" stroke-width="12"/><path d="M740 575V447Q740 400 815 400Q890 400 890 447V575" fill="#b9d9dc"/><rect x="580" y="285" width="500" height="72" rx="10" fill="#174e58"/><text x="830" y="333" text-anchor="middle" fill="#fff4d4" font-size="38" font-family="sans-serif" font-weight="700">BỆNH VIỆN PHÚC NGUYÊN</text><path d="M180 615L1420 615L1530 900H70Z" fill="#d9d7c9"/><path d="M0 770L1600 700" stroke="#f7f3df" stroke-width="14"/><g fill="#47765f"><circle cx="150" cy="520" r="85"/><circle cx="1450" cy="500" r="90"/></g><g fill="#6d9a76"><rect x="115" y="520" width="65" height="120" rx="12"/><rect x="1415" y="500" width="65" height="140" rx="12"/></g><path d="M0 850H1600" stroke="#617b70" stroke-width="8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Bệnh viện Phúc Nguyên - mặt tiền kính phối cảnh 2.5D</title><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cfe5eb"/><stop offset="1" stop-color="#f5f2e8"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#a8d0d7" stop-opacity=".82"/><stop offset=".48" stop-color="#e9f7f3" stop-opacity=".74"/><stop offset="1" stop-color="#6f9fa8" stop-opacity=".82"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fbfcf7"/><stop offset="1" stop-color="#d4e1dc"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e5e9df"/><stop offset="1" stop-color="#9eafa7"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b98b5b"/><stop offset="1" stop-color="#795a3d"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/><circle cx="1350" cy="125" r="58" fill="#fff0c2"/>
+<path d="M0 580L1600 510V900H0Z" fill="#a9c2b0"/><path d="M0 720L1600 650V900H0Z" fill="#819c8d"/>
+<ellipse cx="820" cy="685" rx="650" ry="75" fill="#425d55" opacity=".24" filter="url(#shadow)"/>
+<!-- side wings create visible building depth -->
+<path d="M190 360L355 235L355 625L190 710Z" fill="#9eb9b8" stroke="#547a7d" stroke-width="10"/>
+<path d="M1245 235L1430 350L1430 690L1245 625Z" fill="#759da2" stroke="#547a7d" stroke-width="10"/>
+<path d="M355 235L1245 235L1430 350L190 360Z" fill="#eef4ee" stroke="#6b898b" stroke-width="12"/>
+<path d="M355 235L1245 235L1245 625L355 625Z" fill="#e9f2ee" stroke="#5e8589" stroke-width="12"/>
+<!-- transparent curtain wall -->
+<path d="M390 278L1210 278L1210 580L390 580Z" fill="url(#glass)" stroke="#6d9ba1" stroke-width="9"/>
+<g stroke="#8fb5b8" stroke-width="9"><path d="M555 278V580M720 278V580M885 278V580M1050 278V580M390 430H1210"/></g>
+<!-- silhouettes of interior visible through glass -->
+<path d="M420 480L1180 480L1180 560L420 560Z" fill="#e2e8dd" opacity=".75"/>
+<rect x="535" y="450" width="210" height="78" rx="10" fill="#a9bdb4" opacity=".9"/><rect x="860" y="452" width="250" height="66" rx="8" fill="#d5e6e0" opacity=".9"/>
+<g fill="#315e5c" opacity=".88"><circle cx="600" cy="430" r="18"/><path d="M581 450H619L630 505H570Z"/><circle cx="950" cy="424" r="17"/><path d="M932 444H968L980 500H920Z"/></g>
+<!-- projecting entrance canopy -->
+<path d="M600 395L1000 395L1075 445L535 445Z" fill="#f9fbf5" stroke="#78999a" stroke-width="8"/>
+<path d="M535 445L1075 445L1075 485L535 485Z" fill="#275c61"/>
+<path d="M680 580V485Q680 450 800 450Q920 450 920 485V580Z" fill="#244f56" stroke="#f0f7f1" stroke-width="10"/>
+<path d="M718 580V493Q718 472 800 472Q882 472 882 493V580Z" fill="#b9dce0"/>
+<rect x="500" y="292" width="600" height="68" rx="9" fill="#174c53" stroke="#d8bd80" stroke-width="5"/>
+<text x="800" y="337" text-anchor="middle" fill="#fff1cf" font-size="37" font-family="sans-serif" font-weight="700" letter-spacing="2">BỆNH VIỆN PHÚC NGUYÊN</text>
+<path d="M0 680L1600 610L1600 900H0Z" fill="#d5d7c9"/><path d="M0 805L1600 730" stroke="#fff9e8" stroke-width="12"/>
+<g fill="#4e8064"><circle cx="145" cy="530" r="78"/><circle cx="1470" cy="505" r="82"/><circle cx="250" cy="585" r="48"/><circle cx="1370" cy="580" r="48"/></g><g fill="#7d9d76"><path d="M125 540H165V690H125Z"/><path d="M1450 520H1490V680H1450Z"/></g>
+<path d="M480 680L1120 680L1210 760L390 760Z" fill="#b8c5bd" stroke="#849b91" stroke-width="7"/>
+</svg>
