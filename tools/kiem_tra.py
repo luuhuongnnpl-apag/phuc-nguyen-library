@@ -430,6 +430,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).today.tasks.photo==='done'"),"Chưa bàn giao photocopy"
         assert not game_errors, "CITY: lỗi JavaScript "+str(game_errors)
         game.close()
+        from check_car_case import check_car_case
+        for mobile in (False, True):
+            check_car_case(b, base, mobile)
+        ghi_chu.append("VPCC · Ô tô 03 đạt 26 bước ở 1366 và 390 px, tải lại bước 8, dự thảo, ký, kế toán, lưu trữ, +55/−75 EXP và luyện lại.")
         ghi_chu.append("CITY-12: một nút thực hiện NVVP, EXP 20/30/40, lương +50 PN, chứng nhận HVTP trong một lượt; tuyển dụng ba câu khai thông tin, 7 công việc và làm lại nhiều lượt, bàn giao tại công ty, camera thật; tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.")
         pg.evaluate("()=>{session=null;route('aud:luat-dat-dai')}")
         if pg.evaluate("document.getElementById('gate').hidden"):

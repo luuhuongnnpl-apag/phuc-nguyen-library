@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), fresh=()=>({n:1,bonus:0,errors:0,sign:0,ask:0,docs:[],form:{}});let q=fresh(),busy=false;
-const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=ccvpick1';
+const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=oto03';
 const playerId=PNLProfile.read()?.characterId;
 const player=playerId&&PNLDaily.touch(playerId);
 if(player?.career.rankId!=='INTERN'){
@@ -8,30 +8,29 @@ if(player?.career.rankId!=='INTERN'){
  throw Error('Cần đăng ký tập sự trước.');
 }
 const params=new URLSearchParams(location.search);
-const requested=params.get('case'),second=requested==='02';
+const requested=params.get('case'),second=requested==='02',car=requested==='03';
+const caseKey=car?PNLDaily.carKey:'qsdd'+requested;
 const selected=PNLDaily.activeInternCase(player.ledger);
 const selectionVersion=player.ledger.internSelection?.version??0;
-if(!['01','02'].includes(requested)||selected&&selected!=='qsdd'+requested){
+if(!['01','02','03'].includes(requested)||(selected||car&&player.ledger[caseKey]?.state?.n!==27)&&selected!==caseKey){
  document.querySelector('main').inert=true;
  location.replace(office+'&meet=oanh');
  throw Error('Chọn hồ sơ tại bàn cô Oanh.')
 }
-const caseNumber=second?'02':'01';
-const entry=second?player.ledger.qsdd02:player.ledger.qsdd01;
-if(second){
- document.title='Hồ sơ 02 · VPCC Phúc Nguyên';
- document.querySelector('header button').textContent='Hồ sơ 02';
-}
+const caseNumber=requested;
+const entry=player.ledger[caseKey];
+document.title='Hồ sơ '+caseNumber+' · VPCC Phúc Nguyên';
+document.querySelector('header button').textContent='Hồ sơ '+caseNumber;
 function meetOanh(){pending.then(()=>PNLSync.go(office+'&meet=oanh'))}
 let revision=entry?.revision??0, replay=!!entry?.award, failed=false, pending=Promise.resolve();
 if(entry&&!entry.state){
  document.querySelector('main').inert=true;
  $('save').textContent='Không đọc được hồ sơ. Đã giữ bản gốc.';
- throw Error('Hồ sơ 02 chưa có trạng thái hợp lệ.')
+ throw Error('Hồ sơ chưa có trạng thái hợp lệ.')
 }
 if(entry?.state){
  const r=entry.state;
- if((second&&!case02.valid(r,entry))||!Number.isInteger(r.n)||r.n<1||r.n>27||!Array.isArray(r.docs)||!r.form||
+ if((car&&!case03.valid(r,entry))||(second&&!case02.valid(r,entry))||!Number.isInteger(r.n)||r.n<1||r.n>27||!Array.isArray(r.docs)||!r.form||
     ![0,-20,20].includes(r.bonus)||![r.ask,r.errors,r.sign].every(Number.isSafeInteger)){
   document.querySelector('main').inert=true;
   $('save').textContent='Hồ sơ lỗi. Dữ liệu gốc vẫn được giữ.';
@@ -45,8 +44,8 @@ function persist(){
  $('save').textContent='Đang lưu…';
  pending=pending.then(()=>{
   if(failed)return;
-  const write=()=>{revision=(second?PNLDaily.saveCase02:PNLDaily.saveCase01)(playerId,revision,snapshot,selectionVersion);$('save').textContent=PNLSync.local?'Đã lưu trên máy':'Hồ sơ '+caseNumber};
-  return navigator.locks?navigator.locks.request('pnl.qsdd'+caseNumber+'.'+playerId,write):write()
+  const write=()=>{revision=(car?PNLDaily.saveCar:second?PNLDaily.saveCase02:PNLDaily.saveCase01)(playerId,revision,snapshot,selectionVersion);$('save').textContent=PNLSync.local?'Đã lưu trên máy':'Hồ sơ '+caseNumber};
+  return navigator.locks?navigator.locks.request('pnl.'+caseKey+'.'+playerId,write):write()
  }).catch(e=>{
   failed=true;document.querySelector('main').inert=true;
   $('save').textContent='Chưa lưu được';
@@ -59,13 +58,14 @@ document.addEventListener('change',e=>{
  q[q.n===8?'docs':'archive']=[...document.querySelectorAll('input')].flatMap((x,i)=>x.checked?[i]:[]);
  persist()
 });
-const names=second?case02.names:['Lễ tân Linh','Đoàn Gia Hứa','Kế toán Hằng','Lưu trữ Vy','CCV Oanh','Ông Hùng','Bà Lan','Anh Khoa'];
-const say=(i,t)=>'<article><div class="row"><img src="'+(second?case02.portrait(i):i)+'.webp"><b>'+names[i]+'</b></div>'+t+'</article>';
+const names=car?case03.names:second?case02.names:['Lễ tân Linh','Đoàn Gia Hứa','Kế toán Hằng','Lưu trữ Vy','CCV Oanh','Ông Hùng','Bà Lan','Anh Khoa'];
+const portrait=i=>car?case03.portrait(i):second?case02.portrait(i):i;
+const say=(i,t)=>'<article><div class="row"><img src="'+portrait(i)+'.webp"><b>'+names[i]+'</b></div>'+t+'</article>';
 const btn=(label,fn='next()',cl='go')=>'<button class="'+cl+'" onclick="'+fn+'">'+label+'</button>';
-function journal(){if(second)return case02.journal();let n=q.n;$('log').textContent='HỒ SƠ 01  ·  CHUYỂN NHƯỢNG QSDĐ\n\n'+[n>2?'Người hướng dẫn · CCV Oanh':'Đến bàn CCV Oanh nhận việc.',n>5?'100 m² tại phường Nghĩa Đô. Ông Nguyễn Văn Hùng chuyển nhượng cho anh Lê Minh Khoa.':'',n>7?'Đã nhận hai căn cước và bản photo giấy chứng nhận.':'',n>=10?'Đã đối chiếu bản chính, thông tin kết hôn và căn cước bà Trần Thị Lan. Hai vợ chồng cùng chuyển nhượng.':'',q.ask&1?'Giá thực tế 3 tỷ đồng.':'',q.ask&2?'Chuyển khoản sau khi ký.':'',q.ask&4?'Bên bán chịu thuế TNCN, bên mua chịu phí công chứng.':'',n>13?'Đã soạn dự thảo. Số người đã ký · '+q.sign+'/3':'',n>20?'Kế toán đã nhận 2.200.000 đồng.':'',n>24?'Vy đã xác nhận lưu hồ sơ.':'',n>26?'Oanh đã xác nhận hoàn thành.':''].filter(Boolean).join('\n\n');box.showModal()}
+function journal(){if(car)return case03.journal();if(second)return case02.journal();let n=q.n;$('log').textContent='HỒ SƠ 01  ·  CHUYỂN NHƯỢNG QSDĐ\n\n'+[n>2?'Người hướng dẫn · CCV Oanh':'Đến bàn CCV Oanh nhận việc.',n>5?'100 m² tại phường Nghĩa Đô. Ông Nguyễn Văn Hùng chuyển nhượng cho anh Lê Minh Khoa.':'',n>7?'Đã nhận hai căn cước và bản photo giấy chứng nhận.':'',n>=10?'Đã đối chiếu bản chính, thông tin kết hôn và căn cước bà Trần Thị Lan. Hai vợ chồng cùng chuyển nhượng.':'',q.ask&1?'Giá thực tế 3 tỷ đồng.':'',q.ask&2?'Chuyển khoản sau khi ký.':'',q.ask&4?'Bên bán chịu thuế TNCN, bên mua chịu phí công chứng.':'',n>13?'Đã soạn dự thảo. Số người đã ký · '+q.sign+'/3':'',n>20?'Kế toán đã nhận 2.200.000 đồng.':'',n>24?'Vy đã xác nhận lưu hồ sơ.':'',n>26?'Oanh đã xác nhận hoàn thành.':''].filter(Boolean).join('\n\n');box.showModal()}
 function resetAsk(){$('log').innerHTML='Xóa tiến độ riêng của Hồ sơ '+caseNumber+' (giữ nguyên thưởng đã nhận) và chơi lại từ đầu?'+btn('Bắt đầu lại','restart()');box.showModal()}
 function restart(){if(!replay&&q.n!==27)return;replay=true;q=fresh();q.practiceOnly=true;busy=false;box.close();persist();render();arrange(true)}
-function next(){if(busy||failed||q.n>=27||second&&!case02.canAdvance())return;q.n++;persist();render();arrange(false)}
+function next(){if(busy||failed||q.n>=27||car&&!case03.canAdvance()||second&&!case02.canAdvance())return;q.n++;persist();render();arrange(false);if(car&&q.n===27)pending.then(()=>{if(!failed&&q.n===27)journal()})}
 function fail(t){q.errors++;persist();$('note').textContent=t;$('note').scrollIntoView({block:'nearest'})}
 function checkDocs(){q.docs=[...document.querySelectorAll(':checked')].map(e=>+e.value);if(!q.docs.includes(2))return fail('Oanh · Hứa kiểm tra lại tình trạng hôn nhân của bên bán nhé.');if(!q.docs.includes(0))return fail('Bản photo chưa đủ để đối chiếu trong hồ sơ này.');if(q.docs.length!==2)return fail('Anh Khoa đã xác nhận chưa kết hôn. Chỉ yêu cầu tài liệu phù hợp với thông tin đã có.');next()}
 function ask(i){q.ask|=i;persist();render();if(second&&q.ask===15)arrange(false)}
@@ -84,11 +84,11 @@ function signOne(){if(q.sign<3)q.sign++;persist();render()}
 function render(){
 document.querySelector('footer button:last-child').hidden=q.n!==27&&!replay;
 let n=q.n, h='',s='';function page(t,b,l,fn){h=t;s=b+(l?btn(l,fn):'')}
-$('area').textContent=n>=18&&n<=24?'Phòng hành chính':'Phòng nghiệp vụ';
+$('area').textContent=n>=(car?19:18)&&n<=24?'Phòng hành chính':'Phòng nghiệp vụ';
 $('score').textContent=(q.bonus+(n===27?150:0))+' EXP  ·  '+(n===27?50:0)+' uy tín';
 $('stage').textContent=n<4?'01   NHẬN VIỆC':n<11?'02   TIẾP KHÁCH':n<18?'03   SOẠN VÀ KÝ':n<27?'04   BÀN GIAO':'ĐÃ HOÀN THÀNH';
 $('step').textContent='Bước '+Math.min(n,26)+'/26';$('bar').value=n-1;
-if(second)case02.page(page);else switch(n){
+if(car)case03.page(page);else if(second)case02.page(page);else switch(n){
 case 1:page('Giao dịch đất đai đầu tay','<p>Chuyển nhượng quyền sử dụng đất</p>'+say(4,'Hứa ơi, cô có một hồ sơ cần em hỗ trợ. Em đến bàn cô nhé!')+'<small>Chạm dấu ! trên bàn Oanh hoặc dùng nút bên dưới.</small>','Đến gặp cô Oanh');break;
 case 2:page('Chuyển nhượng QSDĐ',say(4,'Em tiếp khách, rà soát giấy tờ và báo cáo cô trước khi soạn dự thảo nhé.')+'<p>Thưởng hoàn thành · 150 EXP và 50 uy tín</p>','Nhận nhiệm vụ');break;
 case 3:page('Chào đón khách',say(0,'Cháu chào ông Hùng, em chào anh Khoa. Chào mừng ông và anh đến Văn phòng công chứng Phúc Nguyên ạ!'),'Bắt đầu tiếp khách');break;
@@ -118,15 +118,15 @@ case 26:page('Nhận đánh giá',say(4,'Cảm ơn Hứa. Em đã xử lý đủ
 case 27:page('Hoàn tất hồ sơ 01','<div id="seal">'+(150+q.bonus)+' EXP · +50 uy tín</div><article>Hoàn thành 26 bước · +150 EXP<br>Xử lý giá lần đầu · '+(q.bonus>0?'+':'')+q.bonus+' EXP<br>Số lần cần sửa · '+q.errors+'</article><p>Hãy nhớ kiểm tra nguồn gốc tài sản dù giấy chứng nhận chỉ ghi tên một người và đối chiếu giá thực tế trước khi soạn.</p><small>'+(q.practiceOnly?'Điểm luyện tập, không cộng lại.':'Chỉ nhận thưởng một lần. Luyện lại không cộng điểm.')+'</small>','Xem hồ sơ','journal()')}
 if(n===27)s+=btn('Gặp cô Oanh để chọn hồ sơ','meetOanh()','');
 if(n===2&&params.get('random')==='1')s='<small>Cô Oanh giao ngẫu nhiên · Hồ sơ '+caseNumber+'</small>'+s;
-$('body').innerHTML='<h1>'+h+'</h1>'+s;if(n===23)document.querySelectorAll('input').forEach((x,i)=>x.checked=q.archive?.includes(i));$('note').textContent='';document.querySelector('aside').scrollTop=0
+$('body').innerHTML='<h1>'+h+'</h1>'+s;if(car&&n===8)case03.wireDocs();if(n===23)document.querySelectorAll('input').forEach((x,i)=>x.checked=q.archive?.includes(i));$('note').textContent='';document.querySelector('aside').scrollTop=0
 }
 function archiveCase(){if(second)return case02.archive();let [a,b,c]=document.querySelectorAll('input');if(a.checked&&b.checked&&!c.checked)next();else fail('Đối chiếu bản lưu, tài liệu kèm theo và giấy tờ gốc phải trả khách.')}
 
 // Meeting Oanh in the office already covers the approach in step 1.
 // Consume the one-time launch parameters so refresh cannot restart a replay.
-if(params.get('from')==='oanh'&&selected==='qsdd'+caseNumber){
+if(params.get('from')==='oanh'&&selected===caseKey){
  const practice=params.get('practice')==='1'&&q.n===27&&replay;
- history.replaceState(null,'','index.html?v=ccvpick1&case='+caseNumber);
+ history.replaceState(null,'','index.html?v=oto03&case='+caseNumber);
  if(practice){q=fresh();q.practiceOnly=true;persist()}
- if(q.n===1){q.n=2;persist()}
+ if(!car&&q.n===1){q.n=2;persist()}
 }

@@ -139,7 +139,9 @@ const staff={
    {id:'qsdd01',number:'01',subject:'Chuyển nhượng quyền sử dụng đất',parties:'Ông Hùng và anh Khoa'},
    {id:'qsdd02',number:'02',subject:'Chuyển nhượng đất đang thế chấp',parties:'Chị Hà và anh Vinh'}
   ]],
-  ['car-sale','Hợp đồng mua bán ô tô',[]],
+  ['car-sale','Hợp đồng mua bán ô tô',[
+   {id:'quest_ccv_oanh_mua_ban_oto_02',number:'03',subject:'Hợp đồng mua bán xe ô tô',parties:'Anh Minh và chị Lan'}
+  ]],
   ['motorbike-sale','Hợp đồng mua bán xe máy',[]],
   ['land-gift','Hợp đồng tặng cho quyền sử dụng đất',[]],
   ['mortgage','Hợp đồng thế chấp',[]]
@@ -199,7 +201,7 @@ function casePicker(root,d,station='notary',visit){
   return
  }
  const intro=el('p',current.id?'Em có thể tiếp tục hồ sơ đang làm hoặc đổi ca. Cô sẽ giữ lại bước em đã làm.':
-  current.done?'Em đã hoàn thành cả hai hồ sơ. Luyện lại sẽ không cộng thêm điểm.':
+  current.done?'Em đã hoàn thành tất cả hồ sơ. Luyện lại sẽ không cộng thêm điểm.':
   'Em muốn tiếp nhận hồ sơ nào, hay để cô giao ngẫu nhiên?');
  const feedback=el('p');feedback.setAttribute('role','status');
  let choosing=false;
@@ -209,7 +211,7 @@ function casePicker(root,d,station='notary',visit){
   try{
    const old=d.ledger[item.id],again=old?.state?.n===27;
    PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
-   PNLSync.go('ccv-tap-su-01/index.html?v=ccvpick1&case='+item.number+'&from=oanh'+(random?'&random=1':'')+(again?'&practice=1':''))
+   PNLSync.go('ccv-tap-su-01/index.html?v=oto03&case='+item.number+'&from=oanh'+(random?'&random=1':'')+(again?'&practice=1':''))
   }catch(e){choosing=false;feedback.textContent=e.message}
  }
  root.append(intro);
@@ -284,7 +286,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
  if(t==='notary'&&d.career.rankId==='INTERN'){
-  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=ccvpick1&meet='+key));return
+  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=oto03&meet='+key));return
  }
  root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Chức danh hiện tại · '+(law?'Luật sư tập sự':D.careerMode(d.ledger.career.rankId).title)+' · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;

@@ -1,3 +1,5 @@
+const mobileActors=second||car;
+const endMeeting=car?18:17,lastGuestStep=car?22:21;
 const cv=$('view'),g=cv.getContext('2d'),imgs={},actors={},rigs={};let cam=836,zoom=1,mark,ready=false,roomA=false,frameId;
 function lock(b){busy=b;desk.disabled=b;document.querySelector('aside').inert=b;document.querySelectorAll('aside button').forEach(el=>el.disabled=b);if(b)$('area').textContent='Đang di chuyển…';else $('area').textContent=roomA?'Phòng hành chính':'Phòng nghiệp vụ'}
 // Fixed room coordinates. Chairs keep their position even when unoccupied.
@@ -59,17 +61,17 @@ function table(){
 
 function arrange(snap){
  if(!ready)return;
- cancelAnimationFrame(frameId);let n=q.n,admin=n>=18&&n<=24,meeting=n>=3&&n<=17;
+ cancelAnimationFrame(frameId);let n=q.n,admin=n>endMeeting&&n<=24,meeting=n>=3&&n<=endMeeting;
  let target=admin?{2:[836,545,1],3:[1246,545,1],1:[n>=23?1120:570,731]}:{4:meeting?seats[4]:[300,548,1],1:meeting?seats[1]:[n===1?1340:365,690]};
  if(n===3)target[0]=[477,760];
- if(second&&admin)target[1]=n>=23?[1075,744]:[603,725];
- if(second&&admin&&n===18&&!q.atDesk)target[1]=[472,759];
- if(admin&&n<=21){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=(second?11:9)||second&&n===10&&q.ask===15)target[6]=seats[6]}
+ if(mobileActors&&admin)target[1]=n>=23?[1075,744]:[603,725];
+ if(mobileActors&&admin&&n===endMeeting+1&&!q.atDesk)target[1]=[472,759];
+ if(admin&&n<=lastGuestStep){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=(mobileActors?11:9)||second&&n===10&&q.ask===15)target[6]=seats[6]}
  if(admin!==roomA){for(let i in actors)delete actors[i];roomA=admin;cv.animate([{opacity:.3},{opacity:1}],350)}
- let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22?1:1.17,oldC=cam,oldZ=zoom;
+ let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22&&!car?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22&&!car?1:1.17,oldC=cam,oldZ=zoom;
  for(let i in actors)if(!target[i])delete actors[i];
  for(let [i,[x,y,seat]] of Object.entries(target)){
-  let old=actors[i]||{x:second&&admin&&seat===4?x:seat===1?x: i==6||i==7?1650: -70-Number(i)*34,y:second&&admin&&seat===4?1120:seat===1?y:y-10};
+  let old=actors[i]||{x:mobileActors&&admin&&seat===4?x:seat===1?x: i==6||i==7?1650: -70-Number(i)*34,y:mobileActors&&admin&&seat===4?1120:seat===1?y:y-10};
   const route=[];
   let px=old.x,py=old.y,d=0;
   function via(nx,ny){
@@ -79,10 +81,10 @@ function arrange(snap){
    px=nx;py=ny;d+=len
   }
   if(!snap&&(x!==old.x||y!==old.y)){
-   if(second&&+i===1&&old.free&&!admin){via(old.x,598);via(x,598)}
-   else if(second&&+i===1&&old.free&&admin&&n<=22){via(old.x,700);via(x,700)}
+   if(mobileActors&&+i===1&&old.free&&!admin){via(old.x,598);via(x,598)}
+   else if(mobileActors&&+i===1&&old.free&&admin&&n<=22){via(old.x,700);via(x,700)}
    else
-   if(second&&admin&&seat===4){
+   if(mobileActors&&admin&&seat===4){
     via(x,913)
    }else if(seat===3){
     const aisle=+i===5?x-85:x+85;
@@ -96,7 +98,7 @@ function arrange(snap){
   }
   const ms=Math.min(2250,d*1.85);
   const settle=d>0&&(seat===2||seat===3)?360:0;
-  const delay=d>0&&seat===2&&+i===4?490:second&&d>0&&seat===4?390:0;
+  const delay=d>0&&seat===2&&+i===4?490:mobileActors&&d>0&&seat===4?390:0;
   actors[i]={route,settle,delay,x,y,tx:x,ty:y,seat,ms,d};
   duration=Math.max(duration,ms+settle+delay)
  }
@@ -133,7 +135,7 @@ function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height
 const views={},desk=$('desk');
 let units=1,originX=0,originY=0;
 function buildViews(){
- for(const [i,look,model,hair] of [[0,0,1,0],[1,1,4,0],[4,4,6,0],...(second?[[5,0,0,1],[6,2,2,1]]:[[5,5,6,0],[6,0,0,1]]),[7,3,7,1]]){
+ for(const [i,look,model,hair] of [[0,0,1,0],[1,1,4,0],[4,4,6,0],...(car?[[5,3,7,1],[6,0,0,1],[7,2,2,1]]:second?[[5,0,0,1],[6,2,2,1],[7,3,7,1]]:[[5,5,6,0],[6,0,0,1],[7,3,7,1]])]){
   views[i]={};
   for(const dir of ['back','left','right']){
    const back=dir==='back',body=cell(imgs[back?'turn-rear':'turn-side'],5,model%5,Math.floor(model/5)),head=cell(imgs['turn-hair'+hair],6,look,+back);
@@ -144,9 +146,10 @@ function buildViews(){
   }
  }
 }
-const taskLabel=()=>({18:q.atDesk?'':'Kế toán · Báo phí',19:'Nộp phí',20:'Nhận biên lai',21:'Trả hợp đồng',22:'Lưu trữ · Gặp Vy',23:'Bàn giao',24:'Xác nhận lưu trữ'})[q.n];
+const taskLabel=()=>car?case03.taskLabel():({18:q.atDesk?'':'Kế toán · Báo phí',19:'Nộp phí',20:'Nhận biên lai',21:'Trả hợp đồng',22:'Lưu trữ · Gặp Vy',23:'Bàn giao',24:'Xác nhận lưu trữ'})[q.n];
 function useDesk(){
  if(busy||!taskLabel())return;
+ if(car)return case03.useDesk();
  if(q.n===18){q.atDesk=true;persist();render();arrange(false)}
  else if(q.n===23)archiveCase();
  else next()
@@ -186,25 +189,25 @@ function paint(){
  if(!ready)return;let w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;let dpi=Math.min(2,devicePixelRatio);if(cv.width!==Math.round(w*dpi)||cv.height!==Math.round(H*dpi)){cv.width=Math.round(w*dpi);cv.height=Math.round(H*dpi)}
  let z=Math.max(w/1672,H/941)*zoom;if(H>w*1.13)z=Math.max(w/1672,H/941)*Math.min(1.12,zoom);
  
- const minWidth=q.n===22?900:q.n===1?1110:q.n===3?875:700;
+ const minWidth=q.n===22&&!car?900:q.n===1?1110:q.n===3?875:700;
  z=Math.min(z,w/minWidth,H/(roomA?660:610));units=z;
- let x=Math.min(0,Math.max(w-1672*z,w/2-cam*z)),y=Math.min(0,Math.max(H-941*z,H/2-(roomA?560:q.n>=3&&q.n<=17?670:525)*z));
+ let x=Math.min(0,Math.max(w-1672*z,w/2-cam*z)),y=Math.min(0,Math.max(H-941*z,H/2-(roomA?560:q.n>=3&&q.n<=endMeeting?670:525)*z));
  if(H>941*z)y=(H-941*z)/2;
  if(w>1672*z)x=(w-1672*z)/2;
  g.setTransform(dpi,0,0,dpi,0,0);g.fillStyle='#143735';g.fillRect(0,0,w,H);
- if(q.n===1&&w/z<1200){x=Math.min(0,w/2-638*z);if(!second||!actors[1].free)actors[1].x=448}
+ if(q.n===1&&w/z<1200){x=Math.min(0,w/2-638*z);if(!mobileActors||!actors[1].free)actors[1].x=448}
  g.setTransform(dpi*z,0,0,dpi*z,dpi*x,dpi*y);g.drawImage(imgs[roomA?'admin':'work'],0,0,1672,941);
- if(q.n===1&&w/z>=1200&&(!second||!actors[1].free))actors[1].x=1340;originX=x;originY=y;mark=[300*z+x,345*z+y];
+ if(q.n===1&&w/z>=1200&&(!mobileActors||!actors[1].free))actors[1].x=1340;originX=x;originY=y;mark=[300*z+x,345*z+y];
  const title=taskLabel();desk.hidden=!title;
- if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>=22?1246:836)))+'px';desk.style.top=(y+z*(second?489:457))+'px'}
+ if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>lastGuestStep?1246:836)))+'px';desk.style.top=(y+z*(mobileActors?489:457))+'px'}
  if(roomA){actor(2);actor(3);actor(1)}
  else{
  for(const i of [4,1])chairBase(seats[i][0],645,false);
  actor(4);actor(1);
  table();
  if(q.n===1&&w/z>1200)tag('Bàn tập sự',1373,343);
- if(q.n>=3&&q.n<=17){
- if(q.n===13)tag('Đang soạn thảo',962,695,true);if(q.n===17)tag('Đã ký',680,693,true)
+ if(q.n>=3&&q.n<=endMeeting){
+ if(q.n===(car?14:13))tag('Đang soạn thảo',962,695,true);if(q.n===17&&(!car||q.sign===3))tag('Đã ký',680,693,true)
  }
  actor(0);
  for(const i of [5,6,7]){
@@ -221,10 +224,10 @@ function paint(){
 // interrupt a walk with another tap. Keep the three guests behind the aisle.
 function walk(x,y){
  const a=actors[1];
- if(!a||busy||!second||a.seat||!ready)return;
+ if(!a||busy||!mobileActors||a.seat||!ready)return;
  if(roomA){
   if(y<625||y>915||x<90||x>1575)return;
-  if(q.n<=21&&x>600&&x<1190&&y>742)y=742
+  if(q.n<=lastGuestStep&&x>600&&x<1190&&y>742)y=742
  }else{
   if(y<589||y>915||x<85||x>1587)return;
   if(x>=485&&x<=1187&&y>600)return
@@ -233,7 +236,7 @@ function walk(x,y){
  const points=[];
  if(!roomA&&Math.min(a.x,x)<1187&&Math.max(a.x,x)>485){
   points.push([a.x,598],[x,598])
- }else if(roomA&&q.n<=21&&Math.max(a.x,x)>600&&Math.min(a.x,x)<1190&&Math.max(a.y,y)>742){
+ }else if(roomA&&q.n<=lastGuestStep&&Math.max(a.x,x)>600&&Math.min(a.x,x)<1190&&Math.max(a.y,y)>742){
   points.push([a.x,700],[x,700])
  }
  points.push([x,y]);
@@ -262,6 +265,6 @@ cv.onclick=e=>{
 new ResizeObserver(paint).observe(cv);
 if(typeof render==='function'&&!document.querySelector('main').inert){
 render();lock(true);
-Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=(second?case02.portrait(i):i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
+Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=portrait(i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
 
 }
