@@ -12,7 +12,7 @@ body:has(.city-map-card,.home-v2,#pnlIndoor){overflow:hidden}
 #app .home-v2-side{grid-column:2;grid-row:1;min-height:0}
 #app .city-map-world.city-plan-v4,#app .home-v2-scene,#app .indoor-world{min-width:0;min-height:0;aspect-ratio:3/2;height:auto}
 #app .city-plan-v4 .city-character{height:6.35%}
-#app .city-plan-v4 .city-pedestrian{height:6.1%}
+#app .city-plan-v4 .city-pedestrian{height:6.35%}
 #app .home-v2-actor:is([data-pose=stand],[data-pose=walk]){height:17.5%}
 #app .city-character.city-walking,#app .indoor-actor.indoor-walking,#app .home-v2-actor[data-pose=walk]{animation:none;transition-timing-function:linear}
 #app .home-v2 .city-head{background:white;padding:5px 12px;margin:0}
@@ -53,5 +53,5 @@ body:has(.city-map-card,.home-v2,#pnlIndoor){overflow:hidden}
  #app .city-map-actions button,#app .pnl-return{padding:3px 5px;font-size:10.5px}
  #app .city-map-actions{gap:2px}
 }
-#app .indoor-world :is(.indoor-person,.indoor-npc,.indoor-lawyer){height:calc(var(--person-size,13%)*1.2)}
+#app .indoor-world :is(.indoor-person,.indoor-npc,.indoor-lawyer){height:var(--person-size,13%)}
 #app .city-plan-v4 .city-move-point{width:26px;height:26px;min-height:26px}

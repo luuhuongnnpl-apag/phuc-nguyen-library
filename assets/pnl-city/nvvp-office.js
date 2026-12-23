@@ -187,7 +187,7 @@ function drawPerson(ctx,art,back,x,y,size,dir,walk,distance,clip){
  if(!rig)return;
  const k=size/rig.height;
  ctx.save();
- if(clip){ctx.beginPath();ctx.rect(x-110,0,220,y-85);ctx.clip()}
+ if(clip){ctx.beginPath();ctx.rect(x-110,0,220,y-99);ctx.clip()}
  else{ctx.fillStyle='#34281732';ctx.beginPath();ctx.ellipse(x,y,40,10,0,0,Math.PI*2);ctx.fill()}
  ctx.translate(x-112*k,y-rig.foot*k);ctx.scale(k,k);
  const phase=distance/(size*.25),step=Math.floor(phase);
@@ -284,13 +284,15 @@ class Suite extends OfficeScene{
  }
  updateLabels(){
   super.updateLabels();
-  const tag=this.project([this.player.x,(260+(this.player.z-1)*5.25)/98,this.player.z]);
+  const feet=this.plan.base+56*this.player.z;
+  const placed=room==='work'&&this.player.z<-2.3&&this.player.x>4.4?this.plan.edge+102:feet;
+  const tag=this.project([this.player.x,(feet-placed+PNLFigure.heightAt(placed)+10)/98,this.player.z]);
   this.playerLabel.style.transform='translate('+tag.x+'px,'+tag.y+'px) translate(-50%,-100%)';
 
   for(const {el,s} of this.labels){
    if(s.room!==room||el.hidden)continue;
    const pt=this.project([s.x,0,s.z]);
-   const y=this.oy+(this.plan.edge-121)*this.units;
+   const y=this.oy+(this.plan.edge+92-PNLFigure.heightAt(this.plan.edge+102))*this.units;
    el.style.transform='translate('+pt.x+'px,'+y+'px) translate(-50%,-100%)';
    if(room==='lobby')el.style.transform='translate('+pt.x+'px,'+(this.oy+487*this.units)+'px) translate(-50%,-50%)';
   }
@@ -324,10 +326,12 @@ class Suite extends OfficeScene{
    c.save();
    if(clip){c.beginPath();c.rect(x-100,0,200,this.plan.edge+3);c.clip()}
    else{c.fillStyle='#34281732';c.beginPath();c.ellipse(x,y,42,10,0,0,Math.PI*2);c.fill()}
-   const w=h*image.width/image.height*.95;c.drawImage(image,x-w/2,y-h,w,h);c.restore()
+   const rig=PNLFigure.prepare(image);
+   if(rig){const k=h/rig.height;c.drawImage(rig.src,x-112*k,y-rig.foot*k,224*k,400*k)}
+   c.restore()
   };
   for(const s of STATIONS)if(s.room===room&&s.id!=='internDesk'){
-   draw(ART_IMAGES[s.artIndex],836+this.plan.step*s.x,this.plan.edge+86,201,true)
+   draw(ART_IMAGES[s.artIndex],836+this.plan.step*s.x,this.plan.edge+102,PNLFigure.heightAt(this.plan.edge+102),true)
   }
   if(this.goal){c.strokeStyle='#146f63';c.lineWidth=3;c.beginPath();c.ellipse(836+this.plan.step*this.goal[0],this.plan.base+56*this.goal[1],18,8,0,0,Math.PI*2);c.stroke()}
   const actors=[p];if(this.customer)actors.push(this.customer);
@@ -335,8 +339,9 @@ class Suite extends OfficeScene{
    const mine=a===p,x=836+this.plan.step*a.x;
    const dir=Math.cos(a.angle)<-.60?'back':Math.cos(a.angle)>.60?'front':Math.sin(a.angle)<0?'left':'right';
    const art=mine?(this.views?.[behind?'front':dir]||this.look.customImage||ART_IMAGES[this.look.artIndex]):ART_IMAGES[a.look.artIndex];
-   const height=mine&&behind?224:mine?250+(a.z-1)*5.25:210+2.7*a.z;
-   const y=mine&&behind?this.plan.edge+88:this.plan.base+56*a.z;
+   
+   const y=mine&&behind?this.plan.edge+102:this.plan.base+56*a.z;
+   const height=PNLFigure.heightAt(y);
    if(mine&&art?.width&&this.look.customImage){
     if(this.walking&&!behind)this.distance=(this.distance||0)+Math.hypot(x-(this.lastX??x),y-(this.lastY??y));
     else this.distance=0;

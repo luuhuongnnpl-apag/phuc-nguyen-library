@@ -60,9 +60,9 @@ function table(){
 function arrange(snap){
  if(!ready)return;
  cancelAnimationFrame(frameId);let n=q.n,admin=n>=18&&n<=24,meeting=n>=3&&n<=17;
- let target=admin?{2:[836,515,1],3:[1246,515,1],1:[n>=23?1210:618,704]}:{4:meeting?seats[4]:[300,536,1],1:meeting?seats[1]:[n===1?1340:365,690]};
+ let target=admin?{2:[836,545,1],3:[1246,545,1],1:[n>=23?1120:570,731]}:{4:meeting?seats[4]:[300,548,1],1:meeting?seats[1]:[n===1?1340:365,690]};
  if(n===3)target[0]=[477,760];
- if(admin&&n<=21){target[5]=[743,865,4];target[6]=[1019,865,4];target[7]=[881,755,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=9)target[6]=seats[6]}
+ if(admin&&n<=21){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=9)target[6]=seats[6]}
  if(admin!==roomA){for(let i in actors)delete actors[i];roomA=admin;cv.animate([{opacity:.3},{opacity:1}],350)}
  let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22?1:1.17,oldC=cam,oldZ=zoom;
  for(let i in actors)if(!target[i])delete actors[i];
@@ -132,7 +132,7 @@ function buildViews(){
    const back=dir==='back',body=cell(imgs[back?'turn-rear':'turn-side'],5,model%5,Math.floor(model/5)),head=cell(imgs['turn-hair'+hair],6,look,+back);
    const c=canvas(224,400),ctx=c.getContext('2d');if(dir==='left'){ctx.translate(224,0);ctx.scale(-1,1)}
    const w=245*body.width/body.height,h=back&&look===0?180:159,hw=Math.min(177,h*head.width/head.height);
-   ctx.drawImage(body,(224-w)/2,155,w,245);ctx.drawImage(head,(224-hw)/2+(back?0:3),5,hw,h);
+   ctx.drawImage(body,(224-w)/2,155,w,245);ctx.drawImage(head,(224-hw)/2+(back?0:3),back?5:8,hw,h);
    views[i][dir]=PNLFigure.prepare(c)
   }
  }
@@ -153,23 +153,25 @@ function tag(t,x,y,gold=false){
 function actor(i){
  const a=actors[i];if(!a)return;
  let {x,y,stride,seat}=a;
- const h=188+(y-500)*.048;
+ const h=PNLFigure.heightAt(y);
+ const sit=seat===2||seat===3?a.sit*a.sit*(3-2*a.sit):0;
+
+ const lower=seat===3?(.42*h-70)*sit:seat===2?(.43*h-88)*sit:0;
  let dir='front';
  if(stride)dir=a.facing;
  else if(seat===3||seat===4||i===1&&!seat)dir='back';
  else if(i===0)dir='right';
  const rig=views[i]?.[dir]||rigs[i];
- g.save();g.translate(x,y);
- if(!stride&&seat===1){g.beginPath();g.rect(-120,-300,240,212);g.clip()}
+ g.save();g.translate(x,y+lower);
+ if(!stride&&seat===1){g.beginPath();g.rect(-120,-300,240,199);g.clip()}
  if(!stride&&(seat===2||seat===3)){
-  const t=a.sit*a.sit*(3-2*a.sit);
-  g.translate(0,19*t);
-  g.beginPath();g.roundRect(-42,-300,84,300-87*t,16);g.clip()
+
+  g.beginPath();g.roundRect(-65,-330,130,330-h*.42*sit,18);g.clip()
  }
  if(!seat||stride||seat===4){g.fillStyle='#41240d42';g.beginPath();g.ellipse(0,0,39,8,0,0,Math.PI*2);g.fill()}
- g.save();g.scale(h/400,h/400);g.translate(-112,-400);PNLFigure.paint(g,rig,views[i]?.back,dir,stride);g.restore();
+ g.save();g.scale(h/rig.height,h/rig.height);g.translate(-112,-rig.foot);PNLFigure.paint(g,rig,views[i]?.back,dir,stride);g.restore();
  g.restore();if(stride)return;
- const labelY=y-h-13+((seat===2||seat===3)?19*a.sit:0);
+ const labelY=y-h-13+lower;
  tag(names[i],x,labelY,i===1);
  if(i===4&&q.n===1){rect(x-15,labelY-51,30,34,14,'#ffbf48');g.font='700 24px "Be Vietnam Pro"';g.textAlign='center';g.fillStyle='#4d3315';g.fillText('!',x,labelY-25)}
 }
@@ -187,7 +189,7 @@ function paint(){
  g.setTransform(dpi*z,0,0,dpi*z,dpi*x,dpi*y);g.drawImage(imgs[roomA?'admin':'work'],0,0,1672,941);
  if(q.n===1&&w/z>=1200)actors[1].x=1340;mark=[300*z+x,345*z+y];
  const title=taskLabel();desk.hidden=!title;
- if(title){desk.textContent=title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>=22?1246:836)))+'px';desk.style.top=(y+z*457)+'px'}
+ if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>=22?1246:836)))+'px';desk.style.top=(y+z*457)+'px'}
  if(roomA){actor(2);actor(3);actor(1)}
  else{
  for(const i of [4,1])chairBase(seats[i][0],645,false);

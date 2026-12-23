@@ -80,7 +80,12 @@ const PNLIndoor=(()=>{
  library:[[59,68,1,'sit'],[49,76,0,'browse']],
  };
  function people(layout,room){return crowd[room]||[...['aisle','lobby','left','right','cross'].filter(k=>layout.points[k]).slice(0,3).map((k,i)=>{const [x,y]=layout.points[k];return [x+(i%2?3:-3),y,[3,4,5][i],i===0?'walk':i===1?'talk':'browse',i===0?[[x-3,y],[x+2,y]]:null]})]}
- function scaleAt(y,room){if(district.includes(room))return 24+(y-65)*.17;if(redesigned(room))return 27+(y-65)*.22;const base=room.startsWith('shop')||room==='supermarket'||room==='marketHome'?9.5:room==='academy'?10.5:13;return Number(Math.max(base-1,Math.min(base+1,base+(y-65)*.035)).toFixed(2))}
+ function scaleAt(y,room){
+  // Wide interiors show more floor than the close VPCC perspective.
+  const base=district.includes(room)?24:redesigned(room)?26.57:
+    room.startsWith('shop')||room==='supermarket'||room==='marketHome'?11.4:room==='academy'?12.6:15.6;
+  return +PNLFigure.roomPercent(y,base,65).toFixed(2)
+ }
  function personStyle(x,y,room){return 'left:'+x+'%;top:'+y+'%;--person-size:'+scaleAt(y,room)+'%;z-index:'+(20+Math.round(y))}
  const stationAlias={tech2:'tech',decor2:'decor'};
  for(const k of ['academy','justice','people','court','prosecutor','lawfirm','company','bank']){
@@ -145,7 +150,7 @@ const PNLIndoor=(()=>{
   function feedback(msg){const e=$r('#indoorFeedback');if(e)e.textContent=msg;const n=$r('#indoorNotice');if(n){n.textContent=msg;n.hidden=!msg;clearTimeout(feedback.timer);if(msg)feedback.timer=setTimeout(()=>{if(n.isConnected)n.hidden=true},6500)}}
   function refresh(){if(!valid())return;const d=data();$r('#indoorWallet').textContent=dollar(d.cash);$r('#indoorExp').textContent=d.total+' EXP · Đời sống '+d.lifeExp;$r('#indoorClock').textContent=D.clockText(d.life.clock);$r('#indoorCartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)+' · '+dollar(cartTotal());clockRefresh?.()}
   function coords(n){return layout.points[n]}
-  function pos(n,duration=0){const [x,y]=coords(n),size=scaleAt(y,room)*(redesigned(room)?1:1.29);if(duration)PNLFigure.move($r('#indoorActor'),x-coords(at)[0],y-coords(at)[1],duration);$r('#indoorActor')?.style.setProperty('--walk-lean',x>=coords(at)[0]?1:-1);for(const sel of ['#indoorActor','#indoorShadow','#indoorName']){const e=$r(sel);if(!e)continue;e.style.transitionDuration=duration+'ms';e.style.left=x+'%';e.style.top=(y-(sel==='#indoorName'?size:0))+'%';e.style.zIndex=sel==='#indoorName'?130:sel==='#indoorShadow'?19+Math.round(y):20+Math.round(y);if(sel==='#indoorActor')e.style.setProperty('--person-size',size+'%')}$r('#indoorActor')?.classList.toggle('indoor-walking',moving);app.querySelectorAll('[data-station]').forEach(b=>b.classList.toggle('at-player',b.dataset.station===n))}
+  function pos(n,duration=0){const [x,y]=coords(n),size=scaleAt(y,room);if(duration)PNLFigure.move($r('#indoorActor'),x-coords(at)[0],y-coords(at)[1],duration);$r('#indoorActor')?.style.setProperty('--walk-lean',x>=coords(at)[0]?1:-1);for(const sel of ['#indoorActor','#indoorShadow','#indoorName']){const e=$r(sel);if(!e)continue;e.style.transitionDuration=duration+'ms';e.style.left=x+'%';e.style.top=(y-(sel==='#indoorName'?size:0))+'%';e.style.zIndex=sel==='#indoorName'?130:sel==='#indoorShadow'?19+Math.round(y):20+Math.round(y);if(sel==='#indoorActor')e.style.setProperty('--person-size',size+'%')}$r('#indoorActor')?.classList.toggle('indoor-walking',moving);app.querySelectorAll('[data-station]').forEach(b=>b.classList.toggle('at-player',b.dataset.station===n))}
   function seatForLesson(){if(room!=='academy')return false;at='study';pos(at);$r('#indoorActor').classList.add('indoor-seated');$r('#indoorName').style.top=(coords(at)[1]-scaleAt(coords(at)[1],room)*.83)+'%';$r('#indoorShadow').hidden=false;return true}
   function center(n){const s=$r('.indoor-scroll'),w=$r('.indoor-world');if(!s||!w)return;let [x,y]=coords(n);s.scrollLeft=Math.max(0,w.clientWidth*x/100-s.clientWidth*.5);s.scrollTop=Math.max(0,w.clientHeight*y/100-s.clientHeight*.65)}
   function renderScene(){productReset?.();productReset=null;
@@ -231,7 +236,7 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v6.html?v=rail23';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html?v=fig28';sc.before(frame);
    }
 
 

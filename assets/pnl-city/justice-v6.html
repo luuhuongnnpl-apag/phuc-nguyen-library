@@ -42,7 +42,7 @@ nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center
 <header><div id="face"></div><div><b id="speaker"></b><small>Sở Tư pháp H</small></div><button id="dismiss" aria-label="Đóng hội thoại">×</button></header>
 <p id="speech" aria-live="polite"></p><div id="answers"></div>
 </section>
-<script src="figure-v1.js"></script><script>
+<script src="figure-v1.js?v=fig28"></script><script>
 const $=s=>document.querySelector(s),main=$('main'),world=$('#world'),actor=$('#actor'),figure=$('#figure'),tip=$('#tip');
 let nickname='Đoàn Gia Hứa',hidePanel=()=>{},zoom=1,index=0,dest=0,busy=false,px,py;
 window.setupJustice=(n,hide,records,isOpen,leave)=>{exitCity=leave;recordsVisible=isOpen;openRecords=records;nickname=n;hidePanel=hide;statusText()};
@@ -169,7 +169,7 @@ function reset(){window.closeGreeting();hidePanel();$('#back').hidden=true;camer
 function statusText(){tip.textContent=nickname+' · '+(index===0?'Sảnh':points[index][2])}
 // In the 1672 × 941 lobby the counter fascia is about 116px tall.
 // Keep the desktop at elbow level. Apply the same perspective to foot travel.
-function standingHeight(y){return (250+(y-56)*.94)*100/941}
+function standingHeight(y){return PNLFigure.roomPercent(y)}
 function draw(x,y,moving){
 
  if(moving)facing=Math.abs(moving.uy)>.65?(moving.uy>0?'front':'back'):(moving.ux>0?'right':'left');

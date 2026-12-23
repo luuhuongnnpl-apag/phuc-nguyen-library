@@ -1,9 +1,17 @@
 // One normalized figure for the map, interiors and both canvas scenes.
 const PNLFigure=(()=>{
- const standard=new WeakMap(),officeCache=new WeakMap(), reduce=matchMedia('(prefers-reduced-motion:reduce)');
- function prepare(image,office=false){
+ const cache=new WeakMap(), reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ // Standing height at the feet, in world coordinates before camera zoom.
+ // The VPCC workroom is 941 units high, with 250-unit adults at y=690.
+ function heightAt(y,base=250,reference=690){
+  return base*Math.min(1.13,Math.max(.84,1+(y-reference)*.00052))
+ }
+ function roomPercent(y,base=25000/941,reference=73.33){
+  return heightAt(y*9.41,base,reference*9.41)
+ }
+ function prepare(image){
   if(!image||!image.width)return null;
-  const cache=office?officeCache:standard;
+
   if(cache.has(image)&&cache.get(image).url===image.src)return cache.get(image);
   const img=image;
  const src=document.createElement('canvas');src.width=224;src.height=400;
@@ -12,16 +20,10 @@ const PNLFigure=(()=>{
  ctx.drawImage(img,(224-w)/2,400-h,w,h);
  // The shared wardrobe places the collar at row 155. Preserve the head
  // silhouette and give the jacket and legs the proportions of the lobby staff.
- if(w>195&&h>=395){
+ if(h>=395){
   const copy=document.createElement('canvas');copy.width=224;copy.height=400;
   copy.getContext('2d').drawImage(src,0,0);
   ctx.clearRect(0,0,224,400);
-  // Shorten the collar seam without scaling the jaw, shoulders or legs.
-  if(office){
-   ctx.drawImage(copy,0,0,224,154,0,9,224,154);
-   ctx.drawImage(copy,0,154,224,20,0,163,224,11);
-   ctx.drawImage(copy,0,174,224,226,0,174,224,226);
-  }else{
   ctx.drawImage(copy,0,0,224,155,28,0,168,116);
   // Blend the width across the collar so long hair remains continuous.
   for(let row=0;row<60;row++){
@@ -29,7 +31,6 @@ const PNLFigure=(()=>{
    ctx.drawImage(copy,0,155+row*52/60,224,52/60,(224-width)/2,116+row,width,1);
   }
   ctx.drawImage(copy,0,207,224,193,2,176,220,224);
-  }
  }
  const pixels=ctx.getImageData(0,0,224,400).data;
  const solid=(x,y)=>pixels[4*(y*224+x)+3]>90;
@@ -194,10 +195,10 @@ const PNLFigure=(()=>{
   requestAnimationFrame(tick)
  }
  async function still(el,url){
-  const state=figures.get(el);if(!state)return url;
+  const state=figures.get(el);
   const im=new Image();im.src=url;await im.decode();
   const rig=prepare(im);if(!rig)return url;
-  state.front=im;
+  if(state)state.front=im;
   const c=document.createElement('canvas');c.width=224;c.height=400;
   const k=400/rig.height;
   c.getContext('2d').drawImage(rig.src,112-112*k,400-rig.foot*k,224*k,400*k);
@@ -205,7 +206,7 @@ const PNLFigure=(()=>{
  }
  const extras=new Map();
  function crowd(world){
-  for(const el of world.querySelectorAll('.city-pedestrian img,.indoor-person img,.indoor-npc,.indoor-lawyer img')){
+  for(const el of world.querySelectorAll('.city-pedestrian img,.indoor-person img,.indoor-npc,.indoor-lawyer img,.tq-person img')){
    const url=el.src;
    if(!extras.has(url)){
     extras.set(url,(async()=>{
@@ -216,5 +217,5 @@ const PNLFigure=(()=>{
    extras.get(url).then(result=>{if(el.isConnected&&el.src===url)el.src=result})
   }
  }
- return {prepare,paint,bind,still,move,phase,direction,crowd}
+ return {heightAt,roomPercent,prepare,paint,bind,still,move,phase,direction,crowd}
 })();

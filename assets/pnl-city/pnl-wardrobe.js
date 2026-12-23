@@ -97,7 +97,7 @@ const PNLWardrobe = (() => {
       if(!painted.has(asset))return PNLAvatar.url(look,o.layers,'stand',null);
       if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(k,look))]).then(([head,body])=>{
         const hd=canvas(200,200),hc=hd.getContext('2d');hc.drawImage(head,look*200,h*200,200,200,0,0,200,200);const b=headBounds(hd),bd=canvas(body.naturalWidth,body.naturalHeight);bd.getContext('2d').drawImage(body,0,0);recolor(bd,o.hue||0,tones[o.id]||null,asset);
-        const cv=canvas(224,400),ctx=cv.getContext('2d'),bs=245/body.naturalHeight,bw=body.naturalWidth*bs,bh=body.naturalHeight*bs,hs=Math.min(175/(b.x1-b.x0+1),160/(b.neck-b.y0+1)),headY=400-bh+9-b.neck*hs;
+        const cv=canvas(224,400),ctx=cv.getContext('2d'),bs=245/body.naturalHeight,bw=body.naturalWidth*bs,bh=body.naturalHeight*bs,hs=Math.min(175/(b.x1-b.x0+1),160/(b.neck-b.y0+1)),headY=400-bh+(look%2?15:18)-b.neck*hs;
         ctx.drawImage(bd,(224-bw)/2,400-bh,bw,bh);ctx.drawImage(hd,112-100*hs,headY,200*hs,200*hs);return cv.toDataURL('image/png')}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=70)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
       return spriteCache.get(key)
     }
@@ -144,7 +144,7 @@ const PNLWardrobe = (() => {
         if(dir==='left'){g.translate(224,0);g.scale(-1,1)}
         const bw=245*body.width/body.height,hh=back&&[0,4].includes(look)?180:159,hw=Math.min(177,hh*head.width/head.height);
         g.drawImage(body,(224-bw)/2,155,bw,245);
-        g.drawImage(head,(224-hw)/2+(back?0:3),5,hw,hh);
+        g.drawImage(head,(224-hw)/2+(back?0:3),back?5:8,hw,hh);
         out[dir]=c
       }
       return out
