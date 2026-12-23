@@ -18,13 +18,13 @@ if(record01?.state){
  }
  q=r;
 }
-function leaveCase(){pending.then(()=>location.assign(office))}
+function leaveCase(){pending.then(()=>PNLSync.go(office))}
 function persist(){
  const snapshot=JSON.parse(JSON.stringify(q));
  $('save').textContent='Đang lưu…';
  pending=pending.then(()=>{
   if(failed)return;
-  const write=()=>{revision=PNLDaily.saveCase01(playerId,revision,snapshot);$('save').textContent='Đã lưu trên máy'};
+  const write=()=>{revision=PNLDaily.saveCase01(playerId,revision,snapshot);$('save').textContent=PNLSync.local?'Đã lưu trên máy':'Hồ sơ 01'};
   return navigator.locks?navigator.locks.request('pnl.qsdd01.'+playerId,write):write()
  }).catch(e=>{
   failed=true;document.querySelector('main').inert=true;

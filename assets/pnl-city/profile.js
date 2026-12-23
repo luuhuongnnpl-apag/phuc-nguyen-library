@@ -9,11 +9,11 @@ const PNLProfile=(()=>{
    p.characterId.startsWith('city-preview-')===test && typeof p.nickname==='string' &&
    Number.isInteger(p.artIndex) && p.artIndex>=0 && p.artIndex<6;
  }
- function get(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+ function get(key){try{return JSON.parse(PNLSync.storage.getItem(key))}catch{return null}}
  function put(key,p){try{
   const value=JSON.stringify(p);
-  if(localStorage.getItem(key)!==value)localStorage.setItem(key,value);
-  return localStorage.getItem(key)===value
+  if(PNLSync.storage.getItem(key)!==value)PNLSync.storage.setItem(key,value);
+  return PNLSync.storage.getItem(key)===value
  }catch{return false}}
  function save(p,test=active()){
   if(!valid(p,test))return false;

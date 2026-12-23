@@ -54,7 +54,7 @@ const PNCity = (() => {
  }
  function write(){return PNLProfile.save(profile)}
  function tryCharacter(){
-  try{sessionStorage.setItem(PREVIEW_ACTIVE,'1');load();if(!profile){profile={characterId:'city-preview-'+newId().slice(5),artIndex:0,nickname:'Nhân vật thử nghiệm',roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};if(!write())throw Error('Không lưu được nhân vật thử.');const k='pnl.nvvp.v1.'+profile.characterId;localStorage.setItem(k,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}));PNLDaily.position(profile.characterId,'center')}at=PNLDaily.readPosition(profile.characterId);if(at==='homeInterior')at='homes';show('Chế độ trải nghiệm độc lập: không ảnh hưởng nhân vật chính.')}catch(e){status(e.message)}
+  try{sessionStorage.setItem(PREVIEW_ACTIVE,'1');load();if(!profile){profile={characterId:'city-preview-'+newId().slice(5),artIndex:0,nickname:'Nhân vật thử nghiệm',roleId:ROLE,careerStage:'initial',scenarioAge:23,scenarioEducation:'law-degree'};if(!write())throw Error('Không lưu được nhân vật thử.');const k='pnl.nvvp.v1.'+profile.characterId;PNLSync.storage.setItem(k,JSON.stringify({version:1,hired:true,bonus:false,done:false,stage:'new',score:4}));PNLDaily.position(profile.characterId,'center')}at=PNLDaily.readPosition(profile.characterId);if(at==='homeInterior')at='homes';show('Chế độ trải nghiệm độc lập: không ảnh hưởng nhân vật chính.')}catch(e){status(e.message)}
  }
  function normalCharacter(){try{sessionStorage.removeItem(PREVIEW_ACTIVE)}catch{}load();insideHome=false;at=profile?PNLDaily.readPosition(profile.characterId):'center';if(at==='homeInterior'){at='homes';insideHome=true}if(profile)insideHome?showHome():show();else create()}
  function previewDay(){try{const d=PNLDaily.touch(profile.characterId);if(!d.life.done.sleep)PNLDaily.lifeAction(profile.characterId,'sleep',d.day);const next=PNLDaily.startNextDay(profile.characterId,d.day);at='center';PNLDaily.position(profile.characterId,at);show('Ngày thử mới · '+next.day)}catch(e){status(e.message)}}
@@ -159,7 +159,7 @@ try{const d=PNLDaily.touch(profile.characterId);PNLDaily.travelTime(profile.char
   if(moving||!destinations.includes(at))return;
   if(at==='homes'){showHome();return}
   
-if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city15';return}
+if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=city15');return}
   const dialog=document.querySelector('#cityPlaceDialog'),body=document.querySelector('#cityPlaceBody');let d;
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
 

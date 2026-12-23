@@ -70,7 +70,7 @@ const PNLLife=(()=>{
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
   let spot = 'door', walking = false, busy = false, mode = null, pose = 'stand', tvOn = false, filmTimer = null, at = null;
-  try { const z = localStorage.getItem(key); if (Object.hasOwn(stations, z)) spot = z } catch { }
+  try { const z = PNLSync.storage.getItem(key); if (Object.hasOwn(stations, z)) spot = z } catch { }
   app.innerHTML = '<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div>'
     + '<div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span><span id="homeOutfit"></span></div>'
     + '<section class="home-v2-card" data-panel="open"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà phối cảnh. Chọn địa điểm để đi bộ.">'
@@ -384,7 +384,7 @@ const PNLLife=(()=>{
     }
     actor.classList.remove('flip');
     walking = false; spot = z; setPose('stand');
-    try { localStorage.setItem(key, z) } catch { }
+    try { PNLSync.storage.setItem(key, z) } catch { }
     scene.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-current', String(b.dataset.zone === z)));
   }
   function go(z, after) {
