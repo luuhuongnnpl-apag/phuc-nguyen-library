@@ -1,2 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Khu khám bệnh</title><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8edf3"/><stop offset="1" stop-color="#f7f5e9"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b9dbe1" stop-opacity=".72"/><stop offset=".5" stop-color="#e8f5f3" stop-opacity=".8"/><stop offset="1" stop-color="#77aeb9" stop-opacity=".72"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e8e8dc"/><stop offset="1" stop-color="#b9c9c5"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8faf5"/><stop offset="1" stop-color="#dce9e5"/></linearGradient></defs>
- <rect width="1600" height="900" fill="#eaf2ef"/><path d="M0 0H1600V620L800 760L0 620Z" fill="url(#wall)"/><path d="M0 620L800 760L1600 620V900H0Z" fill="url(#floor)"/><rect x="110" y="110" width="360" height="300" fill="#c6e0e1" stroke="#8eaaa7" stroke-width="12"/><path d="M290 110V410M110 260H470" stroke="#f9ffff" stroke-width="9"/><rect x="1130" y="100" width="350" height="280" fill="#c6e0e1" stroke="#8eaaa7" stroke-width="12"/><path d="M1300 100V380M1130 240H1480" stroke="#f9ffff" stroke-width="9"/><rect x="540" y="150" width="520" height="95" rx="14" fill="#17535c"/><text x="800" y="211" text-anchor="middle" fill="#fff1d2" font-size="42" font-family="sans-serif" font-weight="700">PHÒNG KHÁM</text><path d="M330 510L1270 510L1370 660L230 660Z" fill="#d4e0dc" stroke="#8ba49e" stroke-width="10"/><rect x="570" y="430" width="460" height="100" rx="14" fill="#fff" stroke="#8ba49e" stroke-width="9"/><rect x="600" y="530" width="28" height="130" fill="#8da8a1"/><rect x="970" y="530" width="28" height="130" fill="#8da8a1"/><path d="M90 690H1510" stroke="#fff" stroke-width="10"/><g fill="#d4e9e7" stroke="#87aaa5" stroke-width="8"><rect x="130" y="450" width="170" height="110" rx="16"/><rect x="1300" y="450" width="170" height="110" rx="16"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Khu khám bệnh phối cảnh 2.5D</title><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cfe5eb"/><stop offset="1" stop-color="#f5f2e8"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#a8d0d7" stop-opacity=".82"/><stop offset=".48" stop-color="#e9f7f3" stop-opacity=".74"/><stop offset="1" stop-color="#6f9fa8" stop-opacity=".82"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fbfcf7"/><stop offset="1" stop-color="#d4e1dc"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e5e9df"/><stop offset="1" stop-color="#9eafa7"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b98b5b"/><stop offset="1" stop-color="#795a3d"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1600" height="900" fill="#eaf2ed"/><path d="M0 0L800 95L1600 0V610L800 715L0 610Z" fill="url(#wall)"/><path d="M0 610L800 715L1600 610V900L800 830L0 900Z" fill="url(#floor)"/>
+<path d="M110 125L470 165V425L110 385Z" fill="url(#glass)" stroke="#8eaaa5" stroke-width="10"/><path d="M290 145V405" stroke="#faffff" stroke-width="8"/>
+<path d="M1130 165L1490 125V385L1130 425Z" fill="url(#glass)" stroke="#8eaaa5" stroke-width="10"/><path d="M1310 145V405" stroke="#faffff" stroke-width="8"/>
+<rect x="570" y="130" width="460" height="76" rx="12" fill="#18575d"/><text x="800" y="180" text-anchor="middle" fill="#fff0ce" font-size="36" font-family="sans-serif" font-weight="700">PHÒNG KHÁM</text>
+<!-- doctor desk -->
+<path d="M450 425L1110 425L1190 535L370 535Z" fill="#a6bdb3" stroke="#6f9088" stroke-width="10"/><path d="M420 455L1140 455L1140 525L420 525Z" fill="url(#wood)"/><path d="M420 455L1140 455L1190 495L370 495Z" fill="#dfc49e" stroke="#8b6a4a" stroke-width="6"/>
+<rect x="690" y="350" width="220" height="65" rx="8" fill="#f9fcf7" stroke="#9eb5ad" stroke-width="7"/><rect x="735" y="365" width="130" height="32" fill="#9fc8cb"/>
+<!-- examination bed -->
+<path d="M170 590L560 590L610 650L200 650Z" fill="#91aaa4" stroke="#6c8a83" stroke-width="8"/><path d="M200 540L550 540L580 610L180 610Z" fill="#f9fcf8" stroke="#8ca8a0" stroke-width="8"/><path d="M200 530L550 530L550 570L200 570Z" fill="#b6d9e2"/>
+<path d="M245 610V710M540 610V690" stroke="#758f87" stroke-width="15"/>
+<g fill="#d5e5df"><rect x="1210" y="490" width="230" height="120" rx="14"/><rect x="1240" y="455" width="160" height="38" rx="8"/></g>
+<path d="M0 770L1600 770" stroke="#fff" stroke-width="9"/>
+</svg>
