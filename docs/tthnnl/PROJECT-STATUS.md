@@ -1,30 +1,37 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật theo snapshot repository ngày 23/12/2026. Đây là rà soát cấu trúc/mã nguồn, không phải xác nhận runtime mới.
+Cập nhật theo rà soát cấu trúc ngày 23/12/2026.
 
-## Cấu trúc quan sát được
-- Trang thực hành: `hanh-trinh-nghe-luat-3d.html` (khoảng 392 KB, 456 dòng tại snapshot).
-- Script được trang nạp: account, nvvp-bank, academy-v6, practice, nvvp-daily, schedule-ui, pnl-avatar, figure-v1, pnl-wardrobe, cinematic-v6, profile, nvvp-office.
-- Module hiện có trong `assets/pnl-city/`: city, indoor, life-world, promenade, dialogue, viewport, justice versions, toan-quoc và tài nguyên ảnh.
-- `AGENTS.md` là quy tắc PNL; `CLAUDE.md` dẫn chiếu về AGENTS.md.
+## Entry point và luồng nạp
+- `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
+- `phong-thuc-hanh.html` nạp các module nền theo thứ tự script đồng bộ; `city.js` được đánh dấu `data-city-src` và chỉ nạp sau khi `PNLSync.start()` xác thực/khôi phục phiên.
+- Từ thành phố, luồng vào VPCC/NVVP mở `hanh-trinh-nghe-luat-3d.html?entry=city`; trang này dùng `nvvp-office.js` cho phòng nghiệp vụ. `hanh-trinh-nghe-luat-legacy.html` là bản legacy riêng.
+- Không thêm `async`/ `defer` tùy tiện vào script global: thứ tự khởi tạo hiện đang bảo đảm các global PNL có mặt trước khi module gọi chúng.
 
-## Commit gần nhất đã quan sát trong lần rà soát
-- `6089348`: VPCC — hồ sơ tập sự 04–08, trang phục theo vai, ghi nhận kiểm thử 26 bước.
-- `ed1b9f7`: CITY-30 — mở rộng thành phố, di chuyển tự do, hội thoại NPC và tự mở dịch vụ khi đến gần.
-- Snapshot main có commit workflow sau đó; cần kiểm tra Actions và deployment để kết luận trạng thái phát hành.
+## Nhóm module
+- Nền tảng: `account.js` (đăng nhập/đồng bộ và nạp city entry), `profile.js` (định danh nhân vật).
+- Điều hướng/khung nhìn: `promenade.js` (PNLWalk), `viewport-v1.js` (PNLView), `figure-v1.js` (PNLFigure).
+- Thành phố/nội thất: `city.js`, `city.css`, `indoor.js`, `life-world.js`, `cinematic-v6.js/css`, `dialogue-v1.css`.
+- Nghiệp vụ/tiến độ: `practice.js`, `nvvp-daily.js`, `academy-v6.js`, `schedule-ui.js`.
+- Nhân vật: `pnl-avatar.js`, `pnl-wardrobe.js`.
+- VPCC/NVVP workroom route: `nvvp-office.js` và các tài nguyên office.
+- Một số module/tài nguyên chuyên biệt được giữ trong repo dù không phải mọi route đều nạp chúng.
 
-## Trạng thái phải phân biệt
-- Có trong repository ≠ đã kiểm thử.
-- Commit có thông điệp “ĐẠT” ≠ bằng chứng độc lập rằng mọi test đã đạt.
-- Chỉ ghi “đã xuất bản” khi GitHub Pages deployment thành công và URL công khai phản ánh phiên bản mới.
+## Quan hệ phụ thuộc chính
+- `PNLWalk` → `promenade.js`; `PNLView` → `viewport-v1.js`, phụ thuộc `PNLFigure` + `PNLWalk`.
+- `PNLFigure` → `figure-v1.js`, dùng `PNLWardrobe` khi vẽ nhân vật.
+- `PNLDaily` → `nvvp-daily.js`, gọi các dịch vụ `PNLPractice`, `PNLWardrobe`, `PNLProfile`, `PNLAcademyBank`, `PNLSync` trong các luồng nghiệp vụ.
+- `PNLPractice` → `practice.js`, dùng `PNLDaily`, `PNLCinematic`, `PNLSync` trong các thao tác.
+- `PNLIndoor` → `indoor.js`, dùng `PNLDaily`, `PNLWardrobe`, `PNLFigure`, `PNLCinematic`, `PNLWalk`, `PNLView`, `PNLPractice`.
+- `PNLLife` → `life-world.js`, dùng `PNLDaily`, `PNLWardrobe`, `PNLFigure`, `PNLWalk`, `PNLSchedule`, `PNLView`, `PNLSync`.
+- `PNLCity` → `city.js`, là entry orchestration; sử dụng profile, walk, sync, daily, figure, practice, life, cinematic, indoor, wardrobe, schedule và view.
+- Đây là phụ thuộc qua global và một số chỉ được gọi lúc runtime, không phải ES module import. Giữ thứ tự nạp hiện hành cho đến khi có test dependency riêng.
 
-## Việc cần xác minh
-1. Kết quả GitHub Actions/build/test/deploy của commit mới nhất.
-2. Phiên bản thực tế đang chạy trên PNL và cache.
-3. Luồng nhận nhiệm vụ từ NPC, bỏ marker thừa, tự mở đúng dịch vụ/kho khi đến đích.
-4. Đồng bộ cơ chế nhiệm vụ/tự mở dịch vụ giữa các không gian có hỗ trợ.
-5. Ngoại thất + nội thất bệnh viện, Viện kiểm sát, cơ quan công an.
-6. Di chuyển tự do, cửa ra/vào, full-size/zoom, tỷ lệ nhân vật/NPC và chuyển động.
-7. Lưu nhân vật, tiến độ, EXP/PN và đồng bộ giữa thiết bị.
+## Tối ưu đã thực hiện
+- Trong `account.js`: tải Firebase App trước; sau đó tải Firebase Auth và Firestore song song bằng `Promise.all`. Hai SDK compat này đều phụ thuộc Firebase App nên không chạy song song cả ba.
+- Không đổi schema, quyền, Firestore rules, key lưu hoặc luồng đăng nhập.
+- Không áp dụng lazy-load sâu/async/defer cho module thành phố vì các module chia sẻ nhiều global và có phụ thuộc vòng qua hàm runtime; lợi ích chưa đủ để biện minh rủi ro.
 
-## Phạm vi rà soát
-Đã xem metadata repo, cây tệp, trang thực hành, city.js, indoor.js, AGENTS.md, workflow deploy và commit gần nhất. Chưa chạy browser trên web công khai và chưa kiểm tra log Actions; các mục trên vẫn là VERIFY, không phải DONE.
+## Bằng chứng và giới hạn
+- Đã kiểm tra entry page, script order, dynamic city loader, module headers/exports và các tham chiếu global của các module chính.
+- Chưa có browser profiling định lượng; tối ưu hiện tại là giảm thời gian chờ nạp SDK auth/firestore, không khẳng định mức tăng tốc cụ thể.
+- Kết quả kiểm thử và Pages deployment của commit tối ưu sẽ được cập nhật sau GitHub Actions.

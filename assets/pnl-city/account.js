@@ -118,7 +118,8 @@ const fbIsAdmin=u=>!!u&&!u.isAnonymous&&(u.uid===FB_ADMIN_UID||(!!u.email&&u.ema
  })}
  async function account(){
   modal('Thành phố nghề luật','Đang kiểm tra tài khoản PNL…',[]);
-  for(const lib of ['app','auth','firestore'])await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+lib+'-compat.js');
+  await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+  await Promise.all(['auth','firestore'].map(lib=>load('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+lib+'-compat.js')));
   const app=firebase.apps.length?firebase.app():firebase.initializeApp(FB_CFG);
   auth=app.auth();const fs=app.firestore();
   const user=await new Promise((resolve,reject)=>{const stop=auth.onAuthStateChanged(u=>{stop();resolve(u)},reject)});

@@ -2,13 +2,15 @@
 Cập nhật: 23/12/2026
 
 ## Mục tiêu
-Trung tâm thực hành nghề luật tích hợp trong Phúc Nguyên Library (PNL), không tạo hệ thống độc lập. Trọng tâm hiện tại: lộ trình nghề công chứng viên từ Nhân viên văn phòng (NVVP) → Học viện Tư pháp → Công chứng viên tập sự → Công chứng viên. Chưa triển khai nhánh luật sư.
+Trung tâm thực hành nghề luật tích hợp trong Phúc Nguyên Library (PNL), không tạo hệ thống độc lập. Trọng tâm hiện tại: NVVP → Học viện Tư pháp → Công chứng viên tập sự → Công chứng viên. Chưa triển khai nhánh luật sư.
 
 ## Nguồn chuẩn
 - Mã nguồn/nội dung tĩnh: repository này, nhánh main.
-- Trang thực hành: `hanh-trinh-nghe-luat-3d.html`; module: `assets/pnl-city/`.
-- Quy tắc kiến trúc và dữ liệu cao nhất: `/AGENTS.md`.
-- Trạng thái: `PROJECT-STATUS.md`; backlog: `PROJECT-BACKLOG.md`; test: `PROJECT-TEST.md`.
+- Trang thành phố thực hành chính: `phong-thuc-hanh.html`.
+- Phòng nghiệp vụ VPCC/NVVP được mở từ thành phố: `hanh-trinh-nghe-luat-3d.html?entry=city`.
+- Bản legacy: `hanh-trinh-nghe-luat-legacy.html` (không dùng làm nguồn phát triển mặc định).
+- Module: `assets/pnl-city/`; quy tắc PNL cao nhất: `/AGENTS.md`.
+- Trạng thái: `PROJECT-STATUS.md`; module map: `MODULE-MAP.md`; backlog: `PROJECT-BACKLOG.md`; test: `PROJECT-TEST.md`.
 - Skill agent: `.claude/skills/tthnnl/SKILL.md`.
 
 ## Quy chuẩn bất biến — không hỏi lại
