@@ -1,2 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Khu điều trị nội trú</title><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8edf3"/><stop offset="1" stop-color="#f7f5e9"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b9dbe1" stop-opacity=".72"/><stop offset=".5" stop-color="#e8f5f3" stop-opacity=".8"/><stop offset="1" stop-color="#77aeb9" stop-opacity=".72"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e8e8dc"/><stop offset="1" stop-color="#b9c9c5"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8faf5"/><stop offset="1" stop-color="#dce9e5"/></linearGradient></defs>
- <rect width="1600" height="900" fill="#eaf2ef"/><path d="M0 0H1600V620L800 760L0 620Z" fill="url(#wall)"/><path d="M0 620L800 760L1600 620V900H0Z" fill="url(#floor)"/><rect x="170" y="90" width="390" height="270" fill="#c5e0e2" stroke="#8eaaa7" stroke-width="12"/><path d="M365 90V360M170 225H560" stroke="#f9ffff" stroke-width="9"/><rect x="1040" y="90" width="390" height="270" fill="#c5e0e2" stroke="#8eaaa7" stroke-width="12"/><path d="M1235 90V360M1040 225H1430" stroke="#f9ffff" stroke-width="9"/><rect x="610" y="100" width="380" height="75" rx="12" fill="#1c5b60"/><text x="800" y="150" text-anchor="middle" fill="#fff1d2" font-size="35" font-family="sans-serif" font-weight="700">KHU ĐIỀU TRỊ</text><g stroke="#8da9a3" stroke-width="9" fill="#f9fcf8"><path d="M100 510H680V675H100Z"/><path d="M920 510H1500V675H920Z"/></g><g fill="#b7d9e5"><rect x="130" y="470" width="520" height="85" rx="18"/><rect x="950" y="470" width="520" height="85" rx="18"/></g><g fill="#dce9e5"><rect x="145" y="560" width="500" height="95" rx="12"/><rect x="965" y="560" width="500" height="95" rx="12"/></g><g fill="#7f9d95"><rect x="160" y="660" width="28" height="75"/><rect x="600" y="660" width="28" height="75"/><rect x="980" y="660" width="28" height="75"/><rect x="1420" y="660" width="28" height="75"/></g><rect x="710" y="300" width="180" height="125" rx="14" fill="#e2ece6" stroke="#8ca9a2" stroke-width="8"/><path d="M800 310V415M720 365H880" stroke="#fff" stroke-width="10"/><path d="M0 760L1600 760" stroke="#fff" stroke-width="10"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Khu điều trị nội trú có bệnh nhân nằm giường phối cảnh 2.5D</title><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cfe5eb"/><stop offset="1" stop-color="#f5f2e8"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#a8d0d7" stop-opacity=".82"/><stop offset=".48" stop-color="#e9f7f3" stop-opacity=".74"/><stop offset="1" stop-color="#6f9fa8" stop-opacity=".82"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fbfcf7"/><stop offset="1" stop-color="#d4e1dc"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e5e9df"/><stop offset="1" stop-color="#9eafa7"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b98b5b"/><stop offset="1" stop-color="#795a3d"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1600" height="900" fill="#eaf2ed"/><path d="M0 0L800 95L1600 0V600L800 715L0 600Z" fill="url(#wall)"/><path d="M0 600L800 715L1600 600V900L800 830L0 900Z" fill="url(#floor)"/>
+<path d="M120 120L500 165V385L120 345Z" fill="url(#glass)" stroke="#8eaaa5" stroke-width="10"/><path d="M310 142V365" stroke="#faffff" stroke-width="8"/>
+<path d="M1100 165L1480 120V345L1100 385Z" fill="url(#glass)" stroke="#8eaaa5" stroke-width="10"/>
+<rect x="590" y="115" width="420" height="72" rx="12" fill="#18575d"/><text x="800" y="162" text-anchor="middle" fill="#fff0ce" font-size="34" font-family="sans-serif" font-weight="700">KHU ĐIỀU TRỊ NỘI TRÚ</text>
+<!-- left empty bed -->
+<path d="M95 540L670 540L720 650L130 650Z" fill="#8fa9a2" stroke="#68877f" stroke-width="9"/><path d="M135 465L650 465L685 575L100 575Z" fill="#f8fcf8" stroke="#8ba79f" stroke-width="9"/><path d="M145 452L640 452L640 505L145 505Z" fill="#b6dbe3"/><path d="M170 650V750M640 650V735" stroke="#758f87" stroke-width="16"/>
+<!-- right occupied bed -->
+<path d="M900 535L1510 535L1550 650L930 650Z" fill="#8fa9a2" stroke="#68877f" stroke-width="9"/><path d="M930 455L1480 455L1520 575L900 575Z" fill="#f9fcf8" stroke="#8ba79f" stroke-width="9"/><path d="M950 440L1450 440L1450 505L950 505Z" fill="#b9dce4"/>
+<!-- pillow and visible resting patient -->
+<ellipse cx="1070" cy="468" rx="78" ry="42" fill="#f7f4e9" stroke="#c6d7d0" stroke-width="7"/>
+<circle cx="1070" cy="457" r="34" fill="#e8b88f" stroke="#ad8066" stroke-width="5"/>
+<path d="M1098 470Q1160 430 1255 462L1385 510L1360 570L1120 550Z" fill="#6c9ca0" stroke="#47777b" stroke-width="8"/>
+<path d="M1145 480Q1230 465 1340 515" fill="none" stroke="#d7e9e2" stroke-width="9"/>
+<path d="M930 650V750M1500 650V735" stroke="#758f87" stroke-width="16"/>
+<!-- bedside table, monitor, curtain -->
+<path d="M700 420L845 420L875 455L720 455Z" fill="#b88c60" stroke="#805f42" stroke-width="7"/><path d="M720 455V570M850 455V570" stroke="#805f42" stroke-width="8"/>
+<rect x="730" y="350" width="100" height="65" rx="8" fill="#e8f0eb" stroke="#759b96" stroke-width="8"/><rect x="747" y="365" width="66" height="35" fill="#a7d3d6"/>
+<path d="M800 205V420M785 205H820" stroke="#a6bdb5" stroke-width="8"/><path d="M820 205Q930 235 900 420" fill="none" stroke="#d6e4dc" stroke-width="35"/>
+<path d="M0 770L1600 770" stroke="#fff" stroke-width="9"/>
+</svg>
