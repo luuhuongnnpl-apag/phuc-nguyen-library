@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261213traffic'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261223city1'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -384,5 +384,25 @@
         && (request.resource.data.slot + 1) * 1800000 > request.time.toMillis() - 120000;
       allow update: if false;
       allow delete: if isAdmin();
+    }
+    // Independent save per verified PNL account, never per anonymous device.
+    match /pnl_city_save/{account} {
+      function ownCity() {
+        return signedIn() && (
+          (account == 'admin-' + request.auth.uid && isAdmin()) ||
+          (account.matches('sv-.*') && pnlSvHopLe() && account == 'sv-' + pnlPhien().mssv) ||
+          (account.matches('gv-.*') && pnlGvHopLe() && account == 'gv-' + pnlPhienGv().gv)
+        );
+      }
+      function cityRecord() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['version','revision','payload','updatedAt'])
+          && d.version == 1 && d.revision is int && d.payload is string
+          && d.payload.size() <= 900000 && d.updatedAt == request.time;
+      }
+      allow get: if ownCity();
+      allow create: if ownCity() && cityRecord() && request.resource.data.revision == 1;
+      allow update: if ownCity() && cityRecord() && request.resource.data.revision == resource.data.revision + 1;
+      allow list, delete: if false;
     }
     // Hết khối PNL
