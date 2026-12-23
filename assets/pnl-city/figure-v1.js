@@ -9,6 +9,18 @@ const PNLFigure=(()=>{
  function roomPercent(y,base=25000/941,reference=73.33){
   return heightAt(y*9.41,base,reference*9.41)
  }
+ // The hair atlas includes strands below the jaw. Anchor the profile
+ // to the collar, before applying the common change of proportions.
+ function drawTurn(ctx,body,head,dir,look,hair){
+  const back=dir==='back',bw=245*body.width/body.height;
+  const hh=back&&[0,4].includes(look)?180:159,hw=Math.min(177,hh*head.width/head.height);
+  const inset=look===0?(hair===0?14:9):look===5?5:2;
+  ctx.save();
+  if(dir==='left'){ctx.translate(224,0);ctx.scale(-1,1)}
+  ctx.drawImage(body,(224-bw)/2,155,bw,245);
+  ctx.drawImage(head,(224-hw)/2+(back?0:look===0?-3:3),back?5:8+inset,hw,hh);
+  ctx.restore()
+ }
  function prepare(image){
   if(!image||!image.width)return null;
 
@@ -219,5 +231,5 @@ const PNLFigure=(()=>{
    extras.get(url).then(result=>{if(el.isConnected&&el.src===url)el.src=result})
   }
  }
- return {heightAt,roomPercent,prepare,paint,bind,still,move,phase,direction,crowd}
+ return {drawTurn,heightAt,roomPercent,prepare,paint,bind,still,move,phase,direction,crowd}
 })();

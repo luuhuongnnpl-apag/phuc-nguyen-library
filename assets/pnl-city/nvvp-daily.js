@@ -420,8 +420,8 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  function readPosition(id){try{return PNLSync.storage.getItem('pnl.city.position.v1.'+id)||'center'}catch{return 'center'}}
  function position(id,node){try{PNLSync.storage.setItem('pnl.city.position.v1.'+id,node)}catch{}}
  // Keep the award independent of the replayable case and historical PN shifts.
- // Older saves have only per-case state. A selection pauses the other
- // case without clearing its progress, award or replay information.
+ // A selection also reserves step 1 and a replay before its first save.
+ // Existing paused files remain available after completing the current one.
  function activeInternCase(ledger){
   const sel=ledger.internSelection;
   if(sel)return sel.id;
@@ -435,12 +435,15 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||!jobModes.INTERN.taskIds.includes(key)||
      (ledger.internSelection?.version??0)!==version||(ledger[key]?.revision??0)!==revision)
     throw Error('Hồ sơ đã thay đổi. Hãy gặp lại cô Oanh để cập nhật.');
+  const active=activeInternCase(ledger);
+  if(active&&active!==key)throw Error('Hãy hoàn tất hồ sơ đang làm trước khi nhận nhiệm vụ mới.');
   ledger.internSelection={id:key,version:version+1};
   save(s)
  }
  function trackInternCase(ledger,key,n,version){
   const active=activeInternCase(ledger);
-  if((active&&active!==key)||(ledger.internSelection?.version??0)!==version)
+  const replay=!active&&n===1&&ledger[key]?.award&&ledger[key].state?.n===27;
+  if((active!==key&&!replay)||(ledger.internSelection?.version??0)!==version)
    throw Error('Đã đổi hồ sơ ở cửa sổ khác. Hãy quay lại gặp cô Oanh.');
   ledger.internSelection={id:n===27?null:key,version}
  }

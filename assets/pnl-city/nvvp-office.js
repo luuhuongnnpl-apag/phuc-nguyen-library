@@ -38,7 +38,7 @@ function render(){
  const currentCase=intern&&PNLPractice.internCase(daily);
  const mission=intern?null:PNLDaily.activeTask(daily.today);
  $('questTitle').textContent=intern?currentCase.title:mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
- $('objective').textContent=intern?(currentCase.id?'Gặp cô Oanh để tiếp tục hoặc đổi ca.':'Gặp công chứng viên tại phòng nghiệp vụ để xem nhiệm vụ.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
+ $('objective').textContent=intern?(currentCase.id?'Gặp CCV '+station(currentCase.station).npc+' để tiếp tục hồ sơ đang làm.':'Gặp công chứng viên tại phòng nghiệp vụ để xem nhiệm vụ.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
  $('questReward').textContent=intern?(daily.caseExp||daily.ledger[PNLDaily.carKey]?.award?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
  else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=st==='new'?'Gặp '+station(mission.station).npc+' · '+station(mission.station).label:'↻ '+mission.name+' · Tiếp tục';b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
@@ -166,7 +166,7 @@ function speak(s){
   open((isCCV?'CCV ':s.label+' · ')+s.npc,'<div id="internChoices"></div>');
   const host=$('internChoices');
   if(isCCV){
-   PNLPractice.casePicker(host,daily,s.id,goStation);
+   PNLPractice.casePicker(host,daily,s.id);
   }else{
    const current=PNLPractice.internCase(daily);
    const hints={
@@ -181,7 +181,7 @@ function speak(s){
    if(current.id&&((s.id==='sign'&&step>=18&&step<=21)||(s.id==='archive'&&step>=22&&step<=24))){
     const resume=document.createElement('button');
     resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/26';
-    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=oto03&case='+current.number);
+    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc24&case='+current.number);
     host.append(resume)
    }
    PNLPractice.directory(host,daily,goStation)
@@ -348,7 +348,10 @@ class Suite extends OfficeScene{
    b.hidden=key!==room||!!this.dialogueFocus;
    if(b.hidden)continue;
    const x=mini(this.ox+this.units*d[3],b.offsetWidth/2+6,this.width-b.offsetWidth/2-6);
-   const y=mini(this.oy+this.units*d[4],this.width<720?165:100,this.height-36);
+   // When a return door is outside the camera, keep its pinned label above the staff.
+   const pinned=room!=='lobby'&&Math.abs(x-(this.ox+this.units*d[3]))>1;
+   const topOfStaff=this.oy+(this.plan.edge+92-PNLFigure.heightAt(this.plan.edge+102))*this.units;
+   const y=mini(pinned?topOfStaff-66:this.oy+this.units*d[4],this.width<720?165:100,this.height-36);
    b.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'
   }
  }

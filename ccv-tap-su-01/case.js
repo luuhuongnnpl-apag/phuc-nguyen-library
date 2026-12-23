@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), fresh=()=>({n:1,bonus:0,errors:0,sign:0,ask:0,docs:[],form:{}});let q=fresh(),busy=false;
-const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=oto03';
+const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc24';
 const playerId=PNLProfile.read()?.characterId;
 const player=playerId&&PNLDaily.touch(playerId);
 if(player?.career.rankId!=='INTERN'){
@@ -12,7 +12,7 @@ const requested=params.get('case'),second=requested==='02',car=requested==='03';
 const caseKey=car?PNLDaily.carKey:'qsdd'+requested;
 const selected=PNLDaily.activeInternCase(player.ledger);
 const selectionVersion=player.ledger.internSelection?.version??0;
-if(!['01','02','03'].includes(requested)||(selected||car&&player.ledger[caseKey]?.state?.n!==27)&&selected!==caseKey){
+if(!['01','02','03'].includes(requested)||selected!==caseKey&&(selected||player.ledger[caseKey]?.state?.n!==27)){
  document.querySelector('main').inert=true;
  location.replace(office+'&meet=oanh');
  throw Error('Chọn hồ sơ tại bàn cô Oanh.')
@@ -61,6 +61,16 @@ document.addEventListener('change',e=>{
 const names=car?case03.names:second?case02.names:['Lễ tân Linh','Đoàn Gia Hứa','Kế toán Hằng','Lưu trữ Vy','CCV Oanh','Ông Hùng','Bà Lan','Anh Khoa'];
 const portrait=i=>car?case03.portrait(i):second?case02.portrait(i):i;
 const say=(i,t)=>'<article><div class="row"><img src="'+portrait(i)+'.webp"><b>'+names[i]+'</b></div>'+t+'</article>';
+function requestDocuments(greeting,civilStatus,property,other=''){
+ const groups=[
+  ['Giấy tờ tùy thân của các bên',''],
+  ['Giấy tờ nhân thân của các bên',civilStatus],
+  ['Giấy tờ về tài sản được giao dịch',property],
+  ['Các giấy tờ khác (nếu có)',other]
+ ];
+ return say(1,greeting+'<ul class="documents">'+groups.map(([label,detail])=>
+  '<li><strong>'+label+'</strong>'+(detail?'<div>'+detail+'</div>':'')+'</li>').join('')+'</ul>')
+}
 const btn=(label,fn='next()',cl='go')=>'<button class="'+cl+'" onclick="'+fn+'">'+label+'</button>';
 function journal(){if(car)return case03.journal();if(second)return case02.journal();let n=q.n;$('log').textContent='HỒ SƠ 01  ·  CHUYỂN NHƯỢNG QSDĐ\n\n'+[n>2?'Người hướng dẫn · CCV Oanh':'Đến bàn CCV Oanh nhận việc.',n>5?'100 m² tại phường Nghĩa Đô. Ông Nguyễn Văn Hùng chuyển nhượng cho anh Lê Minh Khoa.':'',n>7?'Đã nhận hai căn cước và bản photo giấy chứng nhận.':'',n>=10?'Đã đối chiếu bản chính, thông tin kết hôn và căn cước bà Trần Thị Lan. Hai vợ chồng cùng chuyển nhượng.':'',q.ask&1?'Giá thực tế 3 tỷ đồng.':'',q.ask&2?'Chuyển khoản sau khi ký.':'',q.ask&4?'Bên bán chịu thuế TNCN, bên mua chịu phí công chứng.':'',n>13?'Đã soạn dự thảo. Số người đã ký · '+q.sign+'/3':'',n>20?'Kế toán đã nhận 2.200.000 đồng.':'',n>24?'Vy đã xác nhận lưu hồ sơ.':'',n>26?'Oanh đã xác nhận hoàn thành.':''].filter(Boolean).join('\n\n');box.showModal()}
 function resetAsk(){$('log').innerHTML='Xóa tiến độ riêng của Hồ sơ '+caseNumber+' (giữ nguyên thưởng đã nhận) và chơi lại từ đầu?'+btn('Bắt đầu lại','restart()');box.showModal()}
@@ -94,7 +104,7 @@ case 2:page('Chuyển nhượng QSDĐ',say(4,'Em tiếp khách, rà soát giấy
 case 3:page('Chào đón khách',say(0,'Cháu chào ông Hùng, em chào anh Khoa. Chào mừng ông và anh đến Văn phòng công chứng Phúc Nguyên ạ!'),'Bắt đầu tiếp khách');break;
 case 4:page('Mở đầu cuộc gặp','<p>Chọn lời chào của Hứa.</p>'+btn('Cháu chào ông và anh. Hai người muốn văn phòng hỗ trợ việc gì ạ?')+btn('Mời hai người ký ngay để tiết kiệm thời gian.',"fail('Hãy làm rõ yêu cầu trước khi đề nghị ký.')",' '));break;
 case 5:page('Yêu cầu của khách',say(5,'Tôi muốn bán thửa đất 100 m² ở phường Nghĩa Đô cho cậu Khoa. Nhờ văn phòng công chứng giúp.')+say(7,'Tôi là Lê Minh Khoa, bên nhận chuyển nhượng. Tôi chưa kết hôn.'),'Ghi nhận yêu cầu');break;
-case 6:page('Đề nghị xuất trình',say(1,'Xin cho cháu xem giấy tờ tùy thân, giấy chứng nhận quyền sử dụng đất và giấy tờ về tình trạng hôn nhân.'),'Yêu cầu cung cấp hồ sơ');break;
+case 6:page('Đề nghị xuất trình',requestDocuments('Xin ông và anh cho cháu xem các giấy tờ sau ạ.','Giấy tờ về tình trạng hôn nhân.','Bản chính Giấy chứng nhận quyền sử dụng đất.'),'Yêu cầu cung cấp hồ sơ');break;
 case 7:page('Giấy tờ trên bàn',say(5,'Sổ chỉ đứng tên tôi. Tôi mua đất sau khi cưới, bằng tiền chung của hai vợ chồng.')+'<article>✓ Căn cước Nguyễn Văn Hùng<br>✓ Căn cước Lê Minh Khoa<br>▤ Giấy chứng nhận QSDĐ · bản photo</article>','Rà soát hồ sơ');break;
 case 8:page('Cần bổ sung gì?','Trong tình huống này, văn phòng chưa tra cứu được dữ liệu điện tử.'+['Bản chính giấy chứng nhận QSDĐ','Giấy xác nhận độc thân của ông Hùng','Giấy chứng nhận kết hôn và căn cước của vợ ông Hùng','Căn cước của vợ anh Khoa'].map((a,i)=>'<label><input type=checkbox value='+i+' '+(q.docs.includes(i)?'checked':'')+'>'+a+'</label>').join(''),'Gửi yêu cầu','checkDocs()');break;
 case 9:page('Bổ sung hồ sơ',say(5,'Tôi lấy sổ gốc và giấy kết hôn ở cốp xe. Vợ tôi đang ở gần đây, để tôi gọi bà ấy vào.')+say(6,'Tôi là Trần Thị Lan. Đây là căn cước của tôi. Tôi đồng ý cùng chồng chuyển nhượng thửa đất.'),'Đối chiếu giấy tờ và xác nhận');break;
@@ -126,7 +136,7 @@ function archiveCase(){if(second)return case02.archive();let [a,b,c]=document.qu
 // Consume the one-time launch parameters so refresh cannot restart a replay.
 if(params.get('from')==='oanh'&&selected===caseKey){
  const practice=params.get('practice')==='1'&&q.n===27&&replay;
- history.replaceState(null,'','index.html?v=oto03&case='+caseNumber);
+ history.replaceState(null,'','index.html?v=vpcc24&case='+caseNumber);
  if(practice){q=fresh();q.practiceOnly=true;persist()}
  if(!car&&q.n===1){q.n=2;persist()}
 }

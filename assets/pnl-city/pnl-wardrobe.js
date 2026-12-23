@@ -146,10 +146,7 @@ const PNLWardrobe = (() => {
         const back=dir==='back',body=cell(back?rear:side,5,k%5,Math.floor(k/5)),head=cell(heads,6,look,Number(back));
         recolor(body,o.hue||0,tones[key]||null,model);
         const c=canvas(224,400),g=c.getContext('2d');
-        if(dir==='left'){g.translate(224,0);g.scale(-1,1)}
-        const bw=245*body.width/body.height,hh=back&&[0,4].includes(look)?180:159,hw=Math.min(177,hh*head.width/head.height);
-        g.drawImage(body,(224-bw)/2,155,bw,245);
-        g.drawImage(head,(224-hw)/2+(back?0:3),back?5:8,hw,hh);
+        PNLFigure.drawTurn(g,body,head,dir,look,h);
         out[dir]=c
       }
       return out

@@ -157,7 +157,7 @@ const case03=(()=>{
    case 3:show('Mời khách vào bàn',say(0,'Mời anh Minh và chị Lan vào bàn trung tâm. Cô Oanh và anh Hứa sẽ hỗ trợ anh chị ạ.'),'Tiếp khách');break;
    case 4:show('Phiếu yêu cầu công chứng',say(1,'Em chào anh Minh, chị Lan. Mời anh chị điền phiếu yêu cầu. Hôm nay anh chị cần văn phòng hỗ trợ giao dịch gì ạ?'),'Trao phiếu cho khách');break;
    case 5:show('Ghi nhận yêu cầu',say(5,'Anh bán chiếc ô tô 5 chỗ cho chị Lan. Hai bên chốt giá 600 triệu đồng rồi.')+say(7,'Em mua xe đi làm. Đây là phiếu đã điền, giúp tụi em làm xong trong sáng nay nhé.'),'Tiếp nhận phiếu');break;
-   case 6:show('Hướng dẫn nộp giấy tờ',say(1,'Anh chị cho em xem giấy tờ tùy thân của hai bên, bản chính đăng ký xe, giấy kiểm định còn hiệu lực và giấy tờ về tình trạng hôn nhân của bên bán ạ.'),'Nhận giấy tờ');break;
+   case 6:show('Hướng dẫn nộp giấy tờ',requestDocuments('Anh chị vui lòng cho em xem các giấy tờ sau ạ.','Giấy tờ về tình trạng hôn nhân của bên bán.','Bản chính đăng ký xe và giấy kiểm định còn hiệu lực.'),'Nhận giấy tờ');break;
    case 7:show('Tài liệu khách mang đến',say(5,'Anh có căn cước. Đăng ký xe bạn anh giữ nên chỉ có bản photo. Anh chưa mang đăng kiểm. Xe đứng tên mình anh, chắc khỏi cần giấy kết hôn nhỉ?')+say(7,'Em có căn cước đây ạ.'),'Mở bảng kiểm');break;
    case 8:
     if(!q.searched)show('Hồ sơ còn thiếu gì?',paper('Đã nhận','Phiếu yêu cầu, căn cước anh Minh và chị Lan, bản photo đăng ký xe.')+'<p>Tích chọn giấy tờ còn thiếu hoặc kéo từng mục vào ô bên dưới.</p>'+checks(docs,q.docs)+'<div id="missingDocs" role="status" style="border:2px dashed #388071;border-radius:10px;padding:12px;text-align:center;background:#ebf0e6"></div>','Đối chiếu và tra cứu ngăn chặn','case03.check()');

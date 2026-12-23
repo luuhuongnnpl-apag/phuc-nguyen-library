@@ -13,6 +13,8 @@ def check_car_case(browser, base, mobile=False):
         localStorage.setItem('pnl.nvvp.daily.v1.'+id,JSON.stringify({version:1,days:{},practice:{notary:{register:'2026-12-20'}}}));
     }""")
     page.goto(base + "/hanh-trinh-nghe-luat-3d.html?entry=city&meet=oanh")
+    page.wait_for_selector('[data-case="03"]')
+    assert not page.locator('#internChoices [data-visit]').count(), "Lẫn công chứng viên"
     page.click('[data-case="03"]')
     page.wait_for_url("**/ccv-tap-su-01/index.html*")
     click = page.click
@@ -27,6 +29,19 @@ def check_car_case(browser, base, mobile=False):
     for n in range(1, 27):
         page.wait_for_function("n=>typeof ready!=='undefined' && ready && !busy && q.n===n && !failed", arg=n)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('aside').scrollWidth<=document.querySelector('aside').clientWidth+1"), f"Ô tô tràn ngang bước {n}"
+        if n == 6:
+            assert page.locator("#body .documents li").count() == 4
+            assert "đăng ký xe" in page.inner_text("#body .documents")
+            page.evaluate("()=>pending")
+            assert page.evaluate('''() => {
+                const d = PNLDaily.touch(playerId);
+                try {
+                    PNLDaily.selectInternCase(playerId,'qsdd01',d.ledger.internSelection.version,0)
+                } catch(e) {
+                    return e.message.includes('hoàn tất')
+                }
+                return false
+            }'''), "Có thể đổi hồ sơ đang làm"
         if n == 8:
             if mobile:
                 go()
@@ -71,11 +86,17 @@ def check_car_case(browser, base, mobile=False):
     assert "26 BƯỚC" in page.inner_text("#log")
     total = -75 if mobile else 55
     assert page.evaluate("PNLDaily.touch(playerId).caseExp") == total
+    assert page.evaluate("PNLDaily.activeInternCase(PNLDaily.touch(playerId).ledger)") is None
     click("#box button")
     click("footer button:last-child")
     click("#log button")
     page.evaluate("()=>pending")
     assert page.evaluate("q.practiceOnly && q.n===1 && !failed")
     assert page.evaluate("PNLDaily.touch(playerId).caseExp") == total
+    click("footer button:first-child")
+    page.wait_for_url("**/hanh-trinh-nghe-luat-3d.html*")
+    page.goto(base + "/hanh-trinh-nghe-luat-3d.html?entry=city&meet=oanh")
+    page.wait_for_selector('[data-case="03"]')
+    assert page.locator('#internChoices button').count() == 1, "Luyện lại vẫn nhận được ca khác"
     assert not errors, str(errors)
     page.close()

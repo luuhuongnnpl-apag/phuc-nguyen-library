@@ -139,9 +139,8 @@ function buildViews(){
   views[i]={};
   for(const dir of ['back','left','right']){
    const back=dir==='back',body=cell(imgs[back?'turn-rear':'turn-side'],5,model%5,Math.floor(model/5)),head=cell(imgs['turn-hair'+hair],6,look,+back);
-   const c=canvas(224,400),ctx=c.getContext('2d');if(dir==='left'){ctx.translate(224,0);ctx.scale(-1,1)}
-   const w=245*body.width/body.height,h=back&&look===0?180:159,hw=Math.min(177,h*head.width/head.height);
-   ctx.drawImage(body,(224-w)/2,155,w,245);ctx.drawImage(head,(224-hw)/2+(back?0:3),back?5:8,hw,h);
+   const c=canvas(224,400),ctx=c.getContext('2d');
+   PNLFigure.drawTurn(ctx,body,head,dir,look,hair);
    views[i][dir]=PNLFigure.prepare(c)
   }
  }
