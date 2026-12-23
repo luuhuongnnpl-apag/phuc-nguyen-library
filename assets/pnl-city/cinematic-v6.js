@@ -5,6 +5,7 @@ const PNLCinematic=(()=>{
  function focus(root,x,y){
   const stage=root.closest('.indoor-layout'),scroll=stage?.querySelector('.indoor-scroll'),world=scroll?.querySelector('.indoor-world');
   if(!world)return ()=>{};
+  if(scroll.focusScene){scroll.focusScene(x,y-5);return ()=>scroll.overview()}
   const oldWidth=world.style.width,oldMin=world.style.minWidth,old=[scroll.scrollLeft,scroll.scrollTop];
   let cancelled=false;const px=x/100,py=y/100;
   const narrow=scroll.clientWidth<700,zoom=narrow?1.55:1.8;world.style.width=(zoom*100)+'%';world.style.minWidth=Math.max(scroll.clientWidth*zoom,740)+'px';stage.classList.add('pnl-focused');

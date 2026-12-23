@@ -269,12 +269,19 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("#cityEnter")
         game.wait_for_selector(".city-character")
         game.evaluate("""()=>{const p=PNLProfile.read();PNLWardrobe.wear(p.characterId,'ngu-pijama-xanh',p.artIndex)}""")
+        def walk_floor(x,y,selector=".indoor-world"):
+            game.wait_for_selector(selector)
+            box=game.locator(selector).bounding_box()
+            game.mouse.click(box["x"]+x*box["width"]/100,box["y"]+y*box["height"]/100)
+        def ask_staff(who):
+            game.click(f"[data-person='{who}'] span")
+            game.click("[data-jobs=npc]")
         game.click("[data-dest='academy']")
         game.wait_for_selector("#pnlIndoor")
         assert game.locator(".person-sit").count()>=6 and game.locator(".person-teach").count()==1,"Thiếu lớp học và giảng viên"
-        game.click("[data-station='study']")
+        walk_floor(74,72)
         game.wait_for_selector("#indoorActor.indoor-seated")
-        game.click("[data-station='exit']")
+        game.click("#indoorLeave")
         game.wait_for_selector(".city-character")
         game.click("[data-dest='shop']")
         game.wait_for_selector("#pnlIndoor")
@@ -283,7 +290,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".indoor-world[data-room='shopPremium']")
         game.click("[data-floor='shop']")
         game.wait_for_selector(".indoor-world[data-room='shop']")
-        game.click("[data-station='fitting']")
+        walk_floor(17,66)
         game.wait_for_selector("[data-fitting]",timeout=15000)
         assert game.evaluate("""()=>[...document.querySelectorAll('[data-fitting]')].every(b=>PNLWardrobe.allowed(PNLWardrobe.byId(b.dataset.fitting),1))"""),"Thử đồ sai giới tính"
         game.locator("[data-fitting]").first.click()
@@ -293,7 +300,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.click("[data-dest='lawfirm']")
         game.wait_for_selector("#pnlIndoor")
-        game.click("[data-station='desk']")
+        ask_staff("reception")
         game.click("[data-law-recruit='1']")
         game.wait_for_selector(".pnl-cine-live")
         game.wait_for_function("document.querySelector('.pnl-cine-live')?.innerText.includes('đánh dấu')")
@@ -322,11 +329,13 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.locator(".tq-world [data-destination]").count()==4, "Thiếu biển phòng hành lang"
         assert game.evaluate("()=>document.querySelector('.tq-world').clientWidth<=document.querySelector('.tq-stage').clientWidth+1"),"Hành lang bị cắt"
         game.click("[data-destination='work']")
-        game.click("[data-destination='photo']")
+        game.wait_for_selector(".tq-world[data-room=work]")
+        walk_floor(88,84,".tq-world")
         game.click("[data-law-work='photo']")
         assert game.locator("[data-law-answer]").count()==0,"Không hiển thị đáp án giả"
         game.click("[data-law-perform]")
-        game.click("[data-station='desk']")
+        game.click(".tq-head button")
+        ask_staff("ha")
         game.click("[data-law-handoff='photo']")
         assert game.evaluate("()=>{const d=PNLDaily.touch(PNLProfile.read().characterId);return d.lawCompleted===1&&d.careerExp==="+str(before_law['exp']+5)+"&&d.monthlySalary>=5000}"),"Không ghi nhận hoàn thành công việc"
         game.click("[data-law-restart='photo']")
@@ -336,7 +345,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.click("[data-dest='post']")
         game.wait_for_selector("#pnlIndoor")
-        game.click("[data-station='desk']")
+        game.click(".indoor-npc-label")
         game.click("[data-law-work='mailPickup']")
         assert game.locator("[data-law-answer]").count()==0,"Không hiển thị đáp án giả"
         game.click("[data-law-perform]")
@@ -344,7 +353,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.click("[data-dest='lawfirm']")
         game.wait_for_selector("#pnlIndoor")
-        game.click("[data-station='desk']")
+        ask_staff("reception")
         game.click("[data-law-handoff='mailPickup']")
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).lawCompleted===2"),"Không ghi nhận nhiệm vụ bưu điện"
         game.click(".tq-head button")
@@ -355,7 +364,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-destination='work']")
         game.wait_for_selector(".tq-world[data-room='work']")
         assert game.locator("[data-lawyer]").all_inner_texts()==["Luật sư Hà","Luật sư Hương","Luật sư Chung","Luật sư Thương","Luật sư Sơn"]
-        assert "Đoàn Gia Hứa" in game.locator("[data-desk='personal']").inner_text()
+        walk_floor(89,91,".tq-world")
+        game.wait_for_selector(".tq-talk:not([hidden])")
+        assert "Đoàn Gia Hứa" in game.locator(".tq-talk").inner_text()
+        game.click(".tq-head button")
         game.click("[data-lawyer='thuong']")
         game.wait_for_selector("#indoorAction [data-lawyer-topic='0']")
         chat_state = game.locator(".tq-talk").inner_text()
@@ -382,7 +394,10 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.click("[data-destination='guest']")
         game.wait_for_selector(".tq-world[data-room='guest']")
         assert game.locator(".tq-person").count()==0
-        assert game.locator("[data-destination='table']").is_visible()
+        walk_floor(65,84,".tq-world")
+        game.wait_for_selector(".tq-talk:not([hidden])")
+        assert "Bàn tiếp khách" in game.locator(".tq-talk").inner_text()
+        game.click(".tq-head button")
         game.click("#tqBack")
         game.wait_for_selector(".tq-world[data-room='lobby']")
         assert game.evaluate("()=>['#indoorActor','.tq-person'].every(s=>getComputedStyle(document.querySelector(s)).clipPath==='none')"),"Nhân vật bị cắt"
@@ -390,7 +405,7 @@ def chay_trinh_duyet(loi, ghi_chu):
         game.wait_for_selector(".city-character")
         game.click("[data-dest='academy']")
         game.wait_for_selector("#pnlIndoor")
-        game.click("[data-station='study']")
+        walk_floor(74,72)
         game.click("[data-track='lawyer']")
         for i in range(3):
             game.check(f"[data-entry='{i}']")

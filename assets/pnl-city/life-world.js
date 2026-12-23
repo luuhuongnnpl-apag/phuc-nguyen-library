@@ -73,10 +73,10 @@ const PNLLife=(()=>{
   try { const z = PNLSync.storage.getItem(key); if (Object.hasOwn(stations, z)) spot = z } catch { }
   app.innerHTML = '<section class="city-area home-v2"><div class="city-head"><div><h2 id="homeTitle"></h2><p>Nhà riêng · Khu dân cư</p></div><button class="go" id="homeExit">Ra khỏi nhà</button></div>'
     + '<div class="home-v2-hud"><b id="homeClock"></b><span id="homeCareer"></span><span id="homeWallet"></span><span id="homeIncome"></span><span id="homeOutfit"></span></div>'
-    + '<section class="home-v2-card" data-panel="open"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà phối cảnh. Chọn địa điểm để đi bộ.">'
+    + '<section class="home-v2-card" data-panel="open"><div class="home-v2-scene" tabindex="0" aria-label="Không gian nhà phối cảnh. Chạm sàn để đi, đến cạnh đồ vật để sử dụng.">'
     + '<img class="home-v2-bg" decoding="async" src="' + art('home-v2.webp') + '" alt="Nhà phối cảnh: phòng ngủ, tủ quần áo, phòng tắm, bếp, phòng khách và góc học tập">'
     + '<div class="home-tv" data-on="false" aria-hidden="true"><img alt=""><i></i></div><div class="home-water" hidden></div><div class="home-blanket" aria-hidden="true"></div><div class="home-glass" aria-hidden="true"></div><div class="home-screen" aria-hidden="true"><i></i><i></i><i></i></div><div class="home-zzz" aria-hidden="true">z<b>z</b></div>'
-    + Object.entries(stations).map(([z, p]) => '<button class="home-v2-point" data-zone="' + z + '" style="left:' + p.label[0] + '%;top:' + p.label[1] + '%">' + p.name + '</button>').join('')
+    + Object.entries(stations).filter(([z])=>z==='door').map(([z, p]) => '<button class="home-v2-point" data-zone="' + z + '" style="left:' + p.label[0] + '%;top:' + p.label[1] + '%">' + p.name + '</button>').join('')
     + '<div class="home-v2-shadow"></div><img class="home-v2-actor" alt="Nhân vật"><span class="home-v2-tag"></span><div id="sleepOverlay" hidden></div><p id="homeStatus" class="home-scene-notice" role="status" aria-live="polite"></p></div>'
     + '<aside class="home-v2-side" id="homePanel" data-sheet="peek" aria-label="Bảng tác vụ"><div class="home-panel-bar"><button type="button" class="home-panel-handle" aria-label="Kéo lên hoặc thu gọn bảng tác vụ"><span></span></button>'
     + '<h3 id="homeActionTitle"></h3><button type="button" class="home-panel-toggle" aria-expanded="true" aria-label="Thu gọn bảng tác vụ">⟩</button></div>'
@@ -270,6 +270,7 @@ const PNLLife=(()=>{
   function showActions(z, keepStatus = false) {
     reload();
     const st = stations[z];
+    if(!st){title.textContent='Nhà riêng';game.replaceChildren();status.textContent='';return}
     title.textContent = st.name;
     game.replaceChildren();
     if (!keepStatus) status.textContent = descriptions[z];
@@ -360,47 +361,49 @@ const PNLLife=(()=>{
     exit();
   }
   // ---------- Di chuyển trong nhà ----------
-  function route(from, to) {
-    const center = [52, 56], door = [52, 71];
-    if (from === to) return [];
-    let arr = [];
-    if (['tv', 'desk', 'shelf'].includes(from)) arr.push(door); else if (from !== 'door') arr.push(center);
-    if (['tv', 'desk', 'shelf'].includes(to)) arr.push(door); else if (to !== 'door') arr.push(center);
-    arr.push(stations[to].point);
-    return arr.filter((p, i) => !i || p[0] !== arr[i - 1][0] || p[1] !== arr[i - 1][1]);
-  }
-  async function walkTo(z) {
-    if (mode === 'sofa') await standUp();
-    if (tvOn) setTv(false);
-    const path = route(spot, z);
-    if (!path.length) return;
-    walking = true; status.textContent = 'Đang đi đến ' + stations[z].name.toLowerCase() + '…';
-    setPose('walk');
-    const from = stations[spot].point;
-    for (const p of path) {
-      if (!ok()) return;
-      actor.classList.toggle('flip', p[0] > (at || from)[0] + .5);
-      place(p, 360); await wait(390);
+  const floor=PNLWalk.floor([[33,29,39,48],[30,41,46,49],[42,36,62,75],[57,40,76,49],[37,72,65,84],[26,81,75,86],[64,76,76,84]],1.5);
+  let trip=0;
+  async function walkTo(z,point=stations[z]?.point) {
+    const token=++trip;
+    if(mode==='sofa')await standUp();
+    if(token!==trip||!ok())return false;
+    if(tvOn)setTv(false);
+    const origin=PNLWalk.read(actor);
+    walking=true;setPose('walk');place(origin);void actor.offsetLeft;
+    status.textContent='';game.replaceChildren();
+    for(const dest of floor.path(origin,point)){
+      const ms=Math.max(90,floor.distance(at,dest)*17);
+      actor.classList.toggle('flip',dest[0]>at[0]+.5);
+      place(dest,reduce?0:ms);await wait(ms+18);
+      if(token!==trip||!ok())return false
     }
-    actor.classList.remove('flip');
-    walking = false; spot = z; setPose('stand');
-    try { PNLSync.storage.setItem(key, z) } catch { }
-    scene.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-current', String(b.dataset.zone === z)));
+    actor.classList.remove('flip');walking=false;spot=z;setPose('stand');
+    if(z)try{PNLSync.storage.setItem(key,z)}catch{}
+    scene.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.zone===z)));
+    return true
   }
-  function go(z, after) {
-    if (busy || walking || !Object.hasOwn(stations, z)) return;
-    if (mode === 'bed' && pose === 'sleep') { status.textContent = 'Nhân vật đang ngủ.'; return; }
-    if (z === spot && mode !== 'sofa') { showActions(z); openSheet('peek'); if (after) after(); return; }
-    run(async () => { await walkTo(z); if (!ok()) return; showActions(z); openSheet('peek'); if (after) after(); });
+  async function go(z,after,point){
+    if(busy||pose==='sleep'||(z&&!Object.hasOwn(stations,z)))return;
+    if(mode==='sofa'){await run(standUp);if(!ok())return}
+    if(!await walkTo(z,point))return;
+    if(!z){
+      // Furniture can be used from its adjacent floor, without snapping to it.
+      const nearest=Object.entries(stations).filter(([k])=>k!=='door').map(([k,s])=>[k,floor.distance(s.point,at)]).sort((a,b)=>a[1]-b[1])[0];
+      if(nearest&&nearest[1]<=8){spot=z=nearest[0];try{PNLSync.storage.setItem(key,z)}catch{}}
+    }
+    showActions(z);
+    if(z){openSheet('peek');after?.()}else if(mobile.matches)panel.dataset.sheet='min';else togglePanel(false)
   }
-  scene.querySelectorAll('[data-zone]').forEach(b => b.onclick = b.dataset.zone==="door"?leave:() => go(b.dataset.zone));
-  scene.onclick = ev => {
-    if (ev.target.closest('button') || walking || busy) return;
-    const b = scene.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 100, y = (ev.clientY - b.top) / b.height * 100;
-    const nearest = Object.entries(stations).map(([k, s]) => [k, Math.hypot(x - s.point[0], y - s.point[1])]).sort((a, c) => a[1] - c[1])[0];
+  scene.querySelectorAll('[data-zone]').forEach(b=>b.onclick=b.dataset.zone==='door'?leave:()=>go(b.dataset.zone));
+  scene.onclick=e=>{
+    if(e.target.closest('button'))return;
+    const [x,y]=PNLWalk.point(e,scene);
     if(x>=46&&x<=58&&y>=74&&y<=97){leave();return}
-    if(nearest[0]!=='door'&&nearest[1]<22)go(nearest[0]);
+    const object=Object.entries(stations).find(([k,s])=>k!=='door'&&Math.abs(x-s.label[0])<=7&&Math.abs(y-s.label[1])<=7);
+    if(object){go(object[0]);return}
+    go(null,null,[x,y])
   };
+  scene.onkeydown=e=>PNLWalk.arrows(e,actor,p=>go(null,null,p));
   // ---------- Bảng tác vụ: cạnh bên (máy tính) / bottom sheet (điện thoại) ----------
   const mobile = matchMedia('(max-width: 800px)');
   function openSheet(state) { if (mobile.matches && panel.dataset.sheet !== 'full') panel.dataset.sheet = state; if (!mobile.matches && card.dataset.panel === 'closed') togglePanel(true); }

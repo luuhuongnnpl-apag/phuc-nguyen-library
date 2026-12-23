@@ -130,7 +130,34 @@ const PNLIndoor=(()=>{
  for(const k of district.slice(0,7))crowd[k]=[[9,78,3,'browse'],[65,83,4,'walk',[[65,83],[58,83],[70,87]]]];
  for(const k of district)layouts[k].points.exit[0]=k==='shop'?52:39;
  for(const k of ['academy','bank','people'])layouts[k].points.exit[0]=55;
- const redesigned=k=>k==='center'||Object.hasOwn(art26,k)||district.includes(k);
+ const publicRooms={
+  hospital:{title:'Bệnh viện',desk:[43,64,'Đăng ký khám'],npc:[54,62,'Điều dưỡng'],waiting:[16,67,'Ghế chờ'],other:[82,64,3,'Bác sĩ Khoa','Khu khám'],
+   welcome:'Chào bạn, tôi là Ngọc ở quầy tiếp nhận. Bạn cần đăng ký hay tìm khu khám?',
+   topics:[['Đăng ký lượt khám','Bạn nhận số A12 trong lượt mô phỏng này. Mời bạn ngồi chờ bên trái.'],['Khu khám ở đâu?','Bác sĩ Khoa ở cạnh giường khám phía bên phải. Bạn có thể bấm vào tên bác sĩ để hỏi thêm.']],
+   line:'Chào bạn, bạn đã đến khu khám. Tôi là bác sĩ Khoa.',answer:'Khi đến lượt, bạn đưa phiếu tại đây. Quầy đăng ký ở giữa sảnh, cạnh xe đẩy.'},
+  police:{title:'Cơ quan công an',desk:[31,67,'Tiếp công dân'],npc:[21,65,'Cán bộ trực'],waiting:[46,64,'Máy lấy số'],other:[75,65,1,'Cán bộ Dũng','Bàn làm việc'],
+   welcome:'Chào bạn, tôi là Hải, cán bộ trực. Bạn cần lấy số hay đã có hẹn làm việc?',
+   topics:[['Tôi muốn lấy số','Bạn có thể dùng máy lấy số ở giữa sảnh.'],['Tôi đã có hẹn','Mời bạn đến bàn bên phải gặp cán bộ Dũng và cho biết giờ hẹn.']],
+   line:'Chào bạn, tôi là Dũng. Bạn muốn trao đổi về buổi hẹn phải không?',answer:'Mời bạn ngồi ở bàn tiếp khách. Chúng ta sẽ đối chiếu giờ hẹn và nội dung làm việc trên phiếu mô phỏng.'},
+  prosecutor:{other:[78,67,0,'Chuyên viên An','Tiếp công dân'],line:'Chào bạn, tôi là An. Đây là bàn tiếp công dân của Viện kiểm sát.',answer:'Bạn có thể trình bày mục đích đến làm việc ở đây. Nếu đến học nghiệp vụ, mời bạn gặp kiểm sát viên Lan ở bàn bên trái.'}
+ };
+ for(const key of ['hospital','police']){
+  const {title,desk,npc,waiting}=publicRooms[key];
+  layouts[key]={title,art:'public-services.webp',npc,points:{exit:[50,95,'Ra phố'],aisle:[50,81],desk,waiting},edges:[['exit','aisle'],['aisle','desk'],['aisle','waiting']]}
+ }
+ delete layouts.prosecutor.points.waiting;
+ layouts.prosecutor.edges=layouts.prosecutor.edges.filter(e=>!e.includes('waiting'));
+ for(const [key,{other:[x,y,look]}] of Object.entries(publicRooms))crowd[key]=[[x,y,look,'work']];
+ const staffNames={hospital:'Ngọc',police:'Hải',prosecutor:'Lan',academy:'Mai',court:'Thư',bank:'Nhung',people:'Trâm',company:'Đạt',cafe:'Uyên',post:'Hòa',gas:'Tâm',gym:'Quân',cinema:'Ánh',library:'Tú',pharmacy:'Chi',school:'Liên',supermarket:'Hạnh',marketHome:'Hằng',shop:'Trúc',shopStudy:'Hà',shopHome:'Nga',shopFood:'Yến',shopPremium:'Vân'};
+ const visitors=['Bình','My','Sơn','Dương','Vi','Phúc','Cô Hương'];
+ const floors={
+  center:[[4,78,96,96],[29,57,94,96],[43,48,60,69]],
+  academy:[[16,56,84,96],[4,78,96,96]],
+  hall:[[45,54,55,96],[21,58,79,65],[4,87,96,96]],
+  hospital:[[4,58,96,96],[32,52,69,65]],police:[[4,60,96,96],[40,54,57,68]],
+  prosecutor:[[4,61,96,96],[39,54,64,70]]
+ };
+ const redesigned=k=>!!publicRooms[k]||k==='center'||Object.hasOwn(art26,k)||district.includes(k);
  const route=(layout,start,target)=>{if(start===target)return [];const q=[[start]],seen=new Set([start]);while(q.length){const path=q.shift(),n=path.at(-1);for(const e of layout.edges){const v=e[0]===n?e[1]:e[1]===n?e[0]:null;if(!v||seen.has(v))continue;if(v===target)return [...path.slice(1),v];seen.add(v);q.push([...path,v])}}return []};
  const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  function el(tag,text=''){const node=document.createElement(tag);node.textContent=text;return node}
@@ -142,7 +169,7 @@ const PNLIndoor=(()=>{
   let day=D.touch(id).day, filmState=null, outfitGroup='work';
   if(!layout)throw Error('Không gian chưa được mở.');
   let productReset=null;
-  app.addEventListener('click',e=>{const lawyer=e.target.closest?.('[data-lawyer]');if(!lawyer||!app.contains(lawyer))return;e.preventDefault();talkLawyer(lawyer.dataset.lawyer)},true);
+
   function valid(){return alive()&&app.querySelector('#pnlIndoor')!==null}
   function haltFilm(){if(interval!==null){clearInterval(interval);interval=null}if(filmState)filmState.playing=false}
   function data(){const d=D.touch(id);if(d.day!==day){day=d.day;cart={};orderId=receiptId();haltFilm();filmState=null}return d}
@@ -150,36 +177,72 @@ const PNLIndoor=(()=>{
   function $r(s){return app.querySelector(s)}
   function feedback(msg){const e=$r('#indoorFeedback');if(e)e.textContent=msg;const n=$r('#indoorNotice');if(n){n.textContent=msg;n.hidden=!msg;clearTimeout(feedback.timer);if(msg)feedback.timer=setTimeout(()=>{if(n.isConnected)n.hidden=true},6500)}}
   function refresh(){if(!valid())return;const d=data();$r('#indoorWallet').textContent=dollar(d.cash);$r('#indoorExp').textContent=d.total+' EXP · Đời sống '+d.lifeExp;$r('#indoorClock').textContent=D.clockText(d.life.clock);$r('#indoorCartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)+' · '+dollar(cartTotal());clockRefresh?.()}
-  function coords(n){return layout.points[n]}
+  let foot;
+  function coords(n){return Array.isArray(n)?n:n==='floor'?foot:layout.points[n]}
   function pos(n,duration=0){const [x,y]=coords(n),size=scaleAt(y,room);if(duration)PNLFigure.move($r('#indoorActor'),x-coords(at)[0],y-coords(at)[1],duration);$r('#indoorActor')?.style.setProperty('--walk-lean',x>=coords(at)[0]?1:-1);for(const sel of ['#indoorActor','#indoorShadow','#indoorName']){const e=$r(sel);if(!e)continue;e.style.transitionDuration=duration+'ms';e.style.left=x+'%';e.style.top=(y-(sel==='#indoorName'?size:0))+'%';e.style.zIndex=sel==='#indoorName'?130:sel==='#indoorShadow'?19+Math.round(y):20+Math.round(y);if(sel==='#indoorActor')e.style.setProperty('--person-size',size+'%')}$r('#indoorActor')?.classList.toggle('indoor-walking',moving);app.querySelectorAll('[data-station]').forEach(b=>b.classList.toggle('at-player',b.dataset.station===n))}
   function seatForLesson(){if(room!=='academy')return false;at='study';pos(at);$r('#indoorActor').classList.add('indoor-seated');$r('#indoorName').style.top=(coords(at)[1]-scaleAt(coords(at)[1],room)*.83)+'%';$r('#indoorShadow').hidden=false;return true}
-  function center(n){const s=$r('.indoor-scroll'),w=$r('.indoor-world');if(!s||!w)return;let [x,y]=coords(n);s.scrollLeft=Math.max(0,w.clientWidth*x/100-s.clientWidth*.5);s.scrollTop=Math.max(0,w.clientHeight*y/100-s.clientHeight*.65)}
   function renderScene(){productReset?.();productReset=null;
-   if(guestTimer){clearInterval(guestTimer);guestTimer=null}if(activityTimer){clearTimeout(activityTimer);activityTimer=null}activityBusy=false;PNLCinematic.stop();haltFilm();filmState=null;moving=false;turn++;const points=Object.entries(layout.points).filter(([k,p])=>p[2]||k==='exit').map(([k,p])=>'<button type="button" class="indoor-marker" data-station="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%"><span>'+safe(k==='exit'?'Ra phố':p[2])+'</span><i></i></button>').join('');
+   if(guestTimer){clearInterval(guestTimer);guestTimer=null}if(activityTimer){clearTimeout(activityTimer);activityTimer=null}activityBusy=false;PNLCinematic.stop();haltFilm();filmState=null;moving=false;turn++;
    const floors=floorGroups[place],floorNav=floors?'<nav class="indoor-floors" aria-label="'+(place==='lawfirm'?'Các phòng':'Các tầng')+'">'+floors.map(([k,label])=>'<button type="button" data-floor="'+k+'" aria-current="'+(room===k?'page':'false')+'" '+(room===k?'disabled':'')+'>'+safe(label)+'</button>').join('')+'</nav>':'';
    const guests=people(layout,room);
    const guestHtml=guests.map(([x,y,look,action],i)=>'<div class="indoor-person person-'+action+'" data-guest="'+i+'" style="'+personStyle(x,y,room)+'"><img src="'+A+'chibi-'+look+'.webp" alt="'+(action==='teach'?'Giảng viên':action==='sit'?'Người đang ngồi':'Khách')+'">'+(action==='talk'&&i%2===0?'<span class="npc-chatter">Chào bạn!</span>':action==='teach'?'<span class="npc-chatter">Giảng viên</span>':'')+'</div>').join('');
    const lawyerHtml=(layout.lawyers||[]).map(p=>'<button type="button" class="indoor-lawyer" data-lawyer="'+safe(p.id)+'" aria-label="Trò chuyện với '+safe(p.name)+'" style="'+personStyle(p.x,p.y,room)+'"><img src="'+A+'chibi-'+p.look+'.webp" alt=""><span>'+safe(p.name)+'</span></button>').join('');
    const npc=layout.npc?'<i class="indoor-staff-shadow" style="left:'+layout.npc[0]+'%;top:'+layout.npc[1]+'%;z-index:'+(19+Math.round(layout.npc[1]))+'"></i><img class="indoor-npc" style="'+personStyle(layout.npc[0],layout.npc[1],room)+'" src="'+A+'chibi-2.webp" alt=""><span class="indoor-npc-label" style="left:'+layout.npc[0]+'%;top:'+(layout.npc[1]-scaleAt(layout.npc[1],room))+'%">'+safe(layout.npc[2])+'</span>':'';
    const board=room==='academy'&&!redesigned(room)?'<div class="academy-board"><span>HỒ SƠ &amp; THỰC HÀNH</span><small>1. Xác định vấn đề<br>2. Kiểm tra căn cứ<br>3. Lập luận</small></div>':'';
-   app.innerHTML='<section id="pnlIndoor" class="indoor-area"><header class="indoor-head"><button id="indoorLeave" type="button">← '+'Thành phố'+'</button><div><h2>'+safe(layout.title)+'</h2><small id="indoorClock"></small><small id="indoorExp" class="indoor-exp"></small></div><span class="indoor-wallet">Ví <b id="indoorWallet"></b></span><button id="indoorToggle" aria-expanded="true" type="button">Tác vụ ▾</button></header>'+floorNav+'<div class="indoor-layout"><div id="indoorNotice" class="indoor-scene-notice" role="status" hidden></div><div class="indoor-scroll" tabindex="0" aria-label="Không gian 2.5D"><div class="indoor-world" data-room="'+room+'"><img class="indoor-bg" src="'+A+layout.art+'" alt="'+safe(layout.title)+'">'+board+npc+guestHtml+lawyerHtml+points+'<div id="indoorShadow"></div><img id="indoorActor" class="indoor-actor" src="'+W.sprite(id,profile.artIndex)+'" alt="Nhân vật"><span id="indoorName">'+safe(profile.nickname)+'</span>'+(room==='hall'?'<div id="filmProjection" class="film-projection"><span>Chưa chiếu</span></div>':'')+'</div></div><aside class="indoor-panel" id="indoorPanel"><div class="indoor-bag" '+(['shop','supermarket','pharmacy','post','gas'].includes(place)?'':'hidden')+'><span>Giỏ hàng</span><b id="indoorCartCount"></b></div><div id="indoorAction"></div><p id="indoorFeedback" role="status" aria-live="polite"></p></aside></div></section>';
+   app.innerHTML='<section id="pnlIndoor" class="indoor-area"><header class="indoor-head"><button id="indoorLeave" type="button">← '+'Thành phố'+'</button><div><h2>'+safe(layout.title)+'</h2><small id="indoorClock"></small><small id="indoorExp" class="indoor-exp"></small></div><span class="indoor-wallet">Ví <b id="indoorWallet"></b></span><button id="indoorToggle" aria-expanded="true" type="button">Tác vụ ▾</button></header>'+floorNav+'<div class="indoor-layout"><div id="indoorNotice" class="indoor-scene-notice" role="status" hidden></div><div class="indoor-scroll" tabindex="0" aria-label="Không gian 2.5D"><div class="indoor-world" data-room="'+room+'"><img class="indoor-bg" src="'+A+layout.art+'" alt="'+safe(layout.title)+'">'+board+npc+guestHtml+lawyerHtml+'<div id="indoorShadow"></div><img id="indoorActor" class="indoor-actor" src="'+W.sprite(id,profile.artIndex)+'" alt="Nhân vật"><span id="indoorName">'+safe(profile.nickname)+'</span>'+(room==='hall'?'<div id="filmProjection" class="film-projection"><span>Chưa chiếu</span></div>':'')+'</div></div><aside class="indoor-panel" id="indoorPanel"><div class="indoor-bag" '+(['shop','supermarket','pharmacy','post','gas'].includes(place)?'':'hidden')+'><span>Giỏ hàng</span><b id="indoorCartCount"></b></div><div id="indoorAction"></div><p id="indoorFeedback" role="status" aria-live="polite"></p></aside></div></section>';
    const tile=district.indexOf(room);
    if(tile>=0){
     const bg=$r('.indoor-bg');bg.classList.add('district');
     bg.style.left=tile%2?'-100.5%':'-.5%';bg.style.top=tile%4>=2?'-100.5%':'-.5%';
    }
    $r('.indoor-world').classList.toggle('art26',redesigned(room));W.renderSprite?.($r('#indoorActor'),id,profile.artIndex);
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const state=[...app.querySelectorAll('[data-guest]')].map((e,i)=>({e,route:guests[i][4],step:0})).filter(g=>g.route);guestTimer=setInterval(()=>{if(!valid()){clearInterval(guestTimer);guestTimer=null;return}state.forEach(g=>{g.step=(g.step+1)%g.route.length;const [x,y]=g.route[g.step];g.e.style.left=x+'%';g.e.style.top=y+'%';g.e.style.zIndex=20+Math.round(y);g.e.style.setProperty('--person-size',scaleAt(y,room)+'%')})},3000)}
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const state=[...app.querySelectorAll('[data-guest]')].map((e,i)=>({e,route:guests[i][4],step:0})).filter(g=>g.route);guestTimer=setInterval(()=>{if(!valid()){clearInterval(guestTimer);guestTimer=null;return}state.forEach(g=>{if(g.e.hasAttribute("data-speaking"))return;g.step=(g.step+1)%g.route.length;const [x,y]=g.route[g.step];g.e.style.left=x+'%';g.e.style.top=y+'%';g.e.style.zIndex=20+Math.round(y);g.e.style.setProperty('--person-size',scaleAt(y,room)+'%')})},3000)}
 
    const leave=$r('#indoorLeave');leave.onclick=exit;
    app.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.floor));
-   $r('#indoorToggle').onclick=()=>{const p=$r('#indoorPanel'),open=p.hidden;p.hidden=!open;$r('#indoorToggle').setAttribute('aria-expanded',String(open));$r('#indoorToggle').textContent=open?'Tác vụ ▾':'Tác vụ ▸'};
-   $r('.indoor-world').onclick=e=>{if(e.target.closest('button')||moving)return;const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;const dest=Object.keys(layout.points).map(k=>[k,Math.hypot(layout.points[k][0]-x,y-layout.points[k][1])]).sort((a,b)=>a[1]-b[1])[0];if(dest&&dest[0]==='exit'&&dest[1]<6){exit();return}if(dest&&dest[1]<22)walk(dest[0],false)};
-   app.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>b.dataset.station==='exit'?exit():walk(b.dataset.station,true));
-   const staff=$r('.indoor-npc-label');if(staff){staff.tabIndex=0;staff.setAttribute('role','button');const target=['desk','order','checkout','ticket'].find(k=>layout.points[k]);if(target){staff.onclick=()=>walk(target,true);staff.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk(target,true)}}}}
-
-   $r('.indoor-scroll').onkeydown=e=>{const ds={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};if(!ds[e.key]||moving)return;e.preventDefault();const [dx,dy]=ds[e.key],[x,y]=coords(at);const n=layout.edges.flatMap(([a,b])=>a===at?[b]:b===at?[a]:[]).map(k=>{const [nx,ny]=coords(k);return [k,((nx-x)*dx+(ny-y)*dy)/(Math.hypot(nx-x,ny-y)||1)]}).sort((a,b)=>b[1]-a[1])[0];if(n&&n[1]>.1)walk(n[0],false)};
-   const community=place==='lawfirm'&&room==='lawfirmCommunity';pos(at);refresh();showAction(community?'lounge':at,false);$r('#indoorPanel').hidden=!community;$r('#indoorToggle').textContent=community?'Tác vụ ▾':'Tác vụ';$r('#indoorToggle').setAttribute('aria-expanded',String(community));requestAnimationFrame(()=>center(at));
+   const world=$r('.indoor-world'),scroll=$r('.indoor-scroll');
+   const service=publicRooms[room];
+   if(room==='hospital'||room==='police'){
+    const bg=$r('.indoor-bg');bg.classList.add('district');bg.style.left=room==='hospital'?'-.5%':'-100.5%';bg.style.top='-.5%';
+    if(room==='police')$r('.indoor-npc').src=A+'chibi-3.webp'
+   }
+   world.querySelectorAll('[data-lawyer]').forEach(b=>b.onclick=()=>talkLawyer(b.dataset.lawyer));
+   const desk=['desk','order','checkout','ticket'].find(k=>layout.points[k]);
+   const staff=$r('.indoor-npc-label');
+   if(staff&&desk){
+    const name=staffNames[room]||'Hương',role=layout.npc[2];
+    const b=PNLWalk.tag(name,()=>walk(desk));
+    b.classList.add('indoor-npc-label');b.style.cssText=staff.style.cssText;b.dataset.station=desk;
+    b.title=role+' · '+layout.points[desk][2];b.setAttribute('aria-label',name+' · '+b.title);
+    staff.replaceWith(b);
+   }
+   world.querySelectorAll('[data-guest]').forEach((el,i)=>{
+    const name=service?.other[3]||visitors[i]||'Khách';
+    el.querySelector('.npc-chatter')?.remove();
+    const b=PNLWalk.tag(name,()=>{
+     if(activityBusy)return;
+     const [x,y]=PNLWalk.read(el);
+     el.dataset.speaking='';el.style.left=x+'%';el.style.top=y+'%';
+     travel([x+(x>50?-10:10),Math.max(62,y)],()=>{
+      const title=service?.other[4]||layout.title;
+      const line=service?.line||('Chào bạn! Tôi là '+name+'. '+(room==='center'?'Tôi thường đi dạo quanh đài nước vào buổi chiều.':'Bạn cũng đến đây à?'));
+      const answer=service?.answer||(room==='center'?'Bạn có thể nghỉ ở ghế bên phải hoặc đi dạo cạnh đài nước.':layout.npc?'Bạn có thể hỏi '+(staffNames[room]||'nhân viên')+' ở quầy để được hướng dẫn.':'Bạn có thể chạm vào sàn để đi dạo cùng tôi.');
+      if(x>64)$r('#indoorPanel').classList.add('inventory-left');
+      chat(name+' · '+title,line,[[room==='police'?'Tôi đến theo lịch hẹn.':room==='hospital'?'Tôi đưa phiếu ở đâu?':'Bạn chỉ giúp tôi nhé.',answer]]);
+      scroll.focusScene((x+coords(at)[0])/2,y-11)
+     },el)
+    });
+    el.append(b)
+   });
+   $r('#indoorToggle').onclick=()=>closeTalk();
+   world.onclick=e=>{
+    if(e.target.closest('button'))return;
+    const p=PNLWalk.point(e,world);
+    if(p[1]>93&&Math.abs(p[0]-layout.points.exit[0])<5){exit();return}
+    travel(p)
+   };
+   scroll.onkeydown=e=>{if(e.key==='Escape')closeTalk();else PNLWalk.arrows(e,$r('#indoorActor'),p=>travel(p))};
+   pos(at);refresh();closeTalk();
    if(room!=='justice')PNLView.mount($r('.indoor-scroll'),$r('.indoor-world'),'#indoorActor');
    if(room==='justice'){
     const sc=$r('.indoor-scroll'), frame=document.createElement('iframe'),toggle=$r('#indoorToggle'), panel=$r('#indoorPanel');
@@ -203,7 +266,7 @@ const PNLIndoor=(()=>{
     frame.onload=()=>{
      if(!valid()||!frame.contentWindow?.setupJustice){frame.remove();return}
      area.append(style);area.classList.add('justice');frame.hidden=false;sc.style.display='none';
-     function label(){toggle.textContent=panel.hidden?'Quầy hồ sơ':'Đóng hồ sơ';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
+     function label(){toggle.hidden=false;toggle.textContent=panel.hidden?'Quầy hồ sơ':'Đóng hồ sơ';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
      function closePanel(){panel.hidden=true;PNLCinematic.stop();label()}
      function openDesk(){
       if(!valid())return;
@@ -237,12 +300,85 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v6.html?v=rooms29';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html?v=city30';sc.before(frame);
    }
 
 
   }
-  function walk(target,interact){if(!valid()||moving||activityBusy||!layout.points[target])return;if(at===target){if(interact)showAction(target,true);return}const steps=route(layout,at,target);if(!steps.length)return;productReset?.();productReset=null;const stamp=++turn;moving=true;PNLCinematic.stop();$r('#indoorActor')?.classList.remove('indoor-seated');$r('#indoorShadow').hidden=false;haltFilm();feedback('Đang đi tới '+(layout.points[target][2]||'lối đi')+'…');app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.station!=='exit');const next=()=>{if(!valid()||turn!==stamp)return;if(!steps.length){moving=false;pos(at);app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.floor===room);feedback('');showAction(at,interact);return}const n=steps.shift(),[x,y]=coords(at),[nx,ny]=coords(n),ms=Math.max(180,Math.min(800,Math.hypot(nx-x,ny-y)*23));pos(n,ms);center(n);setTimeout(()=>{at=n;next()},ms+12)};next()}
+  function panelOpen(){
+   const p=$r('#indoorPanel');p.hidden=false;p.scrollTop=0;
+   $r('#indoorToggle').hidden=false;
+   $r('#indoorToggle').setAttribute('aria-expanded','true');$r('#indoorToggle').textContent='Đóng ×'
+  }
+  function closeTalk(keep){
+   const panel=$r('#indoorPanel');
+   if(!panel.hidden||productReset){productReset?.();productReset=null;PNLCinematic.stop();$r('.indoor-scroll')?.overview?.()}
+   $r('#indoorToggle').hidden=room!=='justice';
+   panel.classList.remove('inventory-left');
+   $r('#indoorPanel').hidden=true;
+   $r('#indoorToggle').setAttribute('aria-expanded','false');$r('#indoorToggle').textContent='Tác vụ';
+   app.querySelectorAll('[data-speaking]').forEach(e=>{if(e!==keep)delete e.dataset.speaking})
+  }
+  function chat(title,line,topics){
+   panelOpen();
+   const root=$r('#indoorAction'),reply=el('p',line);
+   reply.setAttribute('aria-live','polite');root.replaceChildren(el('h3',title),reply);
+   for(const [label,text] of topics){
+    const b=el('button',label);b.type='button';b.className='indoor-primary';b.onclick=()=>reply.textContent=text;root.append(b)
+   }
+   const end=el('button','Cảm ơn');end.onclick=closeTalk;root.append(end)
+  }
+  function travel(point,done,keep){
+   if(!valid()||activityBusy)return;
+   const actor=$r('#indoorActor'),stamp=++turn;
+   const floor=PNLWalk.floor(floors[room]||[[4,redesigned(room)?58:52,96,97]]);
+   const here=PNLWalk.read(actor),steps=floor.path(here,point);
+   haltFilm();closeTalk(keep);feedback('');
+   if($r('#fittingActor'))W.renderSprite(actor,id,profile.artIndex);
+   $r('#indoorAction').replaceChildren();
+   actor.classList.remove('indoor-seated');$r('#indoorShadow').hidden=false;
+   at='floor';foot=here;moving=true;pos(at);void actor.offsetLeft;
+   const next=()=>{
+    if(stamp!==turn||!valid()||!actor.isConnected)return;
+    if(!steps.length){moving=false;pos(at);if(done)done();else arriveAtObject();return}
+    const target=steps.shift(),ms=Math.max(85,Math.min(1900,floor.distance(foot,target)*16));
+    pos(target,ms);foot=target;setTimeout(next,ms+12)
+   };
+   next()
+  }
+  // Resolve an interaction only after the last step. Walking past a shelf
+  // or cancelling a trip never opens a menu or changes the cart.
+  function arriveAtObject(){
+   const [x,y]=foot;
+   const candidates=[];
+   for(const [key,[u,v,label]] of Object.entries(layout.points)){
+    if(!label||['exit','desk','lift'].includes(key))continue;
+    const shelf=key==='fitting'||D.venueCatalog[place]?.some(item=>item.station===(stationAlias[key]||key));
+    const dx=Math.abs(x-u),dy=Math.abs(y-v);
+    const wide=shelf&&!['checkout','ticket'].includes(key);
+    if(dx<=(wide?14:8)&&dy<=(wide?11:8))candidates.push([key,Math.hypot(dx,dy)])
+   }
+   const target=candidates.sort((a,b)=>a[1]-b[1])[0]?.[0];
+   if(!target)return;
+   at=target;
+   if(x>64||layout.npc?.[0]>70&&x>34)$r('#indoorPanel').classList.add('inventory-left');
+   showAction(target,true);panelOpen()
+  }
+  function walk(target){
+   if(!layout.points[target])return;
+   travel(layout.points[target],()=>{
+    at=target;pos(at);
+    const npc=layout.npc,[x,y]=coords(at);
+    if(npc&&npc[0]>64)$r('#indoorPanel').classList.add('inventory-left');
+    if(npc)$r('.indoor-scroll').focusScene((x+npc[0])/2,(y+npc[1])/2-11);
+    showAction(at,true);
+    if(npc&&!publicRooms[room]&&!$r('.pnl-cine-live')){
+     const intro=el('p',(staffNames[room]||'Hương')+' · '+npc[2]+' — Chào bạn, tôi có thể giúp gì cho bạn?');
+     intro.className='staff-intro';$r('#indoorAction').prepend(intro)
+    }
+    if(!$r('#indoorPanel').hidden)panelOpen()
+   })
+  }
   function goFloor(target){
    if(!valid()||moving||activityBusy||target===room||!floorGroups[place]?.some(([k])=>k===target))return;
    room=target;layout=layouts[room];at=place==='lawfirm'?'aisle':'lift';renderScene();if(target==='lawfirmCommunity')showCommunityRoster();
@@ -256,6 +392,15 @@ const PNLIndoor=(()=>{
    root.querySelectorAll('[data-lift-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.liftFloor));
   }
   function showAction(st,interact=true){if(!valid())return;W.renderSprite($r('#indoorActor'),id,profile.artIndex);productReset?.();productReset=null;PNLCinematic.stop();const root=$r('#indoorAction');feedback('');const panel=$r('#indoorPanel');if(interact&&panel.hidden){panel.hidden=false;$r('#indoorToggle').setAttribute('aria-expanded','true');$r('#indoorToggle').textContent='Tác vụ ▾'}
+   const service=publicRooms[room];
+   if(service?.topics&&st==='desk'){chat(layout.npc[2]+' '+staffNames[room],service.welcome,service.topics);return}
+   if(room==='hospital'&&st==='waiting'){
+    root.replaceChildren(el('h3','Khu chờ'),el('p','Bạn có thể nghỉ tại đây. Quầy đăng ký nằm ở giữa sảnh, cạnh khu khám.'));return
+   }
+   if(room==='police'&&st==='waiting'){
+    const take=el('button','Lấy số');take.onclick=()=>{take.textContent='Số B08 · Mời gặp Hải ở bàn bên trái';take.disabled=true};
+    root.replaceChildren(el('h3','Máy lấy số'),take);return
+   }
    if(st==='lift'){liftAction(root);return}if(st==='exit'&&interact){exit();return}
    if(place==='center'){
     const notes={gate:'Từ cổng công viên, chọn Thành phố để trở về bản đồ.',bench:'Dừng chân cạnh ghế nghỉ dưới tán cây.',fountain:'Bạn đang đứng cạnh đài phun nước.'};
@@ -290,7 +435,7 @@ const PNLIndoor=(()=>{
     root.querySelectorAll('[data-clothing-group]').forEach(b=>b.onclick=()=>{outfitGroup=b.dataset.clothingGroup;shopAction(root,st)});
     root.querySelectorAll('[data-fitting]').forEach(b=>{W.renderSprite(b.querySelector('img'),id,profile.artIndex,W.byId(b.dataset.fitting));b.onclick=()=>outfitPreview(root,b.dataset.fitting,()=>shopAction(root,st))});return}
    if(st==='table'&&room==='shopFood'){$r('#indoorActor').classList.add('indoor-seated');root.innerHTML='<h3>Khu nghỉ chân</h3><p>Ngồi nghỉ một chút trước khi tiếp tục mua sắm.</p>';return}
-   const items=D.venueCatalog[place].filter(m=>m.station===(stationAlias[st]||st)&&(!m.outfit||W.allowed(W.byId(m.id),profile.artIndex)));if(!items.length){root.innerHTML='<h3>'+safe(layout.title)+'</h3><p>Chọn kệ hàng để thêm sản phẩm, sau đó đi đến quầy thanh toán.</p>';return}
+   const items=D.venueCatalog[place].filter(m=>m.station===(stationAlias[st]||st)&&(!m.outfit||W.allowed(W.byId(m.id),profile.artIndex)));if(!items.length){root.innerHTML='<h3>'+safe(layout.title)+'</h3><p>Đi tới kệ hàng để xem sản phẩm, sau đó đi đến quầy thanh toán.</p>';return}
    root.innerHTML='<h3>'+safe(layout.points[st][2])+'</h3>'+items.map(m=>itemCard(m,d)).join('');root.querySelectorAll('[data-inspect]').forEach(b=>b.onclick=()=>inspectProduct(root,b.dataset.inspect,st));root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>outfitPreview(root,b.dataset.preview,()=>shopAction(root,st)));root.querySelectorAll('[data-clothing-thumb]').forEach(img=>W.renderSprite(img,id,profile.artIndex,W.byId(img.dataset.clothingThumb)));
   }
   function inspectProduct(root,key,st){

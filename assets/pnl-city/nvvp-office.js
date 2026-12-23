@@ -200,7 +200,7 @@ function travel(x,z,cb){close();if(!scene){cb();return}notify('Đang di chuyển
 function enterRoom(next){
  if(!scene||next===room)return;
  if(!details.hidden)toggle.click();close();scene.stop();scene.customer=null;scene.onArrival=null;escortReady=false;
- room=next;scene.pan=0;scene.zoom=1;scene.overview=false;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
+ room=next;scene.pan=0;scene.zoom=1;scene.overview=true;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
  Object.assign(scene.player,{x:0,z:4.6,angle:Math.PI});
  $('areaName').textContent=ROOMS[room];notify('');
  document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));
@@ -287,7 +287,7 @@ class Suite extends OfficeScene{
    if(d){e.stopImmediatePropagation();walkDoor(d);return}
    if(room==='work'&&x>1540&&y>530&&y<755){e.stopImmediatePropagation();goPhoto()}
   },true);
-  this.zoom=1;this.overview=false;
+  this.zoom=1;this.overview=true;
  }
  get plan(){return officePlan[room]}
  // The illustrated rooms use a fixed oblique projection with a tracking camera.
@@ -318,13 +318,13 @@ class Suite extends OfficeScene{
  resize(){super.resize();this.right=[1,0,0];this.up=[0,0,-1];this.updateCamera(1)}
  updateCamera(dt){
   const p=this.player,t=this.dialogueFocus;
-  const k=Math.max(this.width/1672,this.height/941),z=t?1.66:this.zoom;
+  const k=t?Math.max(this.width/1672,this.height/941):Math.min(this.width/1672,this.height/941),z=t?1.66:this.zoom;
   const top=this.plan.edge-150,bottom=this.plan.base+56*p.z+32;
   const unit=t?Math.min(k*z,this.height/(bottom-top),this.width/(Math.abs(p.x-t.x)*this.plan.step+210)):k*z;
   const focusX=836+this.plan.step*(t?(p.x+t.x)/2:p.x*(unit*1672<this.width*1.42?.14:1))+(t?0:this.pan||0);
   const focusY=t?(top+bottom)/2:this.plan.base+56*p.z-120;
   const aimX=unit*1672<this.width?(this.width-unit*1672)/2:mini(this.width/2-unit*focusX,this.width-unit*1672,0);
-  const aimY=t?this.height/2-unit*focusY:mini(this.height*.57-unit*focusY,this.height-unit*941,0);
+  const aimY=t?this.height/2-unit*focusY:unit*941<this.height?(this.height-unit*941)/2:mini(this.height*.57-unit*focusY,this.height-unit*941,0);
   const mix=this.camReady&&!t?1-Math.exp(-dt*12):1;
   this.units=(this.units||unit)*(1-mix)+unit*mix;
   this.ox=(this.ox||0)*(1-mix)+aimX*mix;this.oy=(this.oy||0)*(1-mix)+aimY*mix;
@@ -342,7 +342,7 @@ class Suite extends OfficeScene{
    const pt=this.project([s.x,0,s.z]);
    const y=this.oy+(this.plan.edge+92-PNLFigure.heightAt(this.plan.edge+102))*this.units;
    el.style.transform='translate('+pt.x+'px,'+y+'px) translate(-50%,-100%)';
-   if(room==='lobby')el.style.transform='translate('+pt.x+'px,'+(this.oy+487*this.units)+'px) translate(-50%,-50%)';
+
   }
   for(const {key,d,b} of this.gates||[]){
    b.hidden=key!==room||!!this.dialogueFocus;
@@ -359,7 +359,13 @@ class Suite extends OfficeScene{
   requestAnimationFrame(this.frame);
   if(document.hidden||now-this.last<25||this.width<5)return;
   const dt=Math.min(.085,(now-(this.last||now))/1000);this.last=now;
+  const wasWalking=this.walking;
   this.tick(dt);this.tickCustomer(dt);
+  const besideCopier=room==='work'&&Math.hypot(this.player.x-7.1,this.player.z-2.55)<.75;
+  if(!besideCopier)this.usedCopier=false;
+  if(wasWalking&&!this.walking&&besideCopier&&!modalOpen&&!this.usedCopier&&!this.customer){
+   this.usedCopier=true;goPhoto()
+  }
   if(this.walking)this.pan=0;
   if(this.keys.size&&!modalOpen){
    const pass=doors[room].find(d=>Math.hypot(this.player.x-d[1],this.player.z-d[2])<.42);
@@ -369,6 +375,14 @@ class Suite extends OfficeScene{
   const c=this.ctx,im=officeArt(room),k=this.units;
   c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle='#143936';c.fillRect(0,0,this.width,this.height);
   if(!im.naturalWidth){c.fillStyle='white';c.font='16px system-ui';c.fillText(ROOMS[room],32,this.height/2);return}
+  if(k*941<this.height-1||k*1672<this.width-1){
+   if(this.backdropRoom!==room){
+    const bg=document.createElement('canvas');bg.width=64;bg.height=36;
+    const ctx=bg.getContext('2d');ctx.filter='blur(3px)';ctx.drawImage(im,-5,-5,74,46);
+    this.backdrop=bg;this.backdropRoom=room
+   }
+   c.save();c.globalAlpha=.48;c.drawImage(this.backdrop,0,0,this.width,this.height);c.restore()
+  }
   c.save();c.translate(this.ox,this.oy);c.scale(k,k);c.drawImage(im,0,0,1672,941);
   const p=this.player;
   const behind=room==='work'&&p.z<-2.3&&p.x>4.4;
@@ -404,13 +418,17 @@ class Suite extends OfficeScene{
  }
 }
 
-try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.artIndex};if(typeof PNLWardrobe!=='undefined'){PNLWardrobe.compose(profile.characterId,profile.artIndex).then(src=>{const image=new Image();image.onload=()=>{scene.look.customImage=image;scene.look.customKey=profile.characterId;ILLUSTRATED_CACHE.clear();renderAvatar($('hudPortrait'),scene.look,0,true)};image.src=src}).catch(()=>{})}scene.onNPC=s=>goStation(s.id);scene.onBlocked=()=>notify('Vị trí bị chắn. Hãy chọn hành lang.');scene.onMove=()=>{$('areaName').textContent=scene.area()};$('viewBtn').textContent='Gần';
+try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.artIndex};if(typeof PNLWardrobe!=='undefined'){PNLWardrobe.compose(profile.characterId,profile.artIndex).then(src=>{const image=new Image();image.onload=()=>{scene.look.customImage=image;scene.look.customKey=profile.characterId;ILLUSTRATED_CACHE.clear();renderAvatar($('hudPortrait'),scene.look,0,true)};image.src=src}).catch(()=>{})}scene.onCustomer=()=>{
+ if(!scene.customer||modalOpen)return;
+ if(escortReady){goStation('sign');return}
+ notify('Khách H-003 · Tôi đang theo bạn đến bàn kế toán.')
+};
+scene.onNPC=s=>goStation(s.id);scene.onBlocked=()=>notify('Vị trí bị chắn. Hãy chọn hành lang.');scene.onMove=()=>{$('areaName').textContent=scene.area()};$('viewBtn').textContent='Gần';
  $('rotateLeft').textContent='‹';$('rotateRight').textContent='›';
  $('rotateLeft').setAttribute('aria-label','Xem bên trái');$('rotateRight').setAttribute('aria-label','Xem bên phải');
  $('scene').setAttribute('aria-label','Văn phòng công chứng Phúc Nguyên. Bấm vào nền để đi, chọn cửa để đổi phòng.');
  PNLWardrobe.directions?.(profile.characterId,profile.artIndex).then(v=>scene.views=v).catch(()=>{});
  scene.playerLabel.textContent=profile.nickname;nav.hidden=true;
- const label=document.createElement('button');label.className='nv-copy';label.textContent='Máy photocopy';label.setAttribute('aria-label','Đi đến máy photocopy');label.onclick=goPhoto;$('worldLabels').append(label);
  style.textContent+=`
  @media(max-width:720px) and (orientation:portrait){
   body:has(#internChoices){--sheet:min(390px,54dvh)}
@@ -429,6 +447,12 @@ try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.ar
  #game .office-door[hidden]{display:none}
  #game .npc-label{min-width:0;max-width:150px;padding:4px 9px}
  #game .npc-label:not(.near) .talk-call{display:none}
+ #game #sceneNotice{pointer-events:none}
+ #game [data-npc="reception"] :is(b,.talk-call){display:none}
+ @media(max-width:720px){
+  #game .npc-label:not([data-npc="internDesk"]) :is(b,.talk-call){display:none}
+  #game .npc-label:not(.customer-label) span{display:block!important}
+ }
  #game .rpg-camera button{font-size:14px}
  #game .area-title{padding:6px 16px;max-height:69px}
  #game .area-title small{display:none}
@@ -472,12 +496,6 @@ try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.ar
  @media(max-width:720px){#rooms{max-width:99%;gap:1px;padding:3px}#rooms button{padding:10px 1.6vw;font-size:clamp(10px,2.8vw,13px)}}
  `;
  $('areaName').textContent=ROOMS[room];
- const prev=scene.updateLabels.bind(scene);scene.updateLabels=()=>{
-   prev();const p=scene.project([7.55,1.35,1.45]);
-   label.hidden=room!=="work"||!!scene.dialogueFocus;
-   const x=mini(p.x,label.offsetWidth/2+6,scene.width-label.offsetWidth/2-6),y=mini(p.y,Math.min(235,scene.height*.68),scene.height-56);
-   label.style.transform="translate("+x+"px,"+y+"px) translate(-50%,-100%)";
- };
  if(daily.career.rankId==='INTERN'){
     scene.workRole=STATIONS.indexOf(station('internDesk'));
     if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){enterRoom('work');scene.setDesk(scene.workRole)}

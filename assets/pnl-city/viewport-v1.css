@@ -79,3 +79,59 @@ body:has(.city-map-card,.home-v2,#pnlIndoor){overflow:hidden}
  #app .home-v2 .city-head h2{font-size:14px;margin:0}
  #app .home-v2 .city-head button{padding:5px 9px;white-space:nowrap}
 }
+
+/* City overview, street extension and name tags. */
+#app .pnl-stage{isolation:isolate;background:#153d38;scrollbar-width:none;position:relative}
+.pnl-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--backdrop) center/cover;filter:blur(14px);opacity:.35;z-index:-1}
+#app .pnl-stage>div:first-child{min-width:0;min-height:0;aspect-ratio:auto;max-height:none;overflow:hidden}
+#app .city-plan-v4 .city-map-bg{position:absolute;inset:0;height:75.852%!important;object-fit:fill}
+.south-block,.south-street{position:absolute;inset:71% 0 0;pointer-events:none;background:url(public-services.webp) center bottom/100% 201%}
+.south-street{left:48.7%;right:48.7%;bottom:4%;background:linear-gradient(90deg,#dcccac 8%,#7c746e 9% 90%,#dcccac 92%)}
+.south-street:before{content:"";position:absolute;top:0;bottom:0;left:48%;width:4%;background:repeating-linear-gradient(#fff8de 0 4%,transparent 4% 10%)}
+#app .city-plan-v4 :is(.city-pedestrian,.city-character){height:4.85%}
+#app .city-plan-v4 .city-pedestrian{z-index:10}
+#app .pnl-name,#app .indoor-world.art26 .indoor-npc-label.pnl-name{
+ position:absolute;min-height:22px;max-width:none;background:#18483feb;color:#fffdf1;border:1px solid #fbe6ae;border-radius:9px;
+ box-shadow:0 2px 5px #241d133d;cursor:pointer;pointer-events:auto;white-space:nowrap;font:600 12px/1.2 system-ui;padding:3px 7px}
+#app .pnl-name:not(.indoor-npc-label){bottom:100%;left:50%;transform:translateX(-50%)}
+#app .pnl-name:hover,#app .pnl-name:focus-visible{background:#875423;outline:2px solid white}
+#app .city-pedestrian .pnl-name{min-height:18px;padding:2px 4px;font-size:10px}
+#app .indoor-marker i{display:none}
+#app .indoor-world.art26 .indoor-marker:not([data-station=exit]){transform:translate(-50%,-50%);padding:1px}
+#app .indoor-world.art26 .indoor-marker span{border:1px solid #fff9df96;padding:4px 7px}
+#app .indoor-person:has(.pnl-name){z-index:137!important}
+#app .indoor-npc-label.pnl-name{transform:translate(-50%,-100%);z-index:140}
+#app .indoor-layout:has(.indoor-panel:not([hidden])) .pnl-camera{display:none}
+#app .indoor-panel .staff-intro{font-weight:600;color:#225347}
+#app .street-talk{position:absolute;z-index:333;right:14px;bottom:14px;width:min(330px,92%);border:1px solid #f0d096;
+ border-radius:18px;background:#153c36f5;color:#fff;padding:16px;box-shadow:0 6px 24px #14261e52}
+.street-talk strong{color:#ffdda9}.street-talk button{margin:0 6px 4px 0;background:#fdead0;color:#193931}
+#tq .tq-world[data-room=lobby] .tq-person span{top:-3px;transform:translate(-50%,-100%)}
+#tq .tq-stage{background:radial-gradient(#49736a,#173c34)}
+#app .city-map-world{container-type:inline-size}
+@container (max-width:760px){
+ #app .city-plan-v4 .city-landmark{font:650 clamp(8px,2cqw,11px)/1.1 system-ui;max-width:16%;padding:3px 2px;min-height:18px;border-width:1px;white-space:normal}
+ #app .city-pedestrian .pnl-name{font:600 8px/1 system-ui;padding:2px;min-height:14px}
+ #app .city-player-tag{font-size:8px;padding:1px 3px;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:720px){
+ #app .indoor-world.art26 .indoor-npc-label.pnl-name,#app .indoor-world .pnl-name{font-size:10px;padding:2px 4px}
+ #app .indoor-world.art26 .indoor-marker span,#app .home-view [data-zone]{font-size:9px;white-space:normal;line-height:1.15;padding:3px;max-width:77px}
+ #app .pnl-camera button{width:28px;height:28px;font-size:17px}
+ #app .indoor-panel{bottom:5px!important;top:auto!important;max-height:40%!important;width:96%!important}
+ #app .indoor-person.person-sit .pnl-name{font-size:8px;min-height:14px}
+ #app .indoor-world[data-room=academy] [data-guest="2"] .pnl-name{left:80%}
+ #app .indoor-world[data-room=academy] [data-guest="5"] .pnl-name{left:22%}
+}
+#app #indoorToggle[hidden]{display:none!important}
+@media(min-width:801px){
+ #app #pnlIndoor:not(.justice) .indoor-panel.inventory-left{left:12px;right:auto}
+}
+@media(max-width:800px) and (orientation:portrait){
+ #app #pnlIndoor:not(.justice) .indoor-panel:has(.indoor-product){max-height:28dvh!important}
+}
+@media(min-width:801px){
+ #app #pnlIndoor:not(.justice) .indoor-panel:has(.indoor-product){max-height:32%;width:min(395px,35%)}
+ #app #pnlIndoor:not(.justice) .indoor-panel:has(.indoor-product) .indoor-product{padding:5px 8px}
+ #app .indoor-layout:has(.inventory-left:not([hidden]))>.pnl-cine-live{left:auto;right:12px}
+}

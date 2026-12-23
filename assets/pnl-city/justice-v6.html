@@ -12,7 +12,10 @@ nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center
 @media(max-height:480px){nav{display:flex;gap:4px}nav button{min-height:34px;font-size:11px;padding:0 6px}footer{padding:4px}#tip{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 [hidden]{display:none!important}
-#back{position:fixed;bottom:68px;left:14px}body:has(#back:not([hidden])) .pin{visibility:hidden}@media(max-width:700px){#back{bottom:112px}}@media(max-height:480px){#back{bottom:54px}}</style>
+#back{position:fixed;bottom:68px;left:14px}body:has(#back:not([hidden])) .pin{visibility:hidden}@media(max-width:700px){#back{bottom:112px}}@media(max-height:480px){#back{bottom:54px}}main{background:radial-gradient(#477268,#133530)}
+.person-name{position:absolute;transform:translate(-50%,-100%);font:600 clamp(10px,1vw,14px) system-ui;min-height:22px;padding:4px 7px;background:#154f46ed;color:white;white-space:nowrap;z-index:4}
+#tools{z-index:5}#tip{pointer-events:none}#back{bottom:12px}
+</style>
 <main><div id="world"><img id="bg" src="justice-room-v2.webp" alt="Sảnh Sở Tư pháp với hai quầy và phòng chuyên môn"><div id="actor"><img id="figure" alt="" hidden></div></div></main>
 <div id="tip" role="status"></div><div id="tools"><button id="less" aria-label="Thu nhỏ">−</button><button id="fit" aria-label="Xem toàn cảnh"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg></button><button id="more" aria-label="Phóng to">+</button></div>
 <footer><nav aria-label="Vị trí"></nav></footer>
@@ -100,14 +103,18 @@ function dialogue(line,choices){
  stay();talk.hidden=false;talk.scrollTop=0;paint()
 }
 function greet(){
+ if(index===6||index===11){
+  $('#speaker').textContent=guestName;
+  dialogue(index===6?'Chào bạn, tôi đang chờ đến lượt. Máy lấy số ở bên trái cửa vào.':'Chào bạn, đây là phòng chuyên môn. Bạn có thể hỏi Hương ở quầy 01 hoặc Thủy ở quầy 02.',[['Cảm ơn',reset]]);return
+ }
  const first=index===4,number=first?'01':'02';
  talk.dataset.counter=number;
- $('#speaker').textContent='Chuyên viên · Quầy '+number;
+ $('#speaker').textContent=(first?'Hương':'Thủy')+' · Quầy '+number;
  const records=[first?'Tôi muốn xem hồ sơ tập sự.':'Tôi muốn tra cứu kết quả.',()=>{dismiss();openRecords()}];
  const help=['Tôi cần hướng dẫn.',()=>dialogue(first?'Bạn có thể mở hồ sơ để xem bước tập sự tiếp theo. Để tra cứu kết quả, mời bạn sang quầy 02.':'Bạn có thể xem tiến độ trong hồ sơ. Nếu cần hướng dẫn đăng ký tập sự, mời bạn sang quầy 01.',[...(openRecords?[records]:[]),['Đến quầy '+(first?'02':'01'),()=>go(first?8:4)],['Quay lại',greet]])];
  dialogue('Xin chào, bạn đến có việc gì cần không?',[...(openRecords?[records]:[]),help,['Cảm ơn, tôi đi đây.',reset]])
 }
-$('#dismiss').onclick=dismiss;
+$('#dismiss').onclick=reset;
 window.closeGreeting=()=>{stay();talk.hidden=true;pendingGreeting=false};
 let pendingGreeting=false;
 
@@ -139,7 +146,7 @@ document.documentElement.addEventListener('pointerleave',e=>{
 window.keepCounter=stay;
 window.leaveCounter=away;
 main.addEventListener('click',e=>{
- if(!busy&&$('#back').hidden&&e.target.closest('#world')&&!e.target.closest('button')){const r=world.getBoundingClientRect();if((e.clientX-r.left)/r.width<.115&&(e.clientY-r.top)/r.height>.32&&(e.clientY-r.top)/r.height<.78)go(0);else chooseFloor((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);return}
+ if(e.target.closest('#world')&&!e.target.closest('button')){const r=world.getBoundingClientRect();if((e.clientX-r.left)/r.width<.115&&(e.clientY-r.top)/r.height>.32&&(e.clientY-r.top)/r.height<.78)go(0);else chooseFloor((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);return}
  if(atCounter()&&!e.target.closest('button')&&!overCounter(e.clientX,e.clientY))reset()
 });
 
@@ -147,13 +154,15 @@ let cx=50,cy=50,motion=0;
 function paint(){
  const speaking=!talk.hidden;
  const width=main.clientWidth,height=main.clientHeight;
- let w=Math.max(width,height*ratio)*zoom;
+ let w=width*zoom;
+ if(speaking&&height>width)w=Math.min(width*2.25,height*ratio);
  if(speaking){
-  const focus=index===4?[39.1,33]:[57.3,38];
+  const focus=index===6?[25,67]:index===11?[81,36]:index===4?[39.1,33]:[57.3,38];
   cx=focus[0];cy=focus[1];
   w=Math.min(w,height*ratio*1.96,width*5.9);
  }
- world.style.width=w+'px';main.scrollLeft=w*cx/100-main.clientWidth/2;main.scrollTop=w/ratio*cy/100-main.clientHeight/2;
+ const h=Math.min(height,width*.73)*w/width;
+ world.style.width=w+'px';world.style.height=h+'px';world.style.marginTop=Math.max(0,(height-h)*(speaking?.08:.5))+'px';$('#bg').style.height='100%';main.scrollLeft=w*cx/100-main.clientWidth/2;main.scrollTop=h*cy/100-main.clientHeight/2;
 }
 function camera(z,x,y){
  const key=++motion,start=performance.now(),sx=(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,sy=(main.scrollTop+main.clientHeight/2)/world.clientHeight*100,sz=zoom;
@@ -207,16 +216,17 @@ function route(a,b){
   nodes.forEach((p,i)=>{const alt=cost[j]+dist(p,nodes[j]);if(!seen.has(i)&&alt<cost[i]&&clearLine(p,nodes[j])){cost[i]=alt;from[i]=j}})
  }
 }
-let journey=0,freePoint=[0,0,'Sảnh'],keys=new Set(),lastTime=0;
+let guestName='',journey=0,freePoint=[0,0,'Sảnh'],keys=new Set(),lastTime=0;
 const freeIndex=points.push(freePoint)-1;
 function arrive(){
+ if(dest===freeIndex&&dist(freePoint,points[2])<3){dest=2}
  busy=false;world.classList.remove('walking');index=dest;
  const [x,y,name,a,b,focus]=points[index];
  if(index===4||index===8||index===11||index===2)facing='back';
  if(index===5||index===6)facing='front';
  draw(x,y,false);statusText();
  if(index===0&&exitCity){exitCity();return}
- if(focus){pendingGreeting=index===4||index===8;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,innerWidth<innerHeight&&index===6?x:focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
+ if(focus){pendingGreeting=index===4||index===8||!!guestName;$('#back').hidden=false;camera(innerWidth<innerHeight?1.32:1.62,innerWidth<innerHeight&&index===6?x:focus[0],focus[1]+(innerWidth<=700&&innerHeight>480?8:0))}
  else camera(1,x,y-14)
 }
 // Same stride as the office: 1/4 of visible height, with foreshortening.
@@ -241,6 +251,7 @@ function walk(path,token){
  requestAnimationFrame(step)
 }
 function go(i){
+ guestName='';
  if(i===0&&exitCity){journey++;keys.clear();exitCity();return}
  const path=route([px,py],points[i]);if(!path.length){tip.textContent='Chọn khoảng sàn trống.';return}
  const token=++journey;
@@ -251,7 +262,8 @@ function go(i){
  else{motion++;walk(path,token)}
 }
 function chooseFloor(x,y){
- for(const i of [0,2,4,8,11,6])if(dist(points[i],[x,y])<4){go(i);return}
+ for(const i of [0])if(dist(points[i],[x,y])<4){go(i);return}
+ if(x>15&&x<25&&y>35&&y<61){go(2);return}
  if(!clearFloor(x,y)){tip.textContent='Chọn khoảng sàn trống.';return}
  freePoint[0]=x;freePoint[1]=y;go(freeIndex)
 }
@@ -285,7 +297,12 @@ function stopManual(){
 }
 onkeyup=e=>{if(keys.delete(e.key.toLowerCase())&&!keys.size)stopManual()};
 onblur=()=>{if(keys.size)stopManual()};
-points.forEach(([x,y,name,a,b],i)=>{if(!name||i===freeIndex)return;for(let pin of [false,true]){let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);if(pin){el.className='pin';el.style.left=a+'%';el.style.top=b+'%';world.append(el)}else{el.textContent=name;$('nav').append(el)}controls.push([el,i]);el.setAttribute('aria-pressed',i===dest);el.onclick=()=>go(i)}})
+for(const [i,name,x,y] of [[0,'Ra thành phố',10,51],[4,'Hương',43,19],[8,'Thủy',60,23],[11,'Minh',87,20],[11,'Đức',93,29],[6,'Bảo',15,69],[6,'Vân',26,75]]){
+ const el=document.createElement('button');el.textContent=name;el.className='person-name';
+ el.style.left=x+'%';el.style.top=y+'%';world.append(el);
+ el.onclick=()=>{go(i);if(i===6||i===11)guestName=name};
+ controls.push([el,i])
+}
 $('#back').onclick=$('#fit').onclick=reset;
 for(const [button,delta] of [['#more',.35],['#less',-.35]])$(button).onclick=()=>{if(busy)return;camera(Math.min(3,Math.max(1,zoom+delta)),(main.scrollLeft+main.clientWidth/2)/world.clientWidth*100,(main.scrollTop+main.clientHeight/2)/world.clientHeight*100)};
 new ResizeObserver(paint).observe(main);draw(25,68,false);cx=px;cy=py-14;statusText();paint()
