@@ -123,7 +123,7 @@ function mountLawStation(root,id,place,station,refresh,profile,initial=false){
 }
 
 function agency(t){return t==='lawyer'?'Đoàn luật sư nơi công ty đặt trụ sở':'Sở Tư pháp nơi VPCC đặt trụ sở'}
-function openCase01(){location.assign('ccv-tap-su-01/index.html?v=ccv01v3')}
+function openCase01(){PNLSync.go('ccv-tap-su-01/index.html?v=ccv01v3')}
 function route(d,t){
  if(t==='notary'&&d.career.rankId==='INTERN')return ['qsdd01'];
  const p=d.ledger.practice||{},r=p[t]||{},jobs=[];
@@ -255,7 +255,7 @@ function internshipCard(root,id,place,refresh){
  const read=accept?quiz(card,D.interview):()=>[];
  const b=line((accept?'Gửi phỏng vấn':'Nộp hồ sơ đăng ký')+' · 10 phút · +30 EXP','button');b.type='button';b.style.cssText='background:#12554d;color:white;border:0;border-radius:10px;padding:12px;width:100%;height:auto;white-space:normal;cursor:pointer';
  const msg=line('Hồ sơ mô phỏng trong game.');msg.setAttribute('role','status');
- b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());if(!accept){location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city15&jobMode=notary-intern';return}card.remove();refresh();internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
+ b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());if(!accept){PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=city15&jobMode=notary-intern');return}card.remove();refresh();internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
 }
 return {openCase01,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();

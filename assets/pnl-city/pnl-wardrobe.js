@@ -46,7 +46,7 @@ const PNLWardrobe = (() => {
 
     function read(id) {
         let s = null;
-        try { s = JSON.parse(localStorage.getItem(key(id)) || 'null'); } catch { }
+        try { s = JSON.parse(PNLSync.storage.getItem(key(id)) || 'null'); } catch { }
         const b = blank();
         try{const inventory=PNLDaily.load(id).venueInventory||{};b.owned.push(...catalog.filter(o=>o.own==="shop"&&inventory[o.id]).map(o=>o.id))}catch{}
         if (!s || s.version !== 1 || !byId(s.current)) return b;
@@ -54,7 +54,7 @@ const PNLWardrobe = (() => {
         return { version: 1, current: s.current, hair, hairVariant:s.hairVariant===1?1:0, appearance:["auto","office","casual"].includes(s.appearance)?s.appearance:"auto", needChange: s.needChange === true, sleptOn: typeof s.sleptOn === 'string' ? s.sleptOn : null, owned: Array.isArray(s.owned) ? [...new Set(s.owned.concat(b.owned))].filter(x => byId(x)) : b.owned };
     }
     function write(id, s) {
-        try { localStorage.setItem(key(id), JSON.stringify(s)); return true; } catch { return false; }
+        try { PNLSync.storage.setItem(key(id), JSON.stringify(s)); return true; } catch { return false; }
     }
     const current = id => {const o=byId(read(id).current)||byId(DEFAULT),index=indexOf(id);return index===null?o:compatible(o,index)};
     const layers = id => (id ? current(id) : byId(DEFAULT)).layers;
