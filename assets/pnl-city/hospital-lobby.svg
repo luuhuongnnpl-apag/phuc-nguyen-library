@@ -1,2 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Sảnh bệnh viện</title><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8edf3"/><stop offset="1" stop-color="#f7f5e9"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b9dbe1" stop-opacity=".72"/><stop offset=".5" stop-color="#e8f5f3" stop-opacity=".8"/><stop offset="1" stop-color="#77aeb9" stop-opacity=".72"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e8e8dc"/><stop offset="1" stop-color="#b9c9c5"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8faf5"/><stop offset="1" stop-color="#dce9e5"/></linearGradient></defs>
- <rect width="1600" height="900" fill="#eaf1ed"/><path d="M0 0H1600V610L800 760L0 610Z" fill="url(#wall)"/><path d="M0 610L800 760L1600 610V900H0Z" fill="url(#floor)"/><path d="M0 0L800 175L1600 0" fill="none" stroke="#c4d7d1" stroke-width="14"/><g fill="#b8d7dc" stroke="#6d9ba2" stroke-width="9"><path d="M80 100H420V540L80 475Z"/><path d="M1180 100H1520V475L1180 540Z"/></g><g stroke="#f7ffff" stroke-width="8"><path d="M250 100V510M1350 100V510"/></g><path d="M490 400L1110 400L1220 610L380 610Z" fill="#c7d7d1" stroke="#7e9c96" stroke-width="10"/><path d="M520 390H1080V490H520Z" fill="#1d5a60"/><text x="800" y="455" text-anchor="middle" fill="#fff1ce" font-size="42" font-family="sans-serif" font-weight="700">TIẾP ĐÓN</text><path d="M610 490H990V590H610Z" fill="#f6f8f2" stroke="#93aaa2" stroke-width="8"/><rect x="130" y="570" width="300" height="95" rx="18" fill="#a9c0b7"/><rect x="1170" y="570" width="300" height="95" rx="18" fill="#a9c0b7"/><path d="M0 730L800 810L1600 730" fill="none" stroke="#fff" stroke-width="8"/><g fill="#4f7772"><rect x="70" y="230" width="22" height="250"/><rect x="1510" y="230" width="22" height="250"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><title>Sảnh bệnh viện phối cảnh 2.5D</title><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cfe5eb"/><stop offset="1" stop-color="#f5f2e8"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#a8d0d7" stop-opacity=".82"/><stop offset=".48" stop-color="#e9f7f3" stop-opacity=".74"/><stop offset="1" stop-color="#6f9fa8" stop-opacity=".82"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fbfcf7"/><stop offset="1" stop-color="#d4e1dc"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e5e9df"/><stop offset="1" stop-color="#9eafa7"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b98b5b"/><stop offset="1" stop-color="#795a3d"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1600" height="900" fill="#e8f0eb"/>
+<path d="M0 0L800 110L1600 0V600L800 710L0 600Z" fill="url(#wall)"/>
+<path d="M0 600L800 710L1600 600V900L800 840L0 900Z" fill="url(#floor)"/>
+<path d="M0 0L800 110L800 710L0 600Z" fill="#e1ebe5" opacity=".6"/><path d="M1600 0L800 110V710L1600 600Z" fill="#d1e1db" opacity=".55"/>
+<!-- glass doors and windows -->
+<path d="M95 120L480 170V560L95 495Z" fill="url(#glass)" stroke="#8aa9a6" stroke-width="12"/><path d="M290 145V528" stroke="#f7ffff" stroke-width="10"/>
+<path d="M1120 170L1505 120V495L1120 560Z" fill="url(#glass)" stroke="#8aa9a6" stroke-width="12"/><path d="M1315 145V528" stroke="#f7ffff" stroke-width="10"/>
+<!-- reception counter -->
+<path d="M475 390L1110 390L1200 535L390 535Z" fill="#8ca99f" stroke="#698a83" stroke-width="10"/>
+<path d="M440 425L1145 425L1145 510L440 510Z" fill="url(#wood)"/><path d="M440 425L1145 425L1200 465L390 465Z" fill="#d4b58a" stroke="#785c43" stroke-width="7"/>
+<rect x="650" y="300" width="300" height="70" rx="10" fill="#1c575a"/><text x="800" y="346" text-anchor="middle" fill="#fff1d1" font-size="34" font-family="sans-serif" font-weight="700">TIẾP ĐÓN</text>
+<!-- seating -->
+<g><path d="M95 600L405 600L455 670L140 670Z" fill="#6f9a91"/><path d="M95 565L405 565L405 620L95 620Z" fill="#9bbcb0"/><path d="M1170 600L1480 600L1460 670L1145 670Z" fill="#6f9a91"/><path d="M1170 565L1480 565L1480 620L1170 620Z" fill="#9bbcb0"/></g>
+<!-- floor perspective -->
+<path d="M800 710L690 900M800 710L920 900M0 770L1600 770" stroke="#f9fbf5" stroke-width="8" opacity=".7"/>
+<g fill="#527b70"><path d="M50 280H76V540H50Z"/><circle cx="63" cy="260" r="44"/><path d="M1520 280H1546V540H1520Z"/><circle cx="1533" cy="260" r="44"/></g>
+</svg>
