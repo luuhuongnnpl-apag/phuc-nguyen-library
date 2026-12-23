@@ -13,9 +13,9 @@ body:has(#pnlHospital){overflow:hidden}
 .hosp-person{position:absolute;transform:translate(-50%,-100%);border:0!important;background:transparent!important;padding:0!important;min-width:6%;min-height:18%;width:8%;height:19%;z-index:40}
 .hosp-person img{height:100%;width:auto;display:block;margin:auto;filter:drop-shadow(0 3px 2px #18332c55)}
 .hosp-person span,#hospActorName{position:absolute;left:50%;top:-5px;transform:translate(-50%,-100%);white-space:nowrap;font-size:10px;padding:3px 6px;background:#17474a;color:#fff8dc;border-radius:5px;border:1px solid #d7bd81}
-.hosp-person[data-person=patient]{left:75%!important;top:65%!important;width:14%;height:5%;background:#ffffff12!important;border:1px solid #d9c48d!important;border-radius:7px;z-index:45}
-.hosp-person[data-person=patient] img{display:none}
-.hosp-person[data-person=patient] span{top:50%;font-size:12px}
+.hosp-person[data-person=patient]{left:76%!important;top:69%!important;width:11%;height:17%;background:transparent!important;border:0!important;z-index:45}
+.hosp-person[data-person=patient] img{display:block;height:100%;width:auto}
+.hosp-person[data-person=patient] span{top:-4px;font-size:10px}
 .hosp-actor{position:absolute;left:50%;top:84%;height:20%;width:auto;transform:translate(-50%,-100%);z-index:60;filter:drop-shadow(0 3px 2px #18332c55);pointer-events:none}
 #hospActorName{z-index:61;top:69%;left:50%;font-size:9px}
 .hosp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#f6f2e6;color:#31595a;font-size:11px}
