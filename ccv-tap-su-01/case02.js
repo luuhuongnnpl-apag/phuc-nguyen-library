@@ -97,7 +97,7 @@ const case02=(()=>{
   switch(n){
   case 1:show('Đất đang thế chấp',say(1,'Dạ thưa cô, em đã sắp xếp xong hồ sơ buổi sáng. Hôm nay cô có cần em hỗ trợ tiếp nhận hay rà soát giao dịch nào không ạ?')+'<small>Chạm dấu ! trên bàn cô Oanh để nhận việc.</small>','Đến gặp cô Oanh');break;
   case 2:show('Nhận hồ sơ 02',say(4,'Có hồ sơ đề nghị công chứng hợp đồng chuyển nhượng quyền sử dụng đất đang thế chấp. Hứa tiếp khách, kiểm tra hồ sơ và soạn dự thảo giúp cô. Có vướng mắc gì thì báo cô ngay.')+'<small>26 bước · 150 EXP và 50 uy tín khi hoàn thành lần đầu</small>','Nhận nhiệm vụ');break;
-  case 3:show('Bàn tiếp khách',say(0,'Em mời chị Hà và anh Vinh vào bàn giữa. Công chứng viên Oanh và anh Hứa, người tập sự, sẽ hỗ trợ anh chị ạ.'),'Tiếp khách');break;
+  case 3:show('Chào đón khách',say(0,'Em chào chị Hà, chào anh Vinh. Chào mừng anh chị đến Văn phòng công chứng Phúc Nguyên ạ!'),'Tiếp khách');break;
   case 4:show('Mở đầu cuộc gặp',btn('Anh chị đã thống nhất rồi thì ký luôn nhé?', "fail('Cần nghe yêu cầu và kiểm tra hồ sơ trước khi đề nghị ký.')",'')+btn('Dạ chào chị Hà, chào anh Vinh. Văn phòng có thể hỗ trợ gì cho giao dịch của anh chị hôm nay ạ?','next()',''));break;
   case 5:show('Nghe yêu cầu',say(5,'Em ơi, tôi muốn sang tên mảnh đất 80 m² ở Cầu Giấy cho anh Vinh.')+say(7,'Vâng, hai vợ chồng tôi chốt mua rồi, làm nhanh giúp tụi em.'),'Ghi nhận yêu cầu chuyển nhượng');break;
   case 6:show('Đề nghị xuất trình',say(1,'Anh chị vui lòng cho em xem giấy tờ tùy thân, bản chính Giấy chứng nhận quyền sử dụng đất, giấy tờ về tình trạng hôn nhân và hồ sơ tín dụng liên quan ạ.'),'Nhận giấy tờ');break;

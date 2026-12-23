@@ -6,7 +6,7 @@ const PNLDaily=(()=>{
   {id:'coffee',name:'Mua cà phê cho văn phòng',giver:'Trưởng VPCC',station:'files',stages:['new','assigned','picked','done']},
   {id:'mail',name:'Gửi thư bảo đảm',giver:'Lưu trữ',station:'archive',stages:['new','assigned','sent','done']},
   {id:'deliver',name:'Chuyển phiếu giao nhận',giver:'Kế toán',station:'sign',stages:['new','assigned','done']},
-  {id:'escort',name:'Hướng dẫn khách thanh toán',giver:'Lễ tân',station:'reception',stages:['new','assigned','done']}
+  {id:'escort',name:'Hướng dẫn khách thanh toán',giver:'CCV Hạ',station:'ha',stages:['new','assigned','done']}
  ];
  // Career job modes are registry data. The existing task engines remain the source of task state.
  const jobModes={

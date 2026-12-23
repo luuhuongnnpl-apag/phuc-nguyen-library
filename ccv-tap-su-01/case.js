@@ -91,7 +91,7 @@ $('step').textContent='Bước '+Math.min(n,26)+'/26';$('bar').value=n-1;
 if(second)case02.page(page);else switch(n){
 case 1:page('Giao dịch đất đai đầu tay','<p>Chuyển nhượng quyền sử dụng đất</p>'+say(4,'Hứa ơi, cô có một hồ sơ cần em hỗ trợ. Em đến bàn cô nhé!')+'<small>Chạm dấu ! trên bàn Oanh hoặc dùng nút bên dưới.</small>','Đến gặp cô Oanh');break;
 case 2:page('Chuyển nhượng QSDĐ',say(4,'Em tiếp khách, rà soát giấy tờ và báo cáo cô trước khi soạn dự thảo nhé.')+'<p>Thưởng hoàn thành · 150 EXP và 50 uy tín</p>','Nhận nhiệm vụ');break;
-case 3:page('Mời khách vào bàn',say(0,'Mời ông Hùng và anh Khoa theo em vào phòng nghiệp vụ.'),'Bắt đầu tiếp khách');break;
+case 3:page('Chào đón khách',say(0,'Cháu chào ông Hùng, em chào anh Khoa. Chào mừng ông và anh đến Văn phòng công chứng Phúc Nguyên ạ!'),'Bắt đầu tiếp khách');break;
 case 4:page('Mở đầu cuộc gặp','<p>Chọn lời chào của Hứa.</p>'+btn('Cháu chào ông và anh. Hai người muốn văn phòng hỗ trợ việc gì ạ?')+btn('Mời hai người ký ngay để tiết kiệm thời gian.',"fail('Hãy làm rõ yêu cầu trước khi đề nghị ký.')",' '));break;
 case 5:page('Yêu cầu của khách',say(5,'Tôi muốn bán thửa đất 100 m² ở phường Nghĩa Đô cho cậu Khoa. Nhờ văn phòng công chứng giúp.')+say(7,'Tôi là Lê Minh Khoa, bên nhận chuyển nhượng. Tôi chưa kết hôn.'),'Ghi nhận yêu cầu');break;
 case 6:page('Đề nghị xuất trình',say(1,'Xin cho cháu xem giấy tờ tùy thân, giấy chứng nhận quyền sử dụng đất và giấy tờ về tình trạng hôn nhân.'),'Yêu cầu cung cấp hồ sơ');break;
