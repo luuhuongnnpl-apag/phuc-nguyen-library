@@ -165,6 +165,7 @@ const PNLIndoor=(()=>{
  const dollar=n=>D.money(n);
  function mount({app,place,profile,exit,alive,onSpecial}){
   if(place==='lawfirm')return mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers:layouts.lawfirmCommunity.lawyers});
+  if(place==='hospital')return PNLLHospital.mount({app,profile,exit,alive});
   const id=profile.characterId;let room=place,layout=layouts[room],at='exit',moving=false,turn=0,cart={},orderId=receiptId(),chosenOutfit=null,interval=null,clockRefresh=null,pendingFloor=null,guestTimer=null,activityTimer=null,activityBusy=false,chosenBook=0;
   let day=D.touch(id).day, filmState=null, outfitGroup='work';
   if(!layout)throw Error('Không gian chưa được mở.');
