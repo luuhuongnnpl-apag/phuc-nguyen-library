@@ -28,7 +28,9 @@ const PNLFigure=(()=>{
   // Blend the width across the collar so long hair remains continuous.
   for(let row=0;row<60;row++){
    const t=row/60, width=168+52*t*t*(3-2*t);
-   ctx.drawImage(copy,0,155+row*52/60,224,52/60,(224-width)/2,116+row,width,1);
+   // Compress the collar, then restore the original shoulder and sleeve length.
+   const source=r=>r<10?155+r*1.65:171.5+(r-10)*.71;
+   ctx.drawImage(copy,0,source(row),224,source(row+1)-source(row),(224-width)/2,116+row,width,1);
   }
   ctx.drawImage(copy,0,207,224,193,2,176,220,224);
  }

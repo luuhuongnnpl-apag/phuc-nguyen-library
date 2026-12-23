@@ -15,10 +15,10 @@ const PNLView=(()=>{
   }
   sc.centerPlayer=center;
   function resize(){
-   const fit=home||world.classList.contains('art26'),aspect=home?1.5:1672/941;
-   const width=fit?Math.min(sc.clientWidth,sc.clientHeight*aspect):Math.max(sc.clientWidth,sc.clientHeight*1.5,map?1160:780);
-   if(fit)world.style.marginTop=Math.max(0,(sc.clientHeight-width*zoom/aspect)/2)+'px';
-   world.style.width=Math.round(width*zoom)+'px';
+   const aspect=world.classList.contains('art26')?1672/941:1.5;
+   const width=Math.max(sc.clientWidth,sc.clientHeight*aspect,map?1160:0);
+   world.style.marginTop='0';
+   world.style.width=Math.ceil(width*zoom)+'px';
    center();
    minus.disabled=zoom<=1;plus.disabled=zoom>=2.5;
   }
@@ -34,7 +34,7 @@ const PNLView=(()=>{
    document.querySelector('.city-map-actions').prepend(link);
   }
   if(!home)bar.style.right='10px';
-  const ro=new ResizeObserver(resize);ro.observe(sc);resize()
+  const ro=new ResizeObserver(()=>{if(!sc.isConnected){ro.disconnect();return}resize()});ro.observe(sc);resize()
  }
  return {mount}
 })();

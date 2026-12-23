@@ -97,8 +97,13 @@ const PNLWardrobe = (() => {
       if(!painted.has(asset))return PNLAvatar.url(look,o.layers,'stand',null);
       if(!spriteCache.has(key)){const promise=Promise.all([loadImage(headAtlas),loadImage(bodyPath(k,look))]).then(([head,body])=>{
         const hd=canvas(200,200),hc=hd.getContext('2d');hc.drawImage(head,look*200,h*200,200,200,0,0,200,200);const b=headBounds(hd),bd=canvas(body.naturalWidth,body.naturalHeight);bd.getContext('2d').drawImage(body,0,0);recolor(bd,o.hue||0,tones[o.id]||null,asset);
-        const cv=canvas(224,400),ctx=cv.getContext('2d'),bs=245/body.naturalHeight,bw=body.naturalWidth*bs,bh=body.naturalHeight*bs,hs=Math.min(175/(b.x1-b.x0+1),160/(b.neck-b.y0+1)),headY=400-bh+(look%2?15:18)-b.neck*hs;
-        ctx.drawImage(bd,(224-bw)/2,400-bh,bw,bh);ctx.drawImage(hd,112-100*hs,headY,200*hs,200*hs);return cv.toDataURL('image/png')}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=70)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
+        const cv=canvas(224,400),ctx=cv.getContext('2d'),bs=245/body.naturalHeight,bw=body.naturalWidth*bs,bh=body.naturalHeight*bs,hs=Math.min(175/(b.x1-b.x0+1),160/(b.neck-b.y0+1)),headY=400-bh+16-b.neck*hs;
+        ctx.drawImage(bd,(224-bw)/2,400-bh,bw,bh);// The atlas includes a round neck tab below the jaw. Only the shirt supplies the neck.
+        const jaw=b.neck-9;
+        hc.save();hc.globalCompositeOperation='destination-out';
+        hc.beginPath();hc.moveTo(79,jaw-3);hc.quadraticCurveTo(101,jaw+5,122,jaw-3);
+        hc.lineTo(122,b.neck+6);hc.lineTo(79,b.neck+6);hc.closePath();hc.fill();hc.restore();
+        ctx.drawImage(hd,112-100*hs,headY,200*hs,200*hs);return cv.toDataURL('image/png')}).catch(e=>{spriteCache.delete(key);throw e});if(spriteCache.size>=70)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,promise)}
       return spriteCache.get(key)
     }
     function renderSprite(img,id,index,outfit=null,hairOverride=null){if(!img)return;const key=styleKey(id,index,outfit,hairOverride).join('|');if(img.dataset.spriteKey===key)return;img.dataset.spriteKey=key;PNLFigure.bind(img,id,index,outfit,hairOverride);if(!img.getAttribute('src'))img.src=sprite(id,index);compose(id,index,outfit,hairOverride).then(url=>PNLFigure.still(img,url)).then(url=>{if(img.dataset.spriteKey===key)img.src=url}).catch(()=>{if(img.dataset.spriteKey===key){delete img.dataset.spriteKey;img.src=sprite(id,index)}})}

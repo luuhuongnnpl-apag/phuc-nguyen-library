@@ -82,8 +82,8 @@ const PNLIndoor=(()=>{
  function people(layout,room){return crowd[room]||[...['aisle','lobby','left','right','cross'].filter(k=>layout.points[k]).slice(0,3).map((k,i)=>{const [x,y]=layout.points[k];return [x+(i%2?3:-3),y,[3,4,5][i],i===0?'walk':i===1?'talk':'browse',i===0?[[x-3,y],[x+2,y]]:null]})]}
  function scaleAt(y,room){
   // Wide interiors show more floor than the close VPCC perspective.
-  const base=district.includes(room)?24:redesigned(room)?26.57:
-    room.startsWith('shop')||room==='supermarket'||room==='marketHome'?11.4:room==='academy'?12.6:15.6;
+  const base=({center:19,academy:29,bank:29,people:28,company:28,prosecutor:30,court:28,cafe:28,library:28,gas:23})[room]??(district.includes(room)?26:redesigned(room)?26.57:
+    room.startsWith('shop')||room==='supermarket'||room==='marketHome'?11.4:room==='academy'?12.6:15.6);
   return +PNLFigure.roomPercent(y,base,65).toFixed(2)
  }
  function personStyle(x,y,room){return 'left:'+x+'%;top:'+y+'%;--person-size:'+scaleAt(y,room)+'%;z-index:'+(20+Math.round(y))}
@@ -94,8 +94,8 @@ const PNLIndoor=(()=>{
  }
 
  const art26={
-  academy:[36,67,46,64],people:[60,65,48,63],court:[37,74,27,71],
-  prosecutor:[34,67,23,64],company:[35,67,24,64],bank:[60,65,48,64]
+  academy:[36,67,46,64],people:[66,65,48,63],court:[37,74,27,71],
+  prosecutor:[34,67,23,64],company:[35,67,24,64],bank:[66,65,48,64]
  };
  for(const [k,[x,y,sx,sy]] of Object.entries(art26)){
   layouts[k].art='art26-'+k+'.webp';
@@ -128,7 +128,8 @@ const PNLIndoor=(()=>{
  anchors('school',{reading:[23,69],classroom:[49,63],desk:[76,65]},[87,65]);
  anchors('gas',{pump:[21,61],convenience:[65,62],checkout:[79,78]},[90,76]);
  for(const k of district.slice(0,7))crowd[k]=[[9,78,3,'browse'],[65,83,4,'walk',[[65,83],[58,83],[70,87]]]];
- for(const k of district)layouts[k].points.exit[0]=39;
+ for(const k of district)layouts[k].points.exit[0]=k==='shop'?52:39;
+ for(const k of ['academy','bank','people'])layouts[k].points.exit[0]=55;
  const redesigned=k=>k==='center'||Object.hasOwn(art26,k)||district.includes(k);
  const route=(layout,start,target)=>{if(start===target)return [];const q=[[start]],seen=new Set([start]);while(q.length){const path=q.shift(),n=path.at(-1);for(const e of layout.edges){const v=e[0]===n?e[1]:e[1]===n?e[0]:null;if(!v||seen.has(v))continue;if(v===target)return [...path.slice(1),v];seen.add(v);q.push([...path,v])}}return []};
  const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -154,14 +155,14 @@ const PNLIndoor=(()=>{
   function seatForLesson(){if(room!=='academy')return false;at='study';pos(at);$r('#indoorActor').classList.add('indoor-seated');$r('#indoorName').style.top=(coords(at)[1]-scaleAt(coords(at)[1],room)*.83)+'%';$r('#indoorShadow').hidden=false;return true}
   function center(n){const s=$r('.indoor-scroll'),w=$r('.indoor-world');if(!s||!w)return;let [x,y]=coords(n);s.scrollLeft=Math.max(0,w.clientWidth*x/100-s.clientWidth*.5);s.scrollTop=Math.max(0,w.clientHeight*y/100-s.clientHeight*.65)}
   function renderScene(){productReset?.();productReset=null;
-   if(guestTimer){clearInterval(guestTimer);guestTimer=null}if(activityTimer){clearTimeout(activityTimer);activityTimer=null}activityBusy=false;PNLCinematic.stop();haltFilm();filmState=null;moving=false;turn++;const points=Object.entries(layout.points).filter(([k,p])=>p[2]).map(([k,p])=>'<button type="button" class="indoor-marker" data-station="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%"><span>'+safe(p[2])+'</span><i></i></button>').join('');
+   if(guestTimer){clearInterval(guestTimer);guestTimer=null}if(activityTimer){clearTimeout(activityTimer);activityTimer=null}activityBusy=false;PNLCinematic.stop();haltFilm();filmState=null;moving=false;turn++;const points=Object.entries(layout.points).filter(([k,p])=>p[2]||k==='exit').map(([k,p])=>'<button type="button" class="indoor-marker" data-station="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%"><span>'+safe(k==='exit'?'Ra phố':p[2])+'</span><i></i></button>').join('');
    const floors=floorGroups[place],floorNav=floors?'<nav class="indoor-floors" aria-label="'+(place==='lawfirm'?'Các phòng':'Các tầng')+'">'+floors.map(([k,label])=>'<button type="button" data-floor="'+k+'" aria-current="'+(room===k?'page':'false')+'" '+(room===k?'disabled':'')+'>'+safe(label)+'</button>').join('')+'</nav>':'';
    const guests=people(layout,room);
    const guestHtml=guests.map(([x,y,look,action],i)=>'<div class="indoor-person person-'+action+'" data-guest="'+i+'" style="'+personStyle(x,y,room)+'"><img src="'+A+'chibi-'+look+'.webp" alt="'+(action==='teach'?'Giảng viên':action==='sit'?'Người đang ngồi':'Khách')+'">'+(action==='talk'&&i%2===0?'<span class="npc-chatter">Chào bạn!</span>':action==='teach'?'<span class="npc-chatter">Giảng viên</span>':'')+'</div>').join('');
    const lawyerHtml=(layout.lawyers||[]).map(p=>'<button type="button" class="indoor-lawyer" data-lawyer="'+safe(p.id)+'" aria-label="Trò chuyện với '+safe(p.name)+'" style="'+personStyle(p.x,p.y,room)+'"><img src="'+A+'chibi-'+p.look+'.webp" alt=""><span>'+safe(p.name)+'</span></button>').join('');
    const npc=layout.npc?'<i class="indoor-staff-shadow" style="left:'+layout.npc[0]+'%;top:'+layout.npc[1]+'%;z-index:'+(19+Math.round(layout.npc[1]))+'"></i><img class="indoor-npc" style="'+personStyle(layout.npc[0],layout.npc[1],room)+'" src="'+A+'chibi-2.webp" alt=""><span class="indoor-npc-label" style="left:'+layout.npc[0]+'%;top:'+(layout.npc[1]-scaleAt(layout.npc[1],room))+'%">'+safe(layout.npc[2])+'</span>':'';
    const board=room==='academy'&&!redesigned(room)?'<div class="academy-board"><span>HỒ SƠ &amp; THỰC HÀNH</span><small>1. Xác định vấn đề<br>2. Kiểm tra căn cứ<br>3. Lập luận</small></div>':'';
-   app.innerHTML='<section id="pnlIndoor" class="indoor-area"><header class="indoor-head"><button id="indoorLeave" type="button">← '+(room==='hall'?'Sảnh rạp':floors&&room!==place?(place==='lawfirm'?'Phòng tiếp tân':'Tầng 1'):'Thành phố')+'</button><div><h2>'+safe(layout.title)+'</h2><small id="indoorClock"></small><small id="indoorExp" class="indoor-exp"></small></div><span class="indoor-wallet">Ví <b id="indoorWallet"></b></span><button id="indoorToggle" aria-expanded="true" type="button">Tác vụ ▾</button></header>'+floorNav+'<div class="indoor-layout"><div id="indoorNotice" class="indoor-scene-notice" role="status" hidden></div><div class="indoor-scroll" tabindex="0" aria-label="Không gian 2.5D"><div class="indoor-world" data-room="'+room+'"><img class="indoor-bg" src="'+A+layout.art+'" alt="'+safe(layout.title)+'">'+board+npc+guestHtml+lawyerHtml+points+'<div id="indoorShadow"></div><img id="indoorActor" class="indoor-actor" src="'+W.sprite(id,profile.artIndex)+'" alt="Nhân vật"><span id="indoorName">'+safe(profile.nickname)+'</span>'+(room==='hall'?'<div id="filmProjection" class="film-projection"><span>Chưa chiếu</span></div>':'')+'</div></div><aside class="indoor-panel" id="indoorPanel"><div class="indoor-bag" '+(['shop','supermarket','pharmacy','post','gas'].includes(place)?'':'hidden')+'><span>Giỏ hàng</span><b id="indoorCartCount"></b></div><div id="indoorAction"></div><p id="indoorFeedback" role="status" aria-live="polite"></p></aside></div></section>';
+   app.innerHTML='<section id="pnlIndoor" class="indoor-area"><header class="indoor-head"><button id="indoorLeave" type="button">← '+'Thành phố'+'</button><div><h2>'+safe(layout.title)+'</h2><small id="indoorClock"></small><small id="indoorExp" class="indoor-exp"></small></div><span class="indoor-wallet">Ví <b id="indoorWallet"></b></span><button id="indoorToggle" aria-expanded="true" type="button">Tác vụ ▾</button></header>'+floorNav+'<div class="indoor-layout"><div id="indoorNotice" class="indoor-scene-notice" role="status" hidden></div><div class="indoor-scroll" tabindex="0" aria-label="Không gian 2.5D"><div class="indoor-world" data-room="'+room+'"><img class="indoor-bg" src="'+A+layout.art+'" alt="'+safe(layout.title)+'">'+board+npc+guestHtml+lawyerHtml+points+'<div id="indoorShadow"></div><img id="indoorActor" class="indoor-actor" src="'+W.sprite(id,profile.artIndex)+'" alt="Nhân vật"><span id="indoorName">'+safe(profile.nickname)+'</span>'+(room==='hall'?'<div id="filmProjection" class="film-projection"><span>Chưa chiếu</span></div>':'')+'</div></div><aside class="indoor-panel" id="indoorPanel"><div class="indoor-bag" '+(['shop','supermarket','pharmacy','post','gas'].includes(place)?'':'hidden')+'><span>Giỏ hàng</span><b id="indoorCartCount"></b></div><div id="indoorAction"></div><p id="indoorFeedback" role="status" aria-live="polite"></p></aside></div></section>';
    const tile=district.indexOf(room);
    if(tile>=0){
     const bg=$r('.indoor-bg');bg.classList.add('district');
@@ -170,11 +171,11 @@ const PNLIndoor=(()=>{
    $r('.indoor-world').classList.toggle('art26',redesigned(room));W.renderSprite?.($r('#indoorActor'),id,profile.artIndex);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const state=[...app.querySelectorAll('[data-guest]')].map((e,i)=>({e,route:guests[i][4],step:0})).filter(g=>g.route);guestTimer=setInterval(()=>{if(!valid()){clearInterval(guestTimer);guestTimer=null;return}state.forEach(g=>{g.step=(g.step+1)%g.route.length;const [x,y]=g.route[g.step];g.e.style.left=x+'%';g.e.style.top=y+'%';g.e.style.zIndex=20+Math.round(y);g.e.style.setProperty('--person-size',scaleAt(y,room)+'%')})},3000)}
 
-   const leave=$r('#indoorLeave');leave.onclick=()=>showAction('exit',true);
+   const leave=$r('#indoorLeave');leave.onclick=exit;
    app.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.floor));
    $r('#indoorToggle').onclick=()=>{const p=$r('#indoorPanel'),open=p.hidden;p.hidden=!open;$r('#indoorToggle').setAttribute('aria-expanded',String(open));$r('#indoorToggle').textContent=open?'Tác vụ ▾':'Tác vụ ▸'};
-   $r('.indoor-world').onclick=e=>{if(e.target.closest('button')||moving)return;const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;const dest=Object.keys(layout.points).map(k=>[k,Math.hypot(layout.points[k][0]-x,y-layout.points[k][1])]).sort((a,b)=>a[1]-b[1])[0];if(dest&&dest[1]<22)walk(dest[0],false)};
-   app.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>b.dataset.station==='exit'?showAction('exit',true):walk(b.dataset.station,true));
+   $r('.indoor-world').onclick=e=>{if(e.target.closest('button')||moving)return;const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;const dest=Object.keys(layout.points).map(k=>[k,Math.hypot(layout.points[k][0]-x,y-layout.points[k][1])]).sort((a,b)=>a[1]-b[1])[0];if(dest&&dest[0]==='exit'&&dest[1]<6){exit();return}if(dest&&dest[1]<22)walk(dest[0],false)};
+   app.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>b.dataset.station==='exit'?exit():walk(b.dataset.station,true));
    const staff=$r('.indoor-npc-label');if(staff){staff.tabIndex=0;staff.setAttribute('role','button');const target=['desk','order','checkout','ticket'].find(k=>layout.points[k]);if(target){staff.onclick=()=>walk(target,true);staff.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk(target,true)}}}}
 
    $r('.indoor-scroll').onkeydown=e=>{const ds={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};if(!ds[e.key]||moving)return;e.preventDefault();const [dx,dy]=ds[e.key],[x,y]=coords(at);const n=layout.edges.flatMap(([a,b])=>a===at?[b]:b===at?[a]:[]).map(k=>{const [nx,ny]=coords(k);return [k,((nx-x)*dx+(ny-y)*dy)/(Math.hypot(nx-x,ny-y)||1)]}).sort((a,b)=>b[1]-a[1])[0];if(n&&n[1]>.1)walk(n[0],false)};
@@ -236,12 +237,12 @@ const PNLIndoor=(()=>{
      toggle.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
      panel.addEventListener('pointerenter',()=>frame.contentWindow.keepCounter());
     };
-    frame.src='assets/pnl-city/justice-v6.html?v=fig28';sc.before(frame);
+    frame.src='assets/pnl-city/justice-v6.html?v=rooms29';sc.before(frame);
    }
 
 
   }
-  function walk(target,interact){if(!valid()||moving||activityBusy||!layout.points[target])return;if(at===target){if(interact)showAction(target,true);return}const steps=route(layout,at,target);if(!steps.length)return;productReset?.();productReset=null;const stamp=++turn;moving=true;PNLCinematic.stop();$r('#indoorActor')?.classList.remove('indoor-seated');$r('#indoorShadow').hidden=false;haltFilm();feedback('Đang đi tới '+(layout.points[target][2]||'lối đi')+'…');app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=true);const next=()=>{if(!valid()||turn!==stamp)return;if(!steps.length){moving=false;pos(at);app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.floor===room);feedback('');showAction(at,interact);return}const n=steps.shift(),[x,y]=coords(at),[nx,ny]=coords(n),ms=Math.max(180,Math.min(800,Math.hypot(nx-x,ny-y)*23));pos(n,ms);center(n);setTimeout(()=>{at=n;next()},ms+12)};next()}
+  function walk(target,interact){if(!valid()||moving||activityBusy||!layout.points[target])return;if(at===target){if(interact)showAction(target,true);return}const steps=route(layout,at,target);if(!steps.length)return;productReset?.();productReset=null;const stamp=++turn;moving=true;PNLCinematic.stop();$r('#indoorActor')?.classList.remove('indoor-seated');$r('#indoorShadow').hidden=false;haltFilm();feedback('Đang đi tới '+(layout.points[target][2]||'lối đi')+'…');app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.station!=='exit');const next=()=>{if(!valid()||turn!==stamp)return;if(!steps.length){moving=false;pos(at);app.querySelectorAll('[data-station],[data-floor]').forEach(b=>b.disabled=b.dataset.floor===room);feedback('');showAction(at,interact);return}const n=steps.shift(),[x,y]=coords(at),[nx,ny]=coords(n),ms=Math.max(180,Math.min(800,Math.hypot(nx-x,ny-y)*23));pos(n,ms);center(n);setTimeout(()=>{at=n;next()},ms+12)};next()}
   function goFloor(target){
    if(!valid()||moving||activityBusy||target===room||!floorGroups[place]?.some(([k])=>k===target))return;
    room=target;layout=layouts[room];at=place==='lawfirm'?'aisle':'lift';renderScene();if(target==='lawfirmCommunity')showCommunityRoster();
@@ -255,7 +256,7 @@ const PNLIndoor=(()=>{
    root.querySelectorAll('[data-lift-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.liftFloor));
   }
   function showAction(st,interact=true){if(!valid())return;W.renderSprite($r('#indoorActor'),id,profile.artIndex);productReset?.();productReset=null;PNLCinematic.stop();const root=$r('#indoorAction');feedback('');const panel=$r('#indoorPanel');if(interact&&panel.hidden){panel.hidden=false;$r('#indoorToggle').setAttribute('aria-expanded','true');$r('#indoorToggle').textContent='Tác vụ ▾'}
-   if(st==='lift'){liftAction(root);return}if(st==='exit'&&interact){if(floorGroups[place]&&room!==place){room=place;layout=layouts[room];at=place==='lawfirm'?'aisle':'lift';renderScene();return}haltFilm();if(room==='hall'){room='cinema';layout=layouts.cinema;at='door';renderScene();return}if(Object.keys(cart).length){root.innerHTML='<h3>Giỏ hàng chưa thanh toán</h3><p>Ra ngoài sẽ bỏ giỏ hàng này.</p><button id="discardCart">Bỏ giỏ và ra phố</button><button id="stay">Ở lại</button>';$r('#discardCart').onclick=()=>{cart={};exit()};$r('#stay').onclick=()=>showAction(st,false);return}exit();return}
+   if(st==='lift'){liftAction(root);return}if(st==='exit'&&interact){exit();return}
    if(place==='center'){
     const notes={gate:'Từ cổng công viên, chọn Thành phố để trở về bản đồ.',bench:'Dừng chân cạnh ghế nghỉ dưới tán cây.',fountain:'Bạn đang đứng cạnh đài phun nước.'};
     root.replaceChildren(el('h3',layout.points[st]?.[2]&&st!=='exit'?layout.points[st][2]:layout.title),el('p',notes[st]||'Chọn cổng, ghế nghỉ hoặc đài nước để đi tới.'));return

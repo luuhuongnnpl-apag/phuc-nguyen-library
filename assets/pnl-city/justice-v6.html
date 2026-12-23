@@ -42,7 +42,7 @@ nav,#tools,footer{display:flex;gap:7px;align-items:center;justify-content:center
 <header><div id="face"></div><div><b id="speaker"></b><small>Sở Tư pháp H</small></div><button id="dismiss" aria-label="Đóng hội thoại">×</button></header>
 <p id="speech" aria-live="polite"></p><div id="answers"></div>
 </section>
-<script src="figure-v1.js?v=fig28"></script><script>
+<script src="figure-v1.js?v=rooms29"></script><script>
 const $=s=>document.querySelector(s),main=$('main'),world=$('#world'),actor=$('#actor'),figure=$('#figure'),tip=$('#tip');
 let nickname='Đoàn Gia Hứa',hidePanel=()=>{},zoom=1,index=0,dest=0,busy=false,px,py;
 window.setupJustice=(n,hide,records,isOpen,leave)=>{exitCity=leave;recordsVisible=isOpen;openRecords=records;nickname=n;hidePanel=hide;statusText()};
@@ -241,6 +241,7 @@ function walk(path,token){
  requestAnimationFrame(step)
 }
 function go(i){
+ if(i===0&&exitCity){journey++;keys.clear();exitCity();return}
  const path=route([px,py],points[i]);if(!path.length){tip.textContent='Chọn khoảng sàn trống.';return}
  const token=++journey;
  keys.clear();window.closeGreeting();hidePanel();dest=i;$('#back').hidden=true;

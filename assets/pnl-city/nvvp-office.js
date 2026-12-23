@@ -218,6 +218,7 @@ function crossDoor(dest){
  scene.canvas.animate?.([{opacity:.3},{opacity:1}],{duration:240})
 }
 function walkDoor(d){
+ if(d[0]==='street'){leaveOffice();return}
  if(modalOpen)return;
  scene.keys.clear();
  scene.go(d[1],d[2],()=>crossDoor(d[0]))

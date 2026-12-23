@@ -93,12 +93,12 @@ const PNLLife=(()=>{
   function setPose(p) { pose = p; W.renderSprite(actor,id,profile.artIndex); actor.dataset.pose = p; scene.dataset.pose = p; shadow.hidden = /^(lie|cover|sleep|wake|shower)$/.test(p); }
   function place(p, duration = 0) {
     if(duration&&at&&pose==='walk')PNLFigure.move(actor,p[0]-at[0],p[1]-at[1],duration);
-    for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 17.5) : 0)) + '%' }
+    for (const el of [actor, tag, shadow]) { el.style.transitionDuration = duration + 'ms'; el.style.left = p[0] + '%'; el.style.top = (p[1] - (el === tag ? (/^(lie|cover|sleep|wake)$/.test(pose) ? 20 : 21.5) : 0)) + '%' }
     at = p;
     if(scene.parentElement.classList.contains('home-view'))scene.parentElement.centerPlayer?.();
   }
   const reload = () => { income = PNLDaily.touch(id); renderHUD() };
-  const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on);
+  const lockZones = on => scene.querySelectorAll('[data-zone]').forEach(b => b.disabled = on && b.dataset.zone !== "door");
   function renderHUD() {
     $r('#homeClock').textContent = '◷ ' + PNLDaily.clockText(income.life.clock) + ' · Giờ mô phỏng' + (PNLDaily.TEST_MODE ? ' · Chế độ thử: mở khóa giờ' : '') + (done(income, 'sleep') ? ' · Đã ngủ' : '');
     $r('#homeCareer').textContent = (income.level ? 'Lv ' + income.level + ' · ' : '') + income.total + ' EXP · đời sống '+income.lifeExp;
@@ -117,7 +117,7 @@ const PNLLife=(()=>{
   // Chạy một chuỗi hành động: khóa khu vực, chống chạy chồng, giải phóng trạng thái khi xong hoặc lỗi.
   async function run(fn) {
     if (busy) return;
-    busy = true; lockZones(true); $r('#homeExit').disabled = true;
+    busy = true; lockZones(true); 
     try { await fn() } catch (err) { status.textContent = err.message }
     finally { if (scene.isConnected) { busy = false; lockZones(false); $r('#homeExit').disabled = false; } }
   }
@@ -265,7 +265,7 @@ const PNLLife=(()=>{
     tv: 'Ngồi sofa, bật tivi và xem chương trình.',
     desk: 'Kiểm tra nhiệm vụ tăng ca và nhật ký thu nhập.',
     shelf: 'Đọc sách, nhận 2 PN một lần/ngày; xem vật dụng đã mua.',
-    door: 'Ra ngoài và trở lại khu dân cư.'
+    door: ''
   };
   function showActions(z, keepStatus = false) {
     reload();
@@ -355,8 +355,8 @@ const PNLLife=(()=>{
     openSheet('peek');
   }
   function leave() {
-    const wb = W.blockFor(id, 'outside');
-    if (wb) { status.textContent = wb; if (!W.read(id).needChange) return; btn('Đến tủ quần áo', () => go('wardrobe', openWardrobe)); return; }
+    if(!alive())return;
+    if(tvOn)setTv(false);
     exit();
   }
   // ---------- Di chuyển trong nhà ----------
@@ -393,12 +393,13 @@ const PNLLife=(()=>{
     if (z === spot && mode !== 'sofa') { showActions(z); openSheet('peek'); if (after) after(); return; }
     run(async () => { await walkTo(z); if (!ok()) return; showActions(z); openSheet('peek'); if (after) after(); });
   }
-  scene.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => go(b.dataset.zone));
+  scene.querySelectorAll('[data-zone]').forEach(b => b.onclick = b.dataset.zone==="door"?leave:() => go(b.dataset.zone));
   scene.onclick = ev => {
     if (ev.target.closest('button') || walking || busy) return;
     const b = scene.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 100, y = (ev.clientY - b.top) / b.height * 100;
     const nearest = Object.entries(stations).map(([k, s]) => [k, Math.hypot(x - s.point[0], y - s.point[1])]).sort((a, c) => a[1] - c[1])[0];
-    if (nearest[1] < 22) go(nearest[0]);
+    if(x>=46&&x<=58&&y>=74&&y<=97){leave();return}
+    if(nearest[0]!=='door'&&nearest[1]<22)go(nearest[0]);
   };
   // ---------- Bảng tác vụ: cạnh bên (máy tính) / bottom sheet (điện thoại) ----------
   const mobile = matchMedia('(max-width: 800px)');
@@ -417,7 +418,7 @@ const PNLLife=(()=>{
     y0 = null;
     panel.dataset.sheet = Math.abs(dy) < 12 ? (i === 0 ? 'peek' : 'min') : dy < 0 ? order[Math.min(2, i + 1)] : order[Math.max(0, i - 1)];
   };
-  $r('#homeExit').onclick = () => { if (busy) return; const wb = W.blockFor(id, 'outside'); if (wb) { status.textContent = wb; openSheet('peek'); return; } go('door', leave); };
+  $r('#homeExit').onclick = leave;
   $r('#wardrobeClose').onclick = () => wdlg.close();
   const clockHost = document.createElement('div');
   $r('.home-v2-hud').after(clockHost);
@@ -430,7 +431,7 @@ const PNLLife=(()=>{
   const ws = W.read(id);
   if (done(income, 'sleep')) { spot = 'bed'; mode = 'bed'; setPose('sleep'); place(SPOT.bedLie); renderHUD(); showActions('bed'); }
   else if (ws.sleptOn && ws.sleptOn !== income.day) { renderHUD(); run(wakeSequence); }
-  else { renderHUD(); showActions(spot); }
+  else { renderHUD(); showActions(spot); if(mobile.matches)panel.dataset.sheet='min';else togglePanel(false); }
 }
  return {mountHome,service,lite,art};
 })();
