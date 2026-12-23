@@ -260,5 +260,8 @@ cv.onclick=e=>{
  walk((e.offsetX-originX)/units,(e.offsetY-originY)/units)
 };
 new ResizeObserver(paint).observe(cv);
+if(typeof render==='function'&&!document.querySelector('main').inert){
 render();lock(true);
 Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=(second?case02.portrait(i):i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
+
+}

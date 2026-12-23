@@ -358,7 +358,7 @@ const PNLDaily=(()=>{
  const side=Object.values(ledger.days).reduce((n,x)=>n+earned(x),0);
  const award=ledger.qsdd01?.award;
  const exp01=[130,170].includes(award?.exp)?award.exp:0;
- const exp02=exp01&&ledger.qsdd02?.award?.exp===150?150:0;
+ const exp02=ledger.qsdd02?.award?.exp===150?150:0;
  const caseExp=exp01+exp02;
  const ts=ledger.practice?.notary;const academyExp=(ts?.graduated?15:0)+Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
   const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=caseExp+Number(c.bonus)*10+Number(c.done)+(jobs+lawJobs)*5+skills.size*skillReward+academyExp+(ts?.acceptXP?30:0)+(ts?.registerXP?30:0),base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,lawHired=ledger.practice?.hired===true,employed=c.hired||lawHired,level=employed?Math.max(levelOf(careerExp),payrollRank(ledger.payroll)):0,today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length+archive(today).length;
@@ -418,10 +418,35 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  function readPosition(id){try{return PNLSync.storage.getItem('pnl.city.position.v1.'+id)||'center'}catch{return 'center'}}
  function position(id,node){try{PNLSync.storage.setItem('pnl.city.position.v1.'+id,node)}catch{}}
  // Keep the award independent of the replayable case and historical PN shifts.
- function saveCase01(id,revision,q){
+ // Older saves have only per-case state. A selection pauses the other
+ // case without clearing its progress, award or replay information.
+ function activeInternCase(ledger){
+  const sel=ledger.internSelection;
+  if(sel)return sel.id;
+  return ['qsdd02','qsdd01'].find(key=>{
+   const n=ledger[key]?.state?.n;
+   return n>1&&n<27
+  })||null
+ }
+ function selectInternCase(id,key,version,revision){
+  const s=load(id),ledger=s.ledger;
+  if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||!jobModes.INTERN.taskIds.includes(key)||
+     (ledger.internSelection?.version??0)!==version||(ledger[key]?.revision??0)!==revision)
+    throw Error('Hồ sơ đã thay đổi. Hãy gặp lại cô Oanh để cập nhật.');
+  ledger.internSelection={id:key,version:version+1};
+  save(s)
+ }
+ function trackInternCase(ledger,key,n,version){
+  const active=activeInternCase(ledger);
+  if((active&&active!==key)||(ledger.internSelection?.version??0)!==version)
+   throw Error('Đã đổi hồ sơ ở cửa sổ khác. Hãy quay lại gặp cô Oanh.');
+  ledger.internSelection={id:n===27?null:key,version}
+ }
+ function saveCase01(id,revision,q,version=0){
   const s=load(id),entry=s.ledger.qsdd01??={revision:0};
   if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||entry.revision!==revision)
    throw Error('Nhân vật hoặc hồ sơ đã thay đổi. Tải lại để tiếp tục.');
+  trackInternCase(s.ledger,'qsdd01',q.n,version);
   if(q.n===27&&!entry.award){
    if(entry.state?.n!==26||!entry.state.decided||![20,-20].includes(entry.state.bonus))throw Error('Cần hoàn tất hồ sơ.');
    entry.award={day:s.day,exp:150+entry.state.bonus,reputation:50};
@@ -436,11 +461,12 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  if(readPosition(id)!==(t==='lawyer'?'lawfirm':'notary'))throw Error('Hãy đến đúng nơi làm việc.');
  assertAllowed(s,'work',10);PNLPractice.step(s,t,k,i,a,value);tick(s,s.life.clock+10);return save(s)
  }
- function saveCase02(id,revision,q){
+ function saveCase02(id,revision,q,version=0){
   const s=load(id),entry=s.ledger.qsdd02??={revision:0};
-  if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||!s.ledger.qsdd01?.award||
+  if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||
      entry.revision!==revision||!Number.isSafeInteger(revision))
    throw Error('Nhân vật hoặc hồ sơ đã thay đổi. Tải lại để tiếp tục.');
+  trackInternCase(s.ledger,'qsdd02',q.n,version);
   const prior=entry.state?.n??1;
   const reset=q.n===1&&entry.award&&q.practiceOnly;
   if(!Number.isInteger(q.n)||q.n<1||q.n>27||(!reset&&q.n!==prior&&q.n!==prior+1))
@@ -455,6 +481,6 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   save(s);
   return entry.revision
  }
- return {saveCase02,saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ return {activeInternCase,selectInternCase,saveCase02,saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 

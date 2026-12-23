@@ -1,26 +1,32 @@
 const $=id=>document.getElementById(id), fresh=()=>({n:1,bonus:0,errors:0,sign:0,ask:0,docs:[],form:{}});let q=fresh(),busy=false;
-const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=ccv02a';
+const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=ccvpick1';
 const playerId=PNLProfile.read()?.characterId;
 const player=playerId&&PNLDaily.touch(playerId);
 if(player?.career.rankId!=='INTERN'){
+ document.querySelector('main').inert=true;
  location.replace(office);
  throw Error('Cần đăng ký tập sự trước.');
 }
-const requested=new URLSearchParams(location.search).get('case');
-const second=!!player.ledger.qsdd01?.award&&requested!=='01';
+const params=new URLSearchParams(location.search);
+const requested=params.get('case'),second=requested==='02';
+const selected=PNLDaily.activeInternCase(player.ledger);
+const selectionVersion=player.ledger.internSelection?.version??0;
+if(!['01','02'].includes(requested)||selected&&selected!=='qsdd'+requested){
+ document.querySelector('main').inert=true;
+ location.replace(office+'&meet=oanh');
+ throw Error('Chọn hồ sơ tại bàn cô Oanh.')
+}
 const caseNumber=second?'02':'01';
 const entry=second?player.ledger.qsdd02:player.ledger.qsdd01;
 if(second){
  document.title='Hồ sơ 02 · VPCC Phúc Nguyên';
  document.querySelector('header button').textContent='Hồ sơ 02';
 }
-function switchCase(number){
- pending.then(()=>{if(!failed)PNLSync.go('index.html?v=ccv02a&case='+String(number).padStart(2,'0'))})
-}
+function meetOanh(){pending.then(()=>PNLSync.go(office+'&meet=oanh'))}
 let revision=entry?.revision??0, replay=!!entry?.award, failed=false, pending=Promise.resolve();
-if(second&&entry&&!entry.state){
+if(entry&&!entry.state){
  document.querySelector('main').inert=true;
- $('save').textContent='Không đọc được Hồ sơ 02. Đã giữ bản gốc.';
+ $('save').textContent='Không đọc được hồ sơ. Đã giữ bản gốc.';
  throw Error('Hồ sơ 02 chưa có trạng thái hợp lệ.')
 }
 if(entry?.state){
@@ -39,7 +45,7 @@ function persist(){
  $('save').textContent='Đang lưu…';
  pending=pending.then(()=>{
   if(failed)return;
-  const write=()=>{revision=(second?PNLDaily.saveCase02:PNLDaily.saveCase01)(playerId,revision,snapshot);$('save').textContent=PNLSync.local?'Đã lưu trên máy':'Hồ sơ '+caseNumber};
+  const write=()=>{revision=(second?PNLDaily.saveCase02:PNLDaily.saveCase01)(playerId,revision,snapshot,selectionVersion);$('save').textContent=PNLSync.local?'Đã lưu trên máy':'Hồ sơ '+caseNumber};
   return navigator.locks?navigator.locks.request('pnl.qsdd'+caseNumber+'.'+playerId,write):write()
  }).catch(e=>{
   failed=true;document.querySelector('main').inert=true;
@@ -110,7 +116,17 @@ case 24:page('Xác nhận lưu trữ',say(3,'Chị đã đối chiếu và nhậ
 case 25:page('Báo cáo hoàn thành',say(1,'Thưa cô, khách đã nộp phí và nhận hợp đồng. Chị Vy đã nhận đủ bộ hồ sơ lưu.'),'Báo cáo cô Oanh');break;
 case 26:page('Nhận đánh giá',say(4,'Cảm ơn Hứa. Em đã xử lý đủ các khâu từ tiếp nhận đến lưu hồ sơ. Cô xác nhận hoàn thành.'),'Nhận thưởng');break;
 case 27:page('Hoàn tất hồ sơ 01','<div id="seal">'+(150+q.bonus)+' EXP · +50 uy tín</div><article>Hoàn thành 26 bước · +150 EXP<br>Xử lý giá lần đầu · '+(q.bonus>0?'+':'')+q.bonus+' EXP<br>Số lần cần sửa · '+q.errors+'</article><p>Hãy nhớ kiểm tra nguồn gốc tài sản dù giấy chứng nhận chỉ ghi tên một người và đối chiếu giá thực tế trước khi soạn.</p><small>'+(q.practiceOnly?'Điểm luyện tập, không cộng lại.':'Chỉ nhận thưởng một lần. Luyện lại không cộng điểm.')+'</small>','Xem hồ sơ','journal()')}
-if(!second&&n===27)s=btn('Sang Hồ sơ 02 · Đất đang thế chấp', 'switchCase(2)')+s;
+if(n===27)s+=btn('Gặp cô Oanh để chọn hồ sơ','meetOanh()','');
+if(n===2&&params.get('random')==='1')s='<small>Cô Oanh giao ngẫu nhiên · Hồ sơ '+caseNumber+'</small>'+s;
 $('body').innerHTML='<h1>'+h+'</h1>'+s;if(n===23)document.querySelectorAll('input').forEach((x,i)=>x.checked=q.archive?.includes(i));$('note').textContent='';document.querySelector('aside').scrollTop=0
 }
 function archiveCase(){if(second)return case02.archive();let [a,b,c]=document.querySelectorAll('input');if(a.checked&&b.checked&&!c.checked)next();else fail('Đối chiếu bản lưu, tài liệu kèm theo và giấy tờ gốc phải trả khách.')}
+
+// Meeting Oanh in the office already covers the approach in step 1.
+// Consume the one-time launch parameters so refresh cannot restart a replay.
+if(params.get('from')==='oanh'&&selected==='qsdd'+caseNumber){
+ const practice=params.get('practice')==='1'&&q.n===27&&replay;
+ history.replaceState(null,'','index.html?v=ccvpick1&case='+caseNumber);
+ if(practice){q=fresh();q.practiceOnly=true;persist()}
+ if(q.n===1){q.n=2;persist()}
+}

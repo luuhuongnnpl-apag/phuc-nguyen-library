@@ -38,15 +38,19 @@ function render(){
  const currentCase=intern&&PNLPractice.internCase(daily);
  const mission=intern?null:PNLDaily.activeTask(daily.today);
  $('questTitle').textContent=intern?currentCase.title:mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
- $('objective').textContent=intern?(currentCase.done?'Đã xong hai hồ sơ. Có thể luyện lại.':'Đến bàn Oanh để mở Hồ sơ '+currentCase.number+'.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
+ $('objective').textContent=intern?(currentCase.id?'Gặp cô Oanh để tiếp tục hoặc đổi ca.':'Gặp công chứng viên tại phòng nghiệp vụ để xem nhiệm vụ.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
  $('questReward').textContent=intern?(daily.caseExp?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
  else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=(st==='new'?'○ ':'↻ ')+mission.name+' · '+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục');b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
- $('travelBtn').textContent=intern?'Mở Hồ sơ '+currentCase.number:'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
+ $('travelBtn').textContent=intern?'Bảng phân công':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
 }
 function openCareerJobMode(){
  if(!refreshDaily())return;
- if(daily.career.rankId==='INTERN')return PNLPractice.openCase01();
+ if(daily.career.rankId==='INTERN'){
+  open('Bảng phân công','<div id="internChoices"><p>Chọn công chứng viên để đến bàn làm việc.</p></div>');
+  PNLPractice.directory($('internChoices'),daily,goStation);
+  return
+ }
  const mode=daily.careerMode;
  
  open('Việc làm · '+mode.title,'<p>Hồ sơ và nhiệm vụ thuộc chức danh hiện tại. Các bước nghiệp vụ được CCV Oanh hướng dẫn.</p><div id="careerJobWorkspace"></div>');
@@ -143,13 +147,42 @@ function escort(){
  if(!scene.go(target.tx,target.tz,()=>{playerArrived=true;finish()})){scene.customer=null;scene.onArrival=null;notify('Đường đi bị chắn. Thử lại.')}
 }
 function bag(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();const t=daily.today.tasks,items=[];if(t.photo==='received'||t.photo==='copied')items.push('01 bản gốc D001');if(t.photo==='copied')items.push('02 bản sao D001 (đủ hai mặt)');if(t.coffee==='picked')items.push('01 ly cà phê của văn phòng');if(t.mail==='assigned')items.push('Phong bì H-002 niêm kín');if(t.mail==='sent')items.push('Biên nhận gửi bảo đảm H-002');if(t.deliver==='assigned')items.push('Phiếu giao nhận P-003');open('Hồ sơ và vật dụng đang giữ','<ul>'+((items.length?items:['Chưa giữ tài liệu hoặc vật dụng']).map(x=>'<li>'+x+'</li>').join(''))+'</ul><p>EXP tích lũy: '+daily.total+' · Ví: '+PNLDaily.money(daily.cash)+'</p>')}
-function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();if(s.id==='internDesk'){practiceBtn.click();return}
+function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){
+  if(scene)scene.player.angle=Math.atan2(s.x-scene.player.x,s.z-scene.player.z);
+  const isCCV=['notary','ha','tuan'].includes(s.id);
+  open((isCCV?'CCV ':s.label+' · ')+s.npc,'<div id="internChoices"></div>');
+  const host=$('internChoices');
+  if(isCCV){
+   PNLPractice.casePicker(host,daily,s.id,goStation);
+  }else{
+   const current=PNLPractice.internCase(daily);
+   const hints={
+    reception:'Xin chào! Em muốn gặp công chứng viên nào? Khi em nhận việc, chị sẽ dẫn khách đến bàn nghiệp vụ.',
+    files:'Mỗi công chứng viên phụ trách một nhóm việc. Em chọn người hướng dẫn để gặp trực tiếp nhé.',
+    sign:'Chị nhận thanh toán và giao biên lai sau khi công chứng viên ký lời chứng.',
+    archive:'Chị kiểm đếm bản lưu và tài liệu kèm theo sau khi khách nhận kết quả.'
+   };
+   const line=document.createElement('p');
+   line.textContent=hints[s.id]||'Em chọn công chứng viên để nhận việc nhé.';
+   host.append(line);
+   const step=current.step;
+   if(current.id&&((s.id==='sign'&&step>=18&&step<=21)||(s.id==='archive'&&step>=22&&step<=24))){
+    const resume=document.createElement('button');
+    resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/26';
+    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=ccvpick1&case='+current.number);
+    host.append(resume)
+   }
+   PNLPractice.directory(host,daily,goStation)
+  }
+  return
+ }
+ if(s.id==='internDesk'){practiceBtn.click();return}
  if(s.id==='ha'||s.id==='tuan'){
    const ha=s.id==='ha';
    open('Công chứng viên · '+s.npc,ha?'<p>Tôi là Hạ. Bàn tập sự của Đoàn Gia Hứa ở cuối dãy bên phải. Em có thể đến đó để xem hồ sơ và nhiệm vụ tập sự.</p><button class="gold-btn" id="guide">Đến bàn tập sự</button>':'<p>Tôi là Tuấn. Máy photocopy ở bên phải lối vào phòng nghiệp vụ. Sau khi sao chụp, em mang bản gốc và bản sao về bàn chị Oanh.</p><button class="gold-btn" id="guide">Đến máy photocopy</button>');
    bind('guide',ha?()=>goStation('internDesk'):goPhoto);return
  }
- if(daily.career.rankId==='INTERN'){openCareerJobMode();return}const current=PNLDaily.activeTask(daily.today),stationTask={notary:'photo',files:'coffee',reception:'escort',sign:'deliver',archive:'mail'}[s.id];if(current&&stationTask!==current.id&&!(s.id==='archive'&&current.id==='deliver')){notify('Nhiệm vụ hiện tại là: '+current.name+'. Hoàn thành hoặc bỏ qua để nhận việc mới.');return}if(s.id==='files')coffeeTask();else if(s.id==='notary')notary();else if(s.id==='reception')reception();else if(s.id==='sign')accounting();else if(s.id==='archive')archiveTask()}
+ const current=PNLDaily.activeTask(daily.today),stationTask={notary:'photo',files:'coffee',reception:'escort',sign:'deliver',archive:'mail'}[s.id];if(current&&stationTask!==current.id&&!(s.id==='archive'&&current.id==='deliver')){notify('Nhiệm vụ hiện tại là: '+current.name+'. Hoàn thành hoặc bỏ qua để nhận việc mới.');return}if(s.id==='files')coffeeTask();else if(s.id==='notary')notary();else if(s.id==='reception')reception();else if(s.id==='sign')accounting();else if(s.id==='archive')archiveTask()}
 function travel(x,z,cb){close();if(!scene){cb();return}notify('Đang di chuyển…');if(!scene.go(x,z,()=>{notify('');cb()})){notify('Không tìm được đường. Hãy chọn lại vị trí.')}} 
 function enterRoom(next){
  if(!scene||next===room)return;
@@ -168,7 +201,7 @@ function goStation(id){
  const offset=s.id==='internDesk'?0:(s.x>0?-1:1)*112/officePlan[s.room].step;
  travel(s.tx+offset,s.tz,()=>speak(s))
 }
-function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
+function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return notify('Photocopy tài liệu · CCV Hạ · Chờ kịch bản');enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
 $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=city15';back.onclick=e=>{e.preventDefault();leaveOffice()};
  for(const [id,name,station] of [['dailyArchive','Lưu trữ','archive'],['dailyAccounting','Kế toán','sign']]){const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>goStation(station);nav.append(b)}
@@ -363,6 +396,18 @@ try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.ar
  scene.playerLabel.textContent=profile.nickname;nav.hidden=true;
  const label=document.createElement('button');label.className='nv-copy';label.textContent='Máy photocopy';label.setAttribute('aria-label','Đi đến máy photocopy');label.onclick=goPhoto;$('worldLabels').append(label);
  style.textContent+=`
+ @media(max-width:720px) and (orientation:portrait){
+  body:has(#internChoices){--sheet:min(390px,54dvh)}
+ }
+ #overlay.scene-dialogue #modalContent #internChoices button.gold-btn{background:#15574d;color:white;border-color:#15574d;justify-content:center}
+ #internChoices .internPending{padding:13px 14px 8px;margin:15px 0;background:#f4ecdf;border-radius:12px;color:#3e483c;font:14px/1.4 system-ui}
+ #internChoices .internPending strong{font-size:13px;color:#79501c}
+ #internChoices .internPending ul{list-style:none;padding:0;margin:6px 0 0}
+ #internChoices .internPending li{padding:7px 0;border-top:1px solid #d9cbb6}
+ #internChoices .internDirectory{margin-top:12px}
+ #internChoices .internDirectory button{display:flex;align-items:center;gap:10px;color:#173e38;background:#fffef9;width:100%;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid #d6c7ab;font:600 14px/1.4 system-ui;margin:7px 0;cursor:pointer}
+ #internChoices .internDirectory button:hover{outline:2px solid #b88b43}
+ #internChoices .internDirectory button:after{content:'›';margin-left:auto;color:#7c5c26;font-size:20px}
  #game .office-door{position:absolute;pointer-events:auto;left:0;top:0;border:1px solid #f3cb80;border-radius:9px;box-shadow:0 2px 8px #07171360;color:#ffdf97;background:#103a37f5;font:600 14px system-ui;min-height:42px;padding:7px 14px;cursor:pointer;z-index:140}
  #game .office-door:hover{background:#255d50}
  #game .office-door[hidden]{display:none}
@@ -428,6 +473,9 @@ bind('managerBtn',()=>goStation('files'));bind('notaryBtn',()=>goStation('notary
 bind('rotateLeft',()=>scene?.rotate(-.13));bind('rotateRight',()=>scene?.rotate(.13));bind('zoomOut',()=>scene?.setZoom(-.1));bind('zoomIn',()=>scene?.setZoom(.1));bind('viewBtn',()=>scene?.toggleView());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(modalOpen||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){scene?.keys.add(k);e.preventDefault()}if(k==='e'&&scene){let nearest=STATIONS.find(s=>scene.nearNPC(s));if(nearest)speak(nearest)}});
 document.addEventListener('keyup',e=>scene?.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>scene?.keys.clear());window.addEventListener('storage',e=>{if(e.key===key||e.key==='pnl.nvvp.daily.v1.'+profile.characterId)notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trước khi tiếp tục.')});
-if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){if(daily.career.rankId==='INTERN')openCareerJobMode();else notify('Chưa có thủ tục hoàn tất để mở chế độ việc làm tập sự.')}
+const meet=new URLSearchParams(location.search).get('meet');
+if(meet==='team'&&daily.career.rankId==='INTERN')openCareerJobMode();
+else if(['oanh','notary','ha','tuan'].includes(meet)&&daily.career.rankId==='INTERN')goStation(meet==='oanh'?'notary':meet);
+else if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){if(daily.career.rankId==='INTERN')notify('Gặp CCV Hạ, Oanh hoặc Tuấn tại phòng nghiệp vụ.');else notify('Chưa có thủ tục hoàn tất để mở chế độ việc làm tập sự.')}
 })();
 

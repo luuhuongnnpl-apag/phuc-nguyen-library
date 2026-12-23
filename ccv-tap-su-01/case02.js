@@ -127,7 +127,7 @@ const case02=(()=>{
   case 24:show('Ký giao nhận',say(3,'Chị đã kiểm đếm đủ danh mục và vào sổ lưu trữ. Hứa ký xác nhận bàn giao nhé.'),'Ký xác nhận và về phòng nghiệp vụ');break;
   case 25:show('Báo cáo hoàn thành',say(1,'Dạ thưa cô, các bên đã ký công chứng, thanh toán và nhận kết quả. Em đã ký bàn giao đầy đủ hồ sơ lưu trữ ạ.'),'Báo cáo cô Oanh');break;
   case 26:show('Đánh giá của cô Oanh',say(4,'Hứa đã không để khách ký tạm. Em làm rõ việc giải chấp và bảo đảm cả hai người mua cùng tham gia. Cô xác nhận hoàn thành hồ sơ này.'),q.practiceOnly?'Kết thúc luyện tập':'Nhận thưởng');break;
-  case 27:show('Hoàn tất hồ sơ 02','<div id="seal">'+(q.practiceOnly?'Đã luyện lại':'+150 EXP · +50 uy tín')+'</div>'+paper('26 bước · '+q.errors+' lần cần sửa','Các bên chọn giải chấp trước. Nếu thế chấp vẫn còn, cần xem xét sự đồng ý của bên nhận thế chấp và các điều kiện liên quan. Không suy đoán quyền ký thay chỉ từ quan hệ vợ chồng.')+'<small>Đã đủ điều kiện nhận ca tiếp theo khi có. Luyện lại không cộng điểm.</small>'+btn('Xem nhật ký','journal()')+btn('Xem lại Hồ sơ 01','switchCase(1)',''),'Về VPCC','leaveCase()');break
+  case 27:show('Hoàn tất hồ sơ 02','<div id="seal">'+(q.practiceOnly?'Đã luyện lại':'+150 EXP · +50 uy tín')+'</div>'+paper('26 bước · '+q.errors+' lần cần sửa','Các bên chọn giải chấp trước. Nếu thế chấp vẫn còn, cần xem xét sự đồng ý của bên nhận thế chấp và các điều kiện liên quan. Không suy đoán quyền ký thay chỉ từ quan hệ vợ chồng.')+'<small>Luyện lại không cộng thêm điểm.</small>'+btn('Xem nhật ký','journal()'),'Về VPCC','leaveCase()');break
   }
  }
  return {names,portrait,page,valid,canAdvance,update,inspect,verify,draftCheck,archive,quote,journal}

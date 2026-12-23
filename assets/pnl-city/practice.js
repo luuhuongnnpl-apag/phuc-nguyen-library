@@ -123,17 +123,124 @@ function mountLawStation(root,id,place,station,refresh,profile,initial=false){
 }
 
 function agency(t){return t==='lawyer'?'Đoàn luật sư nơi công ty đặt trụ sở':'Sở Tư pháp nơi VPCC đặt trụ sở'}
+// Staff assignments for INTERN only. An empty scenarios array is a reserved
+// slot, never an actionable task. Keep legacy NVVP work and its rewards separate.
+const staff={
+ ha:{name:'Hạ',scope:'Chứng thực và việc văn phòng',tasks:[
+  ['copy-cert','Cấp bản sao, chứng thực bản sao',[]],
+  ['signature-cert','Chứng thực chữ ký',[]],
+  ['contract-cert','Chứng thực hợp đồng',[]],
+  ['copy','Photocopy tài liệu',[]],
+  ['file','Gửi hồ sơ đã thực hiện cho lưu trữ',[]],
+  ['escort','Đưa khách đến quầy thanh toán',[]]
+ ]},
+ notary:{name:'Oanh',scope:'Đất đai, mua bán xe và thế chấp',tasks:[
+  ['land-transfer','Hợp đồng chuyển nhượng quyền sử dụng đất',[
+   {id:'qsdd01',number:'01',subject:'Chuyển nhượng quyền sử dụng đất',parties:'Ông Hùng và anh Khoa'},
+   {id:'qsdd02',number:'02',subject:'Chuyển nhượng đất đang thế chấp',parties:'Chị Hà và anh Vinh'}
+  ]],
+  ['car-sale','Hợp đồng mua bán ô tô',[]],
+  ['motorbike-sale','Hợp đồng mua bán xe máy',[]],
+  ['land-gift','Hợp đồng tặng cho quyền sử dụng đất',[]],
+  ['mortgage','Hợp đồng thế chấp',[]]
+ ]},
+ tuan:{name:'Tuấn',scope:'Ủy quyền, di chúc và thừa kế',tasks:[
+  ['mandate','Hợp đồng ủy quyền',[]],
+  ['will','Di chúc',[]],
+  ['renounce','Văn bản từ chối nhận di sản thừa kế',[]],
+  ['partition','Thỏa thuận phân chia di sản thừa kế',[]]
+ ]}
+};
+const casesFor=station=>(staff[station]?.tasks||[]).flatMap(([type,,list])=>list.map(item=>({...item,type,station})));
+const internCases=Object.keys(staff).flatMap(casesFor);
 function internCase(d){
- const second=!!d.ledger.qsdd01?.award, done=!!d.ledger.qsdd02?.award;
- return {id:second?'qsdd02':'qsdd01',number:second?'02':'01',done,
-  title:second?(done?'Đã hoàn thành · ':'')+'Hồ sơ 02 · Chuyển nhượng đất đang thế chấp':'Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất'}
+ const active=PNLDaily.activeInternCase(d.ledger);
+ const item=internCases.find(c=>c.id===active);
+ const done=internCases.length>0&&internCases.every(c=>d.ledger[c.id]?.award);
+ const title=item?'Hồ sơ '+item.number+' · '+item.subject:done?'Đã hoàn thành các hồ sơ hiện có':'Gặp công chứng viên để nhận việc';
+ return {id:active,done,title,number:item?.number,station:item?.station,step:d.ledger[active]?.state?.n}
 }
-function openCase01(){
- const d=PNLDaily.touch(PNLProfile.read().characterId);
- PNLSync.go('ccv-tap-su-01/index.html?v=ccv02a&case='+internCase(d).number)
+function directory(root,d,visit,except){
+ const group=el('div');group.className='internDirectory';
+ const current=internCase(d);
+ for(const [key,person] of Object.entries(staff)){
+  if(key===except)continue;
+  const items=casesFor(key),button=el('button'),caption=el('span');
+  const info=el('span',person.scope);
+  info.style.cssText='display:block;font-size:13px;font-weight:400;margin-top:2px';
+  const status=current.station===key&&current.step?'Hồ sơ '+current.number+' · Bước '+current.step+'/26':items.length?items.length+' tình huống':'Chờ kịch bản';
+  caption.append(document.createTextNode('CCV '+person.name+' · '+status),info);
+  button.type='button';button.dataset.visit=key;button.append(caption);
+  button.onclick=()=>visit(key);
+  group.append(button)
+ }
+ root.append(group)
+}
+function pendingList(root,person){
+ const waiting=person.tasks.filter(([, ,entries])=>!entries.length);
+ if(!waiting.length)return;
+ const box=el('div');box.className='internPending';
+ const heading=el('strong','Chờ kịch bản · '+waiting.length+' nhiệm vụ');
+ const list=el('ul');
+ for(const [key,subject] of waiting){
+  const row=el('li',subject);row.dataset.pending=key;
+  list.append(row)
+ }
+ box.append(heading,list);root.append(box)
+}
+function casePicker(root,d,station='notary',visit){
+ const current=internCase(d),person=staff[station],available=casesFor(station);
+ root.replaceChildren();
+ if(!person)return;
+ if(!available.length){
+  root.append(el('p',person.scope+' · Chưa có tình huống để nhận.'));
+  pendingList(root,person);
+  if(visit)directory(root,d,visit,station);
+  return
+ }
+ const intro=el('p',current.id?'Em có thể tiếp tục hồ sơ đang làm hoặc đổi ca. Cô sẽ giữ lại bước em đã làm.':
+  current.done?'Em đã hoàn thành cả hai hồ sơ. Luyện lại sẽ không cộng thêm điểm.':
+  'Em muốn tiếp nhận hồ sơ nào, hay để cô giao ngẫu nhiên?');
+ const feedback=el('p');feedback.setAttribute('role','status');
+ let choosing=false;
+ function choose(item,random){
+  if(choosing)return;
+  choosing=true;
+  try{
+   const old=d.ledger[item.id],again=old?.state?.n===27;
+   PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
+   PNLSync.go('ccv-tap-su-01/index.html?v=ccvpick1&case='+item.number+'&from=oanh'+(random?'&random=1':'')+(again?'&practice=1':''))
+  }catch(e){choosing=false;feedback.textContent=e.message}
+ }
+ root.append(intro);
+ for(const item of available){
+  const entry=d.ledger[item.id],n=entry?.state?.n;
+  const button=el('button'),text=el('span');
+  button.type='button';button.dataset.case=item.number;
+  const status=n===27?'Đã xong · Luyện lại':n>1?(entry.award?'Luyện lại · ':item.id===current.id?'Tiếp tục · ':'Tạm dừng · ')+'Bước '+n+'/26':'Chưa nhận';
+  const label=el('span','Hồ sơ '+item.number+'  ·  '+status);
+  label.style.cssText='display:block;color:#83541a;font-size:12px;margin-bottom:3px';
+  const sub=el('span',item.parties);
+  sub.style.cssText='display:block;font-size:13px;font-weight:400;margin-top:3px';
+  text.append(label,document.createTextNode(item.subject),sub);
+  button.append(text);
+  if(current.id===item.id)button.style.borderColor='#147359';
+  button.onclick=()=>choose(item,false);
+  root.append(button)
+ }
+ const random=el('button','Để cô Oanh giao ngẫu nhiên');
+ random.type='button';random.className='gold-btn';random.dataset.case='random';
+ random.onclick=()=>{
+  const open=available.filter(c=>!d.ledger[c.id]?.award);
+  const pool=open.length?open:available;
+  choose(pool[Math.floor(Math.random()*pool.length)],true)
+ };
+ root.append(random,feedback);
+ pendingList(root,person);
+ if(visit)directory(root,d,visit,station)
 }
 function route(d,t){
- if(t==='notary'&&d.career.rankId==='INTERN')return [internCase(d).id];
+ if(t==='notary'&&d.career.rankId==='INTERN')return internCases.map(c=>c.id);
  const p=d.ledger.practice||{},r=p[t]||{},jobs=[];
  const law=t==='lawyer',has=law?p.hired:d.c.hired;
  if(has)jobs.push(law?'desk':'file',...(law?['calendar']:[]));else if(law)jobs.push('hire');
@@ -177,8 +284,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
  if(t==='notary'&&d.career.rankId==='INTERN'){
-  const b=el('button',internCase(d).title);
-  b.onclick=openCase01;root.replaceChildren(b);return
+  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=ccvpick1&meet='+key));return
  }
  root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Chức danh hiện tại · '+(law?'Luật sư tập sự':D.careerMode(d.ledger.career.rankId).title)+' · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;
@@ -265,5 +371,5 @@ function internshipCard(root,id,place,refresh){
  const msg=line('Hồ sơ mô phỏng trong game.');msg.setAttribute('role','status');
  b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());if(!accept){PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=city15&jobMode=notary-intern');return}card.remove();refresh();internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
 }
-return {internCase,openCase01,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
+return {internCase,casePicker,directory,casesFor,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();
