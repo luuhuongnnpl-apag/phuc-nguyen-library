@@ -83,7 +83,7 @@ const PNCity = (() => {
     if(rank==='NVVP'){
      items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);
      if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}
-    }else if(rank==='INTERN')items.push(['Mở nhiệm vụ công chứng viên tập sự','VPCC Phúc Nguyên']);
+    }else if(rank==='INTERN')items.push(['Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất','VPCC Phúc Nguyên']);
     else if(rank==='NOTARY')items.push(['Tiếp nhận hồ sơ công chứng','VPCC Phúc Nguyên']);
     else if(rank==='OFFICE_HEAD')items.push(['Theo dõi hồ sơ và hoạt động VPCC','VPCC Phúc Nguyên']);
     else items.push(['Tiếp tục lộ trình công chứng viên','VPCC Phúc Nguyên']);
@@ -159,7 +159,7 @@ try{const d=PNLDaily.touch(profile.characterId);PNLDaily.travelTime(profile.char
   if(moving||!destinations.includes(at))return;
   if(at==='homes'){showHome();return}
   
-if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=city15';return}
+if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');return}PNLDaily.position(profile.characterId,'notary');location.href='hanh-trinh-nghe-luat-3d.html?entry=city&v=ccv01v3';return}
   const dialog=document.querySelector('#cityPlaceDialog'),body=document.querySelector('#cityPlaceBody');let d;
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
 

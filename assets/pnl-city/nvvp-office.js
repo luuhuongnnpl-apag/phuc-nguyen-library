@@ -36,15 +36,16 @@ function render(){
  $('hudName').textContent=profile.nickname;document.querySelector('.level-tag').textContent=String(daily.level||1);$('hudRole').textContent=mode.title;$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Đời sống '+daily.lifeExp+' · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.max(0,Math.min(100,100*(daily.careerExp-daily.levelStartExp)/(daily.nextLevelExp-daily.levelStartExp)))+'%';
  $('questType').textContent=(intern?'CCV tập sự':'NVVP · '+daily.day)+' · '+PNLDaily.clockText(daily.life.clock);
  const mission=intern?null:PNLDaily.activeTask(daily.today);
- $('questTitle').textContent=intern?'Việc làm · '+mode.title:mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
- $('objective').textContent=intern?'Thực hiện từng việc theo hướng dẫn. Có thể bỏ qua để nhận việc khác; việc chưa hoàn thành không có điểm.':mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
- $('questReward').textContent=intern?'Điểm được ghi nhận khi hoàn tất':mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
+ $('questTitle').textContent=intern?'Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất':mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
+ $('objective').textContent=intern?'Đến bàn Oanh để mở Hồ sơ 01.':mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
+ $('questReward').textContent=intern?(daily.caseExp?daily.caseExp+' EXP · 50 uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
  else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=(st==='new'?'○ ':'↻ ')+mission.name+' · '+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục');b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
- $('travelBtn').textContent=intern?'Mở nhiệm vụ nghề nghiệp':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
+ $('travelBtn').textContent=intern?'Mở Hồ sơ 01':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
 }
 function openCareerJobMode(){
  if(!refreshDaily())return;
+ if(daily.career.rankId==='INTERN')return PNLPractice.openCase01();
  const mode=daily.careerMode;
  
  open('Việc làm · '+mode.title,'<p>Hồ sơ và nhiệm vụ thuộc chức danh hiện tại. Các bước nghiệp vụ được CCV Oanh hướng dẫn.</p><div id="careerJobWorkspace"></div>');
@@ -58,7 +59,7 @@ function taskGo(id){if(!refreshDaily())return;const current=PNLDaily.activeTask(
  goStation(PNLDaily.tasks.find(t=>t.id===id).station);
 }
 function deadlineText(t){const stage=daily.today.tasks[t.id],timer=daily.today.timing?.[t.id];if(stage==='done')return ' · Đã bàn giao · có thể nhận việc mới';if(stage==='new')return ' · Hạn '+PNLDaily.minutes(t.id)+' phút thực tế từ lúc nhận';if(!timer)return ' · Việc cũ, không tính thưởng';const left=Math.ceil((timer.accepted+PNLDaily.minutes(t.id)*60000-Date.now())/60000);return left>0?' · Còn khoảng '+left+' phút':' · Quá hạn thưởng, vẫn được EXP'}
-function board(){if(!refreshDaily())return;const t=PNLDaily.activeTask(daily.today),st=t&&daily.today.tasks[t.id];open(t?'Nhiệm vụ hiện tại':'Đã xong lượt nhiệm vụ','<p>'+(t?t.name+' · '+t.giver+' · '+(st==='new'?'Chưa bắt đầu':'Đang thực hiện'):daily.completed+' việc đã hoàn thành trong ngày.')+'</p><p>Hoàn thành nhiệm vụ được +5 EXP. Bỏ qua nhiệm vụ đang làm sẽ không được điểm.</p>'+(t?'<button class="gold-btn" id="currentMission">'+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục nhiệm vụ')+'</button> <button class="gold-btn" id="skipMission">Bỏ qua · nhận nhiệm vụ mới</button>':'<button class="gold-btn" id="newRound">Bắt đầu lượt mới</button>')+'<p>Level '+daily.level+' · '+daily.careerExp+' EXP · Ví '+PNLDaily.money(daily.cash)+'</p>');if(t){bind('currentMission',()=>taskGo(t.id));bind('skipMission',()=>{try{daily=PNLDaily.skipTask(profile.characterId,t.id,daily.day);render();board()}catch(e){notify(e.message)}})}else bind('newRound',()=>{try{const next=PNLDaily.restartMission(profile.characterId,daily.day);refreshDaily();render();close();taskGo(next.id)}catch(e){notify(e.message)}})}
+function board(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();const t=PNLDaily.activeTask(daily.today),st=t&&daily.today.tasks[t.id];open(t?'Nhiệm vụ hiện tại':'Đã xong lượt nhiệm vụ','<p>'+(t?t.name+' · '+t.giver+' · '+(st==='new'?'Chưa bắt đầu':'Đang thực hiện'):daily.completed+' việc đã hoàn thành trong ngày.')+'</p><p>Hoàn thành nhiệm vụ được +5 EXP. Bỏ qua nhiệm vụ đang làm sẽ không được điểm.</p>'+(t?'<button class="gold-btn" id="currentMission">'+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục nhiệm vụ')+'</button> <button class="gold-btn" id="skipMission">Bỏ qua · nhận nhiệm vụ mới</button>':'<button class="gold-btn" id="newRound">Bắt đầu lượt mới</button>')+'<p>Level '+daily.level+' · '+daily.careerExp+' EXP · Ví '+PNLDaily.money(daily.cash)+'</p>');if(t){bind('currentMission',()=>taskGo(t.id));bind('skipMission',()=>{try{daily=PNLDaily.skipTask(profile.characterId,t.id,daily.day);render();board()}catch(e){notify(e.message)}})}else bind('newRound',()=>{try{const next=PNLDaily.restartMission(profile.characterId,daily.day);refreshDaily();render();close();taskGo(next.id)}catch(e){notify(e.message)}})}
 function leaveOffice(){close();const exit=()=>{PNLDaily.position(profile.characterId,'notary');location.href='phong-thuc-hanh.html?from=office&v=city17'};exit()}
 function recruitment(){
  if(state.hired){coffeeTask();return}
@@ -140,8 +141,8 @@ function escort(){
  scene.onArrival=()=>{customerArrived=true;finish()};notify('Đang dẫn khách tới kế toán…');
  if(!scene.go(target.tx,target.tz,()=>{playerArrived=true;finish()})){scene.customer=null;scene.onArrival=null;notify('Đường đi bị chắn. Thử lại.')}
 }
-function bag(){if(!refreshDaily())return;const t=daily.today.tasks,items=[];if(t.photo==='received'||t.photo==='copied')items.push('01 bản gốc D001');if(t.photo==='copied')items.push('02 bản sao D001 (đủ hai mặt)');if(t.coffee==='picked')items.push('01 ly cà phê của văn phòng');if(t.mail==='assigned')items.push('Phong bì H-002 niêm kín');if(t.mail==='sent')items.push('Biên nhận gửi bảo đảm H-002');if(t.deliver==='assigned')items.push('Phiếu giao nhận P-003');open('Hồ sơ và vật dụng đang giữ','<ul>'+((items.length?items:['Chưa giữ tài liệu hoặc vật dụng']).map(x=>'<li>'+x+'</li>').join(''))+'</ul><p>EXP tích lũy: '+daily.total+' · Ví: '+PNLDaily.money(daily.cash)+'</p>')}
-function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;if(s.id==='internDesk'){practiceBtn.click();return}
+function bag(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();const t=daily.today.tasks,items=[];if(t.photo==='received'||t.photo==='copied')items.push('01 bản gốc D001');if(t.photo==='copied')items.push('02 bản sao D001 (đủ hai mặt)');if(t.coffee==='picked')items.push('01 ly cà phê của văn phòng');if(t.mail==='assigned')items.push('Phong bì H-002 niêm kín');if(t.mail==='sent')items.push('Biên nhận gửi bảo đảm H-002');if(t.deliver==='assigned')items.push('Phiếu giao nhận P-003');open('Hồ sơ và vật dụng đang giữ','<ul>'+((items.length?items:['Chưa giữ tài liệu hoặc vật dụng']).map(x=>'<li>'+x+'</li>').join(''))+'</ul><p>EXP tích lũy: '+daily.total+' · Ví: '+PNLDaily.money(daily.cash)+'</p>')}
+function speak(s){dialogueStation=s;$('areaName').textContent=s.label;if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();if(s.id==='internDesk'){practiceBtn.click();return}
  if(s.id==='ha'||s.id==='tuan'){
    const ha=s.id==='ha';
    open('Công chứng viên · '+s.npc,ha?'<p>Tôi là Hạ. Bàn tập sự của Đoàn Gia Hứa ở cuối dãy bên phải. Em có thể đến đó để xem hồ sơ và nhiệm vụ tập sự.</p><button class="gold-btn" id="guide">Đến bàn tập sự</button>':'<p>Tôi là Tuấn. Máy photocopy ở bên phải lối vào phòng nghiệp vụ. Sau khi sao chụp, em mang bản gốc và bản sao về bàn chị Oanh.</p><button class="gold-btn" id="guide">Đến máy photocopy</button>');
@@ -166,9 +167,9 @@ function goStation(id){
  const offset=s.id==='internDesk'?0:(s.x>0?-1:1)*112/officePlan[s.room].step;
  travel(s.tx+offset,s.tz,()=>speak(s))
 }
-function goPhoto(){enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
+function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
 $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
- const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=city15';back.onclick=e=>{e.preventDefault();leaveOffice()};
+ const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=ccv01v3';back.onclick=e=>{e.preventDefault();leaveOffice()};
  for(const [id,name,station] of [['dailyArchive','Lưu trữ','archive'],['dailyAccounting','Kế toán','sign']]){const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>goStation(station);nav.append(b)}
  const practiceBtn=document.createElement('button');practiceBtn.textContent='Hồ sơ & tập sự';nav.append(practiceBtn);
  practiceBtn.onclick=()=>{if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){openCareerJobMode();return}open('Bàn nghiệp vụ','<div id="practicePanel"></div>');PNLPractice.mount($('practicePanel'),profile.characterId,'notary',render,profile)};
