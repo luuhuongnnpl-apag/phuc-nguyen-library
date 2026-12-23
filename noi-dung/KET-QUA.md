@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:05 23/12/2026
+# Kết quả dựng nội dung — 20:37 23/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,17 +13,11 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/nvvp-daily.js
-      - assets/pnl-city/nvvp-office.js
-      - assets/pnl-city/pnl-wardrobe.js
-      - assets/pnl-city/practice.js
-      - ccv-tap-su-01/batch.js
-      - ccv-tap-su-01/case.js
-      - ccv-tap-su-01/dossiers.css
-      - ccv-tap-su-01/dossiers.js
-      - ccv-tap-su-01/index.html
-      - ccv-tap-su-01/scene.js
-      - hanh-trinh-nghe-luat-3d.html
-      - tools/check_intern_batch.py
+      - .claude/skills/tthnnl/SKILL.md
+      - docs/tthnnl/PROJECT-BACKLOG.md
+      - docs/tthnnl/PROJECT-CORE.md
+      - docs/tthnnl/PROJECT-STATUS.md
+      - docs/tthnnl/PROJECT-TEST.md
+      - docs/tthnnl/README.md
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51339261441 · commit 6089348
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51345721872 · commit 5bdd9f3
