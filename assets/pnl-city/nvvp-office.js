@@ -41,7 +41,7 @@ function render(){
  $('objective').textContent=intern?(currentCase.id?'Gặp cô Oanh để tiếp tục hoặc đổi ca.':'Gặp công chứng viên tại phòng nghiệp vụ để xem nhiệm vụ.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
  $('questReward').textContent=intern?(daily.caseExp?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
- else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=(st==='new'?'○ ':'↻ ')+mission.name+' · '+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục');b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
+ else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=st==='new'?'Gặp '+station(mission.station).npc+' · '+station(mission.station).label:'↻ '+mission.name+' · Tiếp tục';b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
  $('travelBtn').textContent=intern?'Bảng phân công':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
 }
 function openCareerJobMode(){
@@ -63,7 +63,7 @@ function taskGo(id){if(!refreshDaily())return;const current=PNLDaily.activeTask(
  goStation(PNLDaily.tasks.find(t=>t.id===id).station);
 }
 function deadlineText(t){const stage=daily.today.tasks[t.id],timer=daily.today.timing?.[t.id];if(stage==='done')return ' · Đã bàn giao · có thể nhận việc mới';if(stage==='new')return ' · Hạn '+PNLDaily.minutes(t.id)+' phút thực tế từ lúc nhận';if(!timer)return ' · Việc cũ, không tính thưởng';const left=Math.ceil((timer.accepted+PNLDaily.minutes(t.id)*60000-Date.now())/60000);return left>0?' · Còn khoảng '+left+' phút':' · Quá hạn thưởng, vẫn được EXP'}
-function board(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();const t=PNLDaily.activeTask(daily.today),st=t&&daily.today.tasks[t.id];open(t?'Nhiệm vụ hiện tại':'Đã xong lượt nhiệm vụ','<p>'+(t?t.name+' · '+t.giver+' · '+(st==='new'?'Chưa bắt đầu':'Đang thực hiện'):daily.completed+' việc đã hoàn thành trong ngày.')+'</p><p>Hoàn thành nhiệm vụ được +5 EXP. Bỏ qua nhiệm vụ đang làm sẽ không được điểm.</p>'+(t?'<button class="gold-btn" id="currentMission">'+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục nhiệm vụ')+'</button> <button class="gold-btn" id="skipMission">Bỏ qua · nhận nhiệm vụ mới</button>':'<button class="gold-btn" id="newRound">Bắt đầu lượt mới</button>')+'<p>Level '+daily.level+' · '+daily.careerExp+' EXP · Ví '+PNLDaily.money(daily.cash)+'</p>');if(t){bind('currentMission',()=>taskGo(t.id));bind('skipMission',()=>{try{daily=PNLDaily.skipTask(profile.characterId,t.id,daily.day);render();board()}catch(e){notify(e.message)}})}else bind('newRound',()=>{try{const next=PNLDaily.restartMission(profile.characterId,daily.day);refreshDaily();render();close();taskGo(next.id)}catch(e){notify(e.message)}})}
+function board(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return openCareerJobMode();const t=PNLDaily.activeTask(daily.today),st=t&&daily.today.tasks[t.id];open(t?'Nhiệm vụ hiện tại':'Đã xong lượt nhiệm vụ','<p>'+(t?t.name+' · '+t.giver+' · '+(st==='new'?'Chưa bắt đầu':'Đang thực hiện'):daily.completed+' việc đã hoàn thành trong ngày.')+'</p><p>Hoàn thành nhiệm vụ được +5 EXP. Bỏ qua nhiệm vụ đang làm sẽ không được điểm.</p>'+(t?'<button class="gold-btn" id="currentMission">'+(st==='new'?'Gặp người phụ trách':'Tiếp tục nhiệm vụ')+'</button> <button class="gold-btn" id="skipMission">Bỏ qua · nhận nhiệm vụ mới</button>':'<button class="gold-btn" id="newRound">Bắt đầu lượt mới</button>')+'<p>Level '+daily.level+' · '+daily.careerExp+' EXP · Ví '+PNLDaily.money(daily.cash)+'</p>');if(t){bind('currentMission',()=>taskGo(t.id));bind('skipMission',()=>{try{daily=PNLDaily.skipTask(profile.characterId,t.id,daily.day);render();board()}catch(e){notify(e.message)}})}else bind('newRound',()=>{try{const next=PNLDaily.restartMission(profile.characterId,daily.day);refreshDaily();render();close();taskGo(next.id)}catch(e){notify(e.message)}})}
 function leaveOffice(){close();const exit=()=>{PNLDaily.position(profile.characterId,'notary');PNLSync.go('phong-thuc-hanh.html?from=office&v=city17')};exit()}
 function recruitment(){
  if(state.hired){coffeeTask();return}
@@ -200,7 +200,7 @@ function travel(x,z,cb){close();if(!scene){cb();return}notify('Đang di chuyển
 function enterRoom(next){
  if(!scene||next===room)return;
  if(!details.hidden)toggle.click();close();scene.stop();scene.customer=null;scene.onArrival=null;escortReady=false;
- room=next;$('game').classList.toggle('office-lobby',room==='lobby');scene.pan=0;scene.zoom=1;scene.overview=false;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
+ room=next;scene.pan=0;scene.zoom=1;scene.overview=false;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
  Object.assign(scene.player,{x:0,z:4.6,angle:Math.PI});
  $('areaName').textContent=ROOMS[room];notify('');
  document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));
@@ -215,7 +215,7 @@ function goStation(id){
  travel(s.tx+offset,s.tz,()=>speak(s))
 }
 function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return notify('Photocopy tài liệu · CCV Hạ · Chờ kịch bản');enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
-$('game').classList.toggle('office-lobby',room==='lobby');$('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
+$('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=city15';back.onclick=e=>{e.preventDefault();leaveOffice()};
  for(const [id,name,station] of [['dailyArchive','Lưu trữ','archive'],['dailyAccounting','Kế toán','sign']]){const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>goStation(station);nav.append(b)}
  const practiceBtn=document.createElement('button');practiceBtn.textContent='Hồ sơ & tập sự';nav.append(practiceBtn);
@@ -452,7 +452,7 @@ try{scene=new Suite($('scene'),$('worldLabels'));scene.look={artIndex:profile.ar
  #game .quest-hud{top:15px;bottom:auto;right:15px;left:auto}
  #game .quest-hud:has(#questDetails[hidden]){width:210px}
  #game #questSteps{display:block;padding:0 10px;list-style:none;font-size:12px;line-height:1.3}
- #game #questSteps:empty,#game.office-lobby .quest-hud:has(#questDetails[hidden]) #questSteps{display:none}
+ #game #questSteps:empty{display:none}
  #game .rpg-camera{top:auto;bottom:18px}
  #game [data-npc=internDesk] .talk-call{display:none}
  #game [data-npc=internDesk]{background:#174f51;color:#fff}
