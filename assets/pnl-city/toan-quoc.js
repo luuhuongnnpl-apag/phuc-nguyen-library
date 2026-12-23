@@ -34,7 +34,10 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  function camera(){
   const w=stage.clientWidth,h=stage.clientHeight;
   const k=focus?Math.min(1.42,Math.max(1,w/750)):zoom;
-  const size=(focus?Math.max(w*1.12,h*1672/941):Math.max(w,h*1672/941))*k;world.style.marginTop=Math.max(0,(h-size*941/1672)/2)+'px';
+  // In the landscape lobby keep all four entrances in view at normal zoom.
+  const overview=current==='lobby'&&!focus&&zoom===1&&w>=1.5*h;
+  world.style.height=overview?Math.ceil(Math.max(h,w*941/1672))+'px':'';
+  const size=overview?w:(focus?Math.max(w*1.12,h*1672/941):Math.max(w,h*1672/941))*k;world.style.marginTop=Math.max(0,(h-size*941/1672)/2)+'px';
   world.style.width=Math.ceil(size)+'px';
   const fx=focus?(focus.x+x)/2:x,fy=focus?(focus.y+y-12)/2:y-rooms[current].scale/2;
   stage.scrollLeft=size*(current==='lobby'&&y===90&&!focus&&zoom===1?50:fx)/100-w/2;stage.scrollTop=!focus&&zoom===1&&y===90?Math.max(0,size*941/1672*.925-h):size*941/1672*fy/100-h*.5

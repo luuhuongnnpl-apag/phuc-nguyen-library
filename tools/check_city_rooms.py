@@ -75,6 +75,15 @@ for w,h in [(1454,794),(390,844)]:
   before=ev('exits')
   p.locator('#indoorLeave').click()
   assert ev('exits')==before+1
+p.set_viewport_size({'width':1366,'height':900})
+mount('lawfirm')
+assert ev('''()=>{const stage=document.querySelector('.tq-stage').getBoundingClientRect();
+ const doors=[...document.querySelectorAll('.tq-world [data-destination]')];
+ return doors.length===4 && doors.every(d=>{const r=d.getBoundingClientRect();
+ return r.left>=stage.left && r.right<=stage.right && r.top>=stage.top && r.bottom<=stage.bottom})
+ && document.querySelector('.tq-world').clientWidth<=stage.width+1
+ && document.querySelector('.tq-world').clientHeight>=stage.height-1}''')
+if shots:p.screenshot(path=f"{shots}/1366-lobby.png")
 p.set_viewport_size({'width':1454,'height':794})
 ev("PNLDaily.position('city-1','homeInterior')")
 p.goto(url+'phong-thuc-hanh.html?from=office')
