@@ -62,12 +62,14 @@ function arrange(snap){
  cancelAnimationFrame(frameId);let n=q.n,admin=n>=18&&n<=24,meeting=n>=3&&n<=17;
  let target=admin?{2:[836,545,1],3:[1246,545,1],1:[n>=23?1120:570,731]}:{4:meeting?seats[4]:[300,548,1],1:meeting?seats[1]:[n===1?1340:365,690]};
  if(n===3)target[0]=[477,760];
- if(admin&&n<=21){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=9)target[6]=seats[6]}
+ if(second&&admin)target[1]=n>=23?[1075,744]:[603,725];
+ if(second&&admin&&n===18&&!q.atDesk)target[1]=[472,759];
+ if(admin&&n<=21){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=(second?11:9)||second&&n===10&&q.ask===15)target[6]=seats[6]}
  if(admin!==roomA){for(let i in actors)delete actors[i];roomA=admin;cv.animate([{opacity:.3},{opacity:1}],350)}
  let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22?1:1.17,oldC=cam,oldZ=zoom;
  for(let i in actors)if(!target[i])delete actors[i];
  for(let [i,[x,y,seat]] of Object.entries(target)){
-  let old=actors[i]||{x:seat===1?x: i==6||i==7?1650: -70-Number(i)*34,y:seat===1?y:y-10};
+  let old=actors[i]||{x:second&&admin&&seat===4?x:seat===1?x: i==6||i==7?1650: -70-Number(i)*34,y:second&&admin&&seat===4?1120:seat===1?y:y-10};
   const route=[];
   let px=old.x,py=old.y,d=0;
   function via(nx,ny){
@@ -77,7 +79,12 @@ function arrange(snap){
    px=nx;py=ny;d+=len
   }
   if(!snap&&(x!==old.x||y!==old.y)){
-   if(seat===3){
+   if(second&&+i===1&&old.free&&!admin){via(old.x,598);via(x,598)}
+   else if(second&&+i===1&&old.free&&admin&&n<=22){via(old.x,700);via(x,700)}
+   else
+   if(second&&admin&&seat===4){
+    via(x,913)
+   }else if(seat===3){
     const aisle=+i===5?x-85:x+85;
     via(aisle,927);via(aisle,896)
    }else if(!admin&&+i===1&&n===2&&old.x>1126){
@@ -89,7 +96,7 @@ function arrange(snap){
   }
   const ms=Math.min(2250,d*1.85);
   const settle=d>0&&(seat===2||seat===3)?360:0;
-  const delay=d>0&&seat===2&&+i===4?490:0;
+  const delay=d>0&&seat===2&&+i===4?490:second&&d>0&&seat===4?390:0;
   actors[i]={route,settle,delay,x,y,tx:x,ty:y,seat,ms,d};
   duration=Math.max(duration,ms+settle+delay)
  }
@@ -124,9 +131,9 @@ function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height
       const cut=canvas(r-a+1,d-b+1);cut.getContext('2d').drawImage(c,-a,-b);return cut
     }
 const views={},desk=$('desk');
-let units=1;
+let units=1,originX=0,originY=0;
 function buildViews(){
- for(const [i,look,model,hair] of [[0,0,1,0],[1,1,4,0],[4,4,6,0],[5,5,6,0],[6,0,0,1],[7,3,7,1]]){
+ for(const [i,look,model,hair] of [[0,0,1,0],[1,1,4,0],[4,4,6,0],...(second?[[5,0,0,1],[6,2,2,1]]:[[5,5,6,0],[6,0,0,1]]),[7,3,7,1]]){
   views[i]={};
   for(const dir of ['back','left','right']){
    const back=dir==='back',body=cell(imgs[back?'turn-rear':'turn-side'],5,model%5,Math.floor(model/5)),head=cell(imgs['turn-hair'+hair],6,look,+back);
@@ -185,11 +192,11 @@ function paint(){
  if(H>941*z)y=(H-941*z)/2;
  if(w>1672*z)x=(w-1672*z)/2;
  g.setTransform(dpi,0,0,dpi,0,0);g.fillStyle='#143735';g.fillRect(0,0,w,H);
- if(q.n===1&&w/z<1200){x=Math.min(0,w/2-638*z);actors[1].x=448}
+ if(q.n===1&&w/z<1200){x=Math.min(0,w/2-638*z);if(!second||!actors[1].free)actors[1].x=448}
  g.setTransform(dpi*z,0,0,dpi*z,dpi*x,dpi*y);g.drawImage(imgs[roomA?'admin':'work'],0,0,1672,941);
- if(q.n===1&&w/z>=1200)actors[1].x=1340;mark=[300*z+x,345*z+y];
+ if(q.n===1&&w/z>=1200&&(!second||!actors[1].free))actors[1].x=1340;originX=x;originY=y;mark=[300*z+x,345*z+y];
  const title=taskLabel();desk.hidden=!title;
- if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>=22?1246:836)))+'px';desk.style.top=(y+z*457)+'px'}
+ if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>=22?1246:836)))+'px';desk.style.top=(y+z*(second?489:457))+'px'}
  if(roomA){actor(2);actor(3);actor(1)}
  else{
  for(const i of [4,1])chairBase(seats[i][0],645,false);
@@ -210,9 +217,48 @@ function paint(){
  }
  if(roomA){actor(7);actor(5);actor(6)}
 }
+// The client interview is seated. Outside it, steer on the floor and
+// interrupt a walk with another tap. Keep the three guests behind the aisle.
+function walk(x,y){
+ const a=actors[1];
+ if(!a||busy||!second||a.seat||!ready)return;
+ if(roomA){
+  if(y<625||y>915||x<90||x>1575)return;
+  if(q.n<=21&&x>600&&x<1190&&y>742)y=742
+ }else{
+  if(y<589||y>915||x<85||x>1587)return;
+  if(x>=485&&x<=1187&&y>600)return
+ }
+ cancelAnimationFrame(frameId);
+ const points=[];
+ if(!roomA&&Math.min(a.x,x)<1187&&Math.max(a.x,x)>485){
+  points.push([a.x,598],[x,598])
+ }else if(roomA&&q.n<=21&&Math.max(a.x,x)>600&&Math.min(a.x,x)<1190&&Math.max(a.y,y)>742){
+  points.push([a.x,700],[x,700])
+ }
+ points.push([x,y]);
+ const start=performance.now();
+ a.free=true;
+ let last=start,dist=0;
+ function tick(t){
+  let d=Math.min(40,t-last)*.44;last=t;
+  while(d>0&&points.length){
+   const [tx,ty]=points[0],dx=tx-a.x,dy=ty-a.y,len=Math.hypot(dx,dy);
+   if(len<=d){points.shift();a.x=tx;a.y=ty;dist+=len;d-=len;continue}
+   a.x+=dx*d/len;a.y+=dy*d/len;dist+=d;d=0;
+   a.facing=Math.abs(dx)<.25*len?(dy>0?'front':'back'):dx<0?'left':'right';
+   a.stride=PNLFigure.phase(dist/55,999,dx/len,dy/len,.21)
+  }
+  if(points.length)frameId=requestAnimationFrame(tick);else a.stride=null;
+  paint()
+ }
+ frameId=requestAnimationFrame(tick)
+}
 cv.onclick=e=>{
  if(roomA&&taskLabel()&&Math.abs(e.offsetX-parseFloat(desk.style.left))<155*units&&Math.abs(e.offsetY-parseFloat(desk.style.top))<100*units){useDesk();return}
- if(q.n===1&&mark&&Math.abs(e.offsetX-mark[0])<90&&Math.abs(e.offsetY-mark[1])<115)next()};
+ if(q.n===1&&mark&&Math.abs(e.offsetX-mark[0])<90&&Math.abs(e.offsetY-mark[1])<115)return next();
+ walk((e.offsetX-originX)/units,(e.offsetY-originY)/units)
+};
 new ResizeObserver(paint).observe(cv);
 render();lock(true);
-Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=i+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
+Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=(second?case02.portrait(i):i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})

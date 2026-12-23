@@ -123,9 +123,17 @@ function mountLawStation(root,id,place,station,refresh,profile,initial=false){
 }
 
 function agency(t){return t==='lawyer'?'Đoàn luật sư nơi công ty đặt trụ sở':'Sở Tư pháp nơi VPCC đặt trụ sở'}
-function openCase01(){PNLSync.go('ccv-tap-su-01/index.html?v=ccv01v3')}
+function internCase(d){
+ const second=!!d.ledger.qsdd01?.award, done=!!d.ledger.qsdd02?.award;
+ return {id:second?'qsdd02':'qsdd01',number:second?'02':'01',done,
+  title:second?(done?'Đã hoàn thành · ':'')+'Hồ sơ 02 · Chuyển nhượng đất đang thế chấp':'Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất'}
+}
+function openCase01(){
+ const d=PNLDaily.touch(PNLProfile.read().characterId);
+ PNLSync.go('ccv-tap-su-01/index.html?v=ccv02a&case='+internCase(d).number)
+}
 function route(d,t){
- if(t==='notary'&&d.career.rankId==='INTERN')return ['qsdd01'];
+ if(t==='notary'&&d.career.rankId==='INTERN')return [internCase(d).id];
  const p=d.ledger.practice||{},r=p[t]||{},jobs=[];
  const law=t==='lawyer',has=law?p.hired:d.c.hired;
  if(has)jobs.push(law?'desk':'file',...(law?['calendar']:[]));else if(law)jobs.push('hire');
@@ -145,7 +153,7 @@ function content(t,k){
 }
 function reward(k){return ['desk','calendar','file'].includes(k)?25:/[12]$/.test(k)?40:0}
 function step(d,t,k,i,answer,value){
- if(t==='notary'&&d.career.rankId==='INTERN')throw Error('Mở Hồ sơ 01 tại bàn Oanh.');
+ if(t==='notary'&&d.career.rankId==='INTERN')throw Error('Mở hồ sơ tập sự tại bàn Oanh.');
  if(!Object.hasOwn(names,t)||!route(d,t).includes(k))throw Error('Hồ sơ đã thay đổi. Hãy mở lại bàn làm việc.');
  const p=d.ledger.practice??={},r=p[t]??={},progress=r.progress??={};
  if((progress[k]||0)!==i||!Number.isInteger(i))throw Error('Bước đã xử lý.');
@@ -169,7 +177,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  function show(note=''){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
  if(t==='notary'&&d.career.rankId==='INTERN'){
-  const b=el('button','Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất');
+  const b=el('button',internCase(d).title);
   b.onclick=openCase01;root.replaceChildren(b);return
  }
  root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Chức danh hiện tại · '+(law?'Luật sư tập sự':D.careerMode(d.ledger.career.rankId).title)+' · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
@@ -257,5 +265,5 @@ function internshipCard(root,id,place,refresh){
  const msg=line('Hồ sơ mô phỏng trong game.');msg.setAttribute('role','status');
  b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());if(!accept){PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=city15&jobMode=notary-intern');return}card.remove();refresh();internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
 }
-return {openCase01,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
+return {internCase,openCase01,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();

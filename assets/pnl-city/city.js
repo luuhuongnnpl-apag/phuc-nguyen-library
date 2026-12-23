@@ -83,7 +83,7 @@ const PNCity = (() => {
     if(rank==='NVVP'){
      items.push([d.c.hired?'Nhận và hoàn thành nhiệm vụ hôm nay':'Đến tuyển dụng','VPCC Phúc Nguyên']);
      if(d.c.hired){const pending=D.tasks.filter(t=>d.today.tasks[t.id]!=='done');for(const t of (pending.length?pending:D.tasks).slice(0,2))items.push([t.name+(pending.length?'':' · nhận lại'),t.giver]);}
-    }else if(rank==='INTERN')items.push(['Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất','VPCC Phúc Nguyên']);
+    }else if(rank==='INTERN')items.push([PNLPractice.internCase(d).title,'VPCC Phúc Nguyên']);
     else if(rank==='NOTARY')items.push(['Tiếp nhận hồ sơ công chứng','VPCC Phúc Nguyên']);
     else if(rank==='OFFICE_HEAD')items.push(['Theo dõi hồ sơ và hoạt động VPCC','VPCC Phúc Nguyên']);
     else items.push(['Tiếp tục lộ trình công chứng viên','VPCC Phúc Nguyên']);

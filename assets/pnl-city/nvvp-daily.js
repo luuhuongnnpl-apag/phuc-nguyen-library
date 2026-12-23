@@ -11,7 +11,7 @@ const PNLDaily=(()=>{
  // Career job modes are registry data. The existing task engines remain the source of task state.
  const jobModes={
   NVVP:{id:'job_nvvp',title:'Nhân viên văn phòng',workplaceIds:['notary_phuc_nguyen'],taskIds:['photo','coffee','mail','deliver','escort'],enabled:true},
-  INTERN:{id:'job_notary_intern',title:'Công chứng viên tập sự',workplaceIds:['notary_phuc_nguyen','justice_dept'],taskIds:['qsdd01'],enabled:true},
+  INTERN:{id:'job_notary_intern',title:'Công chứng viên tập sự',workplaceIds:['notary_phuc_nguyen','justice_dept'],taskIds:['qsdd01','qsdd02'],enabled:true},
   NOTARY:{id:'job_notary',title:'Công chứng viên',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
   OFFICE_HEAD:{id:'job_office_head',title:'Trưởng VPCC',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
   LAWYER_INTERN:{id:'job_lawyer_intern',title:'Luật sư tập sự',workplaceIds:['law_firm'],taskIds:['desk','calendar','lawyer1','lawyer2','report'],enabled:true}
@@ -307,8 +307,8 @@ const PNLDaily=(()=>{
  const record=()=>({tasks:Object.fromEntries(tasks.map(t=>[t.id,'new'])),spent:{},cashSpent:{},timing:{},missionCursor:0,skippedMissions:[]});
  function initMissions(d){if(!Number.isInteger(d.missionCursor)){d.missionCursor=Math.max(0,tasks.findIndex(t=>d.tasks[t.id]!=='done'));if(d.missionCursor<0)d.missionCursor=0}d.skippedMissions??=[]}
  function activeTask(day){initMissions(day);for(let n=0;n<tasks.length;n++){const i=(day.missionCursor+n)%tasks.length,t=tasks[i];if(day.tasks[t.id]!=='done')return t}return null}
- function skipTask(id,taskId,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(s.career.rankId==='INTERN')throw Error('Mở Hồ sơ 01 tại bàn Oanh.');initMissions(s.today);const t=activeTask(s.today);if(!t||t.id!==taskId)throw Error('Nhiệm vụ hiện tại đã thay đổi.');const stage=s.today.tasks[taskId];if(stage==='done')throw Error('Nhiệm vụ đã hoàn thành.');s.today.skippedMissions.push({taskId,stage,at:Date.now()});s.today.skippedMissions=s.today.skippedMissions.slice(-100);s.today.tasks[taskId]='new';if(s.today.timing)delete s.today.timing[taskId];s.today.missionCursor=(tasks.findIndex(x=>x.id===taskId)+1)%tasks.length;return save(s)}
- function restartMission(id,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(s.career.rankId==='INTERN')throw Error('Mở Hồ sơ 01 tại bàn Oanh.');initMissions(s.today);if(activeTask(s.today))return activeTask(s.today);const t=tasks[s.today.missionCursor];if(!t||s.today.tasks[t.id]!=='done')throw Error('Không tìm thấy nhiệm vụ để bắt đầu lượt mới.');restartTask(id,t.id,expectedDay);return activeTask(load(id).today)}
+ function skipTask(id,taskId,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(s.career.rankId==='INTERN')throw Error('Mở hồ sơ tập sự tại bàn Oanh.');initMissions(s.today);const t=activeTask(s.today);if(!t||t.id!==taskId)throw Error('Nhiệm vụ hiện tại đã thay đổi.');const stage=s.today.tasks[taskId];if(stage==='done')throw Error('Nhiệm vụ đã hoàn thành.');s.today.skippedMissions.push({taskId,stage,at:Date.now()});s.today.skippedMissions=s.today.skippedMissions.slice(-100);s.today.tasks[taskId]='new';if(s.today.timing)delete s.today.timing[taskId];s.today.missionCursor=(tasks.findIndex(x=>x.id===taskId)+1)%tasks.length;return save(s)}
+ function restartMission(id,expectedDay){const s=load(id);ensureDay(s,expectedDay);if(s.career.rankId==='INTERN')throw Error('Mở hồ sơ tập sự tại bàn Oanh.');initMissions(s.today);if(activeTask(s.today))return activeTask(s.today);const t=tasks[s.today.missionCursor];if(!t||s.today.tasks[t.id]!=='done')throw Error('Không tìm thấy nhiệm vụ để bắt đầu lượt mới.');restartTask(id,t.id,expectedDay);return activeTask(load(id).today)}
  function parse(raw){if(!raw)return null;return JSON.parse(raw)}
  function career(id){const a=parse(PNLSync.storage.getItem(oldKey(id)));if(!a)return {hired:false,bonus:false,done:false,stage:'new'};if(a.version!==1||typeof a.hired!=='boolean'||typeof a.bonus!=='boolean'||typeof a.done!=='boolean'||!tasks[0].stages.includes(a.stage)||a.done!==(a.stage==='done')||(a.hired?(!Number.isInteger(a.score)||a.score<3||a.score>5||a.bonus!==(a.score===5)):(a.score!==null||a.bonus||a.done||a.stage!=='new')))throw Error('Hồ sơ tuyển dụng không hợp lệ. Dữ liệu vẫn được giữ nguyên.');return a}
  function validRepeats(d){
@@ -357,7 +357,9 @@ const PNLDaily=(()=>{
   const earned=x=>Object.entries(x.shifts||{}).reduce((sum,[k,v])=>sum+(['desk','calendar','file','notary1','notary2','lawyer1','lawyer2'].includes(k)&&v===PNLPractice.reward(k)?v:0),0);
  const side=Object.values(ledger.days).reduce((n,x)=>n+earned(x),0);
  const award=ledger.qsdd01?.award;
- const caseExp=[130,170].includes(award?.exp)?award.exp:0;
+ const exp01=[130,170].includes(award?.exp)?award.exp:0;
+ const exp02=exp01&&ledger.qsdd02?.award?.exp===150?150:0;
+ const caseExp=exp01+exp02;
  const ts=ledger.practice?.notary;const academyExp=(ts?.graduated?15:0)+Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
   const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=caseExp+Number(c.bonus)*10+Number(c.done)+(jobs+lawJobs)*5+skills.size*skillReward+academyExp+(ts?.acceptXP?30:0)+(ts?.registerXP?30:0),base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,lawHired=ledger.practice?.hired===true,employed=c.hired||lawHired,level=employed?Math.max(levelOf(careerExp),payrollRank(ledger.payroll)):0,today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length+archive(today).length;
   let changed=false,salary=0,todaySalary=0;
@@ -372,7 +374,7 @@ const PNLDaily=(()=>{
   }
   const life=today.life||blankLife(),todayLifeBonus=lifeRewards(life),todayBonus=tasks.reduce((a,t)=>a+bonusFor(today,t.id),0)+archive(today).reduce((a,r)=>a+archiveBonus(r),0);
   const lawCompleted=PNLPractice.lawTasks.reduce((sum,t)=>sum+lawCount(today.lawJobs?.[t.id]),0),todayLawBonus=PNLPractice.lawTasks.reduce((sum,t)=>sum+lawBonuses(today.lawJobs?.[t.id],t),0);
-  return {caseExp,reputation:caseExp?50:0,today,completed,lawCompleted,lawJobs,lawBonus,lawHired,employed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:threshold(Math.max(1,level)+1),levelStartExp:threshold(Math.max(1,level)),expToNext:Math.max(0,threshold(Math.max(1,level)+1)-careerExp),cash:side+salary+bonus+lawBonus+lifeBonus-spent,salary,bonus:bonus+lawBonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLawBonus+todayLifeBonus,todaySalary,sideIncome:side,todayIncome:earned(today)+todaySalary+todayBonus+todayLawBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:employed&&hasOvertime(day)}
+  return {caseExp,reputation:(exp01?50:0)+(exp02?50:0),today,completed,lawCompleted,lawJobs,lawBonus,lawHired,employed,total,careerExp,lifeExp,todayLifeExp:lifeExpFor(today,day),lifeExpAwards:lifeExpAwards(today,day),venueInventory,academyExp,academyRecords:ledger.academy||{},certificates:academyTracks.map(t=>academyCert(t,ledger.academy?.[t.id])).filter(Boolean),skillIds:[...skills],skillExp:skills.size*skillReward,level,monthlySalary:salaryAt(level),nextLevelExp:threshold(Math.max(1,level)+1),levelStartExp:threshold(Math.max(1,level)),expToNext:Math.max(0,threshold(Math.max(1,level)+1)-careerExp),cash:side+salary+bonus+lawBonus+lifeBonus-spent,salary,bonus:bonus+lawBonus+lifeBonus,spent,base,items,groceries,kits,life,lifeBonus,todayLifeBonus,todayBonus:todayBonus+todayLawBonus+todayLifeBonus,todaySalary,sideIncome:side,todayIncome:earned(today)+todaySalary+todayBonus+todayLawBonus+todayLifeBonus,payrollChanged:changed,hasOvertime:employed&&hasOvertime(day)}
  }
  function validPayroll(p){if(p===undefined)return true;if(!p||!Number.isSafeInteger(p.startLevel)||p.startLevel<1||!p.months||!p.levels||Array.isArray(p.months)||Array.isArray(p.levels))return false;
  const ok=r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&Number.isSafeInteger(r.level)&&r.level>=1;
@@ -393,7 +395,7 @@ const PNLDaily=(()=>{
  }
  function save(s){summarize(s.ledger,s.c,s.day);if(PNLSync.storage.getItem(key(s.id))!==s.raw)throw Error('Tiến độ vừa thay đổi ở cửa sổ khác. Vui lòng thử lại.');if(!validate(s.ledger)||!validPayroll(s.ledger.payroll))throw Error('Nhật ký không hợp lệ.');PNLSync.storage.setItem(key(s.id),JSON.stringify(s.ledger));return load(s.id)}
  function touch(id){const s=load(id);if(!s.raw||!parse(s.raw).days[s.day]||s.payrollChanged||s.migrated)return save(s);return s}
- function advance(id,taskId,expected,next,expectedDay,now=Date.now()){const s=load(id),t=tasks.find(x=>x.id===taskId);if(s.career.rankId==='INTERN')throw Error('Mở Hồ sơ 01 tại bàn Oanh.');initMissions(s.today);const current=activeTask(s.today);if(current&&current.id!==taskId)throw Error('Nhiệm vụ hiện tại đã thay đổi.');if(s.ledger.career.rankId!=='NVVP')throw Error('Nhiệm vụ thuộc chức danh khác.');if(s.day!==expectedDay)throw Error('Đã sang ngày mới. Hãy mở lại nhiệm vụ.');if(!t||s.today.tasks[taskId]!==expected||t.stages.indexOf(next)!==t.stages.indexOf(expected)+1)throw Error('Trạng thái đã thay đổi hoặc không đúng trình tự.');const duration=next==='assigned'?3:next==='done'?5:taskId==='photo'&&next==='copied'?10:5;assertAllowed(s,'work',duration);tick(s,s.today.life.clock+duration);s.today.tasks[taskId]=next;s.today.timing??={};if(expected==='new'&&next==='assigned')s.today.timing[taskId]={accepted:now};if(next==='done'&&s.today.timing[taskId]){const timer=s.today.timing[taskId];if(now>=timer.accepted)timer.finished=now}if(next==='done')s.today.missionCursor=(tasks.findIndex(x=>x.id===taskId)+1)%tasks.length;return save(s)}
+ function advance(id,taskId,expected,next,expectedDay,now=Date.now()){const s=load(id),t=tasks.find(x=>x.id===taskId);if(s.career.rankId==='INTERN')throw Error('Mở hồ sơ tập sự tại bàn Oanh.');initMissions(s.today);const current=activeTask(s.today);if(current&&current.id!==taskId)throw Error('Nhiệm vụ hiện tại đã thay đổi.');if(s.ledger.career.rankId!=='NVVP')throw Error('Nhiệm vụ thuộc chức danh khác.');if(s.day!==expectedDay)throw Error('Đã sang ngày mới. Hãy mở lại nhiệm vụ.');if(!t||s.today.tasks[taskId]!==expected||t.stages.indexOf(next)!==t.stages.indexOf(expected)+1)throw Error('Trạng thái đã thay đổi hoặc không đúng trình tự.');const duration=next==='assigned'?3:next==='done'?5:taskId==='photo'&&next==='copied'?10:5;assertAllowed(s,'work',duration);tick(s,s.today.life.clock+duration);s.today.tasks[taskId]=next;s.today.timing??={};if(expected==='new'&&next==='assigned')s.today.timing[taskId]={accepted:now};if(next==='done'&&s.today.timing[taskId]){const timer=s.today.timing[taskId];if(now>=timer.accepted)timer.finished=now}if(next==='done')s.today.missionCursor=(tasks.findIndex(x=>x.id===taskId)+1)%tasks.length;return save(s)}
  function restartTask(id,taskId,expectedDay){
    const s=load(id);ensureDay(s,expectedDay);if(s.ledger.career.rankId!=='NVVP'||!tasks.some(t=>t.id===taskId)||s.today.tasks[taskId]!=='done')throw Error('Chỉ nhận lại khi công việc thuộc chức danh hiện tại đã bàn giao.');
    assertAllowed(s,'work',3);s.today.repeatedJobs??=[];s.today.repeatedJobs.push({id:taskId,timing:s.today.timing?.[taskId]?{...s.today.timing[taskId]}:null});s.today.tasks[taskId]='new';if(s.today.timing)delete s.today.timing[taskId];return save(s)
@@ -434,6 +436,25 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  if(readPosition(id)!==(t==='lawyer'?'lawfirm':'notary'))throw Error('Hãy đến đúng nơi làm việc.');
  assertAllowed(s,'work',10);PNLPractice.step(s,t,k,i,a,value);tick(s,s.life.clock+10);return save(s)
  }
- return {saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ function saveCase02(id,revision,q){
+  const s=load(id),entry=s.ledger.qsdd02??={revision:0};
+  if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||!s.ledger.qsdd01?.award||
+     entry.revision!==revision||!Number.isSafeInteger(revision))
+   throw Error('Nhân vật hoặc hồ sơ đã thay đổi. Tải lại để tiếp tục.');
+  const prior=entry.state?.n??1;
+  const reset=q.n===1&&entry.award&&q.practiceOnly;
+  if(!Number.isInteger(q.n)||q.n<1||q.n>27||(!reset&&q.n!==prior&&q.n!==prior+1))
+   throw Error('Cần làm lần lượt từng bước của Hồ sơ 02.');
+  if(q.n===27&&!entry.award){
+   if(prior!==26||q.practiceOnly||!entry.state.filed||entry.state.sign!==3||!entry.state.paid)
+    throw Error('Chưa đủ xác nhận ký, thanh toán và lưu trữ.');
+   entry.award={day:s.day,exp:150,reputation:50};
+  }
+  entry.state=q;
+  entry.revision++;
+  save(s);
+  return entry.revision
+ }
+ return {saveCase02,saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 

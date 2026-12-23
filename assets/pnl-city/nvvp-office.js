@@ -35,13 +35,14 @@ function render(){
  const intern=daily.career.rankId==='INTERN',mode=daily.careerMode;
  $('hudName').textContent=profile.nickname;document.querySelector('.level-tag').textContent=String(daily.level||1);$('hudRole').textContent=mode.title;$('hudXP').textContent=(state.hired?'Lv '+daily.level+' · ':'')+exp()+' EXP · Đời sống '+daily.lifeExp+' · Ví '+PNLDaily.money(daily.cash);$('xpBar').style.width=Math.max(0,Math.min(100,100*(daily.careerExp-daily.levelStartExp)/(daily.nextLevelExp-daily.levelStartExp)))+'%';
  $('questType').textContent=(intern?'CCV tập sự':'NVVP · '+daily.day)+' · '+PNLDaily.clockText(daily.life.clock);
+ const currentCase=intern&&PNLPractice.internCase(daily);
  const mission=intern?null:PNLDaily.activeTask(daily.today);
- $('questTitle').textContent=intern?'Hồ sơ 01 · Chuyển nhượng quyền sử dụng đất':mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
- $('objective').textContent=intern?'Đến bàn Oanh để mở Hồ sơ 01.':mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
- $('questReward').textContent=intern?(daily.caseExp?daily.caseExp+' EXP · 50 uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
+ $('questTitle').textContent=intern?currentCase.title:mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
+ $('objective').textContent=intern?(currentCase.done?'Đã xong hai hồ sơ. Có thể luyện lại.':'Đến bàn Oanh để mở Hồ sơ '+currentCase.number+'.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
+ $('questReward').textContent=intern?(daily.caseExp?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
  else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=(st==='new'?'○ ':'↻ ')+mission.name+' · '+(st==='new'?'Nhận nhiệm vụ':'Tiếp tục');b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
- $('travelBtn').textContent=intern?'Mở Hồ sơ 01':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
+ $('travelBtn').textContent=intern?'Mở Hồ sơ '+currentCase.number:'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
 }
 function openCareerJobMode(){
  if(!refreshDaily())return;
