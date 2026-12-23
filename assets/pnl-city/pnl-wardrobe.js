@@ -76,7 +76,7 @@ const PNLWardrobe = (() => {
         return s;
     }
     // Portrait and clothing are independent painted image layers. One shared 12-head atlas; clothes loaded on demand.
-    const base='assets/pnl-city/',painted=new Set(['navy-suit','hoc-so-mi','autumn-cardigan','sport-coral','denim-jacket','lavender-hoodie','lam-vest-xanh','nha-thun-xanh','cream-skirt','smart-green']);
+    const base=new URL('./',document.currentScript.src).href,painted=new Set(['navy-suit','hoc-so-mi','autumn-cardigan','sport-coral','denim-jacket','lavender-hoodie','lam-vest-xanh','nha-thun-xanh','cream-skirt','smart-green']);
     function bodyId(o,index){const k=o.baseId||o.id;if(index%2===0&&k==='lam-vest-xanh')return 'smart-green';if(index%2===0&&k==='hoc-so-mi')return 'cream-skirt';if(k==='lam-vest-kem')return index%2===0?'smart-green':'navy-suit';if(k==='hoc-ao-len')return 'autumn-cardigan';if(k==='nha-bo-cotton')return 'nha-thun-xanh';if(k.startsWith('ngu-pijama'))return 'sport-coral';return k}
     const bodyPath=(id,index=1)=>base+'outfit-'+bodyId(byId(id)||byId(DEFAULT),index)+'-v5.webp';
     const headAtlas=base+'heads-v5.webp',imgCache=new Map(),spriteCache=new Map();

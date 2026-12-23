@@ -39,7 +39,7 @@ function render(){
  const mission=intern?null:PNLDaily.activeTask(daily.today);
  $('questTitle').textContent=intern?currentCase.title:mission?mission.name:'Tất cả nhiệm vụ đã hoàn thành';
  $('objective').textContent=intern?(currentCase.id?'Gặp CCV '+station(currentCase.station).npc+' để tiếp tục hồ sơ đang làm.':'Gặp công chứng viên tại phòng nghiệp vụ để xem nhiệm vụ.'):mission?'Một nhiệm vụ tại một thời điểm. Hoàn thành để nhận điểm và mở nhiệm vụ tiếp theo; bỏ qua thì không có điểm.':'Bạn đã xong lượt việc này. Bắt đầu lượt mới bất cứ lúc nào.';
- $('questReward').textContent=intern?(daily.caseExp||daily.ledger[PNLDaily.carKey]?.award?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
+ $('questReward').textContent=intern?(daily.caseExp||PNLPractice.internCases.some(item=>daily.ledger[item.id]?.award)?daily.caseExp+' EXP · '+daily.reputation+' uy tín đã nhận':'Điểm được ghi nhận khi hoàn tất'):mission?'+5 EXP khi hoàn thành · Bỏ qua: 0 điểm':daily.completed+' việc hoàn thành · '+daily.total+' EXP';
  if(intern){$('questSteps').replaceChildren()}
  else if(mission){const li=document.createElement('li'),b=document.createElement('button'),st=daily.today.tasks[mission.id];b.className='nv-task-btn';b.textContent=st==='new'?'Gặp '+station(mission.station).npc+' · '+station(mission.station).label:'↻ '+mission.name+' · Tiếp tục';b.title=mission.giver;b.onclick=()=>taskGo(mission.id);li.append(b);$('questSteps').replaceChildren(li)}else $('questSteps').replaceChildren();
  $('travelBtn').textContent=intern?'Bảng phân công':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
@@ -178,10 +178,11 @@ function speak(s){
    line.textContent=hints[s.id]||'Em chọn công chứng viên để nhận việc nhé.';
    host.append(line);
    const step=current.step;
-   if(current.id&&((s.id==='sign'&&step>=18&&step<=21)||(s.id==='archive'&&step>=22&&step<=24))){
+   const payment=current.number>='03'?19:18;
+   if(current.id&&((s.id==='sign'&&step>=payment&&step<=payment+3)||(s.id==='archive'&&step>=payment+4&&step<=24))){
     const resume=document.createElement('button');
     resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/26';
-    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc24&case='+current.number);
+    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc25&case='+current.number);
     host.append(resume)
    }
    PNLPractice.directory(host,daily,goStation)

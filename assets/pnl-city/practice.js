@@ -142,14 +142,24 @@ const staff={
   ['car-sale','Hợp đồng mua bán ô tô',[
    {id:'quest_ccv_oanh_mua_ban_oto_02',number:'03',subject:'Hợp đồng mua bán xe ô tô',parties:'Anh Minh và chị Lan'}
   ]],
-  ['motorbike-sale','Hợp đồng mua bán xe máy',[]],
+  ['motorbike-sale','Hợp đồng mua bán xe máy',[
+   {id:'quest_ccv_oanh_mua_ban_xe_may_100_xe_2026',number:'04',subject:'Hợp đồng mua bán 100 xe máy',parties:'CTCP Honda và Công ty thương mại An Giang',scores:[[25, -35], [25, -35]]}
+  ]],
   ['land-gift','Hợp đồng tặng cho quyền sử dụng đất',[]],
-  ['mortgage','Hợp đồng thế chấp',[]]
+  ['mortgage','Hợp đồng thế chấp',[
+   {id:'quest_ccv_oanh_the_chap_lan_2_01',number:'05',subject:'Thế chấp quyền sử dụng đất lần hai',parties:'Ông Hùng, bà Mai và anh Phong',scores:[[15, -20], [30, -25]]}
+  ]]
  ]},
  tuan:{name:'Tuấn',scope:'Ủy quyền, di chúc và thừa kế',tasks:[
-  ['mandate','Hợp đồng ủy quyền',[]],
-  ['will','Di chúc',[]],
-  ['renounce','Văn bản từ chối nhận di sản thừa kế',[]],
+  ['mandate','Hợp đồng ủy quyền',[
+   {id:'quest_ccv_tuan_uy_quyen_dau_2_2026',number:'06',subject:'Ủy quyền · Ký tiếp tại Phúc Nguyên',parties:'Chị Mai · Bên được ủy quyền',scores:[[25, -35], [20, -30], [20, -25]]}
+  ]],
+  ['will','Di chúc',[
+   {id:'quest_ccv_tuan_di_chuc_dan_toc_thieu_so_vpcc_tim_2026',number:'07',subject:'Di chúc có người phiên dịch',parties:'Bác Páo và anh Vàng',scores:[[20, -35], [25, -40], [20, -20]]}
+  ]],
+  ['renounce','Văn bản từ chối nhận di sản thừa kế',[
+   {id:'quest_ccv_tuan_tu_choi_di_san_2026',number:'08',subject:'Văn bản từ chối nhận di sản',parties:'Anh Dũng · Thừa kế theo pháp luật',scores:[[20, -25], [20, -25], [15, -20]]}
+  ]],
   ['partition','Thỏa thuận phân chia di sản thừa kế',[]]
  ]}
 };
@@ -206,7 +216,7 @@ function casePicker(root,d,station){
  }
  const intro=el('p',current.id?'Em tiếp tục hồ sơ đang làm nhé. Hoàn tất hồ sơ này rồi mới nhận nhiệm vụ tiếp theo.':
   current.done?'Em đã hoàn thành tất cả hồ sơ. Luyện lại sẽ không cộng thêm điểm.':
-  'Em muốn tiếp nhận hồ sơ nào, hay để cô giao ngẫu nhiên?');
+  'Em muốn tiếp nhận hồ sơ nào, hay để '+(station==='tuan'?'anh':'cô')+' giao ngẫu nhiên?');
  const feedback=el('p');feedback.setAttribute('role','status');
  let choosing=false;
  function choose(item,random){
@@ -215,7 +225,7 @@ function casePicker(root,d,station){
   try{
    const old=d.ledger[item.id],again=old?.state?.n===27;
    PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
-   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc24&case='+item.number+'&from=oanh'+(random?'&random=1':'')+(again?'&practice=1':''))
+   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc25&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
   }catch(e){choosing=false;feedback.textContent=e.message}
  }
  root.append(intro);
@@ -235,7 +245,7 @@ function casePicker(root,d,station){
   root.append(button)
  }
  if(current.id){root.append(feedback);return}
- const random=el('button','Để cô Oanh giao ngẫu nhiên');
+ const random=el('button','Để '+(station==='tuan'?'anh Tuấn':'cô Oanh')+' giao ngẫu nhiên');
  random.type='button';random.className='gold-btn';random.dataset.case='random';
  random.onclick=()=>{
   const open=available.filter(c=>!d.ledger[c.id]?.award);
@@ -269,7 +279,7 @@ function content(t,k){
 }
 function reward(k){return ['desk','calendar','file'].includes(k)?25:/[12]$/.test(k)?40:0}
 function step(d,t,k,i,answer,value){
- if(t==='notary'&&d.career.rankId==='INTERN')throw Error('Mở hồ sơ tập sự tại bàn Oanh.');
+ if(t==='notary'&&d.career.rankId==='INTERN')throw Error('Gặp công chứng viên phụ trách để mở hồ sơ.');
  if(!Object.hasOwn(names,t)||!route(d,t).includes(k))throw Error('Hồ sơ đã thay đổi. Hãy mở lại bàn làm việc.');
  const p=d.ledger.practice??={},r=p[t]??={},progress=r.progress??={};
  if((progress[k]||0)!==i||!Number.isInteger(i))throw Error('Bước đã xử lý.');
@@ -294,7 +304,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
  if(t==='notary'&&d.career.rankId==='INTERN'){
   root.replaceChildren();
-  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc24&meet='+key));return
+  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc25&meet='+key));return
  }
  root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Chức danh hiện tại · '+(law?'Luật sư tập sự':D.careerMode(d.ledger.career.rankId).title)+' · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;
@@ -381,5 +391,5 @@ function internshipCard(root,id,place,refresh){
  const msg=line('Hồ sơ mô phỏng trong game.');msg.setAttribute('role','status');
  b.onclick=()=>{try{D.internship(id,d.day,accept?'accept':'register',read());if(!accept){PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=city15&jobMode=notary-intern');return}card.remove();refresh();internshipCard(root,id,place,refresh)}catch(e){msg.textContent=e.message}}
 }
-return {internCase,casePicker,directory,casesFor,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
+return {internCases,internCase,casePicker,directory,casesFor,quiz,internshipCard,fields,colors,clothing,lawTasks,lawQuestions,mountLawStation,mount,step,route,content,reward}
 })();

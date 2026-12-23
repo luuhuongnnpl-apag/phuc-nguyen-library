@@ -9,10 +9,16 @@ const PNLDaily=(()=>{
   {id:'escort',name:'Hướng dẫn khách thanh toán',giver:'CCV Hạ',station:'ha',stages:['new','assigned','done']}
  ];
  // Career job modes are registry data. The existing task engines remain the source of task state.
+ const additions=PNLPractice.internCases.filter(item=>item.scores);
+ function batchScore(item,marks){
+  if(!Array.isArray(marks)||marks.length!==item.scores.length||
+     !item.scores.every((pair,i)=>pair.includes(marks[i])))return null;
+  return marks.reduce((sum,x)=>sum+x,0)
+ }
  const carKey='quest_ccv_oanh_mua_ban_oto_02';
  const jobModes={
   NVVP:{id:'job_nvvp',title:'Nhân viên văn phòng',workplaceIds:['notary_phuc_nguyen'],taskIds:['photo','coffee','mail','deliver','escort'],enabled:true},
-  INTERN:{id:'job_notary_intern',title:'Công chứng viên tập sự',workplaceIds:['notary_phuc_nguyen','justice_dept'],taskIds:['qsdd01','qsdd02',carKey],enabled:true},
+  INTERN:{id:'job_notary_intern',title:'Công chứng viên tập sự',workplaceIds:['notary_phuc_nguyen','justice_dept'],taskIds:['qsdd01','qsdd02',carKey,...additions.map(item=>item.id)],enabled:true},
   NOTARY:{id:'job_notary',title:'Công chứng viên',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
   OFFICE_HEAD:{id:'job_office_head',title:'Trưởng VPCC',workplaceIds:['notary_phuc_nguyen'],taskIds:[],enabled:false},
   LAWYER_INTERN:{id:'job_lawyer_intern',title:'Luật sư tập sự',workplaceIds:['law_firm'],taskIds:['desk','calendar','lawyer1','lawyer2','report'],enabled:true}
@@ -361,7 +367,11 @@ const PNLDaily=(()=>{
  const exp01=[130,170].includes(award?.exp)?award.exp:0;
  const exp02=ledger.qsdd02?.award?.exp===150?150:0;
  const carAward=ledger[carKey]?.award;
- const caseExp=exp01+exp02+(carAward&&carScore(carAward.marks)===carAward.exp?carAward.exp:0);
+ const batchExp=additions.reduce((sum,item)=>{
+  const award=ledger[item.id]?.award;
+  return award&&Number.isSafeInteger(award.exp)&&batchScore(item,award.marks)===award.exp?sum+award.exp:sum
+ },0);
+ const caseExp=batchExp+exp01+exp02+(carAward&&carScore(carAward.marks)===carAward.exp?carAward.exp:0);
  const ts=ledger.practice?.notary;const academyExp=(ts?.graduated?15:0)+Object.values(ledger.academy||{}).reduce((a,r)=>a+Object.keys(r.completed).length*5+(Object.keys(r.completed).length===3?10:0),0);
   const lifeExp=Object.entries(ledger.days).reduce((a,[date,d])=>a+lifeExpFor(d,date),0),careerExp=caseExp+Number(c.bonus)*10+Number(c.done)+(jobs+lawJobs)*5+skills.size*skillReward+academyExp+(ts?.acceptXP?30:0)+(ts?.registerXP?30:0),base=Number(c.bonus)*10+Number(c.done),total=careerExp+lifeExp,lawHired=ledger.practice?.hired===true,employed=c.hired||lawHired,level=employed?Math.max(levelOf(careerExp),payrollRank(ledger.payroll)):0,today=ledger.days[day],completed=tasks.filter(t=>today.tasks[t.id]==='done').length+archive(today).length;
   let changed=false,salary=0,todaySalary=0;
@@ -425,7 +435,7 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
  function activeInternCase(ledger){
   const sel=ledger.internSelection;
   if(sel)return sel.id;
-  return [carKey,'qsdd02','qsdd01'].find(key=>{
+  return [...jobModes.INTERN.taskIds].reverse().find(key=>{
    const n=ledger[key]?.state?.n;
    return n>1&&n<27
   })||null
@@ -434,7 +444,7 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   const s=load(id),ledger=s.ledger;
   if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||!jobModes.INTERN.taskIds.includes(key)||
      (ledger.internSelection?.version??0)!==version||(ledger[key]?.revision??0)!==revision)
-    throw Error('Hồ sơ đã thay đổi. Hãy gặp lại cô Oanh để cập nhật.');
+    throw Error('Hồ sơ đã thay đổi. Hãy gặp lại công chứng viên để cập nhật.');
   const active=activeInternCase(ledger);
   if(active&&active!==key)throw Error('Hãy hoàn tất hồ sơ đang làm trước khi nhận nhiệm vụ mới.');
   ledger.internSelection={id:key,version:version+1};
@@ -444,7 +454,7 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   const active=activeInternCase(ledger);
   const replay=!active&&n===1&&ledger[key]?.award&&ledger[key].state?.n===27;
   if((active!==key&&!replay)||(ledger.internSelection?.version??0)!==version)
-   throw Error('Đã đổi hồ sơ ở cửa sổ khác. Hãy quay lại gặp cô Oanh.');
+   throw Error('Đã đổi hồ sơ ở cửa sổ khác. Hãy quay lại gặp công chứng viên.');
   ledger.internSelection={id:n===27?null:key,version}
  }
  function saveCase01(id,revision,q,version=0){
@@ -496,7 +506,7 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   const s=load(id),entry=s.ledger[carKey]??={revision:0};
   if(PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN'||entry.revision!==revision||
     !Number.isSafeInteger(revision)||s.ledger.internSelection?.id!==carKey&&!(entry.state?.n===27&&entry.award&&q.n===1&&q.practiceOnly))
-   throw Error('Nhân vật hoặc hồ sơ đã thay đổi. Hãy gặp lại cô Oanh.');
+   throw Error('Nhân vật hoặc hồ sơ đã thay đổi. Hãy gặp lại công chứng viên.');
   const prior=entry.state?.n??1,reset=q.n===1&&entry.award&&q.practiceOnly;
   if(!reset&&(q.n!==prior&&q.n!==prior+1||entry.state?.marks?.some((v,i)=>v!==q.marks?.[i])))
    throw Error('Cần làm lần lượt từng bước của hồ sơ ô tô.');
@@ -513,6 +523,24 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   save(s);
   return entry.revision
  }
- return {carKey,carScore,saveCar,activeInternCase,selectInternCase,saveCase02,saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
+ function saveBatch(id,revision,q,version){
+  const s=load(id), item=additions.find(x=>x.id===batch.item.id);
+  if(!item||PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN')
+   throw Error('Kiểm tra nhân vật và vị trí tập sự.');
+  const entry=s.ledger[item.id]??={revision:0};
+  if(!Number.isSafeInteger(revision)||entry.revision!==revision||!batch.transition(entry,q))
+   throw Error('Hồ sơ thay đổi hoặc chưa đủ điều kiện. Hãy mở lại từ bàn công chứng viên.');
+  trackInternCase(s.ledger,item.id,q.n,version);
+  if(q.n===27&&!entry.award){
+   const exp=batchScore(item,q.marks);
+   if(exp===null||q.practiceOnly)throw Error('Thiếu đánh giá nghiệp vụ.');
+   entry.award={day:s.day,exp,marks:q.marks.slice()}
+  }
+  entry.state=q;
+  entry.revision++;
+  save(s);
+  return entry.revision
+ }
+ return {saveBatch,carKey,carScore,saveCar,activeInternCase,selectInternCase,saveCase02,saveCase01,internship,graduation,interview,lawHire,lawTask,practiceStep,lifeExpFor,lifeExpAwards,markCafeVisit,venueCatalog,venueCheckout,orderQty,ticketOwned,filmFor,markFilm,cafeMenu,buyCafe,academyTracks,academyClasses,academyLesson,academyEntry,academyBlocked,academyEnroll,academyStart,academyPass,academyCourseBlocked,academyCourseStart,academyCourseFinish,academyCert,tasks,jobModes,careerMode,leisure,skillCourses,skillStart,skillEnd,skillMinutes,skillReward,skillBlocked,completeSkill,date,career,load,touch,advance,restartTask,activeTask,skipTask,restartMission,buy,readPosition,position,levelStep,threshold,levelOf,salaryAt,fastBonus,minutes,money,bonusFor,lifeDefs,lifeAction,clockText,hasOvertime,weekday,slots,meals,mealNow,mealCount,phase,blocked,activityBlocked,waitUntil,startNextDay,get TEST_MODE(){return testing()},travelTime,armSleep,eat,toggleReminder,recruitmentTime,planBonus,DAY_END};
 })();
 

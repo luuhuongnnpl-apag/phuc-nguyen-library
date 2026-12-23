@@ -1,5 +1,5 @@
-const mobileActors=second||car;
-const endMeeting=car?18:17,lastGuestStep=car?22:21;
+const mobileActors=second||car||!!batch;
+const endMeeting=car||batch?18:17,lastGuestStep=car||batch?22:21;
 const cv=$('view'),g=cv.getContext('2d'),imgs={},actors={},rigs={};let cam=836,zoom=1,mark,ready=false,roomA=false,frameId;
 function lock(b){busy=b;desk.disabled=b;document.querySelector('aside').inert=b;document.querySelectorAll('aside button').forEach(el=>el.disabled=b);if(b)$('area').textContent='Đang di chuyển…';else $('area').textContent=roomA?'Phòng hành chính':'Phòng nghiệp vụ'}
 // Fixed room coordinates. Chairs keep their position even when unoccupied.
@@ -66,12 +66,20 @@ function arrange(snap){
  if(n===3)target[0]=[477,760];
  if(mobileActors&&admin)target[1]=n>=23?[1075,744]:[603,725];
  if(mobileActors&&admin&&n===endMeeting+1&&!q.atDesk)target[1]=[472,759];
- if(admin&&n<=lastGuestStep){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=(mobileActors?11:9)||second&&n===10&&q.ask===15)target[6]=seats[6]}
+ if(batch){
+  if(admin&&n<=lastGuestStep||meeting){
+   for(const i of batch.guests(n)){
+    const seat=i===8?7:i;
+    target[i]=meeting?seats[seat]:({5:[713,879,4],6:[1065,879,4],7:[891,843,4]})[seat];
+    if(admin&&batch.guests(n).length===1)target[i]=[893,850,4]
+   }
+  }
+ }else if(admin&&n<=lastGuestStep){target[5]=[713,879,4];target[6]=[1080,879,4];target[7]=[893,832,4]}else if(meeting){target[5]=seats[5];target[7]=seats[7];if(n>=(mobileActors?11:9)||second&&n===10&&q.ask===15)target[6]=seats[6]}
  if(admin!==roomA){for(let i in actors)delete actors[i];roomA=admin;cv.animate([{opacity:.3},{opacity:1}],350)}
- let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22&&!car?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22&&!car?1:1.17,oldC=cam,oldZ=zoom;
+ let start=performance.now(),duration=0;const cx=meeting?836:admin?(n===22&&!car&&!batch?935:n>=23?1220:836):n===1?836:420,cz=meeting?1.38:n===1||n===22&&!car&&!batch?1:1.17,oldC=cam,oldZ=zoom;
  for(let i in actors)if(!target[i])delete actors[i];
  for(let [i,[x,y,seat]] of Object.entries(target)){
-  let old=actors[i]||{x:mobileActors&&admin&&seat===4?x:seat===1?x: i==6||i==7?1650: -70-Number(i)*34,y:mobileActors&&admin&&seat===4?1120:seat===1?y:y-10};
+  let old=actors[i]||{x:mobileActors&&admin&&seat===4?x:seat===1?x: i==6||i==7||i==8?1650: -70-Number(i)*34,y:mobileActors&&admin&&seat===4?1120:seat===1?y:y-10};
   const route=[];
   let px=old.x,py=old.y,d=0;
   function via(nx,ny){
@@ -98,7 +106,7 @@ function arrange(snap){
   }
   const ms=Math.min(2250,d*1.85);
   const settle=d>0&&(seat===2||seat===3)?360:0;
-  const delay=d>0&&seat===2&&+i===4?490:mobileActors&&d>0&&seat===4?390:0;
+  const delay=batch&&d>0&&seat===3&&+i===6?390:d>0&&seat===2&&+i===4?490:mobileActors&&d>0&&seat===4?390:0;
   actors[i]={route,settle,delay,x,y,tx:x,ty:y,seat,ms,d};
   duration=Math.max(duration,ms+settle+delay)
  }
@@ -145,9 +153,10 @@ function buildViews(){
   }
  }
 }
-const taskLabel=()=>car?case03.taskLabel():({18:q.atDesk?'':'Kế toán · Báo phí',19:'Nộp phí',20:'Nhận biên lai',21:'Trả hợp đồng',22:'Lưu trữ · Gặp Vy',23:'Bàn giao',24:'Xác nhận lưu trữ'})[q.n];
+const taskLabel=()=>batch?batch.taskLabel():car?case03.taskLabel():({18:q.atDesk?'':'Kế toán · Báo phí',19:'Nộp phí',20:'Nhận biên lai',21:'Trả hợp đồng',22:'Lưu trữ · Gặp Vy',23:'Bàn giao',24:'Xác nhận lưu trữ'})[q.n];
 function useDesk(){
  if(busy||!taskLabel())return;
+ if(batch)return batch.useDesk();
  if(car)return case03.useDesk();
  if(q.n===18){q.atDesk=true;persist();render();arrange(false)}
  else if(q.n===23)archiveCase();
@@ -162,7 +171,7 @@ function tag(t,x,y,gold=false){
 function actor(i){
  const a=actors[i];if(!a)return;
  let {x,y,stride,seat}=a;
- const h=PNLFigure.heightAt(y);
+ const h=PNLFigure.heightAt(y)*(batch?.models[i]?.[4]||1);
  const sit=seat===2||seat===3?a.sit*a.sit*(3-2*a.sit):0;
 
  const lower=seat===3?(.42*h-70)*sit:seat===2?(.43*h-88)*sit:0;
@@ -188,7 +197,7 @@ function paint(){
  if(!ready)return;let w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;let dpi=Math.min(2,devicePixelRatio);if(cv.width!==Math.round(w*dpi)||cv.height!==Math.round(H*dpi)){cv.width=Math.round(w*dpi);cv.height=Math.round(H*dpi)}
  let z=Math.max(w/1672,H/941)*zoom;if(H>w*1.13)z=Math.max(w/1672,H/941)*Math.min(1.12,zoom);
  
- const minWidth=q.n===22&&!car?900:q.n===1?1110:q.n===3?875:700;
+ const minWidth=q.n===22&&!car&&!batch?900:q.n===1?1110:q.n===3?875:700;
  z=Math.min(z,w/minWidth,H/(roomA?660:610));units=z;
  let x=Math.min(0,Math.max(w-1672*z,w/2-cam*z)),y=Math.min(0,Math.max(H-941*z,H/2-(roomA?560:q.n>=3&&q.n<=endMeeting?670:525)*z));
  if(H>941*z)y=(H-941*z)/2;
@@ -196,7 +205,7 @@ function paint(){
  g.setTransform(dpi,0,0,dpi,0,0);g.fillStyle='#143735';g.fillRect(0,0,w,H);
  if(q.n===1&&w/z<1200){x=Math.min(0,w/2-638*z);if(!mobileActors||!actors[1].free)actors[1].x=448}
  g.setTransform(dpi*z,0,0,dpi*z,dpi*x,dpi*y);g.drawImage(imgs[roomA?'admin':'work'],0,0,1672,941);
- if(q.n===1&&w/z>=1200&&(!mobileActors||!actors[1].free))actors[1].x=1340;originX=x;originY=y;mark=[300*z+x,345*z+y];
+ if(q.n===1&&w/z>=1200&&(!mobileActors||!actors[1].free))actors[1].x=1340;originX=x;originY=y;mark=[300*z+x,278*z+y];
  const title=taskLabel();desk.hidden=!title;
  if(title){desk.textContent=w<600?title.split(' · ').pop():title;desk.style.left=Math.max(82,Math.min(w-82,x+z*(q.n>lastGuestStep?1246:836)))+'px';desk.style.top=(y+z*(mobileActors?489:457))+'px'}
  if(roomA){actor(2);actor(3);actor(1)}
@@ -206,18 +215,19 @@ function paint(){
  table();
  if(q.n===1&&w/z>1200)tag('Bàn tập sự',1373,343);
  if(q.n>=3&&q.n<=endMeeting){
- if(q.n===(car?14:13))tag('Đang soạn thảo',962,695,true);if(q.n===17&&(!car||q.sign===3))tag('Đã ký',680,693,true)
+ if(q.n===(car||batch?14:13))tag('Đang soạn thảo',962,695,true);if(q.n===17&&(batch?batch.canAdvance(q):!car||q.sign===3))tag('Đã ký',680,693,true)
  }
  actor(0);
  for(const i of [5,6,7]){
   const x=seats[i][0];
   chairBase(x,835,true);
   if(!actors[i]?.stride)actor(i);
+  if(i===7&&!actors[8]?.stride)actor(8);
   chairRail(x,850)
  }
- for(const i of [5,6,7])if(actors[i]?.stride)actor(i)
+ for(const i of [5,6,7,8])if(actors[i]?.stride)actor(i)
  }
- if(roomA){actor(7);actor(5);actor(6)}
+ if(roomA){actor(8);actor(7);actor(5);actor(6)}
 }
 // The client interview is seated. Outside it, steer on the floor and
 // interrupt a walk with another tap. Keep the three guests behind the aisle.
@@ -258,12 +268,12 @@ function walk(x,y){
 }
 cv.onclick=e=>{
  if(roomA&&taskLabel()&&Math.abs(e.offsetX-parseFloat(desk.style.left))<155*units&&Math.abs(e.offsetY-parseFloat(desk.style.top))<100*units){useDesk();return}
- if(q.n===1&&mark&&Math.abs(e.offsetX-mark[0])<90&&Math.abs(e.offsetY-mark[1])<115)return next();
+ if(!busy&&q.n===1&&mark&&Math.abs(e.offsetX-mark[0])<Math.max(24,80*units)&&Math.abs(e.offsetY-mark[1])<Math.max(24,92*units))return next();
  walk((e.offsetX-originX)/units,(e.offsetY-originY)/units)
 };
 new ResizeObserver(paint).observe(cv);
 if(typeof render==='function'&&!document.querySelector('main').inert){
 render();lock(true);
-Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=portrait(i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
+Promise.all([0,1,2,3,4,5,6,7,'work','admin','turn-side','turn-rear','turn-hair0','turn-hair1'].map(async i=>{let im=imgs[i]=new Image;im.src=portrait(i)+'.webp';await im.decode();if(typeof i==='number')rigs[i]=PNLFigure.prepare(im)})).then(async()=>{await document.fonts.ready;buildViews();if(batch){await batch.dress(rigs,views);render()}ready=true;arrange(true)}).catch(()=>{lock(false);$('note').textContent='Ảnh chưa tải được. Hãy tải lại trang.'})
 
 }
