@@ -1,101 +1,197 @@
 # Chương 2. Quản lý nhà nước trong lĩnh vực đất đai
-> CS: Đề cương chi tiết học phần, Mục 9.2; Hiến pháp năm 2013 (sửa đổi, bổ sung năm 2025); Luật Đất đai số 31/2024/QH15, Văn bản hợp nhất 44/VBHN-VPQH ngày 16/03/2026; Nghị định 102/2024/NĐ-CP (được sửa đổi, bổ sung); Nghị định 151/2025/NĐ-CP và Văn bản hợp nhất 41/VBHN-BNNMT ngày 02/04/2026; Nghị quyết 254/2025/QH15 và các Nghị định 49/2026/NĐ-CP, 50/2026/NĐ-CP.
+> CS: Đề cương chi tiết học phần, Mục 9.2; Luật Đất đai số 47/2026/QH16.
+
+- Quản lý nhà nước về đất đai gồm 18 nhóm nội dung tại Điều 16 Luật Đất đai 2026; chương này tập trung vào bộ máy quản lý và sáu nội dung quản lý chủ yếu.
 
 ## 2.1. Hệ thống cơ quan quản lý nhà nước về đất đai
-> CS: Luật Đất đai 2024, các quy định về trách nhiệm quản lý nhà nước về đất đai; Nghị định 151/2025/NĐ-CP, được sửa đổi, bổ sung và hợp nhất tại 41/VBHN-BNNMT ngày 02/04/2026.
+> CS: Luật Đất đai 2026, Điều 13, Điều 17 và Điều 18.
 
-- Quản lý nhà nước về đất đai được tổ chức trong hệ thống cơ quan hành chính nhà nước từ trung ương đến địa phương; cơ quan có thẩm quyền thực hiện nhiệm vụ theo phân công, phân cấp, phân quyền và quy định chuyên ngành.
-- Chính phủ thống nhất quản lý nhà nước về đất đai trên phạm vi cả nước; tổ chức thi hành pháp luật, ban hành văn bản theo thẩm quyền, chỉ đạo các bộ, ngành và chính quyền địa phương.
-- Bộ Nông nghiệp và Môi trường là cơ quan đầu mối giúp Chính phủ thực hiện quản lý nhà nước về đất đai; tham mưu chính sách, hướng dẫn chuyên môn, tổ chức điều tra cơ bản, xây dựng hệ thống thông tin và theo dõi việc thi hành pháp luật theo chức năng được giao.
-- Các bộ, cơ quan ngang bộ thực hiện quản lý nhà nước về đất đai trong phạm vi ngành, lĩnh vực được phân công; phối hợp với cơ quan quản lý đất đai trong quy hoạch, đầu tư, xây dựng, tài chính, thuế, môi trường, quốc phòng và an ninh.
-- Chính quyền địa phương thực hiện quản lý đất đai trên địa bàn theo thẩm quyền; tổ chức thực hiện quy hoạch, kế hoạch sử dụng đất, thủ tục hành chính, giao đất, cho thuê đất, thu hồi đất, đăng ký đất đai và các nhiệm vụ khác được pháp luật giao.
-- Trong mô hình chính quyền địa phương 02 cấp, thẩm quyền của cấp tỉnh và cấp xã được xác định theo Luật Đất đai và văn bản phân định, phân quyền, phân cấp; không mặc nhiên áp dụng quy định về thẩm quyền của cấp huyện trước khi tổ chức lại chính quyền địa phương.
-- Nghị định 151/2025/NĐ-CP, được sửa đổi, bổ sung và hợp nhất tại Văn bản hợp nhất 41/VBHN-BNNMT, là căn cứ quan trọng để xác định nhiệm vụ, quyền hạn được chuyển giao hoặc phân định giữa cơ quan cấp tỉnh, cấp xã và cơ quan chuyên môn.
-- Cơ quan chuyên môn về đất đai, tổ chức đăng ký đất đai và đơn vị có chức năng phát triển quỹ đất thực hiện nhiệm vụ chuyên môn, nghiệp vụ, dịch vụ công theo quy định; không đồng nhất chức năng tham mưu, đăng ký, cung cấp dịch vụ với thẩm quyền quyết định hành chính của cơ quan nhà nước.
-- Việc xác định đúng cơ quan có thẩm quyền phải căn cứ đồng thời vào loại việc, chủ thể sử dụng đất, đối tượng và địa bàn, cấp hành chính, quy định phân cấp và quy định chuyển tiếp tại thời điểm giải quyết hồ sơ.
+- Thẩm quyền quản lý đất đai của địa phương được phân định giữa cấp tỉnh và cấp xã; thẩm quyền chủ yếu phụ thuộc vào loại chủ thể sử dụng đất.
+
+### 2.1.1. Cơ quan ở trung ương
+> CS: Luật Đất đai 2026, Điều 13, Điều 17 và Điều 31.
+
+- Quốc hội, Ủy ban Thường vụ Quốc hội: ban hành văn bản quy phạm pháp luật về đất đai theo thẩm quyền, quyết định quy hoạch sử dụng đất quốc gia, giám sát trong phạm vi cả nước.
+- Chính phủ: thống nhất quản lý nhà nước về đất đai trong phạm vi cả nước.
+- Thủ tướng Chính phủ: quyết định phân bổ chỉ tiêu trong quy hoạch sử dụng đất quốc gia đến từng đơn vị hành chính cấp tỉnh.
+- Bộ Nông nghiệp và Môi trường: giúp Chính phủ thực hiện thống nhất quản lý nhà nước về đất đai.
+- Bộ Tài chính: giúp Chính phủ quản lý nhà nước về giá đất và tài chính đất đai.
+- Bộ Quốc phòng, Bộ Công an: giúp Chính phủ quản lý đất quốc phòng, đất an ninh.
+
+### 2.1.2. Cơ quan ở địa phương
+> CS: Luật Đất đai 2026, Điều 18.
+
+- Hội đồng nhân dân cấp tỉnh: thông qua danh mục dự án, công trình phải thu hồi đất; quyết định bảng giá đất, hệ số điều chỉnh giá đất định kỳ 03 năm một lần và việc sửa đổi, bổ sung.
+- Ủy ban nhân dân cấp tỉnh: quyết định giao đất, cho thuê đất, thu hồi đất, chuyển mục đích và các nội dung liên quan đối với tổ chức, người gốc Việt Nam định cư ở nước ngoài; giao đất, cho thuê đất với dự án trên địa bàn từ 02 xã trở lên.
+- Ủy ban nhân dân cấp xã: quyết định các nội dung tương ứng đối với hộ gia đình, cá nhân, cộng đồng dân cư; thực hiện nhiệm vụ được cấp tỉnh phân cấp, ủy quyền và không được phân cấp, ủy quyền tiếp.
+
+### 2.1.3. Nguyên tắc thực hiện thủ tục hành chính
+> CS: Luật Đất đai 2026, khoản 5 Điều 18.
+
+- Thủ tục được thực hiện trực tuyến hoặc trực tiếp, bảo đảm bình đẳng, công khai, đơn giản, liên thông giữa các cơ sở dữ liệu.
+- Cơ quan giải quyết không được yêu cầu thành phần hồ sơ đã có trong cơ sở dữ liệu quốc gia về đất đai được công bố, trừ khi không khai thác được hoặc thông tin không đầy đủ, không chính xác.
+- Việc thông báo bổ sung hồ sơ chỉ được thực hiện 01 lần.
+- Người yêu cầu chịu trách nhiệm về tính chính xác, trung thực của nội dung kê khai và giấy tờ đã nộp.
 
 ## 2.2. Nội dung quản lý nhà nước về đất đai
-> CS: Luật Đất đai 2024; Nghị định 102/2024/NĐ-CP (được sửa đổi, bổ sung); Nghị định 101/2024/NĐ-CP (được sửa đổi, bổ sung); Nghị định 151/2025/NĐ-CP và Văn bản hợp nhất 41/VBHN-BNNMT.
+> CS: Luật Đất đai 2026, Điều 16 và các Chương IV – X.
+
+- Sáu nội dung dưới đây liên kết với nhau: quy hoạch là cơ sở để phân bổ đất; giao đất, cho thuê đất làm phát sinh quyền; đăng ký và Giấy chứng nhận ghi nhận quyền; thu hồi đất, tài chính và dữ liệu bảo đảm việc quản lý.
 
 ### 2.2.1. Quy hoạch và kế hoạch sử dụng đất
-> CS: Luật Đất đai 2024, các quy định về nguyên tắc, hệ thống, nội dung, lập, điều chỉnh, thẩm định, phê duyệt và tổ chức thực hiện quy hoạch, kế hoạch sử dụng đất.
+> CS: Luật Đất đai 2026, Điều 30, Điều 31 và Điều 32.
 
-- Quy hoạch sử dụng đất là việc phân bổ, khoanh vùng đất đai theo không gian sử dụng cho các mục tiêu phát triển kinh tế - xã hội, quốc phòng, an ninh, bảo vệ môi trường và thích ứng biến đổi khí hậu trên cơ sở tiềm năng đất đai, nhu cầu sử dụng của ngành, lĩnh vực và địa phương.
-- Kế hoạch sử dụng đất cụ thể hóa quy hoạch theo kỳ và theo thời gian thực hiện; là căn cứ tổ chức thực hiện các chỉ tiêu, nhiệm vụ sử dụng đất và xem xét một số quyết định hành chính về đất đai theo luật định.
-- Nguyên tắc lập quy hoạch, kế hoạch: phù hợp chiến lược, quy hoạch tổng thể và quy hoạch có liên quan; bảo đảm thống nhất, đồng bộ; khai thác hợp lý tài nguyên; sử dụng tiết kiệm, hiệu quả; bảo vệ môi trường, di sản và lợi ích công cộng.
-- Hệ thống quy hoạch, kế hoạch sử dụng đất được tổ chức theo cấp và phạm vi lãnh thổ do Luật Đất đai quy định; phải phân biệt quy hoạch sử dụng đất cấp quốc gia, cấp tỉnh, quy hoạch sử dụng đất quốc phòng, an ninh và các nội dung kế hoạch có liên quan.
-- Nội dung quy hoạch xác định quan điểm, mục tiêu, chỉ tiêu, định hướng phân bổ không gian sử dụng đất, diện tích các loại đất và giải pháp tổ chức thực hiện; kế hoạch xác định tiến độ, diện tích và danh mục nhiệm vụ cần triển khai trong kỳ.
-- Việc lập quy hoạch, kế hoạch phải dựa trên điều tra, đánh giá tài nguyên đất, hiện trạng sử dụng, nhu cầu của ngành và địa phương, dự báo biến động, khả năng đầu tư hạ tầng và yêu cầu bảo vệ môi trường.
-- Trình tự cơ bản gồm: thu thập thông tin, xác định nhu cầu và chỉ tiêu; lập phương án; lấy ý kiến theo quy định; thẩm định; quyết định hoặc phê duyệt; công bố công khai; tổ chức thực hiện, theo dõi và đánh giá.
-- Quy hoạch, kế hoạch sử dụng đất là căn cứ quan trọng nhưng không tự thân làm phát sinh quyền sử dụng đất cho một chủ thể; việc giao đất, cho thuê đất, chuyển mục đích hoặc thu hồi đất vẫn phải đáp ứng điều kiện, thẩm quyền và trình tự riêng.
-- Người sử dụng đất và tổ chức, cá nhân có liên quan cần tra cứu quy hoạch, kế hoạch đã được cơ quan có thẩm quyền phê duyệt, công bố; thông tin quy hoạch phải được xem xét cùng hồ sơ pháp lý cụ thể của thửa đất.
+- Quy hoạch sử dụng đất quốc gia, quốc phòng, an ninh: được lập, quyết định hoặc phê duyệt, công bố, thực hiện và điều chỉnh theo pháp luật về quy hoạch và Luật Đất đai.
+- Cấp tỉnh: nội dung sử dụng đất nằm trong quy hoạch tỉnh, thể hiện chỉ tiêu được quốc gia phân bổ và định hướng sử dụng đất của địa phương.
+- Cấp xã: kế hoạch sử dụng đất là một nội dung để thực hiện quy hoạch chung xã, dùng để theo dõi việc quản lý, sử dụng đất của địa phương.
+- Đất quốc phòng, an ninh: Bộ Quốc phòng, Bộ Công an phối hợp với cấp tỉnh rà soát ranh giới và bàn giao phần đất không còn nhu cầu cho địa phương.
 
 ### 2.2.2. Giao đất, cho thuê đất, chuyển mục đích sử dụng đất
-> CS: Luật Đất đai 2024, các quy định về căn cứ, thẩm quyền, đối tượng, điều kiện và trình tự giao đất, cho thuê đất, chuyển mục đích sử dụng đất; Nghị định 102/2024/NĐ-CP và Văn bản hợp nhất 46/VBHN-BNNMT ngày 03/04/2026; Nghị định 151/2025/NĐ-CP và Văn bản hợp nhất 41/VBHN-BNNMT.
+> CS: Luật Đất đai 2026, Chương VII (Điều 49 – Điều 59).
 
-- Giao đất là việc Nhà nước ban hành quyết định trao quyền sử dụng đất cho đối tượng có nhu cầu, theo hình thức có thu tiền sử dụng đất hoặc không thu tiền sử dụng đất trong trường hợp luật định.
-- Cho thuê đất là việc Nhà nước quyết định trao quyền sử dụng đất có thời hạn thông qua hợp đồng thuê đất; tiền thuê đất có thể được trả hằng năm hoặc trả một lần cho cả thời gian thuê trong trường hợp pháp luật cho phép.
-- Chuyển mục đích sử dụng đất là việc thay đổi mục đích sử dụng từ loại đất này sang loại đất khác; tùy trường hợp phải được cơ quan có thẩm quyền cho phép, phải đăng ký biến động hoặc không phải thực hiện thủ tục xin phép theo luật.
-- Căn cứ xem xét giao đất, cho thuê đất và cho phép chuyển mục đích gồm quy hoạch, kế hoạch sử dụng đất hoặc căn cứ quy hoạch được luật quy định; nhu cầu sử dụng đất; hồ sơ dự án, năng lực và điều kiện của chủ thể; các điều kiện chuyên ngành tương ứng.
-- Đối tượng được giao đất, thuê đất và hình thức sử dụng đất được xác định theo chủ thể, mục đích, nguồn gốc và trường hợp cụ thể; không thể suy luận một hình thức áp dụng chung cho mọi tổ chức, hộ gia đình, cá nhân.
-- Thẩm quyền quyết định được xác định theo loại chủ thể, loại đất và quy định phân định thẩm quyền trong mô hình chính quyền địa phương 02 cấp; phải tra cứu văn bản hiện hành thay vì sử dụng máy móc tên cơ quan hoặc thẩm quyền trước ngày 01/07/2025.
-- Trình tự cơ bản có thể bao gồm: chuẩn bị hồ sơ; tiếp nhận và kiểm tra; xác định nhu cầu, điều kiện; thẩm định; ban hành quyết định; xác định nghĩa vụ tài chính; ký hợp đồng thuê đất nếu có; bàn giao đất trên thực địa và cập nhật hồ sơ địa chính.
-- Người được giao đất, thuê đất hoặc chuyển mục đích phải thực hiện nghĩa vụ tài chính, sử dụng đất đúng mục đích, đúng ranh giới, đúng thời hạn và tuân thủ nghĩa vụ khác theo quyết định, hợp đồng và pháp luật.
-- Trường hợp chuyển mục đích phải xin phép, người sử dụng đất chỉ được thực hiện mục đích mới sau khi có quyết định cho phép và hoàn thành nghĩa vụ theo quy định; việc tự ý chuyển mục đích có thể bị xử lý và buộc khôi phục tình trạng hoặc thực hiện biện pháp khắc phục theo pháp luật.
-- Cần phân biệt quyết định giao đất, cho thuê đất, cho phép chuyển mục đích với thủ tục đăng ký đất đai, cấp Giấy chứng nhận; đây là các khâu pháp lý liên quan nhưng có đối tượng và ý nghĩa pháp lý khác nhau.
+- Giao đất, cho thuê đất là việc Nhà nước trao quyền sử dụng đất bằng quyết định của cơ quan có thẩm quyền.
+- Căn cứ giao đất, cho thuê đất phụ thuộc phương thức: kết quả trúng đấu giá, kết quả lựa chọn nhà đầu tư hoặc văn bản thể hiện nhà đầu tư được lựa chọn.
+- Đất đang có người quản lý, sử dụng chỉ được giao, cho người khác thuê sau khi đã có quyết định thu hồi và phải bồi thường, hỗ trợ, tái định cư, trừ trường hợp chuyển nhượng dự án cho tổ chức kinh tế có vốn đầu tư nước ngoài.
+
+#### Hình thức giao đất, cho thuê đất
+> CS: Luật Đất đai 2026, Điều 51, Điều 52 và Điều 53.
+
+- Giao đất không thu tiền: cá nhân được giao đất nông nghiệp trong hạn mức; trụ sở cơ quan, công trình sự nghiệp công; đất quốc phòng, an ninh; mục đích công cộng không kinh doanh; đất nông nghiệp của cộng đồng dân cư; đất tôn giáo làm trụ sở, cơ sở tôn giáo.
+- Giao đất có thu tiền: cá nhân được giao đất ở; tổ chức kinh tế thực hiện dự án nhà ở; dự án hạ tầng nghĩa trang, cơ sở lưu giữ tro cốt; giao đất ở để bồi thường.
+- Cho thuê đất: áp dụng cho các trường hợp không thuộc diện giao đất; người thuê được lựa chọn trả tiền một lần hoặc hằng năm, riêng đơn vị sự nghiệp công lập sử dụng đất để sản xuất, kinh doanh, dịch vụ chỉ được thuê trả tiền hằng năm.
+
+#### Phương thức lựa chọn người sử dụng đất
+> CS: Luật Đất đai 2026, Điều 55, Điều 56, Điều 57 và Điều 58.
+
+- Đấu giá quyền sử dụng đất: áp dụng với quỹ đất do Nhà nước thu hồi, quản lý khi không thuộc diện đấu thầu hoặc miễn đấu giá; đấu giá không thành hai lần thì được giao, cho thuê không qua đấu giá, đấu thầu.
+- Đấu thầu lựa chọn nhà đầu tư: áp dụng với dự án khu đô thị, khu dân cư nông thôn trong danh mục do Hội đồng nhân dân cấp tỉnh quyết định và dự án phải đấu thầu theo pháp luật chuyên ngành.
+- Không đấu giá, không đấu thầu: gồm giao đất không thu tiền, dự án đầu tư công, đất ở cho một số nhóm cá nhân, tái định cư, thửa đất nhỏ hẹp, xen kẹt và trường hợp khác.
+- Nhận chuyển quyền sử dụng đất để làm dự án: phải có văn bản chấp thuận của Ủy ban nhân dân cấp tỉnh; dự án nhà ở thương mại thực hiện theo phương thức này chỉ được nhận chuyển quyền đất ở.
+
+#### Chuyển mục đích sử dụng đất
+> CS: Luật Đất đai 2026, Điều 54 và Điều 73.
+
+- Phải được cho phép khi chuyển đất trồng lúa, đất lâm nghiệp sang loại đất khác; chuyển đất nông nghiệp sang đất phi nông nghiệp.
+- Cũng phải được cho phép khi chuyển đất phi nông nghiệp giao không thu tiền sang loại phải trả tiền; chuyển đất phi nông nghiệp khác sang đất ở hoặc đất sản xuất, kinh doanh, trừ ngoại lệ.
+- Các trường hợp còn lại không phải xin phép.
+- Đất có nguồn gốc là đất ở được chuyển lại thành đất ở mà không phải xin phép, không phải nộp tiền sử dụng đất.
+- Trường hợp phải được cho phép thì phải thực hiện nghĩa vụ tài chính, cơ bản tính theo mức chênh lệch giữa hai loại đất và tỷ lệ thu tiền.
 
 ### 2.2.3. Cấp Giấy chứng nhận
-> CS: Luật Đất đai 2024, các quy định về đăng ký đất đai, tài sản gắn liền với đất và cấp Giấy chứng nhận; Nghị định 101/2024/NĐ-CP được sửa đổi, bổ sung; Văn bản hợp nhất 83/VBHN-BNNMT ngày 09/12/2025.
+> CS: Luật Đất đai 2026, Chương VIII (Điều 60 – Điều 70).
 
-- Đăng ký đất đai là việc kê khai, ghi nhận tình trạng pháp lý về quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất và các thông tin liên quan trong hồ sơ địa chính, cơ sở dữ liệu đất đai.
-- Đăng ký đất đai có tính bắt buộc đối với người sử dụng đất và người được giao đất để quản lý theo quy định; đăng ký tài sản gắn liền với đất được thực hiện theo điều kiện và nhu cầu, trường hợp pháp luật quy định.
-- Giấy chứng nhận là chứng thư pháp lý để Nhà nước xác nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất hợp pháp của người có quyền; nội dung ghi nhận phải phù hợp hồ sơ và điều kiện pháp luật.
-- Cần phân biệt cấp Giấy chứng nhận lần đầu với đăng ký biến động, cấp đổi, cấp lại; mỗi thủ tục có căn cứ, hồ sơ và hệ quả pháp lý khác nhau.
-- Điều kiện cấp Giấy chứng nhận phụ thuộc nguồn gốc và quá trình sử dụng đất, giấy tờ về quyền, thời điểm sử dụng, tình trạng tranh chấp, vi phạm, quy hoạch và việc thực hiện nghĩa vụ tài chính theo từng trường hợp luật định.
-- Đối với tài sản gắn liền với đất, việc chứng nhận còn phụ thuộc quyền sở hữu hợp pháp, tình trạng xây dựng, điều kiện tồn tại của tài sản và quy định chuyên ngành về nhà ở, công trình xây dựng.
-- Hồ sơ thường có đơn đăng ký, giấy tờ về quyền sử dụng đất hoặc tài sản nếu có, giấy tờ nhân thân hoặc pháp nhân, tài liệu về nghĩa vụ tài chính và tài liệu khác tương ứng với trường hợp cụ thể.
-- Quy trình xử lý gồm tiếp nhận hồ sơ; kiểm tra, xác minh và trích đo khi cần; xác định điều kiện; thực hiện nghĩa vụ tài chính; ký cấp hoặc cập nhật thông tin; trao Giấy chứng nhận và chỉnh lý hồ sơ địa chính.
-- Cơ quan tiếp nhận, cơ quan giải quyết và người có thẩm quyền ký cấp được xác định theo pháp luật đất đai hiện hành và quy định phân định thẩm quyền của chính quyền địa phương 02 cấp.
-- Giấy chứng nhận là chứng cứ pháp lý quan trọng nhưng không loại trừ việc xem xét, xử lý khi có căn cứ xác định việc cấp không đúng đối tượng, không đúng diện tích, sai nguồn gốc hoặc vi phạm pháp luật; việc đính chính, thu hồi, hủy hoặc cấp lại phải theo đúng căn cứ và thủ tục luật định.
+- Giấy chứng nhận là chứng thư pháp lý để Nhà nước xác nhận quyền sử dụng đất, quyền quản lý đất, quyền sở hữu tài sản gắn liền với đất hợp pháp.
+- Giấy chứng nhận dạng điện tử và dạng giấy có giá trị pháp lý như nhau.
+- Giấy chứng nhận đã cấp trước ngày Luật có hiệu lực vẫn có giá trị, không phải cấp đổi; có đề nghị thì được cấp đổi.
+
+#### Đăng ký đất đai
+> CS: Luật Đất đai 2026, Điều 62 và Điều 63.
+
+- Đăng ký đất đai là bắt buộc với người sử dụng đất và người được giao quản lý đất; tài sản gắn liền với đất được đăng ký theo yêu cầu của chủ sở hữu.
+- Đăng ký lần đầu áp dụng với thửa đất đang sử dụng chưa đăng ký, thửa đất được Nhà nước giao, cho thuê hoặc giao để quản lý.
+- Đăng ký biến động áp dụng khi đã có giấy chứng nhận mà thay đổi người sử dụng, thông tin thửa đất, quyền đối với thửa đất liền kề hoặc khi thế chấp.
+
+#### Nguyên tắc cấp
+> CS: Luật Đất đai 2026, Điều 65.
+
+- Cấp theo từng thửa đất; nhiều người chung quyền thì mỗi người được cấp 01 Giấy chứng nhận hoặc cấp chung khi có yêu cầu.
+- Cấp sau khi hoàn thành nghĩa vụ tài chính, trừ trường hợp không phải thực hiện, được miễn, được ghi nợ hoặc thuê đất trả tiền hằng năm.
+- Tài sản chung của vợ chồng phải ghi cả họ, tên vợ và chồng.
+- Phần diện tích không tranh chấp của thửa đất vẫn được cấp nếu xác định được ranh giới và đủ điều kiện tách thửa.
+
+#### Cấp cho hộ gia đình, cá nhân đang sử dụng đất
+> CS: Luật Đất đai 2026, Điều 66.
+
+- Đất có giấy tờ về quyền sử dụng đất theo quy định của Chính phủ.
+- Đất có nguồn gốc lấn, chiếm trước ngày 01/7/2014, phù hợp với quy hoạch tại thời điểm cấp.
+- Đất được giao không đúng thẩm quyền hoặc không đúng quy định trước ngày 01/8/2024.
+- Đất không có giấy tờ, được sử dụng trước ngày 01/7/2014 và không thuộc các trường hợp vi phạm nêu trên.
+
+#### Không cấp, thu hồi và hủy
+> CS: Luật Đất đai 2026, Điều 69 và Điều 70.
+
+- Không cấp với đất thuê, thuê lại (trừ trong khu công nghiệp và khu tương tự), đất nhận khoán, đất đang tranh chấp, đất bị áp dụng biện pháp bảo đảm thi hành án hoặc biện pháp khẩn cấp tạm thời.
+- Đất đã có thông báo thu hồi còn hiệu lực hoặc quyết định thu hồi thì không cấp, trừ trường hợp quá 03 năm kể từ khi có quyết định mà chưa chi trả bồi thường, hỗ trợ, tái định cư.
+- Giấy chứng nhận cấp không đúng quy định bị thu hồi, trừ trường hợp người được cấp đã chuyển quyền sử dụng đất theo đúng pháp luật đất đai.
+- Người có nghĩa vụ không giao nộp giấy chứng nhận bị thu hồi thì cơ quan có thẩm quyền quyết định hủy.
 
 ### 2.2.4. Thu hồi đất, bồi thường, hỗ trợ, tái định cư
-> CS: Luật Đất đai 2024, các quy định về thu hồi đất, bồi thường, hỗ trợ, tái định cư; Nghị định 88/2024/NĐ-CP được sửa đổi, bổ sung bởi Nghị định 226/2025/NĐ-CP; Nghị định 151/2025/NĐ-CP và Văn bản hợp nhất 41/VBHN-BNNMT.
+> CS: Luật Đất đai 2026, Chương V và Chương VI (Điều 33 – Điều 48).
 
-- Thu hồi đất là việc Nhà nước quyết định thu lại quyền sử dụng đất của người được Nhà nước trao quyền hoặc thu lại đất của người sử dụng đất vi phạm pháp luật theo căn cứ luật định.
-- Các nhóm căn cứ thu hồi đất gồm thu hồi vì mục đích quốc phòng, an ninh; phát triển kinh tế - xã hội vì lợi ích quốc gia, công cộng; vi phạm pháp luật đất đai; chấm dứt việc sử dụng đất theo pháp luật, tự nguyện trả lại đất hoặc trường hợp khác do luật quy định.
-- Mỗi nhóm thu hồi có điều kiện, căn cứ và trình tự riêng; không phải mọi trường hợp Nhà nước thu hồi đất đều phát sinh quyền được bồi thường về đất.
-- Bồi thường về đất được xem xét khi đáp ứng điều kiện luật định; hình thức có thể là giao đất có cùng mục đích, bằng tiền hoặc hình thức khác theo trường hợp cụ thể.
-- Bồi thường thiệt hại về tài sản gắn liền với đất và chi phí đầu tư vào đất còn lại được xác định riêng theo loại tài sản, điều kiện tạo lập, hồ sơ chứng minh và quy định pháp luật.
-- Hỗ trợ là chính sách của Nhà nước nhằm ổn định đời sống, sản xuất, chuyển đổi nghề nghiệp, tìm kiếm việc làm và các nhu cầu cần thiết khác cho người có đất thu hồi, chủ sở hữu tài sản hoặc đối tượng liên quan theo điều kiện luật định.
-- Tái định cư là việc Nhà nước bố trí chỗ ở mới cho người có đất ở bị thu hồi phải di chuyển chỗ ở và đủ điều kiện; phương án phải bảo đảm các yêu cầu về điều kiện sống, hạ tầng và chính sách áp dụng.
-- Trình tự cơ bản gồm thông báo thu hồi; điều tra, khảo sát, đo đạc, kiểm đếm; lập và lấy ý kiến về phương án bồi thường, hỗ trợ, tái định cư; thẩm định, phê duyệt; công khai và tổ chức chi trả, bố trí tái định cư; ban hành và thực hiện quyết định thu hồi theo trình tự luật định.
-- Người có đất thu hồi có quyền được thông tin, tham gia ý kiến, nhận bồi thường và hỗ trợ nếu đủ điều kiện; đồng thời có trách nhiệm phối hợp kiểm đếm, bàn giao đất và thực hiện quyết định có hiệu lực theo quy định.
-- Cần phân biệt thu hồi đất với trưng dụng đất: thu hồi làm chấm dứt quyền sử dụng đất theo căn cứ luật định; trưng dụng là biện pháp sử dụng đất trong trường hợp thật cần thiết theo điều kiện, thời hạn và thẩm quyền riêng.
+- Thu hồi đất là việc cơ quan có thẩm quyền ban hành quyết định để thu lại quyền sử dụng đất, thu lại đất của người đang sử dụng hoặc đất đang được giao quản lý.
+- Cần phân biệt với trưng dụng đất: trưng dụng chỉ áp dụng khi thật cần thiết cho quốc phòng, an ninh, tình trạng chiến tranh, khẩn cấp, phòng, chống thiên tai và phải hoàn trả đất khi hết thời hạn.
+
+#### Các trường hợp thu hồi đất
+> CS: Luật Đất đai 2026, Điều 33, Điều 34, Điều 36 và Điều 37.
+
+- Vì mục đích quốc phòng, an ninh: gồm 10 trường hợp tại Điều 33.
+- Phát triển kinh tế - xã hội vì lợi ích quốc gia, công cộng: áp dụng trong trường hợp thật cần thiết, với các nhóm dự án tại Điều 34.
+- Do vi phạm pháp luật về đất đai: không được bồi thường về đất.
+- Do chấm dứt việc sử dụng đất theo pháp luật hoặc tự nguyện trả lại đất: không được bồi thường về đất.
+- Do nguy cơ đe dọa tính mạng con người hoặc không còn khả năng sử dụng: được bồi thường, hỗ trợ, tái định cư như thu hồi vì lợi ích quốc gia, công cộng.
+
+#### Trình tự thực hiện
+> CS: Luật Đất đai 2026, Điều 38.
+
+- Các bước chính: lập kế hoạch thu hồi đất; họp phổ biến; thông báo thu hồi đất; điều tra, kiểm đếm; lập, công khai và lấy ý kiến về phương án; thẩm định, phê duyệt phương án; ban hành và thực hiện quyết định thu hồi.
+- Thông báo thu hồi đất có hiệu lực 12 tháng; hết hiệu lực mà dự án còn tiếp tục thì phải gia hạn, thời hạn gia hạn không quá 12 tháng.
+- Giá đất tính bồi thường được xác định tại thời điểm phê duyệt phương án bồi thường, hỗ trợ, tái định cư.
+- Chậm chi trả thì phải trả thêm khoản tiền bằng mức tiền chậm nộp theo Luật Quản lý thuế.
+- Dự án làm theo hình thức nhận chuyển quyền đã đạt trên 75% diện tích và trên 75% số người sử dụng đất khi hết thời hạn thì Hội đồng nhân dân cấp tỉnh xem xét, thông qua việc thu hồi phần còn lại.
+
+#### Bồi thường
+> CS: Luật Đất đai 2026, Điều 41, Điều 43, Điều 44 và Điều 45.
+
+- Bồi thường về đất trước hết bằng đất có cùng mục đích sử dụng; không có thì xem xét đất khác mục đích, nhà ở hoặc bằng tiền theo điều kiện luật định.
+- Đất thuê trả tiền hằng năm, đất công ích của xã và đất lấn, chiếm do cơ quan, tổ chức của Nhà nước quản lý từ ngày 01/7/2014 trở về sau không được bồi thường về đất.
+- Tài sản hợp pháp bị thiệt hại được bồi thường; tài sản tạo lập trái pháp luật hoặc trong thời hạn hiệu lực của thông báo thu hồi đất không được bồi thường.
+- Chi phí đầu tư vào đất còn lại, như san lấp mặt bằng, cải tạo đất, được bồi thường trong các trường hợp luật định.
+
+#### Hỗ trợ và tái định cư
+> CS: Luật Đất đai 2026, Điều 46, Điều 47 và Điều 48.
+
+- Hỗ trợ gồm ổn định đời sống; ổn định sản xuất, kinh doanh; đào tạo, chuyển đổi nghề, tìm việc làm; di dời vật nuôi; tái định cư và phục hồi sinh kế.
+- Kinh phí hỗ trợ phục hồi sinh kế phải được dự kiến trong ít nhất 03 năm sau thời điểm có quyết định thu hồi đất.
+- Khu tái định cư phải bảo đảm hạ tầng kỹ thuật, hạ tầng xã hội và phù hợp phong tục, tập quán.
+- Tiền bồi thường về đất ở không đủ một suất tái định cư tối thiểu thì Nhà nước hỗ trợ phần còn thiếu.
+- Chỉ được cưỡng chế thu hồi đất trong trường hợp phải tái định cư sau khi đã bố trí tái định cư hoặc tạm cư.
 
 ### 2.2.5. Tài chính về đất đai, giá đất
-> CS: Luật Đất đai 2024, các quy định về tài chính đất đai và giá đất; Nghị định 71/2024/NĐ-CP được sửa đổi, bổ sung; Nghị quyết 254/2025/QH15; Nghị định 49/2026/NĐ-CP và Nghị định 50/2026/NĐ-CP.
+> CS: Luật Đất đai 2026, Chương IX (Điều 71 – Điều 76); khoản 4 Điều 109; khoản 1 Điều 111.
 
-- Tài chính về đất đai là hệ thống các khoản thu, chi và cơ chế điều tiết giá trị đất đai giữa Nhà nước, người sử dụng đất và chủ thể có liên quan theo quy định pháp luật.
-- Các khoản thu từ đất có thể gồm tiền sử dụng đất, tiền thuê đất, thuế liên quan đến đất, thuế thu nhập từ chuyển quyền, lệ phí trước bạ, phí và lệ phí khác theo pháp luật thuế, phí và đất đai.
-- Các khoản chi và chính sách tài chính liên quan gồm kinh phí bồi thường, hỗ trợ, tái định cư; chi đầu tư, quản lý, phát triển quỹ đất và các khoản chi hợp pháp khác.
-- Giá đất là giá trị bằng tiền của quyền sử dụng đất tính trên một đơn vị diện tích; việc xác định giá phải tuân thủ nguyên tắc, phương pháp, dữ liệu và trình tự do pháp luật quy định.
-- Bảng giá đất do cơ quan có thẩm quyền ở địa phương xây dựng, trình quyết định theo quy định; được sử dụng trong các trường hợp luật định và phải được cập nhật, điều chỉnh theo cơ chế pháp luật hiện hành.
-- Giá đất cụ thể được xác định cho các trường hợp cần xác định giá riêng theo luật; cần phân biệt giá đất cụ thể với bảng giá đất và giá giao dịch trên thị trường.
-- Các phương pháp định giá đất được pháp luật quy định có thể bao gồm so sánh, thu nhập, thặng dư và hệ số điều chỉnh giá đất; việc lựa chọn phương pháp phải căn cứ điều kiện dữ liệu, đặc điểm thửa đất và quy định áp dụng.
-- Nghĩa vụ tài chính về đất phụ thuộc vào nguồn gốc, hình thức sử dụng, mục đích, diện tích, thời hạn, giá đất và chính sách miễn, giảm hoặc ghi nợ được áp dụng.
-- Nghị quyết 254/2025/QH15 và các Nghị định 49/2026/NĐ-CP, 50/2026/NĐ-CP bổ sung cơ chế tháo gỡ khó khăn trong tổ chức thi hành Luật Đất đai, trong đó có nội dung về tiền sử dụng đất, tiền thuê đất; khi xử lý hồ sơ phải đối chiếu quy định chuyên biệt và điều khoản chuyển tiếp.
-- Không đồng nhất giá đất do Nhà nước xác định với giá mua bán do các bên thỏa thuận; giá giao dịch chịu tác động thị trường nhưng không thay thế giá, căn cứ tính nghĩa vụ tài chính trong các trường hợp luật định.
+- Khoản thu ngân sách từ đất đai gồm tiền sử dụng đất, tiền thuê đất và phần tăng thêm khi chậm tiến độ; tiền xử phạt vi phạm hành chính về đất đai; thuế, phí, lệ phí và khoản thu khác.
+- Bảng giá đất và hệ số điều chỉnh giá đất là công cụ xác định giá đất của Nhà nước, được dùng cả khi tính tiền sử dụng đất, tiền thuê đất và khi tính tiền bồi thường.
+
+#### Bảng giá đất và hệ số điều chỉnh giá đất
+> CS: Luật Đất đai 2026, Điều 75 và Điều 76.
+
+- Giá đất do Nhà nước quyết định theo nguyên tắc tuân thủ trình tự, dựa trên dữ liệu, hài hòa lợi ích, trung thực, công khai, minh bạch.
+- Bảng giá đất được xây dựng theo loại đất, khu vực, vị trí; hệ số điều chỉnh phản ánh tỷ lệ tăng, giảm giá đất khi có khác biệt về vị trí, hạ tầng, quy hoạch và yếu tố tương ứng.
+- Hội đồng nhân dân cấp tỉnh quyết định định kỳ 03 năm một lần và xem xét sửa đổi, bổ sung khi có yêu cầu.
+- Áp dụng để tính khoản thu ngân sách từ đất đai, xác định giá khởi điểm đấu giá quyền sử dụng đất, tính tiền bồi thường và trường hợp khác theo pháp luật.
+- Cơ quan chuyên môn về tài chính thuộc Ủy ban nhân dân cấp tỉnh chủ trì xây dựng.
+
+#### Tiền sử dụng đất, tiền thuê đất
+> CS: Luật Đất đai 2026, Điều 72, Điều 73 và Điều 74.
+
+- Căn cứ tính gồm diện tích, thời hạn, loại đất, giá đất, tỷ lệ thu, chi phí xây dựng hạ tầng và chính sách miễn, giảm.
+- Đấu giá quyền sử dụng đất thì giá đất là giá trúng đấu giá; tiền phải nộp theo phương án đấu giá nhưng không quá 12 tháng kể từ ngày có quyết định công nhận kết quả.
+- Đơn giá thuê đất hằng năm ổn định theo chu kỳ 05 năm; mức tăng của chu kỳ sau không quá tỷ lệ do Chính phủ quy định.
+- Dự án quá tiến độ mà chưa hoàn thành phải nộp khoản tiền tăng thêm, trừ bất khả kháng hoặc trở ngại khách quan.
+- Không miễn, giảm đối với đất xây dựng nhà ở thương mại, đất thương mại, dịch vụ, trừ trường hợp pháp luật có quy định khác.
+
+#### Chuyển tiếp về giá đất
+> CS: Luật Đất đai 2026, khoản 4 Điều 109; khoản 1 Điều 111.
+
+- Bảng giá đất và hệ số điều chỉnh giá đất theo Luật Đất đai 2026 được áp dụng từ ngày 01/01/2028.
+- Thời điểm định giá đất trước ngày 01/01/2028 thì thực hiện theo Luật Đất đai số 31/2024/QH15 và Nghị quyết số 254/2025/QH15.
 
 ### 2.2.6. Cơ sở dữ liệu về đất đai
-> CS: Luật Đất đai 2024, các quy định về hệ thống thông tin, cơ sở dữ liệu đất đai; Nghị định 101/2024/NĐ-CP được sửa đổi, bổ sung; Văn bản hợp nhất 83/VBHN-BNNMT ngày 09/12/2025; Thông tư 19/2026/TT-BNNMT ngày 30/03/2026.
+> CS: Luật Đất đai 2026, Điều 77 – Điều 80.
 
-- Cơ sở dữ liệu đất đai là tập hợp dữ liệu được tổ chức, quản lý và cập nhật để phản ánh thông tin về thửa đất, người sử dụng đất, người được giao quản lý đất, quyền và nghĩa vụ, tài sản gắn liền với đất và các thông tin quản lý có liên quan.
-- Hệ thống thông tin đất đai phục vụ quản lý nhà nước, giải quyết thủ tục hành chính, cung cấp thông tin cho tổ chức, cá nhân và hỗ trợ hoạch định chính sách, quy hoạch, đầu tư.
-- Các nhóm dữ liệu cơ bản gồm dữ liệu địa chính; dữ liệu điều tra, đánh giá, bảo vệ, cải tạo và phục hồi đất; dữ liệu quy hoạch, kế hoạch sử dụng đất; dữ liệu giá đất; dữ liệu thống kê, kiểm kê; dữ liệu thanh tra, kiểm tra và các dữ liệu chuyên ngành liên quan.
-- Hồ sơ địa chính ghi nhận thông tin pháp lý và kỹ thuật về thửa đất, người sử dụng đất, người được giao quản lý đất và tài sản gắn liền với đất; là cơ sở để đăng ký, cấp Giấy chứng nhận và quản lý biến động.
-- Dữ liệu phải được thu thập, chuẩn hóa, kiểm tra, cập nhật kịp thời, bảo đảm tính đầy đủ, chính xác, thống nhất, có khả năng kết nối và chia sẻ theo tiêu chuẩn kỹ thuật.
-- Biến động về người sử dụng đất, diện tích, ranh giới, mục đích, thời hạn, quyền và tài sản gắn liền với đất phải được đăng ký, cập nhật, chỉnh lý theo quy định.
-- Cơ quan quản lý đất đai và tổ chức đăng ký đất đai thực hiện xây dựng, vận hành, quản lý và khai thác dữ liệu theo chức năng; trách nhiệm cập nhật, cung cấp và khai thác dữ liệu được phân định theo pháp luật.
-- Việc khai thác thông tin phải đúng mục đích, phạm vi và thẩm quyền; bảo đảm quyền tiếp cận thông tin của tổ chức, cá nhân đồng thời bảo vệ dữ liệu cá nhân, bí mật nhà nước và thông tin thuộc phạm vi hạn chế tiếp cận.
-- Số hóa hồ sơ, kết nối dữ liệu và cung cấp dịch vụ công trực tuyến góp phần giảm giấy tờ, rút ngắn thời gian xử lý, tăng minh bạch và hỗ trợ giám sát việc quản lý, sử dụng đất.
-- Chỉ thị 05/CT-TTg ngày 13/02/2026 nhấn mạnh việc tập trung nguồn lực đẩy nhanh đo đạc, đăng ký đất đai, lập hồ sơ địa chính và xây dựng cơ sở dữ liệu quốc gia về đất đai; đây là định hướng tổ chức thực hiện, không thay thế quy định pháp luật về đăng ký và cập nhật dữ liệu.
+- Hệ thống thông tin quốc gia về đất đai gồm hạ tầng kỹ thuật công nghệ thông tin, phần mềm và cơ sở dữ liệu quốc gia về đất đai; được vận hành tập trung, thống nhất từ trung ương đến địa phương.
+- Cơ sở dữ liệu quốc gia về đất đai gồm các thành phần: địa chính, chất lượng đất, quy hoạch sử dụng đất, giá đất, thống kê, kiểm kê đất đai và dữ liệu khác.
+- Mỗi thửa đất được gắn 01 mã định danh duy nhất, thống nhất trên phạm vi cả nước.
+- Dữ liệu có giá trị sử dụng chính thức; dữ liệu gốc có giá trị như bản chính giấy tờ, tài liệu được số hóa.
+- Dữ liệu phải được cập nhật đầy đủ, chính xác, kịp thời, kết nối với các cơ sở dữ liệu khác và bảo vệ dữ liệu cá nhân.
+- Thống kê đất đai được thực hiện hằng năm, kiểm kê đất đai 05 năm một lần theo đơn vị hành chính cấp xã, cấp tỉnh và phạm vi cả nước.
