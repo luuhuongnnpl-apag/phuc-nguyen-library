@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:18 23/12/2026
+# Kết quả dựng nội dung — 19:27 24/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,6 +13,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - phong-thuc-hanh.html
+      - hp/phap-luat-ve-tai-nguyen-dat-va-bat-dong-san.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51354112515 · commit 10b4a24
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51584850428 · commit cd02725
