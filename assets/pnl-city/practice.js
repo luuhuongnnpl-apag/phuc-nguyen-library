@@ -145,7 +145,9 @@ const staff={
   ['motorbike-sale','Hợp đồng mua bán xe máy',[
    {id:'quest_ccv_oanh_mua_ban_xe_may_100_xe_2026',number:'04',subject:'Hợp đồng mua bán 100 xe máy',parties:'CTCP Honda và Công ty thương mại An Giang',scores:[[25, -35], [25, -35]]}
   ]],
-  ['land-gift','Hợp đồng tặng cho quyền sử dụng đất',[]],
+  ['land-gift','Hợp đồng tặng cho quyền sử dụng đất',[
+   {id:'quest_ccv_oanh_tang_cho_qsdd_09',number:'09',subject:'Tặng cho quyền sử dụng đất',parties:'Ông Sơn và chị An',scores:[[20,-25],[25,-35],[15,-20]]}
+  ]],
   ['mortgage','Hợp đồng thế chấp',[
    {id:'quest_ccv_oanh_the_chap_lan_2_01',number:'05',subject:'Thế chấp quyền sử dụng đất lần hai',parties:'Ông Hùng, bà Mai và anh Phong',scores:[[15, -20], [30, -25]]}
   ]]
@@ -160,10 +162,12 @@ const staff={
   ['renounce','Văn bản từ chối nhận di sản thừa kế',[
    {id:'quest_ccv_tuan_tu_choi_di_san_2026',number:'08',subject:'Văn bản từ chối nhận di sản',parties:'Anh Dũng · Thừa kế theo pháp luật',scores:[[20, -25], [20, -25], [15, -20]]}
   ]],
-  ['partition','Thỏa thuận phân chia di sản thừa kế',[]]
+  ['partition','Thỏa thuận phân chia di sản thừa kế',[
+   {id:'quest_ccv_tuan_phan_chia_di_san_10',number:'10',subject:'Thỏa thuận phân chia di sản',parties:'Bà Hạnh và anh Khôi',scores:[[25,-35],[20,-30],[25,-40]]}
+  ]]
  ]}
 };
-const casesFor=station=>(staff[station]?.tasks||[]).flatMap(([type,,list])=>list.map(item=>({...item,type,station})));
+const casesFor=station=>(staff[station]?.tasks||[]).flatMap(([type,,list])=>list.map(item=>({...item,type,station}))).sort((a,b)=>a.number.localeCompare(b.number));
 const internCases=Object.keys(staff).flatMap(casesFor);
 function internCase(d){
  const active=PNLDaily.activeInternCase(d.ledger);
@@ -225,7 +229,7 @@ function casePicker(root,d,station){
   try{
    const old=d.ledger[item.id],again=old?.state?.n===27;
    PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
-   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc25&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
+   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc26&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
   }catch(e){choosing=false;feedback.textContent=e.message}
  }
  root.append(intro);
@@ -304,7 +308,7 @@ function mount(root,id,t,refresh=()=>{},profile=null,legacy=false){
  const d=D.touch(id),p=d.ledger.practice||{},r=p[t]||{},jobs=route(d,t);
  if(t==='notary'&&d.career.rankId==='INTERN'){
   root.replaceChildren();
-  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc25&meet='+key));return
+  directory(root,d,key=>PNLSync.go('hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc26&meet='+key));return
  }
  root.innerHTML='<section class="city-service-action" style="line-height:1.5;overflow-wrap:anywhere"><b>'+names[t]+' · ' +d.cash+' PN · 10 phút/bước</b><p role="status"></p><details open><summary>Vị trí và nhiệm vụ</summary><p>Chức danh hiện tại · '+(law?'Luật sư tập sự':D.careerMode(d.ledger.career.rankId).title)+' · '+(law?p.hired?'Đã nhận việc':'Ứng tuyển tại đây':d.c.hired?'Đã nhận việc':'Gặp Trưởng văn phòng để ứng tuyển')+'</p><p>Người tập sự hành nghề '+(law?'luật sư · LS Minh hướng dẫn. Kiểm tra xung đột, lập dòng thời gian, đối chiếu chứng cứ, dự thảo ý kiến nội bộ. Không tự ký tư vấn hoặc bảo vệ khách tại tòa.':'công chứng · CCV Oanh hướng dẫn. Kiểm tra giấy tờ, phạm vi đại diện, ý chí và dự thảo giao dịch. Trình công chứng viên quyết định, không ký lời chứng.')+'</p></details><p>'+ (r.report?'Đã nộp báo cáo mô phỏng. Chưa cấp quyền hành nghề.':r.register?'Đã đăng ký tại '+agency(t):r.accept?'Đã nhận tập sự · chờ đăng ký':d.certificates.some(c=>c.trackId===t)?'Đủ chứng nhận để xin tập sự':'Học viện Tư pháp → hoàn thành khóa học mô phỏng nghề '+(law?'luật sư':'công chứng'))+'</p><div class="workChoices"></div><details><summary>Nhật ký và thu nhập</summary><p></p></details><small>Quy trình rút gọn trong game. Có thể giữ cả hai việc, mỗi ca tính giờ riêng. PN là thưởng mô phỏng.</small></section>';
  root.querySelector('[role=status]').textContent=note;

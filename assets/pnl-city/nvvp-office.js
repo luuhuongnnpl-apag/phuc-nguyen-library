@@ -182,7 +182,7 @@ function speak(s){
    if(current.id&&((s.id==='sign'&&step>=payment&&step<=payment+3)||(s.id==='archive'&&step>=payment+4&&step<=24))){
     const resume=document.createElement('button');
     resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/26';
-    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc25&case='+current.number);
+    resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc26&case='+current.number);
     host.append(resume)
    }
    PNLPractice.directory(host,daily,goStation)

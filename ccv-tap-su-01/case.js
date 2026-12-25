@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), fresh=()=>({n:1,bonus:0,errors:0,sign:0,ask:0,docs:[],form:{}});let q=fresh(),busy=false;
-const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc25';
+const office='../hanh-trinh-nghe-luat-3d.html?entry=city&v=vpcc26';
 const playerId=PNLProfile.read()?.characterId;
 const player=playerId&&PNLDaily.touch(playerId);
 if(player?.career.rankId!=='INTERN'){
@@ -139,7 +139,7 @@ function archiveCase(){if(second)return case02.archive();let [a,b,c]=document.qu
 // Consume the one-time launch parameters so refresh cannot restart a replay.
 if(params.get('from')===guide&&selected===caseKey){
  const practice=params.get('practice')==='1'&&q.n===27&&replay;
- history.replaceState(null,'','index.html?v=vpcc25&case='+caseNumber);
+ history.replaceState(null,'','index.html?v=vpcc26&case='+caseNumber);
  if(practice){q=fresh();q.practiceOnly=true;persist()}
  if(!car&&!batch&&q.n===1){q.n=2;persist()}
 }
