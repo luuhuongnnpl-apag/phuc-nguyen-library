@@ -1,5 +1,5 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật ngày 25/12/2026 · Bước 4, nạp ảnh theo địa điểm.
+Cập nhật ngày 25/12/2026 · Bước 5, nạp nền theo từng tầng và địa điểm.
 
 ## Entry point và luồng nạp
 - `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
@@ -57,3 +57,20 @@ Cập nhật ngày 25/12/2026 · Bước 4, nạp ảnh theo địa điểm.
 - Kiểm thử cục bộ trên Chromium 149 với NVVP giả lập, mỗi kích thước 1366 × 900 và 390 × 844 chạy 3 lần trước và 3 lần sau. Cùng cấu hình HTTP với Bước 3. Dung lượng ảnh lúc mở thành phố giảm 153 370 byte. Tổng nội dung ban đầu giảm từ 2 342 915 xuống 2 190 176 byte trên máy tính, từ 2 016 751 xuống 1 864 012 byte khi mô phỏng điện thoại.
 - Mỗi phòng phát sinh một yêu cầu ảnh lần đầu. Hai nền lần lượt 66 360 và 78 470 byte. Sau khi vào cả hai phòng, tổng nội dung giảm 7 909 byte so với trước. Quay lại dùng cache. Không suy ra mức giảm thời gian trên mạng thật.
 - Đã đối chiếu vị trí nhân vật, nút tương tác, khung cảnh, vào/ra, đối thoại, zoom, đổi hướng màn hình, tải dự phòng khi chặn ảnh phòng và hồi quy VPCC photo. Không đổi dữ liệu lưu hoặc luồng đồng bộ.
+
+## Bước 5 — Mua sắm, siêu thị và dịch vụ
+
+- `indoor.js?v=city32` dùng 15 ảnh `life-<mã phòng>-v1.webp` theo thứ tự district. Năm tầng trung tâm mua sắm, hai tầng siêu thị, quán cà phê, rạp chiếu phim, bưu điện, nhà thuốc, thư viện, phòng tập, trường học và trạm xăng. Mỗi ảnh chỉ được yêu cầu khi mở đúng phòng. Giữ 4 tệp life27 làm dự phòng khi tải lỗi.
+- Nguồn 1672 × 941, riêng life27-1 cao 940. Vùng trái bắt đầu tại x=0, rộng 836, vùng phải x=832, rộng 840. Hàng trên bắt đầu tại y=0, cao 472 (470 nếu nguồn cao 940), hàng dưới từ y=464 tới hết. Không đổi độ phân giải phần hiển thị. WebP Q86 cho 3 tệp nguồn đầu, Q88 cho tệp cuối. Phần nền mờ ngoài khung dùng ảnh của phòng đang mở.
+- Chromium 149 cục bộ, 1366 × 900 và mô phỏng cảm ứng 390 × 844. Mỗi kích thước thử 2 thứ tự ghé, bộ nhớ đệm ban đầu trống, đối chiếu 66 lượt trước và sau trên mốc 4b5912a. Số liệu dưới đây chỉ tính byte nội dung ảnh nền theo tuyến, chưa tính chi phí HTTP hoặc thời gian mạng.
+
+| Tuyến | Trước | Sau | Mức giảm |
+|---|---:|---:|---:|
+| Tầng 1 trung tâm mua sắm | 356 986 | 85 430 | 76,1% |
+| Cả 5 tầng trung tâm mua sắm | 781 254 | 446 262 | 42,9% |
+| Tầng 1 siêu thị | 424 268 | 108 526 | 74,4% |
+| Cả 2 tầng siêu thị | 424 268 | 209 044 | 50,7% |
+| Cả 15 cảnh | 1 539 420 | 1 376 144 | 10,6% |
+
+- Đổi lại, đi hết 15 cảnh cần 15 yêu cầu ảnh thay vì 4. Không tải lại ảnh khi quay về tầng đã mở trong phiên thử. Không thay đổi tải nền lúc vừa vào thành phố.
+- Đã kiểm tra vị trí nhân vật và NPC, nền phủ kín, chuyển tầng, thử đồ, mang giỏ hàng qua tầng khác, thanh toán và tải lại, mở dự phòng khi chặn tệp mới, hồi quy nhiệm vụ photo tại VPCC. Tài khoản và đồng bộ dùng dữ liệu thử. Không sửa khóa lưu, nghiệp vụ, điểm hay tỷ lệ nhân vật.

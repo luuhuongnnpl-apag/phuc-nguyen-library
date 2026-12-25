@@ -110,8 +110,8 @@ const PNLIndoor=(()=>{
   edges:[['exit','aisle'],['aisle','gate'],['aisle','fountain'],['aisle','bench']]};
  crowd.center=[[66,80,3,'walk',[[66,80],[75,87],[87,79],[75,87]]]];
  const district=['shop','shopStudy','shopHome','shopFood','shopPremium','supermarket','marketHome','cafe','cinema','post','pharmacy','library','gym','school','gas'];
- for(const [i,k] of district.entries()){
-  layouts[k].art='life27-'+Math.floor(i/4)+'.webp';
+ for(const k of district){
+  layouts[k].art='life-'+k+'-v1.webp';
   crowd[k]=[];
  }
  for(const [k,left,middle,right] of [
@@ -130,6 +130,26 @@ const PNLIndoor=(()=>{
  for(const k of district.slice(0,7))crowd[k]=[[9,78,3,'browse'],[65,83,4,'walk',[[65,83],[58,83],[70,87]]]];
  for(const k of district)layouts[k].points.exit[0]=k==='shop'?52:39;
  for(const k of ['academy','bank','people'])layouts[k].points.exit[0]=55;
+ // The original 2×2 sheets render at 201%. Preserve that framing, including
+ // the small overlap needed to crop on 16-pixel WebP block boundaries.
+ function districtBackground(bg,scroll,tile){
+  const sheet=Math.floor(tile/4),height=sheet===1?940:941;
+  const right=tile%2===1,bottom=tile%4>=2;
+  const x=right?832:0,y=bottom?464:0;
+  const width=right?840:836,rows=bottom?height-y:(height===940?470:472);
+  const left=right?-100.5:-.5,top=bottom?-100.5:-.5;
+  bg.classList.add('district');
+  Object.assign(bg.style,{
+   width:201*width/1672+'%',height:201*rows/height+'%',
+   left:(left+201*x/1672)+'%',top:(top+201*y/height)+'%'
+  });
+  bg.addEventListener('error',()=>{
+   if(!bg.isConnected)return;
+   Object.assign(bg.style,{width:'',height:'',left:left+'%',top:top+'%'});
+   bg.src=A+'life27-'+sheet+'.webp';
+   scroll.style.setProperty('--backdrop','url("'+bg.src+'")');
+  },{once:true});
+ }
  const publicRooms={
   hospital:{title:'Bệnh viện',desk:[43,64,'Đăng ký khám'],npc:[54,62,'Điều dưỡng'],waiting:[16,67,'Ghế chờ'],other:[82,64,3,'Bác sĩ Khoa','Khu khám'],
    welcome:'Chào bạn, tôi là Ngọc ở quầy tiếp nhận. Bạn cần đăng ký hay tìm khu khám?',
@@ -190,17 +210,14 @@ const PNLIndoor=(()=>{
    const npc=layout.npc?'<i class="indoor-staff-shadow" style="left:'+layout.npc[0]+'%;top:'+layout.npc[1]+'%;z-index:'+(19+Math.round(layout.npc[1]))+'"></i><img class="indoor-npc" style="'+personStyle(layout.npc[0],layout.npc[1],room)+'" src="'+A+'chibi-2.webp" alt=""><span class="indoor-npc-label" style="left:'+layout.npc[0]+'%;top:'+(layout.npc[1]-scaleAt(layout.npc[1],room))+'%">'+safe(layout.npc[2])+'</span>':'';
    const board=room==='academy'&&!redesigned(room)?'<div class="academy-board"><span>HỒ SƠ &amp; THỰC HÀNH</span><small>1. Xác định vấn đề<br>2. Kiểm tra căn cứ<br>3. Lập luận</small></div>':'';
    app.innerHTML='<section id="pnlIndoor" class="indoor-area"><header class="indoor-head"><button id="indoorLeave" type="button">← '+'Thành phố'+'</button><div><h2>'+safe(layout.title)+'</h2><small id="indoorClock"></small><small id="indoorExp" class="indoor-exp"></small></div><span class="indoor-wallet">Ví <b id="indoorWallet"></b></span><button id="indoorToggle" aria-expanded="true" type="button">Tác vụ ▾</button></header>'+floorNav+'<div class="indoor-layout"><div id="indoorNotice" class="indoor-scene-notice" role="status" hidden></div><div class="indoor-scroll" tabindex="0" aria-label="Không gian 2.5D"><div class="indoor-world" data-room="'+room+'"><img class="indoor-bg" src="'+A+layout.art+'" alt="'+safe(layout.title)+'">'+board+npc+guestHtml+lawyerHtml+'<div id="indoorShadow"></div><img id="indoorActor" class="indoor-actor" src="'+W.sprite(id,profile.artIndex)+'" alt="Nhân vật"><span id="indoorName">'+safe(profile.nickname)+'</span>'+(room==='hall'?'<div id="filmProjection" class="film-projection"><span>Chưa chiếu</span></div>':'')+'</div></div><aside class="indoor-panel" id="indoorPanel"><div class="indoor-bag" '+(['shop','supermarket','pharmacy','post','gas'].includes(place)?'':'hidden')+'><span>Giỏ hàng</span><b id="indoorCartCount"></b></div><div id="indoorAction"></div><p id="indoorFeedback" role="status" aria-live="polite"></p></aside></div></section>';
-   const tile=district.indexOf(room);
-   if(tile>=0){
-    const bg=$r('.indoor-bg');bg.classList.add('district');
-    bg.style.left=tile%2?'-100.5%':'-.5%';bg.style.top=tile%4>=2?'-100.5%':'-.5%';
-   }
    $r('.indoor-world').classList.toggle('art26',redesigned(room));W.renderSprite?.($r('#indoorActor'),id,profile.artIndex);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const state=[...app.querySelectorAll('[data-guest]')].map((e,i)=>({e,route:guests[i][4],step:0})).filter(g=>g.route);guestTimer=setInterval(()=>{if(!valid()){clearInterval(guestTimer);guestTimer=null;return}state.forEach(g=>{if(g.e.hasAttribute("data-speaking"))return;g.step=(g.step+1)%g.route.length;const [x,y]=g.route[g.step];g.e.style.left=x+'%';g.e.style.top=y+'%';g.e.style.zIndex=20+Math.round(y);g.e.style.setProperty('--person-size',scaleAt(y,room)+'%')})},3000)}
 
    const leave=$r('#indoorLeave');leave.onclick=exit;
    app.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>goFloor(b.dataset.floor));
    const world=$r('.indoor-world'),scroll=$r('.indoor-scroll');
+   const tile=district.indexOf(room);
+   if(tile>=0)districtBackground($r('.indoor-bg'),scroll,tile);
    const service=publicRooms[room];
    if(room==='hospital'||room==='police'){
     const bg=$r('.indoor-bg');

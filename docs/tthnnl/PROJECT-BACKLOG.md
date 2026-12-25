@@ -22,7 +22,7 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [ ] VERIFY — Đo lại trên Pages, tách thời gian chờ Firebase và vẽ giao diện, đối chiếu hai thiết bị thật với tài khoản thử.
 - [ ] TODO — Đánh giá dữ liệu bài học có thể tách khỏi khởi tạo Academy, kiểm tra lần mở đầu tiên trước khi thay đổi.
 - [x] DONE — Bước 4, chỉ tải nền Bệnh viện và Cơ quan công an khi mở từng phòng. Số liệu kiểm thử trong PROJECT-STATUS.
-- [ ] TODO — Đo riêng các ảnh dùng chung giữa nhiều tầng mua sắm, chỉ tách khi có lợi sau khi tính cả lượt chuyển tầng.
+- [x] DONE — Bước 5, nạp 15 nền theo tầng và phòng, đã đo tổng khi chuyển tầng, quay lại và đi hết các địa điểm. Xem PROJECT-STATUS.
 - [ ] TODO — Giảm phụ thuộc chéo city, indoor, practice, life-world.
 - [ ] TODO — Tách HTML lớn thành module khi có lợi kỹ thuật rõ, không refactor chỉ để giảm dòng.
 - [ ] TODO — Test tự động cho điều hướng, nhận nhiệm vụ, mở dịch vụ, lưu tiến độ.
