@@ -74,7 +74,7 @@ body:has(#tq){overflow:hidden}
 [data-room=work] .tq-sign,[data-room=admin] .tq-sign{top:1.6%;height:14%;width:25%}
 [data-room=admin] .tq-sign{left:72%}
 #tq .tq-world[data-room=lobby] .tq-person{height:11.4%}
-#tq .tq-world:not([data-room=lobby]) .tq-person{height:24%;width:13%}
+#tq .tq-world:not([data-room=lobby]) .tq-person{height:16%;width:9.5%}
 .tq-person span,.tq-player span{font:600 clamp(10px,.94cqw,14px)/1.25 system-ui;padding:3px 6px;border-radius:6px}
 .tq-player span{top:1%}
 #tq .tq-head .tq-face.tq-crop{background-size:1960.78% auto}
