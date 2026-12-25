@@ -2,15 +2,15 @@
 function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  const A='assets/pnl-city/',id=profile.characterId;
  const people=[
-  {...lawyers[2],id:'ha',name:'Luật sư Hà',x:11},
-  {id:'huong',name:'Luật sư Hương',x:27,role:'Luật sư tư vấn',line:'Tôi phụ trách lịch tư vấn trực tiếp.',topics:[['Chuẩn bị trước buổi hẹn','Hãy xác nhận thời gian, nội dung cần trao đổi và danh sách tài liệu khách mang theo.']]},
-  {...lawyers[1],id:'chung',name:'Luật sư Chung',x:42.3},
-  {...lawyers[0],id:'thuong',name:'Luật sư Thương',x:58.6},
-  {...lawyers[3],id:'son',name:'Luật sư Sơn',x:73.6}
+  {...lawyers[2],id:'ha',name:'Luật sư Hà',x:11,role:'Luật sư hướng dẫn · giao và rà soát việc tập sự',line:'Chào Hứa. Chị là luật sư hướng dẫn của em. Em có thể hỏi chị về phạm vi việc được giao và cách báo cáo kết quả.',topics:[['Phạm vi công việc','Em hỗ trợ nghiên cứu hồ sơ, sắp xếp thông tin và chuẩn bị dự thảo. Chị sẽ kiểm tra trước khi nội dung được gửi khách.'],['Thông tin còn thiếu','Ghi rõ điều chưa biết hoặc còn mâu thuẫn rồi báo chị; em chưa cần tự kết luận vụ việc.']]},
+  {id:'huong',name:'Luật sư Hương',x:27,role:'Luật sư · tư vấn và rà soát dự thảo',line:'Tôi phụ trách lịch tư vấn trực tiếp và rà soát dự thảo trong hồ sơ được phân công.',topics:[['Chuẩn bị buổi tư vấn','Xác nhận thời gian, yêu cầu của khách và danh sách tài liệu đã nhận. Nếu còn thiếu, ghi thành câu hỏi để luật sư phụ trách làm rõ.'],['Rà soát dự thảo','Đối chiếu tên, ngày tháng và dữ kiện trong dự thảo với tài liệu nguồn; đánh dấu chỗ chưa khớp để tôi kiểm tra.']]},
+  {...lawyers[1],id:'chung',name:'Luật sư Chung',x:42.3,role:'Luật sư · nghiên cứu hồ sơ và căn cứ',line:'Tôi phụ trách nghiên cứu hồ sơ. Khi hỗ trợ, hãy ghi rõ tài liệu nào cung cấp từng dữ kiện.',topics:[['Lập bảng sự kiện','Sắp xếp sự kiện theo thời gian, ghi nguồn của từng mốc và đánh dấu nội dung còn cần xác minh.'],['Tra cứu căn cứ','Ghi tên văn bản, điều khoản và câu hỏi pháp lý cần kiểm tra; gửi kết quả để tôi rà soát.']]},
+  {...lawyers[0],id:'thuong',name:'Luật sư Thương',x:58.6,role:'Luật sư · chuẩn bị tài liệu và theo dõi hồ sơ',line:'Tôi phụ trách chuẩn bị tài liệu và theo dõi tiến độ các hồ sơ được giao.',topics:[['Danh sách tài liệu','Lập danh sách tài liệu đã nhận, còn thiếu và người cần liên hệ; mang tôi kiểm tra trước khi gửi khách.'],['Theo dõi tiến độ','Cập nhật việc đã làm, việc đang chờ và thời hạn; báo luật sư phụ trách nếu có nguy cơ trễ.']]},
+  {...lawyers[3],id:'son',name:'Luật sư Sơn',x:73.6,role:'Luật sư · làm việc cùng khách hàng',line:'Tôi phụ trách một số buổi làm việc với khách hàng. Em có thể đi cùng khi được phân công.',topics:[['Ghi nhận buổi làm việc','Ghi câu hỏi, câu trả lời và tài liệu khách hẹn bổ sung. Nếu khách nêu yêu cầu mới, chuyển lại cho tôi xác nhận.'],['Khi chưa rõ yêu cầu','Hỏi lại để ghi nhận chính xác; không hứa trước kết quả và không tự đưa ý kiến cuối cùng cho khách.']]}
  ].map(p=>({...p,y:49,portraitY:36}));
  const personal={id:'personal',name:'Bàn Đoàn Gia Hứa',x:89,y:49,look:profile.artIndex,line:'Đây là bàn làm việc của Đoàn Gia Hứa. Bạn có thể xem công việc, gặp luật sư hoặc đến máy photocopy.'};
- const director={id:'director',name:'Giám đốc Vũ Hùng',portraitY:34,x:29.5,y:49,line:'Tôi phụ trách điều hành công ty. Bạn cần trao đổi với bộ phận nào?'};
- const calls=[11,27.5,45].map((x,i)=>({x,y:42,portraitY:28,id:['call1','cashier','call3'][i],name:['Thảo','Quỳnh','Phương'][i],line:['Tôi đang nghe khách trình bày yêu cầu.','Tôi là Quỳnh, phụ trách điều phối lịch hẹn và hỗ trợ thanh toán.','Tôi đang xác nhận lịch tư vấn với khách.'][i]}));
+ const director={id:'director',name:'Giám đốc Vũ Hùng',portraitY:34,x:29.5,y:49,role:'Giám đốc Công ty luật Toàn Quốc',line:'Chào Hứa. Anh điều hành công ty và phân công luật sư phụ trách từng hồ sơ. Em trao đổi với luật sư hướng dẫn trước khi xử lý việc chuyên môn.'};
+ const calls=[11,27.5,45].map((x,i)=>({x,y:42,portraitY:28,id:['call1','cashier','call3'][i],name:['Thảo','Quỳnh','Phương'][i],role:['Tiếp nhận cuộc gọi','Điều phối lịch hẹn · hỗ trợ thanh toán','Xác nhận lịch tư vấn'][i],line:['Tôi đang ghi nhận yêu cầu ban đầu để chuyển luật sư phụ trách.','Tôi là Quỳnh, phụ trách điều phối lịch hẹn và hỗ trợ thanh toán. Tôi không tư vấn pháp lý.','Tôi đang xác nhận lịch tư vấn với khách.'][i]}));
  const zones={legal:['Khu nghiệp vụ luật sư','admin','work'],consult:['Khu tư vấn','calls','guest']};
  // Reference scales are measured against each illustration's chairs and seated staff.
  const rooms={
@@ -74,8 +74,8 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   if(p.id==='cashier')button('Tra cứu công việc',board);
   if(['photo','cashier'].includes(p.id)&&!PNLPractice.mountLawStation(body,id,'lawfirm',p.id,refresh,profile))line('Hiện chưa có nhiệm vụ cần xử lý tại đây.');
   if(p.id==='team')for(const v of people)button(v.name,()=>current==='work'?meet(v):talk({...v,x:50,y:56}));
-  if(p.id==='reception'||p.id==='director'||p.topics||p.id==='cashier'){
-   const job=button(PNLDaily.touch(id).lawHired?'Nhận và bàn giao công việc':'Tuyển dụng và việc làm',board);
+  if(p.id==='ha'||p.id==='cashier'){
+   const job=button(p.id==='ha'?(PNLDaily.touch(id).lawHired?'Nhận và bàn giao công việc':'Tuyển dụng và việc làm'):'Tra cứu công việc',board);
    job.dataset.jobs='npc'
   }
  }
