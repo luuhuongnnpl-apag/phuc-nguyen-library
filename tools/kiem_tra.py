@@ -275,6 +275,11 @@ def chay_trinh_duyet(loi, ghi_chu):
             game.mouse.click(box["x"]+x*box["width"]/100,box["y"]+y*box["height"]/100)
         def ask_staff(who):
             game.click(f"[data-person='{who}'] span")
+            try:
+                game.wait_for_selector("[data-jobs=npc]", timeout=10000)
+            except Exception as e:
+                state = game.evaluate("""()=>({room:document.querySelector('#tqRoom')?.innerText, panelHidden:document.querySelector('.tq-talk')?.hidden, panel:document.querySelector('.tq-content')?.innerText, people:[...document.querySelectorAll('[data-person]')].map(x=>x.dataset.person)})""")
+                raise RuntimeError(f"NPC {who} did not open the jobs button: {state}; page errors={game_errors}") from e
             game.click("[data-jobs=npc]")
         game.click("[data-dest='academy']")
         game.wait_for_selector("#pnlIndoor")
