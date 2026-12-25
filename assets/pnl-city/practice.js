@@ -126,13 +126,28 @@ function agency(t){return t==='lawyer'?'Đoàn luật sư nơi công ty đặt t
 // Staff assignments for INTERN only. An empty scenarios array is a reserved
 // slot, never an actionable task. Keep legacy NVVP work and its rewards separate.
 const staff={
- ha:{name:'Hạ',scope:'Chứng thực và việc văn phòng',tasks:[
-  ['copy-cert','Cấp bản sao, chứng thực bản sao',[]],
-  ['signature-cert','Chứng thực chữ ký',[]],
-  ['contract-cert','Chứng thực hợp đồng',[]],
-  ['copy','Photocopy tài liệu',[]],
-  ['file','Gửi hồ sơ đã thực hiện cho lưu trữ',[]],
-  ['escort','Đưa khách đến quầy thanh toán',[]]
+ ha:{name:'Hạ',scope:'Cấp bản sao, chứng thực và việc văn phòng',tasks:[
+  ['photo','Đi photo tài liệu',[
+   {id:'quest_ccv_ha_photo_tai_lieu_2026',number:'11',subject:'Đi photo tài liệu',parties:'Khách hàng · hồ sơ CCCD và giấy chứng nhận',totalSteps:12,scores:[[15,-15],[15,-25],[10,-20]]}
+  ]],
+  ['archive','Gửi hồ sơ cho lưu trữ',[
+   {id:'quest_ccv_ha_gui_luu_tru_2026',number:'12',subject:'Gửi hồ sơ đã thực hiện cho lưu trữ',parties:'CCV Hạ và bộ phận Lưu trữ',totalSteps:12,scores:[[15,-15],[15,-25],[10,-20]]}
+  ]],
+  ['copy-register','Cấp bản sao từ sổ gốc',[
+   {id:'quest_ccv_ha_cap_ban_sao_so_goc_2026',number:'13',subject:'Cấp bản sao từ sổ gốc',parties:'Bà Hoa và chị Lan',totalSteps:16,scores:[[20,-30],[15,-25],[15,-25]]}
+  ]],
+  ['signature-cert','Chứng thực chữ ký',[
+   {id:'quest_ccv_ha_chung_thuc_chu_ky_2026',number:'14',subject:'Chứng thực chữ ký',parties:'Khách hàng · giấy cam kết',totalSteps:18,scores:[[20,-30],[15,-25],[20,-35],[15,-25]]}
+  ]],
+  ['copy-cert','Chứng thực bản sao từ bản chính',[
+   {id:'quest_ccv_ha_chung_thuc_ban_sao_2026',number:'15',subject:'Chứng thực bản sao từ bản chính',parties:'Chị Lan · bản giấy và điện tử',totalSteps:18,scores:[[15,-30],[15,-30],[15,-15],[20,-25],[15,-25]]}
+  ]],
+  ['escort','Đưa khách đến quầy thanh toán',[
+   {id:'quest_ccv_ha_dua_khach_thanh_toan_2026',number:'16',subject:'Đưa khách đến quầy thanh toán',parties:'Khách hàng · quầy Kế toán',totalSteps:12,scores:[[15,-15],[15,-25],[10,-20]]}
+  ]],
+  ['contract-cert','Chứng thực hợp đồng, giao dịch',[
+   {id:'quest_ccv_ha_chung_thuc_hop_dong_2026',number:'17',subject:'Chứng thực hợp đồng vay tiền',parties:'Hai bên giao dịch · hợp đồng vay tiền',totalSteps:26,scores:[[20,-30],[20,-25],[15,-25]]}
+  ]]
  ]},
  notary:{name:'Oanh',scope:'Đất đai, mua bán xe và thế chấp',tasks:[
   ['land-transfer','Hợp đồng chuyển nhượng quyền sử dụng đất',[
@@ -174,7 +189,7 @@ function internCase(d){
  const item=internCases.find(c=>c.id===active);
  const done=internCases.length>0&&internCases.every(c=>d.ledger[c.id]?.award);
  const title=item?'Hồ sơ '+item.number+' · '+item.subject:done?'Đã hoàn thành các hồ sơ hiện có':'Gặp công chứng viên để nhận việc';
- return {id:active,done,title,number:item?.number,station:item?.station,step:item?(d.ledger[active]?.state?.n===27?1:d.ledger[active]?.state?.n||1):null}
+ return {id:active,done,title,number:item?.number,station:item?.station,totalSteps:item?.totalSteps||26,step:item?(d.ledger[active]?.state?.n===27?1:d.ledger[active]?.state?.n||1):null}
 }
 function directory(root,d,visit){
  const group=el('div');group.className='internDirectory';
@@ -184,7 +199,7 @@ function directory(root,d,visit){
   const items=casesFor(key),button=el('button'),caption=el('span');
   const info=el('span',person.scope);
   info.style.cssText='display:block;font-size:13px;font-weight:400;margin-top:2px';
-  const status=current.station===key&&current.step?'Hồ sơ '+current.number+' · Bước '+current.step+'/26':items.length?items.length+' tình huống':'Chờ kịch bản';
+  const status=current.station===key&&current.step?'Hồ sơ '+current.number+' · Bước '+current.step+'/'+current.totalSteps:items.length?items.length+' tình huống':'Chờ kịch bản';
   caption.append(document.createTextNode('CCV '+person.name+' · '+status),info);
   button.type='button';button.dataset.visit=key;button.append(caption);
   button.onclick=()=>visit(key);
@@ -229,7 +244,7 @@ function casePicker(root,d,station){
   try{
    const old=d.ledger[item.id],again=old?.state?.n===27;
    PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
-   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc26&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
+   PNLSync.go(station==='ha'?'ccv-tap-su-01/ha-case.html?case='+encodeURIComponent(item.id)+(again?'&practice=1':''):'ccv-tap-su-01/index.html?v=vpcc26&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
   }catch(e){choosing=false;feedback.textContent=e.message}
  }
  root.append(intro);

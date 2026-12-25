@@ -523,6 +523,29 @@ function waitUntil(id,to,expectedDay){const s=load(id);ensureDay(s,expectedDay);
   save(s);
   return entry.revision
  }
+ function saveHaCase(id,revision,q,version=0){
+  const s=load(id),item=additions.find(x=>x.id===q.caseId&&x.station==='ha');
+  if(!item||PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN')
+   throw Error('Kiểm tra nhân vật và vị trí tập sự.');
+  const entry=s.ledger[item.id]??={revision:0},prior=entry.state?.n??1;
+  if(!Number.isSafeInteger(revision)||entry.revision!==revision||
+     !Number.isInteger(q.n)||q.n<1||q.n>27||
+     !Number.isInteger(q.cursor)||q.cursor<1||q.cursor>item.totalSteps||
+     !Array.isArray(q.marks)||q.marks.length>item.scores.length||
+     !Array.isArray(q.resolved)||q.resolved.some(i=>!Number.isInteger(i)||i<0||i>=item.scores.length)||
+     (q.n<prior&&!(q.n===1&&q.practiceOnly&&entry.award&&entry.state?.n===27))||q.n>prior+1&&q.n!==27)
+   throw Error('Tiến độ nhiệm vụ thay đổi hoặc không hợp lệ.');
+  for(let i=0;i<q.marks.length;i++)if(q.marks[i]!==null&&q.marks[i]!==undefined&&!item.scores[i].includes(q.marks[i]))
+   throw Error('Kết quả lựa chọn không hợp lệ.');
+  trackInternCase(s.ledger,item.id,q.n,version);
+  if(q.n===27&&!entry.award){
+   if(q.cursor!==item.totalSteps||q.practiceOnly||q.resolved.length!==item.scores.length||
+      item.scores.some((_,i)=>!item.scores[i].includes(q.marks[i])))
+    throw Error('Cần hoàn tất các bước và lựa chọn nghiệp vụ trước khi báo cáo.');
+   entry.award={day:s.day,exp:q.marks.reduce((sum,x)=>sum+(Number(x)||0),0),marks:q.marks.slice()};
+  }
+  entry.state=q;entry.revision++;save(s);return entry.revision
+ }
  function saveBatch(id,revision,q,version){
   const s=load(id), item=additions.find(x=>x.id===batch.item.id);
   if(!item||PNLProfile.read()?.characterId!==id||s.career.rankId!=='INTERN')
