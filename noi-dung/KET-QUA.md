@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 22:04 25/12/2026
+# Kết quả dựng nội dung — 22:06 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,6 +13,13 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/tq-rooms.webp
+      - assets/pnl-city/indoor.js
+      - assets/pnl-city/public-hospital-v1.webp
+      - assets/pnl-city/public-police-v1.webp
+      - assets/pnl-city/public-street-v1.webp
+      - assets/pnl-city/viewport-v1.css
+      - docs/tthnnl/PROJECT-BACKLOG.md
+      - docs/tthnnl/PROJECT-STATUS.md
+      - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51804083341 · commit bfbecd1
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51804166371 · commit 721f802
