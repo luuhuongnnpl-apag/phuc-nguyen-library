@@ -101,3 +101,10 @@
 7. Theo chỉ đạo mặc định của chủ hệ thống, khi kiểm thử đạt thì cập nhật bản PNL chính thức và onweb tự động, không hỏi xác nhận lại cho từng bản. Nếu kiểm thử chưa đạt, tiếp tục sửa và kiểm thử; chưa onweb cho đến khi đạt. Báo rõ kết quả kiểm thử, commit và URL sau khi xuất bản.
 
 Phạm vi: đây là quy tắc phát triển của PNL, không tự thay đổi dữ liệu, quyền hoặc Firestore Security Rules đang chạy. Giữ ngoại lệ Pháp luật đại cương mở công khai và Zalo đường chờ; mọi thay đổi thực tế cần thực hiện theo quy trình trên.
+
+
+## 8. Chuẩn tỷ lệ nhân vật toàn dự án
+
+- Lấy NPC lễ tân Mai tại Công ty luật Toàn Quốc làm mốc tỷ lệ thị giác dùng chung cho toàn bộ dự án, gồm thành phố, VPCC, Công ty luật, Sở Tư pháp, các phòng bên trong và địa điểm bổ sung về sau.
+- Mỗi giao diện phải cân đối người chơi và NPC với bàn, ghế, quầy, cửa, cùng độ sâu phối cảnh; kiểm tra trực tiếp ở cả cảnh rộng lẫn cận cảnh. Không chỉ đổi vùng bấm hoặc nhãn để coi là đã sửa tỷ lệ hình.
+- Khi giao diện khác dùng nhân vật ngồi hoặc có bố cục riêng, có thể điều chỉnh hệ số theo phối cảnh nhưng phải đối chiếu với mốc Mai và ghi rõ lý do trong bàn giao. Mọi thay đổi sau này phải giữ nhất quán chuẩn này trên toàn dự án.
