@@ -98,5 +98,6 @@
 4. Triển khai tối thiểu đúng yêu cầu; nếu chuyển dữ liệu phải sao lưu riêng, lập bảng đối chiếu, thử phạm vi nhỏ, có phương án quay lui và không xóa nguồn trước khi xác minh.
 5. Test desktop/mobile, khách/đúng quyền/sai quyền, đăng nhập/đăng xuất/hết quyền, kết quả tính điểm; test đường dẫn/API trực tiếp với dữ liệu bảo vệ thật. Kiểm tra GitHub Actions, website và bản rules Firebase nếu có thay đổi.
 6. Báo rõ đã sửa gì, ở đâu, commit, kết quả kiểm tra và việc chưa làm. Không báo đã lên web/đã triển khai rules nếu chưa xác nhận.
+7. Theo chỉ đạo mặc định của chủ hệ thống, khi kiểm thử đạt thì cập nhật bản PNL chính thức và onweb tự động, không hỏi xác nhận lại cho từng bản. Nếu kiểm thử chưa đạt, tiếp tục sửa và kiểm thử; chưa onweb cho đến khi đạt. Báo rõ kết quả kiểm thử, commit và URL sau khi xuất bản.
 
 Phạm vi: đây là quy tắc phát triển của PNL, không tự thay đổi dữ liệu, quyền hoặc Firestore Security Rules đang chạy. Giữ ngoại lệ Pháp luật đại cương mở công khai và Zalo đường chờ; mọi thay đổi thực tế cần thực hiện theo quy trình trên.
