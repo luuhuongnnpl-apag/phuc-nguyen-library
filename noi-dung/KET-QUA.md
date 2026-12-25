@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:54 25/12/2026
+# Kết quả dựng nội dung — 21:57 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,8 +13,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - docs/tthnnl/PROJECT-BACKLOG.md
-      - docs/tthnnl/PROJECT-STATUS.md
-      - hanh-trinh-nghe-luat-3d.html
+      - ccv-tap-su-01/ha-case.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51802833481 · commit 68e63d5
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51803244183 · commit c563119
