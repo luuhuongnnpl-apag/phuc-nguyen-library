@@ -172,10 +172,25 @@ const PNLFigure=(()=>{
  }
  const direction=(ux,uy)=>Math.abs(uy)>.65?(uy>0?'front':'back'):(ux>0?'right':'left');
  const figures=new WeakMap();
+ // Share only the current appearance (look, outfit, hair), never a scene or actor.
+ let lastPose=null;
+ function poseFor(key,id,index,outfit,hair){
+  if(key&&lastPose?.key===key)return lastPose;
+  const pose={key,views:PNLWardrobe.directions(id,index,outfit,hair)};
+  lastPose=pose;
+  pose.views.catch(()=>{if(lastPose===pose)lastPose=null});
+  return pose
+ }
  function bind(el,id,index,outfit,hair){
   if(!el.matches('.city-character,#indoorActor,.home-v2-actor'))return;
-  const state={};figures.set(el,state);
-  PNLWardrobe.directions(id,index,outfit,hair).then(views=>{
+  const previous=figures.get(el);
+  if(previous?.canvas){
+   cancelAnimationFrame(previous.frame);
+   previous.canvas.remove();el.style.visibility=''
+  }
+  const pose=poseFor(el.dataset.spriteKey,id,index,outfit,hair);
+  const state={pose};figures.set(el,state);
+  pose.views.then(views=>{
    if(views&&figures.get(el)===state)state.views=views
   }).catch(()=>{});
  }
@@ -183,40 +198,58 @@ const PNLFigure=(()=>{
   if(!el||!ms||reduce.matches||(!dx&&!dy))return;
   const state=figures.get(el);if(!state)return;
   const len=Math.hypot(dx*1.5,dy),ux=dx*1.5/len,uy=dy/len,dir=direction(ux,uy);
-  const cv=document.createElement('canvas');cv.width=320;cv.height=520;
-  cv.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-88.46154%);filter:drop-shadow(0 2px 2px #30211940)';
+  if(!state.canvas){
+   const canvas=document.createElement('canvas');canvas.width=320;canvas.height=520;
+   canvas.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-88.46154%);filter:drop-shadow(0 2px 2px #30211940)';
+   state.canvas=canvas
+  }
+  const cv=state.canvas;
+  if(state.frame!=null)cancelAnimationFrame(state.frame);
   const g=cv.getContext('2d'),start=performance.now();
   const bodyHeight=100*el.offsetHeight/el.parentElement.offsetHeight;
   const count=Math.max(1,Math.min(Math.ceil(ms/120),Math.round(len/(Math.max(1,bodyHeight)*.25))));
-  state.current=cv;el.after(cv);
+  if(!cv.isConnected)el.after(cv);
   function tick(now){
    const u=Math.min(1,Math.max(0,(now-start)/ms));
-   if(u>=1||!el.isConnected||figures.get(el)!==state||state.current!==cv){
-    cv.remove();if(state.current===cv)el.style.visibility='';return
+   if(u>=1||!el.isConnected||figures.get(el)!==state){
+    cv.remove();state.frame=null;
+    if(figures.get(el)===state)el.style.visibility='';
+    return
    }
    const rig=prepare(state.views?.[dir]||state.front);
    if(rig){
-    const h=el.offsetHeight,k=h/rig.height;
+    // Read the animated position before updating any canvas styles.
+    const k=el.offsetHeight/rig.height,x=el.offsetLeft,y=el.offsetTop,z=getComputedStyle(el).zIndex;
     cv.style.width=320*k+'px';cv.style.height=520*k+'px';
-    cv.style.left=el.offsetLeft+'px';cv.style.top=el.offsetTop+'px';
-    cv.style.zIndex=getComputedStyle(el).zIndex;
+    cv.style.left=x+'px';cv.style.top=y+'px';cv.style.zIndex=z;
     el.style.visibility='hidden';
     g.setTransform(1,0,0,1,48,460-rig.foot);g.clearRect(-48,rig.foot-460,320,520);
     paint(g,rig,prepare(state.views?.back),dir,phase(u*count,count,ux,uy,.25))
    }
-   requestAnimationFrame(tick)
+   state.frame=requestAnimationFrame(tick)
   }
-  requestAnimationFrame(tick)
+  state.frame=requestAnimationFrame(tick)
  }
- async function still(el,url){
-  const state=figures.get(el);
+ async function renderFront(url){
   const im=new Image();im.src=url;await im.decode();
-  const rig=prepare(im);if(!rig)return url;
-  if(state)state.front=im;
+  const rig=prepare(im);if(!rig)return {src:url};
   const c=document.createElement('canvas');c.width=224;c.height=400;
   const k=400/rig.height;
   c.getContext('2d').drawImage(rig.src,112-112*k,400-rig.foot*k,224*k,400*k);
-  return c.toDataURL()
+  return {im,src:c.toDataURL()}
+ }
+ async function still(el,url){
+  const state=figures.get(el);
+  const pose=state?.pose||lastPose;
+  // The map thumbnail can reuse the actor's image. Previews never replace it.
+  if(state&&pose.url!==url){
+   pose.url=url;
+   const task=pose.front=renderFront(url);
+   task.catch(()=>{if(pose.front===task){delete pose.url;delete pose.front}})
+  }
+  const result=await (pose?.url===url?pose.front:renderFront(url));
+  if(state&&figures.get(el)===state)state.front=result.im;
+  return result.src
  }
  const extras=new Map();
  function crowd(world){

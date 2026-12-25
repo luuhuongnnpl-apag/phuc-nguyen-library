@@ -23,6 +23,7 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [ ] TODO — Đánh giá dữ liệu bài học có thể tách khỏi khởi tạo Academy, kiểm tra lần mở đầu tiên trước khi thay đổi.
 - [x] DONE — Bước 4, chỉ tải nền Bệnh viện và Cơ quan công an khi mở từng phòng. Số liệu kiểm thử trong PROJECT-STATUS.
 - [x] DONE — Bước 5, nạp 15 nền theo tầng và phòng, đã đo tổng khi chuyển tầng, quay lại và đi hết các địa điểm. Xem PROJECT-STATUS.
+- [x] DONE — Bước 6, dùng lại hình nhân vật và canvas di chuyển, bỏ bộ hẹn giờ ở phòng không có NPC đi lại. Số đo và kiểm tra hình ảnh trong PROJECT-STATUS.
 - [ ] TODO — Giảm phụ thuộc chéo city, indoor, practice, life-world.
 - [ ] TODO — Tách HTML lớn thành module khi có lợi kỹ thuật rõ, không refactor chỉ để giảm dòng.
 - [ ] TODO — Test tự động cho điều hướng, nhận nhiệm vụ, mở dịch vụ, lưu tiến độ.

@@ -1,5 +1,5 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật ngày 25/12/2026 · Bước 5, nạp nền theo từng tầng và địa điểm.
+Cập nhật ngày 25/12/2026 · Bước 6, tối ưu cách vẽ nhân vật khi đi lại và chuyển cảnh.
 
 ## Entry point và luồng nạp
 - `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
@@ -74,3 +74,20 @@ Cập nhật ngày 25/12/2026 · Bước 5, nạp nền theo từng tầng và �
 
 - Đổi lại, đi hết 15 cảnh cần 15 yêu cầu ảnh thay vì 4. Không tải lại ảnh khi quay về tầng đã mở trong phiên thử. Không thay đổi tải nền lúc vừa vào thành phố.
 - Đã kiểm tra vị trí nhân vật và NPC, nền phủ kín, chuyển tầng, thử đồ, mang giỏ hàng qua tầng khác, thanh toán và tải lại, mở dự phòng khi chặn tệp mới, hồi quy nhiệm vụ photo tại VPCC. Tài khoản và đồng bộ dùng dữ liệu thử. Không sửa khóa lưu, nghiệp vụ, điểm hay tỷ lệ nhân vật.
+
+## Bước 6 — Nhân vật, chuyển động và NPC (25/12/2026)
+
+- Hai trang dùng chung `figure-v1.js` và `pnl-wardrobe.js` phiên bản `render6`. Chỉ giữ một bộ hình gần nhất theo mẫu nhân vật, trang phục và kiểu tóc. Mỗi nhân vật đang di chuyển dùng lại canvas của mình. Đổi hướng hoặc thay đồ hủy khung vẽ cũ. `indoor.js?v=city33` chỉ đặt bộ hẹn giờ cho phòng có NPC đi theo lộ trình.
+- Đối chiếu với `7e826e2` trên Chromium 149 cục bộ, màn hình 1366 × 900 và mô phỏng cảm ứng 390 × 844. Sau khi nhân vật hiện đầy đủ ở thành phố, giữ nguyên ngoại hình và đi hai vòng theo tuyến trung tâm mua sắm tầng 1 → tầng 5 → tầng 1 → thành phố → quán cà phê → thành phố. Đếm lệnh tạo canvas, đọc điểm ảnh và xuất PNG trong 12 lần chuyển cảnh. Kết quả giống nhau ở hai kích thước.
+
+| Phép đo | Trước | Sau |
+|---|---:|---:|
+| Canvas tạo mới khi chuyển cảnh | 228 | 0 |
+| Lần đọc dữ liệu điểm ảnh | 88 | 0 |
+| Lần xuất PNG | 16 | 0 |
+| Bộ hẹn giờ 3 giây trong quán cà phê | 1 | 0 |
+| Canvas tạo mới trong 8 lượt đi sau đó, gồm cả chuẩn bị hình | 20 | 13 |
+
+- Mức giảm chỉ áp dụng cho tuyến thử khi đã tải hình. Không suy ra mức giảm RAM hay mức tăng FPS toàn trò chơi.
+- 24 khung hình đi bộ ở 4 hướng và 30 ảnh của 15 cảnh trùng khớp trước và sau. Đối chiếu 66 lượt ghé phòng, vị trí nhân vật và NPC không đổi. Toàn cảnh và cận cảnh lễ tân Mai, Bệnh viện và Công an khớp 6 ảnh gốc.
+- Đã thử đổi hướng nhanh, đổi tóc và trang phục, giảm chuyển động, gặp NPC đang đi, mua hàng qua tầng, tải lại và nhiệm vụ photo VPCC (+5 EXP, +5 PN). Đã kiểm tra khôi phục và chặn ghi đè khi có xung đột bằng hai phiên mô phỏng. Chưa xác minh đồng bộ tài khoản thật trên hai thiết bị. Giữ nguyên dữ liệu, tiến độ, nghiệp vụ và tỷ lệ.
