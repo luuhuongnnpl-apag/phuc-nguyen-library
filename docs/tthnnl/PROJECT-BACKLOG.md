@@ -18,6 +18,9 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [ ] TODO — Hồ sơ công chứng tiếp theo theo tài liệu nguồn được duyệt, có checklist bước và điểm quyết định.
 
 ## P2 — tối ưu sau khi xác minh
+- [x] DONE — Đo trên máy thử và đồng nhất URL của 4 script dùng chung khi đi từ thành phố sang VPCC. Xem số liệu và điều kiện đo trong PROJECT-STATUS.
+- [ ] VERIFY — Đo lại trên Pages, tách thời gian chờ Firebase và vẽ giao diện, đối chiếu hai thiết bị thật với tài khoản thử.
+- [ ] TODO — Đánh giá dữ liệu bài học có thể tách khỏi khởi tạo Academy, kiểm tra lần mở đầu tiên trước khi thay đổi.
 - [ ] TODO — Tải module/ảnh theo địa điểm nếu có lợi và không gây lỗi chuyển cảnh.
 - [ ] TODO — Giảm phụ thuộc chéo city, indoor, practice, life-world.
 - [ ] TODO — Tách HTML lớn thành module khi có lợi kỹ thuật rõ, không refactor chỉ để giảm dòng.
