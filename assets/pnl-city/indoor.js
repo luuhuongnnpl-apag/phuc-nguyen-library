@@ -143,7 +143,7 @@ const PNLIndoor=(()=>{
  };
  for(const key of ['hospital','police']){
   const {title,desk,npc,waiting}=publicRooms[key];
-  layouts[key]={title,art:'public-services.webp',npc,points:{exit:[50,95,'Ra phố'],aisle:[50,81],desk,waiting},edges:[['exit','aisle'],['aisle','desk'],['aisle','waiting']]}
+  layouts[key]={title,art:'public-'+key+'-v1.webp',npc,points:{exit:[50,95,'Ra phố'],aisle:[50,81],desk,waiting},edges:[['exit','aisle'],['aisle','desk'],['aisle','waiting']]}
  }
  delete layouts.prosecutor.points.waiting;
  layouts.prosecutor.edges=layouts.prosecutor.edges.filter(e=>!e.includes('waiting'));
@@ -203,7 +203,15 @@ const PNLIndoor=(()=>{
    const world=$r('.indoor-world'),scroll=$r('.indoor-scroll');
    const service=publicRooms[room];
    if(room==='hospital'||room==='police'){
-    const bg=$r('.indoor-bg');bg.classList.add('district');bg.style.left=room==='hospital'?'-.5%':'-100.5%';bg.style.top='-.5%';
+    const bg=$r('.indoor-bg');
+    bg.classList.add('service-room');
+    bg.addEventListener('error',()=>{
+     if(!bg.isConnected)return;
+     bg.classList.replace('service-room','district');
+     bg.style.left=room==='hospital'?'-.5%':'-100.5%';bg.style.top='-.5%';
+     bg.src=A+'public-services.webp';
+     scroll.style.setProperty('--backdrop','url("'+bg.src+'")');
+    },{once:true});
     if(room==='police')$r('.indoor-npc').src=A+'chibi-3.webp'
    }
    world.querySelectorAll('[data-lawyer]').forEach(b=>b.onclick=()=>talkLawyer(b.dataset.lawyer));

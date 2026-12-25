@@ -1,5 +1,5 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật ngày 25/12/2026 · Bước 3, tải trang và bộ nhớ đệm.
+Cập nhật ngày 25/12/2026 · Bước 4, nạp ảnh theo địa điểm.
 
 ## Entry point và luồng nạp
 - `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
@@ -46,6 +46,14 @@ Cập nhật ngày 25/12/2026 · Bước 3, tải trang và bộ nhớ đệm.
 
 **Chuyển từ thành phố đã có cache sang VPCC lần đầu** giảm từ 9 xuống 5 yêu cầu, từ 168 041 xuống 57 167 byte JS trong cả 6 cặp đo. Tổng nội dung từ 906 975 xuống 796 099 byte. Trung vị hiển thị 580 → 307 ms ở 1366 px và 374 → 367 ms ở 390 px. Thời gian dao động lớn, chỉ kết luận giảm tải trùng. Mở trực tiếp từng trang với cache trống không giảm số yêu cầu.
 
-**Rà soát phụ thuộc.** Giữ thứ tự khởi tạo Daily và Wardrobe trước Indoor, giữ quan hệ gọi qua lại Practice và Daily. Mã dự phòng quán cà phê trong city.js có thể trùng luồng Indoor, cần kiểm tra đường gọi trước khi loại bỏ. Ảnh public-services.webp (487 356 byte) dùng cả trên bản đồ qua viewport-v1.css. Giữ ảnh này khi khởi động. Nền phòng VPCC được nạp khi vào phòng. Có thể khảo sát tách dữ liệu bài học trong academy-v6.js khi mở lớp nếu có kiểm thử lần đầu vào học. Chưa đủ bằng chứng để xóa tài nguyên hoặc hoãn nạp toàn bộ module.
+**Rà soát phụ thuộc.** Giữ thứ tự khởi tạo Daily và Wardrobe trước Indoor, giữ quan hệ gọi qua lại Practice và Daily. Mã dự phòng quán cà phê trong city.js có thể trùng luồng Indoor, cần kiểm tra đường gọi trước khi loại bỏ. Trước Bước 4, viewport-v1.css dùng ảnh public-services.webp (487 356 byte) trên bản đồ. Nền phòng VPCC được nạp khi vào phòng. Có thể khảo sát tách dữ liệu bài học trong academy-v6.js khi mở lớp nếu có kiểm thử lần đầu vào học. Chưa đủ bằng chứng để xóa tài nguyên hoặc hoãn nạp toàn bộ module.
 
 **Kiểm thử cục bộ.** 1366 và 390 px đi từ thành phố vào ngân hàng, trở về, vào VPCC, gặp Oanh, photo, bàn giao và tải lại. Giữ trạng thái hoàn thành, 5 EXP và 5 005 PN. Mô phỏng Auth và Firestore với hai phiên độc lập đã kiểm tra khách, sai định danh, từ chối quyền đọc, lưu và khôi phục nhân vật, chặn ghi đè bản mới. Đăng nhập mới và đồng bộ trên hai thiết bị thật vẫn cần kiểm chứng.
+
+## Bước 4 — Bản đồ, Bệnh viện và Cơ quan công an
+
+- Tách ba vùng từ public-services.webp (1672 × 941). Giữ nguyên số điểm ảnh mỗi vùng, mã hóa lại WebP. Tọa độ gốc (x, y, rộng, cao) và chất lượng mã hóa lần lượt là đường phố (0, 464, 1672, 477) Q90, bệnh viện (0, 0, 836, 472) Q90 và công an (836, 0, 836, 472) Q92.
+- viewport-v1.css chỉ dùng public-street-v1.webp trên bản đồ. indoor.js nạp public-hospital-v1.webp hoặc public-police-v1.webp khi mở phòng. Ảnh mờ phía sau dùng nội thất của chính phòng đó. Giữ public-services.webp để khôi phục khi tải nền phòng lỗi. Tham số phiên bản hai tệp là city31.
+- Kiểm thử cục bộ trên Chromium 149 với NVVP giả lập, mỗi kích thước 1366 × 900 và 390 × 844 chạy 3 lần trước và 3 lần sau. Cùng cấu hình HTTP với Bước 3. Dung lượng ảnh lúc mở thành phố giảm 153 370 byte. Tổng nội dung ban đầu giảm từ 2 342 915 xuống 2 190 176 byte trên máy tính, từ 2 016 751 xuống 1 864 012 byte khi mô phỏng điện thoại.
+- Mỗi phòng phát sinh một yêu cầu ảnh lần đầu. Hai nền lần lượt 66 360 và 78 470 byte. Sau khi vào cả hai phòng, tổng nội dung giảm 7 909 byte so với trước. Quay lại dùng cache. Không suy ra mức giảm thời gian trên mạng thật.
+- Đã đối chiếu vị trí nhân vật, nút tương tác, khung cảnh, vào/ra, đối thoại, zoom, đổi hướng màn hình, tải dự phòng khi chặn ảnh phòng và hồi quy VPCC photo. Không đổi dữ liệu lưu hoặc luồng đồng bộ.

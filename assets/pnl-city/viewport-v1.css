@@ -85,7 +85,11 @@ body:has(.city-map-card,.home-v2,#pnlIndoor){overflow:hidden}
 .pnl-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--backdrop) center/cover;filter:blur(14px);opacity:.35;z-index:-1}
 #app .pnl-stage>div:first-child{min-width:0;min-height:0;aspect-ratio:auto;max-height:none;overflow:hidden}
 #app .city-plan-v4 .city-map-bg{position:absolute;inset:0;height:75.852%!important;object-fit:fill}
-.south-block,.south-street{position:absolute;inset:71% 0 0;pointer-events:none;background:url(public-services.webp) center bottom/100% 201%}
+.south-block,.south-street{position:absolute;inset:71% 0 0;pointer-events:none}
+/* Original 1672 x 941 sheet at 201% scale. Keep the bottom 477 rows on the map. */
+.south-block{background:url(public-street-v1.webp) center bottom/100% calc(201% * 477 / 941) no-repeat}
+#app .indoor-world.art26 .indoor-bg.service-room{position:absolute;max-width:none;max-height:none;top:-.5%;left:0;width:100.5%;height:calc(201% * 472 / 941)}
+#app .indoor-world.art26[data-room="hospital"] .indoor-bg.service-room{left:-.5%}
 .south-street{left:48.7%;right:48.7%;bottom:4%;background:linear-gradient(90deg,#dcccac 8%,#7c746e 9% 90%,#dcccac 92%)}
 .south-street:before{content:"";position:absolute;top:0;bottom:0;left:48%;width:4%;background:repeating-linear-gradient(#fff8de 0 4%,transparent 4% 10%)}
 #app .city-plan-v4 :is(.city-pedestrian,.city-character){height:4.85%}
