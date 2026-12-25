@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 20:34 25/12/2026
+# Kết quả dựng nội dung — 20:36 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,14 +13,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/nvvp-office.js
-      - assets/pnl-city/practice.js
-      - ccv-tap-su-01/batch.js
-      - ccv-tap-su-01/case.js
-      - ccv-tap-su-01/dossiers.js
-      - ccv-tap-su-01/index.html
-      - hanh-trinh-nghe-luat-3d.html
-      - phong-thuc-hanh.html
-      - tools/check_intern_batch.py
+      - hp/phap-luat-ve-tai-nguyen-dat-va-bat-dong-san.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51793094266 · commit d479ff0
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51793341665 · commit dc1a241
