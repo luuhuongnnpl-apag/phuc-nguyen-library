@@ -1,10 +1,11 @@
-# Kết quả dựng nội dung — 22:31 25/12/2026
+# Kết quả dựng nội dung — 22:48 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
 ## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
 
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
+- TTHNNL · Hai phiên mô phỏng máy tính và điện thoại đã khôi phục nhân vật, chặn ghi đè và bỏ lệnh thoát phòng cũ.
 - VPCC · Ô tô 03 đạt 26 bước ở 1366 và 390 px, tải lại bước 8, dự thảo, ký, kế toán, lưu trữ, +55/−75 EXP và luyện lại.
 - CITY-12: một nút thực hiện NVVP, EXP 20/30/40, lương +50 PN, chứng nhận HVTP trong một lượt; tuyển dụng ba câu khai thông tin, 7 công việc và làm lại nhiều lượt, bàn giao tại công ty, camera thật; tab riêng, chặn đồ ngủ, vào/ra ngay, lớp học có giảng viên và sinh viên, 5 tầng, thử đồ đúng giới tính.
 - Đã kiểm tra Audio Library: MP3, tốc độ, lưu tiến độ, khách/đúng quyền/sai quyền, mobile; bộ lọc, yêu thích, dấu đoạn, hẹn giờ, lời đồng bộ, ẩn nội dung hạn chế/cũ.
@@ -13,12 +14,13 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/figure-v1.js
-      - assets/pnl-city/indoor.js
-      - assets/pnl-city/pnl-wardrobe.js
+      - assets/pnl-city/account.js
+      - assets/pnl-city/city.js
       - docs/tthnnl/PROJECT-BACKLOG.md
       - docs/tthnnl/PROJECT-STATUS.md
       - hanh-trinh-nghe-luat-3d.html
       - phong-thuc-hanh.html
+      - tools/check_city_sync.py
+      - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51807507051 · commit ff3394b
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51809592921 · commit 7ad80a6
