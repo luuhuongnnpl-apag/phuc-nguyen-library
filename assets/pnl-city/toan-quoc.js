@@ -15,10 +15,10 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
  // Reference scales are measured against each illustration's chairs and seated staff.
  const rooms={
   lobby:{name:'Hành lang · Lễ tân',art:'art26-hall',scale:32,staff:[{id:'reception',name:'Lễ tân Mai',x:49,y:50,look:0,line:'Chào bạn đến Công ty luật Toàn Quốc. Bạn muốn gặp ai hoặc đến khu vực nào?'}],doors:[['admin','Giám đốc',14,17],['work','Luật sư',33,17],['calls','Tư vấn 1',67,17],['guest','Tư vấn 2',86,17]]},
-  admin:{name:'Phòng Giám đốc',zone:'legal',scale:48,staff:[director],doors:[['work','Phòng luật sư',83,58]]},
-  work:{name:'Phòng luật sư',zone:'legal',scale:42,staff:[...people,personal],doors:[['admin','Giám đốc',12,8],['photo','Máy photocopy',88,8]]},
-  calls:{name:'Phòng tư vấn 1 · Tổng đài và bàn tư vấn',zone:'consult',scale:46,staff:calls,doors:[['desk1','Bàn 01',70,38],['desk2','Bàn 02',89,38],['guest','Phòng tư vấn 2',84,9]]},
-  guest:{name:'Phòng tư vấn 2 · Tiếp khách',zone:'consult',scale:43,staff:[],doors:[['calls','Phòng tư vấn 1',15,12],['table','Bàn tiếp khách',65,38]]}
+  admin:{name:'Phòng Giám đốc',zone:'legal',scale:32,staff:[director],doors:[['work','Phòng luật sư',83,58]]},
+  work:{name:'Phòng luật sư',zone:'legal',scale:32,staff:[...people,personal],doors:[['admin','Giám đốc',12,8],['photo','Máy photocopy',88,8]]},
+  calls:{name:'Phòng tư vấn 1 · Tổng đài và bàn tư vấn',zone:'consult',scale:32,staff:calls,doors:[['desk1','Bàn 01',70,38],['desk2','Bàn 02',89,38],['guest','Phòng tư vấn 2',84,9]]},
+  guest:{name:'Phòng tư vấn 2 · Tiếp khách',zone:'consult',scale:32,staff:[],doors:[['calls','Phòng tư vấn 1',15,12],['table','Bàn tiếp khách',65,38]]}
  };
  app.innerHTML=`<div id="pnlIndoor"><section id="tq"><div class="tq-top"><button id="indoorLeave">← Thành phố</button><div><strong>Công ty luật Toàn Quốc</strong><small id="tqRoom"></small></div><span id="tqMoney"></span></div>
  <div class="tq-main"><div class="tq-stage" tabindex="0" aria-label="Bấm vào sàn để đi, chọn người để trò chuyện"><div class="tq-world"><img class="tq-bg" alt=""><div class="tq-objects"></div><div id="indoorActor" class="tq-player"><span></span><canvas width="320" height="520"></canvas></div></div></div>
@@ -58,7 +58,7 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   avatar.hidden=p.look==null&&!p.portraitY;
   avatar.classList.toggle('tq-crop',!!p.portraitY);
   if(p.portraitY){
-   avatar.style.backgroundImage='url('+A+'tq-rooms.webp)';
+   avatar.style.backgroundImage='url('+A+'tq-rooms.webp?scale=mai01)';
    const left=current==='work'?100:0,top=current==='calls'?100:0;
    avatar.style.backgroundPosition=((left+p.x-5.1)/189.8*100)+'% '+((top+p.portraitY-9)/182*100)+'%';
   }else if(p.look!=null){avatar.style.backgroundImage='url('+A+'chibi-'+p.look+'.webp)';avatar.style.backgroundPosition='center top'}
@@ -91,7 +91,7 @@ function mountToanQuoc({app,profile,exit,alive,onSpecial,lawyers}){
   $('.tq-top strong').hidden=key!=='lobby';zoom=1;dir='front';
   const room=rooms[key],objects=$('.tq-objects'),links=$('.tq-shortcuts');
   objects.replaceChildren();links.replaceChildren();$('#tqRoom').textContent=(room.zone?zones[room.zone][0]+' / ':'')+room.name;
-  $('#tqBack').hidden=key==='lobby';$('.tq-bg').src=A+(room.art||'tq-rooms')+'.webp';world.dataset.room=key;
+  $('#tqBack').hidden=key==='lobby';$('.tq-bg').src=A+(room.art||'tq-rooms')+'.webp?scale=mai01';world.dataset.room=key;
   {
    const sign=document.createElement('div');
    sign.className='tq-sign';
