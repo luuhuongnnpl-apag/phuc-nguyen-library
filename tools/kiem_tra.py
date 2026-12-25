@@ -458,6 +458,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert game.evaluate("()=>PNLDaily.touch(PNLProfile.read().characterId).today.tasks.photo==='done'"),"Chưa bàn giao photocopy"
         assert not game_errors, "CITY: lỗi JavaScript "+str(game_errors)
         game.close()
+        from check_city_sync import check_city_sync
+        check_city_sync(b)
+        ghi_chu.append("TTHNNL · Hai phiên mô phỏng máy tính và điện thoại đã khôi phục nhân vật, chặn ghi đè và bỏ lệnh thoát phòng cũ.")
         from check_car_case import check_car_case
         for mobile in (False, True):
             check_car_case(b, base, mobile)

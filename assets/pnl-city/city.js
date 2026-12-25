@@ -71,6 +71,10 @@ const PNCity = (() => {
  const oldRoads={entrance:'b6',parkWest:'b5',junction:'b4',academyRoad:'a4',academyGate:'a1',west:'b1',south1:'c2',south2:'c3',south3:'c5',serviceEntry:'c7',serviceNorth:'c8',serviceLane:'c9',service:'c7',shopRoad:'c7',cinemaRoad:'c10',southService:'d5',postRoad:'d0',pharmacyRoad:'d2',libraryRoad:'d4',gymRoad:'d6'};
  const streetPeople=[{route:['a2','a3','a4','a3'],look:1},{route:['b5','b6','b7','b6'],look:3},{route:['c6','c7','c8','c7'],look:0},{route:['d3','d4','d5','d4'],look:4},{route:['c11','c12','c13','c12'],look:5},{route:['b9'],look:0,talk:true},{route:['b10'],look:2,talk:true},{route:['a9'],look:3},{route:['d8'],look:1},{route:['c1'],look:2}];
  let profile=null,selected=0,at='center',moving=false,frame=0,insideHome=false,districtObserver=null,scheduleRefresh=null,indoorHandle=null;
+ function releaseScene(){
+  const previous=indoorHandle;indoorHandle=null;
+  disconnectDistrict();scheduleRefresh=null;previous?.dispose()
+ }
  function disconnectDistrict(){districtObserver?.disconnect();districtObserver=null}
  function loadDistrict(){const image=document.querySelector('.city-district-bg[data-src]');if(image){image.src=image.dataset.src;delete image.dataset.src}disconnectDistrict()}
  function watchDistrict(){disconnectDistrict();const image=document.querySelector('.city-district-bg[data-src]');if(!image)return;if(!('IntersectionObserver' in window)){loadDistrict();return}districtObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadDistrict()},{root:document.querySelector('.city-map-scroll'),rootMargin:'20px'});districtObserver.observe(image)}
@@ -122,7 +126,7 @@ const PNCity = (() => {
   panel.querySelector('.city-task-content').innerHTML='<b>'+D.clockText(m)+' · '+D.phase(d)+'</b>'+items.map(([a,b])=>'<div class="city-task-line"><strong>'+a+'</strong><small>'+b+'</small></div>').join('')+(D.TEST_MODE?'<small>Đang mở trải nghiệm trước 21/12.</small>':'');
  }
   function create(){
-  indoorHandle?.dispose();indoorHandle=null;disconnectDistrict();scheduleRefresh=null;frame++;moving=false;insideHome=false;selected=profile?.artIndex??0;setNav('city');
+  releaseScene();frame++;moving=false;insideHome=false;selected=profile?.artIndex??0;setNav('city');
   app.innerHTML='<section class="city-area"><div class="city-head"><div><h2>Chọn nhân vật</h2><p>Bắt đầu hành trình thực hành tại công viên trung tâm.</p></div></div><div class="city-create"><div class="city-create-layout"><div class="city-preview"><img class="city-preview-bg" decoding="async" src="'+PNLLife.art('city-map-v1.webp')+'" alt=""><img class="city-preview-actor" src="'+asset(selected)+'" alt="Nhân vật đã chọn"><span class="city-preview-name"></span></div><section class="city-form"><div><h2>Nhân vật của bạn</h2><p>Vai trò ban đầu: Nhân viên văn phòng công chứng. Chọn ngoại hình cho hồ sơ nhân vật giả định.</p></div><label class="city-nick">Tên nhân vật (không bắt buộc)<input id="cityNick" maxlength="40" autocomplete="off" placeholder="Nhập biệt danh"></label><div class="city-avatar-grid" role="group" aria-label="Ngoại hình">'+looks.map((name,i)=>'<button type="button" class="city-avatar-choice" data-art="'+i+'" aria-pressed="false"><img src="'+asset(i)+'" alt=""><span>'+name+'</span></button>').join('')+'</div><button type="button" class="go city-enter" id="cityEnter">Vào thành phố</button><button type="button" id="cityTry">Dùng nhân vật thử nghiệm</button><p>Hồ sơ mô phỏng: 23 tuổi, tốt nghiệp đại học luật. Đến VPCC Phúc Nguyên để thực hiện bài tuyển dụng NVVP-01.</p></section></div></div></section>';
   const inp=document.querySelector('#cityNick');inp.value=profile?.nickname??'';
   function update(){
@@ -207,8 +211,8 @@ if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');retur
   try{d=PNLDaily.touch(profile.characterId)}catch(e){status(e.message);return}
 
   if(PNLIndoor.layouts[at]){
-   const place=at,ticket=++frame;moving=false;scheduleRefresh=null;indoorHandle?.dispose();
-   try{indoorHandle=PNLIndoor.mount({app,place,profile,exit:()=>{indoorHandle?.dispose();indoorHandle=null;at=place;PNLDaily.position(profile.characterId,at);show('Đã ra khỏi '+titles[at]+'.')},alive:()=>ticket===frame,onSpecial:(root,p,updateHUD)=>{const state=PNLDaily.touch(profile.characterId);if(p==='academy')showAcademy(root,state);else if(p==='lawfirm')PNLPractice.mount(root,profile.characterId,'lawyer',updateHUD,profile);else workplace(root,p,state)}});scrollTo(0,0)}catch(e){indoorHandle=null;show(e.message)}return
+   const place=at,ticket=++frame;moving=false;releaseScene();
+   try{indoorHandle=PNLIndoor.mount({app,place,profile,exit:()=>{if(ticket!==frame)return;at=place;PNLDaily.position(profile.characterId,at);show('Đã ra khỏi '+titles[at]+'.')},alive:()=>ticket===frame,onSpecial:(root,p,updateHUD)=>{if(ticket!==frame)return;const state=PNLDaily.touch(profile.characterId);if(p==='academy')showAcademy(root,state);else if(p==='lawfirm')PNLPractice.mount(root,profile.characterId,'lawyer',updateHUD,profile);else workplace(root,p,state)}});scrollTo(0,0)}catch(e){indoorHandle=null;show(e.message)}return
   }
   document.querySelector('#cityPlaceTitle').textContent=titles[at];
   if(at==='academy'){try{showAcademy(body,d);if(!dialog.open)dialog.showModal()}catch(e){status(e.message)}return}
@@ -275,7 +279,7 @@ if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');retur
  }
 
  function show(message){
-  PNLCinematic.stop();indoorHandle?.dispose();indoorHandle=null;disconnectDistrict();scheduleRefresh=null;frame++;moving=false;insideHome=false;setNav('city');if(!profile){create();return}
+  PNLCinematic.stop();releaseScene();frame++;moving=false;insideHome=false;setNav('city');if(!profile){create();return}
   if(!nodes[at]){at=oldRoads[at]||'center';PNLDaily.position(profile.characterId,at)}
   const label=p=>'<button type="button" class="city-landmark city-destination" data-dest="'+p.id+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="Vào '+p.name+'">'+p.name+'</button>';
   app.innerHTML='<section class="city-area"><div class="city-head"><div><h2>Thành phố thực hành nghề luật</h2><p>Chạm vào tòa nhà để vào thẳng; chạm đường để đi bộ.</p></div></div><section class="city-map-card"><div class="city-map-top"><div class="city-profile"><img class="city-profile-thumb" src="'+PNLWardrobe.sprite(profile.characterId,profile.artIndex)+'" alt=""><div><b id="cityNickname"></b><small id="cityWallet"></small></div></div><div class="city-map-actions"><button type="button" id="cityTasksToggle" aria-expanded="false">Nhiệm vụ</button><button type="button" id="cityDocuments">Hồ sơ</button><button type="button" id="cityTry">'+(previewActive()?'Về nhân vật chính':'Thử nhanh')+'</button>'+(previewActive()&&PNLDaily.TEST_MODE?'<button id="cityNextDay">Ngày thử mới</button>':'')+'<button type="button" id="cityChange">Đổi nhân vật</button></div></div><div class="city-map-scroll" tabindex="0" aria-label="Bản đồ thành phố"><div class="city-map-world city-expanded city-merged city-plan-v4"><img class="city-map-bg" decoding="async" src="'+PNLLife.art('city-plan-v4.webp')+'" alt="Khuôn viên thành phố thực hành nghề luật 2.5D"><div class="south-block"></div><div class="south-street"></div>'+places.map(label).join('')+streetPeople.map((g,i)=>{const [x,y]=nodes[g.route[0]];return '<div class="city-pedestrian" data-pedestrian="'+i+'" style="left:'+x+'%;top:'+y+'%"><img src="'+asset(g.look)+'" alt="Người đi đường">'+'</div>'}).join('')+'<div class="city-character-shadow"></div><img class="city-character" src="'+PNLWardrobe.sprite(profile.characterId,profile.artIndex)+'" alt="Nhân vật của bạn"><span class="city-player-tag"></span><div id="cityStatus" class="city-scene-notice" role="status" aria-live="polite" hidden></div></div></div></section><dialog id="cityPlaceDialog" class="city-place-dialog"><div class="city-place-head"><h2 id="cityPlaceTitle"></h2><button id="cityClosePlace" aria-label="Đóng">×</button></div><div id="cityPlaceBody"></div></dialog></section>';
@@ -316,8 +320,8 @@ if(at==='notary'){if(!write()){status('Không lưu được nhân vật.');retur
   pos(at);refresh();PNLView.mount(scroll,world,'.city-character');scrollTo(0,0);watchDistrict();requestAnimationFrame(()=>centerView())
  }
  function showHome(){
-  indoorHandle?.dispose();indoorHandle=null;disconnectDistrict();scheduleRefresh=null;if(!profile)return create();const ticket=++frame;moving=false;insideHome=true;at='homes';setNav('city');PNLDaily.position(profile.characterId,'homeInterior');
-  function exit(){try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at);show('Bạn đã ra khỏi nhà, đang ở khu dân cư.')}
+  releaseScene();if(!profile)return create();const ticket=++frame;moving=false;insideHome=true;at='homes';setNav('city');PNLDaily.position(profile.characterId,'homeInterior');
+  function exit(){if(ticket!==frame||!insideHome)return;try{const d=PNLDaily.touch(profile.characterId);if(d.life.plan.armed)PNLDaily.armSleep(profile.characterId,d.day,false)}catch(e){const n=document.querySelector('#homeStatus');if(n)n.textContent=e.message;return}insideHome=false;at='homes';PNLDaily.position(profile.characterId,at);show('Bạn đã ra khỏi nhà, đang ở khu dân cư.')}
   try{PNLLife.mountHome({app,profile,asset,exit,alive:()=>ticket===frame&&insideHome});scrollTo(0,0)}catch(e){insideHome=false;PNLDaily.position(profile.characterId,'homes');show(e.message)}
  }
  load();if(profile){at=PNLDaily.readPosition(profile.characterId);if(at==='homeInterior'){insideHome=true;at='homes'}}

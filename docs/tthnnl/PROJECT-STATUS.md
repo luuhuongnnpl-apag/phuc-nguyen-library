@@ -1,5 +1,5 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật ngày 25/12/2026 · Bước 6, tối ưu cách vẽ nhân vật khi đi lại và chuyển cảnh.
+Cập nhật ngày 25/12/2026 · Bước 7–9, đồng bộ khi trở lại tab, chuyển cảnh và kiểm thử trước khi đăng.
 
 ## Entry point và luồng nạp
 - `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
@@ -91,3 +91,10 @@ Cập nhật ngày 25/12/2026 · Bước 6, tối ưu cách vẽ nhân vật khi
 - Mức giảm chỉ áp dụng cho tuyến thử khi đã tải hình. Không suy ra mức giảm RAM hay mức tăng FPS toàn trò chơi.
 - 24 khung hình đi bộ ở 4 hướng và 30 ảnh của 15 cảnh trùng khớp trước và sau. Đối chiếu 66 lượt ghé phòng, vị trí nhân vật và NPC không đổi. Toàn cảnh và cận cảnh lễ tân Mai, Bệnh viện và Công an khớp 6 ảnh gốc.
 - Đã thử đổi hướng nhanh, đổi tóc và trang phục, giảm chuyển động, gặp NPC đang đi, mua hàng qua tầng, tải lại và nhiệm vụ photo VPCC (+5 EXP, +5 PN). Đã kiểm tra khôi phục và chặn ghi đè khi có xung đột bằng hai phiên mô phỏng. Chưa xác minh đồng bộ tài khoản thật trên hai thiết bị. Giữ nguyên dữ liệu, tiến độ, nghiệp vụ và tỷ lệ.
+
+## Bước 7–9 · 25/12/2026
+
+- Bước 7. Hai trang dùng `account.js?v=sync03`. Khi trở lại tab không còn ghi dở, đọc phiên bản trên máy chủ một lần. Nếu bản lưu đã thay đổi, yêu cầu tải lại. Giao dịch vẫn chặn ghi đè khi có thay đổi đang chờ. Không đổi khóa, cấu trúc dữ liệu hay quyền. Không kiểm tra định kỳ.
+- Bước 8. `city.js?v=city31` thu dọn cảnh ở một nơi, bỏ lệnh thoát và thao tác từ phòng cũ. Trước sửa, gọi lại lệnh thoát tầng mua sắm khi đã ở quán cà phê làm mất cảnh và lưu nhầm vị trí. Sau sửa cả hai kích thước màn hình đều giữ đúng quán cà phê.
+- Bước 9. `tools/kiem_tra.py` chạy thêm `tools/check_city_sync.py` trước khi đăng. Hai phiên Chromium biệt lập, 1366 và 390 px, mô phỏng Auth và Firestore trong bộ nhớ, không gửi dữ liệu ra ngoài. Đã thử tạo và khôi phục nhân vật, đối chiếu EXP/PN, trả về tab cũ, chặn ghi đè và lệnh thoát muộn. Kiểm tra cục bộ VPCC photo và tải lại đều đạt.
+- Còn VERIFY đăng nhập và đồng bộ trên hai thiết bị vật lý cùng tài khoản thử. Không dùng tài khoản sinh viên để thử ghi.

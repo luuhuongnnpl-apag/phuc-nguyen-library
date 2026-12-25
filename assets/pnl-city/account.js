@@ -47,6 +47,7 @@ const fbIsAdmin=u=>!!u&&!u.isAnonymous&&(u.uid===FB_ADMIN_UID||(!!u.email&&u.ema
  function askLogin(){
   modal('Đăng nhập Thành phố','Mở trang đăng nhập PNL. Sau khi đăng nhập, quay lại đây để tiếp tục chơi với nhân vật của tài khoản.',[['Đăng nhập PNL',login],['Tôi đã đăng nhập',reload],['Về trang chủ',home]])
  }
+ const newer='Máy khác đã lưu tiến độ mới hơn. Bản trên tài khoản được giữ nguyên. Tải lại để sử dụng bản đó.';
  function fail(reason){
   stopped=true;clearTimeout(timer);
   modal('Tạm dừng đồng bộ',reason,[['Tải lại từ tài khoản',reload],['Về trang chủ',home]])
@@ -96,7 +97,7 @@ const fbIsAdmin=u=>!!u&&!u.isAnonymous&&(u.uid===FB_ADMIN_UID||(!!u.email&&u.ema
   try{await writing;guard();return dirty?flush():true}
   catch(e){
    if(e.message==='conflict'||e.message==='session'||e.code==='permission-denied'){
-    fail(e.message==='conflict'?'Máy khác đã lưu tiến độ mới hơn. Bản trên tài khoản được giữ nguyên. Tải lại để sử dụng bản đó.':'Phiên PNL đã thay đổi hoặc hết hiệu lực. Đăng nhập lại để tiếp tục.')
+    fail(e.message==='conflict'?newer:'Phiên PNL đã thay đổi hoặc hết hiệu lực. Đăng nhập lại để tiếp tục.')
    }else{
     label('Chưa đồng bộ');
     modal('Chưa lưu được tiến độ','Giữ tab này mở và thử lại khi có kết nối. Chưa nên chuyển máy.',[['Thử lại',async()=>{dialog.close();await flush()}]])
@@ -160,7 +161,31 @@ const fbIsAdmin=u=>!!u&&!u.isAnonymous&&(u.uid===FB_ADMIN_UID||(!!u.email&&u.ema
   auth.onAuthStateChanged(changed);addEventListener('storage',changed);
   addEventListener('beforeunload',e=>{if((dirty||writing)&&!stopped){e.preventDefault();e.returnValue=''}});
   addEventListener('pageshow',e=>{if(e.persisted)reload()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+  // A background tab can lag behind another device. Never replace a pending edit.
+  let check=0;
+  document.addEventListener('visibilitychange',async()=>{
+   const token=++check;
+   if(document.hidden){flush();return}
+   if(stopped||dirty||writing)return;
+   const base=rev;
+   const current=()=>token===check&&!stopped&&!dirty&&!writing&&rev===base;
+   try{
+    guard();
+    const latest=await ref.get({source:'server'});
+    if(!current())return;
+    guard();
+    const next=latest.exists?latest.data().revision:0;
+    if(next!==base){
+     fail(next>base?newer:'Không xác nhận được phiên bản lưu. Tải lại để kiểm tra tài khoản.');
+     return
+    }
+    label(rev?'✓ Đã đồng bộ':'Tài khoản PNL')
+   }catch(e){
+    if(!current())return;
+    if(e.message==='session'||e.code==='permission-denied')fail('Phiên PNL đã thay đổi hoặc hết hiệu lực. Đăng nhập lại để tiếp tục.');
+    else label('Chưa kiểm tra được bản lưu')
+   }
+  });
   return true
  }
  async function start(){

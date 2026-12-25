@@ -8,7 +8,7 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [ ] VERIFY — Đồng bộ cơ chế này cho các không gian đã hỗ trợ; nơi chưa có kịch bản để chờ.
 - [ ] VERIFY — Di chuyển tự do, cửa ra/vào, toàn cảnh ban đầu và zoom khi tương tác.
 - [ ] VERIFY — Tỷ lệ nhân vật/NPC, cổ/đầu, chuyển động theo chuẩn VPCC.
-- [ ] VERIFY — Lưu nhân vật, tiến độ, EXP/PN và đồng bộ.
+- [ ] VERIFY — Đăng nhập và đồng bộ nhân vật, tiến độ, EXP/PN trên hai thiết bị thật. Đã thử hai phiên mô phỏng ở Bước 7–9.
 
 ## P1 — địa điểm và nghiệp vụ
 - [ ] VERIFY — Bệnh viện: ngoại thất, nội thất, NPC, hoạt động.
@@ -24,9 +24,9 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [x] DONE — Bước 4, chỉ tải nền Bệnh viện và Cơ quan công an khi mở từng phòng. Số liệu kiểm thử trong PROJECT-STATUS.
 - [x] DONE — Bước 5, nạp 15 nền theo tầng và phòng, đã đo tổng khi chuyển tầng, quay lại và đi hết các địa điểm. Xem PROJECT-STATUS.
 - [x] DONE — Bước 6, dùng lại hình nhân vật và canvas di chuyển, bỏ bộ hẹn giờ ở phòng không có NPC đi lại. Số đo và kiểm tra hình ảnh trong PROJECT-STATUS.
-- [ ] TODO — Giảm phụ thuộc chéo city, indoor, practice, life-world.
+- [x] DONE — Bước 8, tách việc thu dọn cảnh khỏi lệnh thoát trong city, tránh tác động từ phòng cũ.
 - [ ] TODO — Tách HTML lớn thành module khi có lợi kỹ thuật rõ, không refactor chỉ để giảm dòng.
-- [ ] TODO — Test tự động cho điều hướng, nhận nhiệm vụ, mở dịch vụ, lưu tiến độ.
+- [x] DONE — Bước 9, bổ sung kiểm thử tự động cho đổi phòng, khôi phục nhân vật và chặn ghi đè vào luồng kiểm thử CITY/VPCC hiện có.
 
 ## Quy tắc cập nhật
 Chỉ đánh dấu DONE khi có test cụ thể và/hoặc commit + URL triển khai đã xác minh. Không lặp lại quy chuẩn bất biến ở PROJECT-CORE.
