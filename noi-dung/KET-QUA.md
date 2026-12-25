@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:38 25/12/2026
+# Kết quả dựng nội dung — 21:40 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,6 +13,6 @@ Call log:
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/toan-quoc.js
+      - ccv-tap-su-01/ha-case.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51800997963 · commit dcc8b25
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51801112064 · commit bc0d9fa
