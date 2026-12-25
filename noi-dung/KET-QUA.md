@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 22:15 25/12/2026
+# Kết quả dựng nội dung — 22:31 25/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -13,24 +13,12 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
+      - assets/pnl-city/figure-v1.js
       - assets/pnl-city/indoor.js
-      - assets/pnl-city/life-cafe-v1.webp
-      - assets/pnl-city/life-cinema-v1.webp
-      - assets/pnl-city/life-gas-v1.webp
-      - assets/pnl-city/life-gym-v1.webp
-      - assets/pnl-city/life-library-v1.webp
-      - assets/pnl-city/life-marketHome-v1.webp
-      - assets/pnl-city/life-pharmacy-v1.webp
-      - assets/pnl-city/life-post-v1.webp
-      - assets/pnl-city/life-school-v1.webp
-      - assets/pnl-city/life-shop-v1.webp
-      - assets/pnl-city/life-shopFood-v1.webp
-      - assets/pnl-city/life-shopHome-v1.webp
-      - assets/pnl-city/life-shopPremium-v1.webp
-      - assets/pnl-city/life-shopStudy-v1.webp
-      - assets/pnl-city/life-supermarket-v1.webp
+      - assets/pnl-city/pnl-wardrobe.js
       - docs/tthnnl/PROJECT-BACKLOG.md
       - docs/tthnnl/PROJECT-STATUS.md
+      - hanh-trinh-nghe-luat-3d.html
       - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51805588370 · commit af34a01
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51807507051 · commit ff3394b
