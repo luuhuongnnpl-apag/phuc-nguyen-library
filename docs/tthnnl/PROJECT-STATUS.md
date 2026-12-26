@@ -1,5 +1,5 @@
 # TTHNNL — PROJECT STATUS
-Cập nhật ngày 25/12/2026 · Bước 7–9, đồng bộ khi trở lại tab, chuyển cảnh và kiểm thử trước khi đăng.
+Cập nhật ngày 26/12/2026 · Vận hành TTHNNL và kiểm tra sau xuất bản.
 
 ## Entry point và luồng nạp
 - `index.html` liên kết sinh viên tới `phong-thuc-hanh.html` — trang thành phố 2.5D chính.
@@ -98,3 +98,10 @@ Cập nhật ngày 25/12/2026 · Bước 7–9, đồng bộ khi trở lại tab
 - Bước 8. `city.js?v=city31` thu dọn cảnh ở một nơi, bỏ lệnh thoát và thao tác từ phòng cũ. Trước sửa, gọi lại lệnh thoát tầng mua sắm khi đã ở quán cà phê làm mất cảnh và lưu nhầm vị trí. Sau sửa cả hai kích thước màn hình đều giữ đúng quán cà phê.
 - Bước 9. `tools/kiem_tra.py` chạy thêm `tools/check_city_sync.py` trước khi đăng. Hai phiên Chromium biệt lập, 1366 và 390 px, mô phỏng Auth và Firestore trong bộ nhớ, không gửi dữ liệu ra ngoài. Đã thử tạo và khôi phục nhân vật, đối chiếu EXP/PN, trả về tab cũ, chặn ghi đè và lệnh thoát muộn. Kiểm tra cục bộ VPCC photo và tải lại đều đạt.
 - Còn VERIFY đăng nhập và đồng bộ trên hai thiết bị vật lý cùng tài khoản thử. Không dùng tài khoản sinh viên để thử ghi.
+
+## Bước 10–15 · 26/12/2026
+
+- Hộp việc #105 đã nhận Issue #106 và bình luận. Agent đã ghi mẫu giao việc tại `1ea440c` và kiểm tra lượt #582. Giới hạn hai lần sửa khi lỗi thuộc chính yêu cầu. Chưa cố ý gây lỗi trên main để thử vòng sửa.
+- Quy trình xuất bản đối chiếu mã phiên bản và nội dung 8 tệp công khai. Nếu phiên bản khớp nhưng cùng một tệp sai hoặc thiếu liên tiếp cuối đợt thử, chỉ khôi phục gói Pages đạt gần nhất khi còn tệp sao lưu, đúng SHA và main chưa thay đổi. Gói được giữ 7 ngày. Khi mất kết nối hoặc chưa xác nhận đúng phiên bản, báo lỗi thay vì thay bản web. Không khôi phục dữ liệu tài khoản. Đã mô phỏng lựa chọn gói và kiểm tra lỗi, chưa thay bản sản xuất bằng bản cũ.
+- Đã thử nhập 3 hồ sơ tạm theo các tuyến, chặn 10 đầu vào lỗi. Đã kiểm tra cục bộ 17 hồ sơ hiện hành ở 1366 và 390 px, chặn nhận hai hồ sơ và mở lại nhiệm vụ Hạ 11. Không thêm nhiệm vụ giả lên web. Không thay đổi EXP/PN.
+- Bảng tổng hợp nằm trong Summary của từng lượt Actions. Số liệu là kết quả vận hành kỹ thuật, chưa bao gồm số người chơi hay chi phí token. Cách giao việc và nhập hồ sơ ở README.

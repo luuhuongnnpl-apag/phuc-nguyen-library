@@ -461,6 +461,11 @@ def chay_trinh_duyet(loi, ghi_chu):
         from check_city_sync import check_city_sync
         check_city_sync(b)
         ghi_chu.append("TTHNNL · Hai phiên mô phỏng máy tính và điện thoại đã khôi phục nhân vật, chặn ghi đè và bỏ lệnh thoát phòng cũ.")
+        from check_vpcc import check_vpcc
+        desktop = check_vpcc(b, base, False)
+        mobile = check_vpcc(b, base, True)
+        assert desktop == mobile, "Lệch số hồ sơ VPCC giữa hai màn hình"
+        ghi_chu.append(f"VPCC · {desktop} hồ sơ của 3 công chứng viên trên máy tính và điện thoại mô phỏng. Chặn nhận trùng và khôi phục hồ sơ 11.")
         from check_car_case import check_car_case
         for mobile in (False, True):
             check_car_case(b, base, mobile)

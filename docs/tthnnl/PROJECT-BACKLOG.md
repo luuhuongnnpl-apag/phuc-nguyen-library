@@ -28,5 +28,10 @@ Quy ước: **VERIFY** = cần xác minh; **TODO** = chưa triển khai/đang ch
 - [ ] TODO — Tách HTML lớn thành module khi có lợi kỹ thuật rõ, không refactor chỉ để giảm dòng.
 - [x] DONE — Bước 9, bổ sung kiểm thử tự động cho đổi phòng, khôi phục nhân vật và chặn ghi đè vào luồng kiểm thử CITY/VPCC hiện có.
 
+## Vận hành tự động
+- [x] DONE — Tiếp nhận qua Issue và PR #105, tạo mẫu giao việc và xuất bản bằng Agent (#582).
+- [x] DONE — Thử quy trình nhập hồ sơ ở thư mục tạm và kiểm tra tuyến của 17 hồ sơ hiện có trên 2 kích thước màn hình.
+- [ ] VERIFY — Theo dõi lần sửa lỗi tự động và lần phục hồi thật nếu sự cố xảy ra. Không chủ động làm gián đoạn PNL.
+
 ## Quy tắc cập nhật
 Chỉ đánh dấu DONE khi có test cụ thể và/hoặc commit + URL triển khai đã xác minh. Không lặp lại quy chuẩn bất biến ở PROJECT-CORE.

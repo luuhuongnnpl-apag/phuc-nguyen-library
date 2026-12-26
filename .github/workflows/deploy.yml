@@ -28,6 +28,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Bắt đầu đo thời gian
+        id: timer
+        run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Lấy mã nguồn
         uses: actions/checkout@v4
         with:
@@ -58,6 +61,11 @@ jobs:
           node tools/kiem_tra_dan_y.cjs
           python3 tools/kiem_tra_dan_y.py
 
+      - name: Kiểm tra và nhập kịch bản VPCC đã duyệt
+        id: vpcc
+        run: |
+          node tools/test_vpcc.cjs
+          node tools/vpcc.cjs
       - name: Bước 1 — Dựng nội dung
         id: dung
         run: python3 tools/xay_dung.py
@@ -166,3 +174,34 @@ jobs:
           python3 tools/check_pnl_release.py "$SITE" "$RUNNER_TEMP/previous/expected.json"
           echo "Đã khôi phục và kiểm tra lại bản #${{ steps.stable.outputs.run }}." >> "$GITHUB_STEP_SUMMARY"
           exit 1
+      - name: Báo cáo vận hành TTHNNL
+        if: always()
+        env:
+          START: ${{ steps.timer.outputs.start }}
+          TASKS: ${{ steps.vpcc.outcome }}
+          TESTS: ${{ steps.kiem.outcome }}
+          DEPLOY: ${{ steps.deployment.outcome }}
+          RETRY: ${{ steps.retry.outcome }}
+          LIVE: ${{ steps.live.outputs.code }}
+          RESTORE: ${{ steps.restore.outcome }}
+        run: |
+          case "$LIVE" in
+            0) public='Khớp bản đã kiểm thử' ;;
+            2) public='Tệp sai hoặc thiếu nhiều lần' ;;
+            1) public='Chưa xác minh được' ;;
+            *) public='Chưa chạy' ;;
+          esac
+          {
+            echo "### PNL · Lượt $GITHUB_RUN_NUMBER · ${GITHUB_SHA::7}"
+            echo
+            echo "| Hạng mục | Kết quả |"
+            echo "|---|---|"
+            echo "| Kịch bản và phân công | $TASKS |"
+            echo "| Kiểm thử trình duyệt | $TESTS |"
+            echo "| Xuất bản / thử lại | $DEPLOY / $RETRY |"
+            echo "| Kiểm tra web | $public |"
+            echo "| Phục hồi Pages | $RESTORE |"
+            echo "| Thời gian xử lý | $(( $(date +%s) - START )) giây |"
+            echo
+            echo "[PNL](https://luuhuongnnpl-apag.github.io/phuc-nguyen-library/phong-thuc-hanh.html) · [Giao việc]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=tthnnl.md) · [Kết quả chi tiết]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/noi-dung/KET-QUA.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
