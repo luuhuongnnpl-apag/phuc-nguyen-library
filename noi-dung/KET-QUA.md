@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 22:48 25/12/2026
+# Kết quả dựng nội dung — 11:13 26/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -14,13 +14,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-city/account.js
-      - assets/pnl-city/city.js
-      - docs/tthnnl/PROJECT-BACKLOG.md
-      - docs/tthnnl/PROJECT-STATUS.md
-      - hanh-trinh-nghe-luat-3d.html
-      - phong-thuc-hanh.html
-      - tools/check_city_sync.py
-      - tools/kiem_tra.py
+      - .github/workflows/tthnnl-inbox.yml
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51809592921 · commit 7ad80a6
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51895195225 · commit 36f7bf6
