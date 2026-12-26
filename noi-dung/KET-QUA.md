@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:13 26/12/2026
+# Kết quả dựng nội dung — 11:19 26/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -14,6 +14,15 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - .github/workflows/tthnnl-inbox.yml
+      - assets/pnl-city/ha-office.css
+      - assets/pnl-city/ha-office.js
+      - assets/pnl-city/ha-quests.json
+      - assets/pnl-city/nvvp-daily.js
+      - assets/pnl-city/nvvp-office.js
+      - assets/pnl-city/practice.js
+      - ccv-tap-su-01/ha-case.html
+      - ccv-tap-su-01/index.html
+      - hanh-trinh-nghe-luat-3d.html
+      - phong-thuc-hanh.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51895195225 · commit 36f7bf6
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51895782881 · commit 1221179
