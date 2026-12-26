@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -52,6 +53,7 @@ jobs:
 
       - name: Kiểm tra dàn ý đánh số và ngắt sơ đồ
         run: |
+          python3 tools/test_pnl_release.py
           node --check assets/pnl-shell.js
           node tools/kiem_tra_dan_y.cjs
           python3 tools/kiem_tra_dan_y.py
@@ -84,21 +86,8 @@ jobs:
           fi
           git diff --cached --quiet && exit 0
           git commit -q -m "$MSG [skip ci]"
-          # Cất bản đã dựng ra ngoài để không bao giờ bị trộn lẫn khi kho vừa có thay đổi mới
-          # (03/11/2026: đẩy nhiều chương liền nhau làm lần ghi bị xung đột, bản hỏng bị đăng lên web).
-          rm -rf /tmp/ban-dung && mkdir -p /tmp/ban-dung
-          git ls-files -z hp index.html noi-dung/KET-QUA.md | xargs -0 -I{} cp --parents {} /tmp/ban-dung/
-          for i in 1 2 3 4 5; do
-            git rebase --abort 2>/dev/null || true
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            cp -r /tmp/ban-dung/. .
-            git add hp index.html noi-dung/KET-QUA.md
-            git diff --cached --quiet && break
-            git commit -q -m "$MSG [skip ci]"
-            git push -q origin HEAD:main && break
-            sleep 5
-          done
+          # Never overlay this build on a newer, untested main.
+          git push -q origin HEAD:main
 
       - name: Soát bản sắp đăng không lẫn ký hiệu xung đột
         run: |
@@ -109,12 +98,15 @@ jobs:
       - name: Cổng nhập câu hỏi (noi-dung/*/cau-hoi → data/nh-cho.json)
         run: python3 tools/cong_nhap.py
 
+      - name: Gắn mã phiên bản và dấu kiểm tra tệp
+        run: python3 tools/check_pnl_release.py build
       - name: Chuẩn bị đăng
         uses: actions/configure-pages@v5
       - name: Đóng gói trang web
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          retention-days: 7
       # 11/12/2026: GitHub hay báo nhầm "No artifacts named github-pages" ở lần đăng đầu → chờ rồi đăng lại một lần
       - name: Đăng lên GitHub Pages
         id: deployment
@@ -124,5 +116,53 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - name: Đăng lại lên GitHub Pages
+        id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Đối chiếu bản PNL công khai
+        id: live
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+        run: |
+          code=0
+          python3 tools/check_pnl_release.py "$SITE" pnl-release.json || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [[ "$code" == 1 ]]; then exit 1; fi
+          if [[ "$code" != 0 && "$code" != 2 ]]; then exit 1; fi
+
+      - name: Lấy gói Pages gần nhất đã qua kiểm thử
+        if: steps.live.outputs.code == '2'
+        id: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$(git rev-parse HEAD)" ]]
+          prior=$(gh run list --workflow deploy.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [[ "$prior" =~ ^[0-9]+$ && "$prior" -lt "$GITHUB_RUN_ID" ]]
+          folder="$RUNNER_TEMP/previous"
+          gh run download "$prior" --name github-pages --dir "$folder"
+          tar -xOf "$folder/artifact.tar" ./pnl-release.json > "$folder/expected.json"
+          test "$(jq -r .commit "$folder/expected.json")" = "$(gh run view "$prior" --json headSha --jq .headSha)"
+          echo "run=$prior" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.live.outputs.code == '2'
+        with:
+          name: pnl-restore
+          path: ${{ runner.temp }}/previous/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - name: Khôi phục Pages, giữ nguyên mã nguồn và dữ liệu
+        id: restore
+        if: steps.live.outputs.code == '2'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pnl-restore
+      - name: Xác minh bản đã khôi phục và báo lỗi bản mới
+        if: steps.live.outputs.code == '2'
+        env:
+          SITE: ${{ steps.restore.outputs.page_url }}
+        run: |
+          python3 tools/check_pnl_release.py "$SITE" "$RUNNER_TEMP/previous/expected.json"
+          echo "Đã khôi phục và kiểm tra lại bản #${{ steps.stable.outputs.run }}." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
