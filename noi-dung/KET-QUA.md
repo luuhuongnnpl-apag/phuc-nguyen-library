@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:22 26/12/2026
+# Kết quả dựng nội dung — 11:25 26/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -14,6 +14,8 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - .github/ISSUE_TEMPLATE/tthnnl.md
+      - .github/workflows/deploy.yml
+      - tools/check_pnl_release.py
+      - tools/test_pnl_release.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51896121571 · commit 1ea440c
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51896446011 · commit 5acd3b1
