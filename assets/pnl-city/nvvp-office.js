@@ -242,7 +242,7 @@ $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const top=document.querySelector('.player-info');const bagLink=document.createElement('button');bagLink.className='pnl-hud-link';bagLink.textContent='Hồ sơ đang giữ';bagLink.onclick=bag;top.append(bagLink);
 
  const style=document.createElement('style');style.textContent='.nv-task-btn{font:inherit;text-align:left;background:transparent;color:#e4ebe5;border:0;padding:3px 1px;width:100%;cursor:pointer}.nv-task-btn:hover{text-decoration:underline;color:#f4d79d}.quest-hud{max-height:55vh}.quest-steps{margin:7px 0}.nv-actions{flex-wrap:wrap}';document.head.append(style);
-function drawPerson(ctx,art,back,x,y,size,dir,walk,distance,clip){
+function drawPerson(ctx,art,back,x,y,size,dir,stride,clip){
  const rig=PNLFigure.prepare(art);
  if(!rig)return;
  const k=size/rig.height;
@@ -250,10 +250,44 @@ function drawPerson(ctx,art,back,x,y,size,dir,walk,distance,clip){
  if(clip){ctx.beginPath();ctx.rect(x-110,0,220,y-99);ctx.clip()}
  else{ctx.fillStyle='#34281732';ctx.beginPath();ctx.ellipse(x,y,40,10,0,0,Math.PI*2);ctx.fill()}
  ctx.translate(x-112*k,y-rig.foot*k);ctx.scale(k,k);
- const phase=distance/(size*.25),step=Math.floor(phase);
- const ux=dir==='left'?-1:dir==='right'?1:0,uy=dir==='back'?-1:dir==='front'?1:0;
- PNLFigure.paint(ctx,rig,PNLFigure.prepare(back),dir,walk?{step,t:phase-step,ux,uy,length:.25}:null);
+ PNLFigure.paint(ctx,rig,PNLFigure.prepare(back),dir,stride);
  ctx.restore()
+}
+// Accumulate each walk in floor coordinates. Zoom and time spent standing
+// still must never move a foot or carry a stride across a doorway.
+function drawWalker(ctx,actor,views,front,x,y,height,walking,clip=false){
+ const dx=x-(actor.footX??x),dy=y-(actor.footY??y),travel=Math.hypot(dx,dy);
+ const moving=walking&&!clip&&actor.floor===room&&travel>0;
+ actor.phase=moving?(actor.phase||0)+travel/(height*.25):0;
+ actor.footX=x;actor.footY=y;actor.floor=room;
+ const ux=moving?dx/travel:Math.sin(actor.angle),uy=moving?dy/travel:Math.cos(actor.angle);
+ const dir=clip?'front':PNLFigure.direction(ux,uy);
+ const stride=moving?PNLFigure.phase(actor.phase,Infinity,ux,uy,.25):null;
+ drawPerson(ctx,views?.[dir]||front,views?.back,x,y,height,dir,stride,clip)
+}
+// Same wardrobe and turn sheets as the trainee and the Tuấn/Oanh dossiers.
+// Bind a complete set at once so turning never changes a visitor's outfit.
+const guestModels={
+ Linh:[0,'cream-skirt',0],Lan:[4,'pn-peach',0],Hoa:[0,'cream-skirt',1],
+ Hoàng:[3,'hoc-so-mi',0],Hương:[2,'smart-green',1],
+ An:[3,'autumn-cardigan',1],Bình:[5,'navy-suit',0]
+};
+const guestImages=new Map();
+function guestModel(name){
+ if(guestImages.has(name))return guestImages.get(name);
+ const [face,outfit,hair]=guestModels[name];
+ const args=[profile.characterId,face,PNLWardrobe.byId(outfit),hair];
+ const model={loading:true};
+ guestImages.set(name,model);
+ const timeout=setTimeout(()=>{model.loading=false;guestImages.delete(name)},3000);
+ Promise.all([PNLWardrobe.compose(...args),PNLWardrobe.directions(...args)])
+ .then(async([url,turns])=>{
+  const front=new Image();front.src=url;await front.decode();
+  if(!turns||!model.loading)return;
+  const views={front,...turns};
+  if(Object.values(views).every(img=>PNLFigure.prepare(img)))model.views=views
+ }).catch(()=>guestImages.delete(name)).finally(()=>{clearTimeout(timeout);model.loading=false});
+ return model
 }
 // Walkable, connected office. Coordinates remain in the same units used by
 // case handlers and the route planner. Only the camera and artwork change.
@@ -297,6 +331,10 @@ function walkTo(id){
 function updateGuests(){
  const n=ha?.n,num=ha?.number;
  let names=[],at=ha?.target;
+ if(n===1||n===2){
+  const cast={'13':['Lan','Hoa'],'14':['Hoàng'],'15':['Lan'],'16':['Hương'],'17':['An','Bình']}[num];
+  if(cast){cast.forEach(guestModel);if(num!=='16')guestModel('Linh')}
+ }
  if(num==='13'&&n>=3&&n<=15){
   names=n<8?['Lan']:['Lan','Hoa'];
   if(n>=9&&n<=12)at='internDesk'
@@ -313,33 +351,52 @@ function updateGuests(){
  const previous=guests;
  guests=names.map((name,i)=>{
   const old=previous.find(g=>g.name===name&&g.room===room);
+  if(old?.at===at)return old;
   const tag=old?.tag||document.createElement('span');
   tag.className='ha-guest';tag.textContent=name;if(!old)$('worldLabels').append(tag);
-  const x=old?.x??(i-1)*1.25,z=old?.z??4.7;
+  const lane=at==='archive'?1:-1;
+  const lead=names.includes('Linh')?(name==='Linh'?0:i+1):i;
+  const x=old?.x??lane*(lead-(names.length-1)/2)*1.45,z=old?.z??4.88;
   const dest=at==='follow'?[scene.player.x,scene.player.z]:[point(at).x,1.48];
-  const side=at==='archive'?1:-1;
-  const tx=mini(dest[0]+side*(1.36+i*1.39),-6.8,7.76),tz=dest[1]+(at==='follow'?.38:0);
-  const path=old?.at===at?old.path:scene.findPath(x,z,...scene.nearest(tx,tz));
-  return {room,at,name,tag,x,z,path,walking:!!path.length,angle:Math.PI,
+  const tx=name==='Linh'?7:mini(dest[0]+lane*(1.36+i*1.39),-6.8,7.76),tz=dest[1]+(at==='follow'?.38:0);
+  const path=scene.findPath(x,z,...scene.nearest(tx,tz));
+  // Let the person in front step off first without changing walking speed.
+  const order=old&&tx<x?names.length-1-i:lead;
+  return {...old,room,at,name,tag,x,z,path,delay:order*.09,model:guestModel(name),walking:!!path.length,angle:old?.angle??Math.PI,
     look:{artIndex:name==='Linh'?0:['An','Hoàng'].includes(name)?7:name==='Bình'?5:name==='Hoa'?0:6}}
  });
  for(const g of previous)if(!guests.some(a=>a.tag===g.tag))g.tag.remove()
 }
+function facing(from,to){
+ return Math.atan2((to.x-from.x)*scene.plan.step,(to.z-from.z)*56)
+}
 function tickGuests(dt){
  const waiting=guests.some(g=>g.walking);
  for(const [i,g] of guests.entries()){
+  if(g.model.loading)continue;
+  if(g.delay>0){g.delay-=dt;continue}
   const p=scene.player;
-  if(g.at==='follow'&&!g.path.length&&Math.hypot(g.x-p.x,g.z-p.z)>2+i*1.2){
-   g.path=scene.findPath(g.x,g.z,...scene.nearest(p.x-1.2-i*1.2,p.z+.25))
+  // Trail the person ahead, even when the player reverses mid-walk.
+  // Keep a small gap and use the same obstacle-aware paths as the player.
+  if(g.at==='follow'){
+   const lead=guests[i-1]||p,gap=Math.hypot(lead.x-g.x,lead.z-g.z);
+   const end=g.path.at(-1);
+   if(gap<1.48)g.path.length=0;
+   else if(end?Math.hypot(lead.x-end[0],lead.z-end[1])>.46:gap>1.94){
+    g.path=scene.findPath(g.x,g.z,lead.x,lead.z)
+   }
   }
   const t=g.path[0];g.walking=!!t;
-  if(!t){g.angle=Math.atan2(p.x-g.x,p.z-g.z);continue}
-  const dx=t[0]-g.x,dz=t[1]-g.z,length=Math.hypot(dx,dz),k=Math.min(1,dt*4.6/(length||1));
+  if(!t){
+   const target=g.at==='follow'||g.at==='internDesk'?p:point(g.at);
+   g.angle=facing(g,target);continue
+  }
+  const dx=t[0]-g.x,dz=t[1]-g.z,length=Math.hypot(dx,dz),k=Math.min(1,dt*5.3/(length||1));
   g.x+=dx*k;g.z+=dz*k;g.angle=Math.atan2(dx,dz);
-  if(k===1||length<.03)g.path.shift()
+  if(k===1){g.x=t[0];g.z=t[1];g.path.shift()}
  }
  if(waiting&&!guests.some(g=>g.walking)&&ha.focused){
-  if(ha.target==='internDesk')scene.player.angle=Math.atan2(guests[0].x-scene.player.x,guests[0].z-scene.player.z);
+  if(ha.target==='internDesk')scene.player.angle=facing(scene.player,guests[0]);
   ha.draw()
  }
 }
@@ -349,7 +406,7 @@ function focusHa(id){
  updateGuests();
  if(id){
   const target=id==='internDesk'&&guests.length?guests[0]:point(id);
-  scene.player.angle=Math.atan2(target.x-scene.player.x,target.z-scene.player.z)
+  scene.player.angle=facing(scene.player,target)
  }
 }
 function crossDoor(dest){
@@ -444,6 +501,7 @@ class Suite extends OfficeScene{
 
   }
   for(const g of guests){
+   g.tag.hidden=g.model.loading;
    const h=PNLFigure.heightAt(this.plan.base+56*g.z);
    const pos=this.project([g.x,(h+5)/98,g.z]);
    g.tag.style.transform='translate('+pos.x+'px,'+pos.y+'px) translate(-50%,-100%)'
@@ -511,19 +569,12 @@ class Suite extends OfficeScene{
   const actors=[p,...guests];if(this.customer)actors.push(this.customer);
   for(const a of actors.sort((a,b)=>a.z-b.z)){
    const mine=a===p,x=836+this.plan.step*a.x;
-   const dir=Math.cos(a.angle)<-.60?'back':Math.cos(a.angle)>.60?'front':Math.sin(a.angle)<0?'left':'right';
-   const art=mine?(this.views?.[behind?'front':dir]||this.look.customImage||ART_IMAGES[this.look.artIndex]):ART_IMAGES[a.look.artIndex];
-   
+   if(a.model?.loading)continue;
    const y=mine&&behind?this.plan.edge+102:this.plan.base+56*a.z;
    const height=PNLFigure.heightAt(y);
-   if(mine&&art?.width&&this.look.customImage){
-    if(this.walking&&!behind)this.distance=(this.distance||0)+Math.hypot(x-(this.lastX??x),y-(this.lastY??y));
-    else this.distance=0;
-    drawPerson(c,art,this.views?.back,x,y,height,dir,this.walking&&!behind,this.distance,behind)
-   }else if(guests.includes(a)){
-    drawPerson(c,art,null,x,y,height,dir,a.walking,now*.32,false)
-   }else draw(art,x,y,height,mine&&behind);
-   if(mine){this.lastX=x;this.lastY=y}
+   const front=mine?this.look.customImage||ART_IMAGES[this.look.artIndex]:ART_IMAGES[a.look.artIndex];
+   if(a===this.customer)draw(front,x,y,height);
+   else drawWalker(c,a,mine?this.views:a.model.views,front,x,y,height,mine?this.walking:a.walking,mine&&behind)
   }
   c.restore();this.updateLabels()
  }
