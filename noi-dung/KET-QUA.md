@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:29 26/12/2026
+# Kết quả dựng nội dung — 11:46 26/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -15,13 +15,7 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - .github/workflows/deploy.yml
-      - docs/tthnnl/PROJECT-BACKLOG.md
-      - docs/tthnnl/PROJECT-STATUS.md
-      - docs/tthnnl/README.md
-      - tools/check_vpcc.py
-      - tools/kiem_tra.py
-      - tools/test_vpcc.cjs
-      - tools/vpcc.cjs
+      - assets/pnl-city/nvvp-office.js
+      - hanh-trinh-nghe-luat-3d.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51896841448 · commit b90ac2a
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/51898681445 · commit 1a96d25
