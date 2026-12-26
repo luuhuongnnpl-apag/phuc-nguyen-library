@@ -10,6 +10,7 @@ if(!profile||typeof profile.characterId!=='string'||!profile.characterId.startsW
 key='pnl.nvvp.v1.'+profile.characterId;
 function valid(o){return o&&o.version===1&&typeof o.hired==='boolean'&&typeof o.bonus==='boolean'&&typeof o.done==='boolean'&&stages.includes(o.stage)&&((o.hired&&Number.isInteger(o.score)&&o.score>=3&&o.score<=5&&o.bonus===(o.score===5))||(!o.hired&&o.score===null&&!o.bonus&&o.stage==='new'))&&(o.done===(o.stage==='done'))}
 try{let raw=PNLSync.storage.getItem(key);state=raw?JSON.parse(raw):blank();if(!valid(state))throw new Error('Invalid state')}catch{showEmpty('Không đọc được tiến độ nhân viên trên thiết bị. Dữ liệu cũ được giữ nguyên; vui lòng liên hệ quản trị.');return}
+let ha=null,guests=[];
 let daily=null,modalDay='',escortReady=false,scheduleRefresh=null;const exp=()=>daily?.total??(Number(state.bonus)*RULES.bonusExp+Number(state.done));
 function refreshDaily(){try{daily=PNLDaily.touch(profile.characterId);return true}catch(e){notify(e.message);return false}}
 function advance(id,expected,next){try{daily=PNLDaily.advance(profile.characterId,id,expected,next,modalDay||daily?.day);render();return true}catch(e){notify(e.message);return false}}
@@ -45,6 +46,7 @@ function render(){
  $('travelBtn').textContent=intern?'Bảng phân công':'Xem nhiệm vụ hiện tại';$('travelBtn').onclick=intern?openCareerJobMode:board;$('message').textContent='';scheduleRefresh?.();
 }
 function openCareerJobMode(){
+ if(ha?.active){ha.arrive();return}
  if(!refreshDaily())return;
  if(daily.career.rankId==='INTERN'){
   open('Bảng phân công','<div id="internChoices"><p>Chọn công chứng viên để đến bàn làm việc.</p></div>');
@@ -151,6 +153,12 @@ function welcome(){
  return (name?'Xin chào '+name+'!':'Xin chào!')+' Chào mừng bạn đến Văn phòng công chứng Phúc Nguyên.'
 }
 function speak(s){
+ if(ha?.active&&s.room!==room)return;
+ if(ha?.active&&s.id!=='reception'){
+  if(ha.target===s.id)ha.arrive();
+  else notify('Hồ sơ '+ha.number+' · '+direction(ha.target));
+  return
+ }
  dialogueStation=s;$('areaName').textContent=s.label;
  // Reception is greeting-only, including during an active office assignment.
  if(s.id==='reception'){
@@ -166,7 +174,7 @@ function speak(s){
   open((isCCV?'CCV ':s.label+' · ')+s.npc,'<div id="internChoices"></div>');
   const host=$('internChoices');
   if(isCCV){
-   PNLPractice.casePicker(host,daily,s.id);
+   PNLPractice.casePicker(host,daily,s.id,ha.start);
   }else{
    const current=PNLPractice.internCase(daily);
    const hints={
@@ -179,9 +187,9 @@ function speak(s){
    host.append(line);
    const step=current.step;
    const payment=current.number>='03'?19:18;
-   if(current.id&&((s.id==='sign'&&step>=payment&&step<=payment+3)||(s.id==='archive'&&step>=payment+4&&step<=24))){
+   if(current.id&&current.station!=='ha'&&((s.id==='sign'&&step>=payment&&step<=payment+3)||(s.id==='archive'&&step>=payment+4&&step<=24))){
     const resume=document.createElement('button');
-    resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/26';
+    resume.className='gold-btn';resume.textContent='Tiếp tục Hồ sơ '+current.number+' · Bước '+step+'/'+current.totalSteps;
     resume.onclick=()=>PNLSync.go('ccv-tap-su-01/index.html?v=vpcc26&case='+current.number);
     host.append(resume)
    }
@@ -201,21 +209,25 @@ function travel(x,z,cb){close();if(!scene){cb();return}notify('Đang di chuyển
 function enterRoom(next){
  if(!scene||next===room)return;
  if(!details.hidden)toggle.click();close();scene.stop();scene.customer=null;scene.onArrival=null;escortReady=false;
- room=next;scene.pan=0;scene.zoom=1;scene.overview=true;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
+ ha?.leave();room=next;scene.pan=0;scene.zoom=1;scene.overview=true;$('viewBtn').textContent='Gần';buildOffice();scene.world=null;scene.camReady=false;
  Object.assign(scene.player,{x:0,z:4.6,angle:Math.PI});
  $('areaName').textContent=ROOMS[room];notify('');
  document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));
- scene.updateLabels()
+ updateGuests();scene.updateLabels();ha?.draw()
 }
 function goStation(id){
  const s=station(id);if(!s)return;
  enterRoom(s.room);
+ if(ha?.active){ha.leave();travel(...approach(id),()=>speak(s));return}
  if(scene?.workRole===STATIONS.indexOf(s)){close();scene.go(s.x,s.z,openCareerJobMode);return}
  // Approach beside the speaker so the player's head stays clear of the portrait.
  const offset=s.id==='internDesk'?0:(s.x>0?-1:1)*112/officePlan[s.room].step;
  travel(s.tx+offset,s.tz,()=>speak(s))
 }
-function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN')return notify('Photocopy tài liệu · CCV Hạ · Chờ kịch bản');enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
+function goPhoto(){if(!refreshDaily())return;if(daily.career.rankId==='INTERN'){
+ if(ha?.target!=='photo')return notify(ha?.active?direction(ha.target):'Máy photocopy · Nhận việc tại bàn CCV Hạ.');
+ ha.leave();travel(...approach('photo'),()=>{scene.usedCopier=true;ha.arrive()});return
+}enterRoom("work");travel(7.1,2.55,()=>{dialogueStation={x:8.0,z:1.15,id:'photo'};$('areaName').textContent='Máy photocopy';if(!refreshDaily())return;const msg=PNLDaily.blocked(daily,'work',1);if(msg){open('Ngoài giờ hành chính','<p>'+msg+'</p>');return}photocopy()})}
 $('game').hidden=false;PNLDaily.position(profile.characterId,'notary');render();
  const nav=document.querySelector('.nv-actions');const back=nav.querySelector('a');back.href='phong-thuc-hanh.html?from=office&v=city15';back.onclick=e=>{e.preventDefault();leaveOffice()};
  for(const [id,name,station] of [['dailyArchive','Lưu trữ','archive'],['dailyAccounting','Kế toán','sign']]){const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>goStation(station);nav.append(b)}
@@ -258,6 +270,88 @@ function officeArt(key){
  return roomsArt[key]
 }
 const mini=(x,a,b)=>Math.min(b,Math.max(a,x));
+// Keep guidance and physical interactions on the same room graph.
+const machine={id:'photo',room:'work',x:8,z:1.15};
+const point=id=>id==='photo'?machine:station(id);
+function approach(id){
+ const s=point(id);
+ if(id==='photo')return [7.1,2.55];
+ if(id==='internDesk')return [5.85,-.1];
+ return [s.tx+(s.x>0?-1:1)*112/officePlan[s.room].step,s.tz]
+}
+function near(id){
+ if(!scene||room!==point(id).room||scene.path.length||scene.keys.size||modalOpen)return false;
+ const p=scene.player,[x,z]=approach(id);
+ return Math.hypot(p.x-x,p.z-z)<.85||(id!=='photo'&&Math.hypot(p.x-point(id).tx,p.z-point(id).tz)<1.06)
+}
+function direction(id){
+ const s=point(id);
+ if(s.room!==room)return 'Đi tới '+ROOMS[room==='lobby'?s.room:'lobby'];
+ return 'Đến '+(id==='photo'?'máy photocopy':id==='internDesk'?'bàn tập sự':'bàn '+s.npc)
+}
+function walkTo(id){
+ const dest=point(id).room;
+ if(room!==dest)return walkDoor(doors[room].find(d=>d[0]===(room==='lobby'?dest:'lobby')));
+ if(id==='photo')goPhoto();else goStation(id)
+}
+function updateGuests(){
+ const n=ha?.n,num=ha?.number;
+ let names=[],at=ha?.target;
+ if(num==='13'&&n>=3&&n<=15){
+  names=n<8?['Lan']:['Lan','Hoa'];
+  if(n>=9&&n<=12)at='internDesk'
+ }
+ if(num==='14'&&n>=3&&n<=17)names=['Hoàng'];
+ if(num==='15'&&n>=3&&n<=17){names=['Lan'];if(n===7||n===8)at='internDesk'}
+ if(num==='16'&&n>=3&&n<=9)names=['Hương'];
+ if(num==='17'&&n>=3&&n<=22)names=['An','Bình'];
+ if(names.length&&point(at).room!==room){
+  if(at==='sign'&&room!=='admin')at='follow';
+  else names=[]
+ }
+ if(n===3&&at==='internDesk'&&names.length)names.push('Linh');
+ const previous=guests;
+ guests=names.map((name,i)=>{
+  const old=previous.find(g=>g.name===name&&g.room===room);
+  const tag=old?.tag||document.createElement('span');
+  tag.className='ha-guest';tag.textContent=name;if(!old)$('worldLabels').append(tag);
+  const x=old?.x??(i-1)*1.25,z=old?.z??4.7;
+  const dest=at==='follow'?[scene.player.x,scene.player.z]:[point(at).x,1.48];
+  const side=at==='archive'?1:-1;
+  const tx=mini(dest[0]+side*(1.36+i*1.39),-6.8,7.76),tz=dest[1]+(at==='follow'?.38:0);
+  const path=old?.at===at?old.path:scene.findPath(x,z,...scene.nearest(tx,tz));
+  return {room,at,name,tag,x,z,path,walking:!!path.length,angle:Math.PI,
+    look:{artIndex:name==='Linh'?0:['An','Hoàng'].includes(name)?7:name==='Bình'?5:name==='Hoa'?0:6}}
+ });
+ for(const g of previous)if(!guests.some(a=>a.tag===g.tag))g.tag.remove()
+}
+function tickGuests(dt){
+ const waiting=guests.some(g=>g.walking);
+ for(const [i,g] of guests.entries()){
+  const p=scene.player;
+  if(g.at==='follow'&&!g.path.length&&Math.hypot(g.x-p.x,g.z-p.z)>2+i*1.2){
+   g.path=scene.findPath(g.x,g.z,...scene.nearest(p.x-1.2-i*1.2,p.z+.25))
+  }
+  const t=g.path[0];g.walking=!!t;
+  if(!t){g.angle=Math.atan2(p.x-g.x,p.z-g.z);continue}
+  const dx=t[0]-g.x,dz=t[1]-g.z,length=Math.hypot(dx,dz),k=Math.min(1,dt*4.6/(length||1));
+  g.x+=dx*k;g.z+=dz*k;g.angle=Math.atan2(dx,dz);
+  if(k===1||length<.03)g.path.shift()
+ }
+ if(waiting&&!guests.some(g=>g.walking)&&ha.focused){
+  if(ha.target==='internDesk')scene.player.angle=Math.atan2(guests[0].x-scene.player.x,guests[0].z-scene.player.z);
+  ha.draw()
+ }
+}
+function focusHa(id){
+ scene.haFocus=id?point(id):null;
+ $('game').classList.toggle('ha-interaction',!!id);
+ updateGuests();
+ if(id){
+  const target=id==='internDesk'&&guests.length?guests[0]:point(id);
+  scene.player.angle=Math.atan2(target.x-scene.player.x,target.z-scene.player.z)
+ }
+}
 function crossDoor(dest){
  if(dest==='street'){leaveOffice();return}
  const before=room;enterRoom(dest);scene.player.angle=0;
@@ -266,6 +360,7 @@ function crossDoor(dest){
  scene.canvas.animate?.([{opacity:.3},{opacity:1}],{duration:240})
 }
 function walkDoor(d){
+ ha?.leave();
  if(d[0]==='street'){leaveOffice();return}
  if(modalOpen)return;
  scene.keys.clear();
@@ -283,6 +378,7 @@ class Suite extends OfficeScene{
   }
   this.canvas.addEventListener('pointerdown',e=>{
    if(this.dialogueFocus||modalOpen||e.button!==0)return;
+   ha?.leave();
    const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-this.ox)/this.units,y=(e.clientY-r.top-this.oy)/this.units;
    const d=doors[room].find(v=>Math.abs(v[3]-x)<(room==='lobby'?104:80)&&Math.abs(v[4]-y)<(v[0]==='street'?48:136));
    if(d){e.stopImmediatePropagation();walkDoor(d);return}
@@ -318,11 +414,13 @@ class Suite extends OfficeScene{
  endDialogue(){this.dialogueFocus=null}
  resize(){super.resize();this.right=[1,0,0];this.up=[0,0,-1];this.updateCamera(1)}
  updateCamera(dt){
-  const p=this.player,t=this.dialogueFocus;
+  const p=this.player,t=this.dialogueFocus||this.haFocus;
   const k=t?Math.max(this.width/1672,this.height/941):Math.min(this.width/1672,this.height/941),z=t?1.66:this.zoom;
   const top=this.plan.edge-150,bottom=this.plan.base+56*p.z+32;
-  const unit=t?Math.min(k*z,this.height/(bottom-top),this.width/(Math.abs(p.x-t.x)*this.plan.step+210)):k*z;
-  const focusX=836+this.plan.step*(t?(p.x+t.x)/2:p.x*(unit*1672<this.width*1.42?.14:1))+(t?0:this.pan||0);
+  const unit=t?Math.min(k*z,this.height/(bottom-top+(this.haFocus?115:0)),this.haFocus?this.width/630:Infinity,this.width/(Math.abs(p.x-t.x)*this.plan.step+210)):k*z;
+  const group=this.haFocus&&guests.length&&guests[0].at===t.id;
+  const center=group?(Math.max(p.x,t.x,...guests.map(g=>g.x))+Math.min(p.x,t.x,...guests.map(g=>g.x)))/2:0;
+  const focusX=836+this.plan.step*(t?(group?center:(p.x+t.x)/2):p.x*(unit*1672<this.width*1.42?.14:1))+(t?0:this.pan||0);
   const focusY=t?(top+bottom)/2:this.plan.base+56*p.z-120;
   const aimX=unit*1672<this.width?(this.width-unit*1672)/2:mini(this.width/2-unit*focusX,this.width-unit*1672,0);
   const aimY=t?this.height/2-unit*focusY:unit*941<this.height?(this.height-unit*941)/2:mini(this.height*.57-unit*focusY,this.height-unit*941,0);
@@ -345,6 +443,11 @@ class Suite extends OfficeScene{
    el.style.transform='translate('+pt.x+'px,'+y+'px) translate(-50%,-100%)';
 
   }
+  for(const g of guests){
+   const h=PNLFigure.heightAt(this.plan.base+56*g.z);
+   const pos=this.project([g.x,(h+5)/98,g.z]);
+   g.tag.style.transform='translate('+pos.x+'px,'+pos.y+'px) translate(-50%,-100%)'
+  }
   for(const {key,d,b} of this.gates||[]){
    b.hidden=key!==room||!!this.dialogueFocus;
    if(b.hidden)continue;
@@ -362,9 +465,14 @@ class Suite extends OfficeScene{
   const dt=Math.min(.085,(now-(this.last||now))/1000);this.last=now;
   const wasWalking=this.walking;
   this.tick(dt);this.tickCustomer(dt);
+  if(ha?.active){
+   if(this.keys.size||this.path.length)ha.leave();
+   if(guests.length)tickGuests(dt);
+   if(wasWalking&&!this.walking&&!ha.focused&&near(ha.target))ha.arrive()
+  }
   const besideCopier=room==='work'&&Math.hypot(this.player.x-7.1,this.player.z-2.55)<.75;
   if(!besideCopier)this.usedCopier=false;
-  if(wasWalking&&!this.walking&&besideCopier&&!modalOpen&&!this.usedCopier&&!this.customer){
+  if(!ha?.active&&wasWalking&&!this.walking&&besideCopier&&!modalOpen&&!this.usedCopier&&!this.customer){
    this.usedCopier=true;goPhoto()
   }
   if(this.walking)this.pan=0;
@@ -400,7 +508,7 @@ class Suite extends OfficeScene{
    draw(ART_IMAGES[s.artIndex],836+this.plan.step*s.x,this.plan.edge+102,PNLFigure.heightAt(this.plan.edge+102),true)
   }
   if(this.goal){c.strokeStyle='#146f63';c.lineWidth=3;c.beginPath();c.ellipse(836+this.plan.step*this.goal[0],this.plan.base+56*this.goal[1],18,8,0,0,Math.PI*2);c.stroke()}
-  const actors=[p];if(this.customer)actors.push(this.customer);
+  const actors=[p,...guests];if(this.customer)actors.push(this.customer);
   for(const a of actors.sort((a,b)=>a.z-b.z)){
    const mine=a===p,x=836+this.plan.step*a.x;
    const dir=Math.cos(a.angle)<-.60?'back':Math.cos(a.angle)>.60?'front':Math.sin(a.angle)<0?'left':'right';
@@ -412,6 +520,8 @@ class Suite extends OfficeScene{
     if(this.walking&&!behind)this.distance=(this.distance||0)+Math.hypot(x-(this.lastX??x),y-(this.lastY??y));
     else this.distance=0;
     drawPerson(c,art,this.views?.back,x,y,height,dir,this.walking&&!behind,this.distance,behind)
+   }else if(guests.includes(a)){
+    drawPerson(c,art,null,x,y,height,dir,a.walking,now*.32,false)
    }else draw(art,x,y,height,mine&&behind);
    if(mine){this.lastX=x;this.lastY=y}
   }
@@ -498,6 +608,9 @@ scene.onNPC=s=>goStation(s.id);scene.onBlocked=()=>notify('Vị trí bị chắn
  `;
  $('areaName').textContent=ROOMS[room];
  if(daily.career.rankId==='INTERN'){
+    ha=PNLHa.mount({id:profile.characterId,name:profile.nickname,notify,close,near,focus:focusHa,
+     read:()=>PNLDaily.touch(profile.characterId),refresh:render,roomName:id=>ROOMS[point(id).room],
+     direction,walk:walkTo,ready:()=>!guests.some(g=>g.walking)});
     scene.workRole=STATIONS.indexOf(station('internDesk'));
     if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){enterRoom('work');scene.setDesk(scene.workRole)}
  }
@@ -506,11 +619,13 @@ scene.onNPC=s=>goStation(s.id);scene.onBlocked=()=>notify('Vị trí bị chắn
 }catch(e){console.error(e);nav.hidden=false;notify('Không tải được cảnh 3D. Có thể dùng nút điều hướng phía dưới để thử nhiệm vụ.')}
 bind('managerBtn',()=>goStation('files'));bind('notaryBtn',()=>goStation('notary'));bind('receptionBtn',()=>goStation('reception'));bind('photoBtn',goPhoto);bind('bagBtn',bag);
 bind('rotateLeft',()=>scene?.rotate(-.13));bind('rotateRight',()=>scene?.rotate(.13));bind('zoomOut',()=>scene?.setZoom(-.1));bind('zoomIn',()=>scene?.setZoom(.1));bind('viewBtn',()=>scene?.toggleView());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(modalOpen||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){scene?.keys.add(k);e.preventDefault()}if(k==='e'&&scene){let nearest=STATIONS.find(s=>scene.nearNPC(s));if(nearest)speak(nearest)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ha?.leave();close();return}if(modalOpen||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){scene?.keys.add(k);e.preventDefault()}if(k==='e'&&scene){let nearest=STATIONS.find(s=>scene.nearNPC(s));if(nearest)speak(nearest)}});
 document.addEventListener('keyup',e=>scene?.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>scene?.keys.clear());window.addEventListener('storage',e=>{if(e.key===key||e.key==='pnl.nvvp.daily.v1.'+profile.characterId)notify('Tiến độ đã thay đổi ở tab khác. Hãy tải lại trước khi tiếp tục.')});
+const selectedHa=ha&&PNLPractice.casesFor('ha').find(x=>x.id===PNLDaily.activeInternCase(daily.ledger));
 const meet=new URLSearchParams(location.search).get('meet');
 if(meet)history.replaceState(null,'',location.href.replace(/([?&])meet=[^&]*(&|$)/,(_,sep,tail)=>tail?sep:''));
-if(['oanh','notary','ha','tuan'].includes(meet)&&daily.career.rankId==='INTERN')goStation(meet==='oanh'?'notary':meet);
+if(selectedHa)ha.start(selectedHa);
+else if(['oanh','notary','ha','tuan'].includes(meet)&&daily.career.rankId==='INTERN')goStation(meet==='oanh'?'notary':meet);
 else if(scene&&room==='lobby')notify('Linh · '+welcome());
 else if(new URLSearchParams(location.search).get('jobMode')==='notary-intern'){if(daily.career.rankId==='INTERN')notify('Gặp CCV Hạ, Oanh hoặc Tuấn tại phòng nghiệp vụ.');else notify('Chưa có thủ tục hoàn tất để mở chế độ việc làm tập sự.')}
 })();

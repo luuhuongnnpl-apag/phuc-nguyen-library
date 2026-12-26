@@ -219,7 +219,7 @@ function pendingList(root,person){
  }
  box.append(heading,list);root.append(box)
 }
-function casePicker(root,d,station){
+function casePicker(root,d,station,onHa){
  const current=internCase(d),person=staff[station];
  root.replaceChildren();
  if(!person)return;
@@ -235,7 +235,7 @@ function casePicker(root,d,station){
  }
  const intro=el('p',current.id?'Em tiếp tục hồ sơ đang làm nhé. Hoàn tất hồ sơ này rồi mới nhận nhiệm vụ tiếp theo.':
   current.done?'Em đã hoàn thành tất cả hồ sơ. Luyện lại sẽ không cộng thêm điểm.':
-  'Em muốn tiếp nhận hồ sơ nào, hay để '+(station==='tuan'?'anh':'cô')+' giao ngẫu nhiên?');
+  'Em muốn tiếp nhận hồ sơ nào, hay để '+(station==='tuan'?'anh':station==='ha'?'chị':'cô')+' giao ngẫu nhiên?');
  const feedback=el('p');feedback.setAttribute('role','status');
  let choosing=false;
  function choose(item,random){
@@ -244,7 +244,8 @@ function casePicker(root,d,station){
   try{
    const old=d.ledger[item.id],again=old?.state?.n===27;
    PNLDaily.selectInternCase(d.id,item.id,d.ledger.internSelection?.version??0,old?.revision??0);
-   PNLSync.go(station==='ha'?'ccv-tap-su-01/ha-case.html?case='+encodeURIComponent(item.id)+(again?'&practice=1':''):'ccv-tap-su-01/index.html?v=vpcc26&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
+   if(station==='ha')return onHa(item);
+   PNLSync.go('ccv-tap-su-01/index.html?v=vpcc26&case='+item.number+'&from='+(station==='tuan'?'tuan':'oanh')+(random?'&random=1':'')+(again?'&practice=1':''))
   }catch(e){choosing=false;feedback.textContent=e.message}
  }
  root.append(intro);
@@ -252,7 +253,7 @@ function casePicker(root,d,station){
   const entry=d.ledger[item.id],n=entry?.state?.n;
   const button=el('button'),text=el('span');
   button.type='button';button.dataset.case=item.number;
-  const status=item.id===current.id?'Tiếp tục · Bước '+current.step+'/26':n===27?'Đã xong · Luyện lại':n>1?(entry.award?'Luyện lại · ':'Tạm dừng · ')+'Bước '+n+'/26':'Chưa nhận';
+  const status=item.id===current.id?'Tiếp tục · Bước '+current.step+'/'+current.totalSteps:n===27?'Đã xong · Luyện lại':n>1?(entry.award?'Luyện lại · ':'Tạm dừng · ')+'Bước '+n+'/'+(item.totalSteps||26):'Chưa nhận';
   const label=el('span','Hồ sơ '+item.number+'  ·  '+status);
   label.style.cssText='display:block;color:#83541a;font-size:12px;margin-bottom:3px';
   const sub=el('span',item.parties);
@@ -264,7 +265,7 @@ function casePicker(root,d,station){
   root.append(button)
  }
  if(current.id){root.append(feedback);return}
- const random=el('button','Để '+(station==='tuan'?'anh Tuấn':'cô Oanh')+' giao ngẫu nhiên');
+ const random=el('button','Để '+(station==='tuan'?'anh Tuấn':station==='ha'?'chị Hạ':'cô Oanh')+' giao ngẫu nhiên');
  random.type='button';random.className='gold-btn';random.dataset.case='random';
  random.onclick=()=>{
   const open=available.filter(c=>!d.ledger[c.id]?.award);

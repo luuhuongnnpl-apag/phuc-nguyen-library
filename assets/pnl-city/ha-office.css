@@ -1,0 +1,46 @@
+body.ha-active:not(.ha-folded) #game{width:calc(100% - var(--rail))}
+.ha-active #game .quest-hud,.ha-active #game .area-title small,.ha-active #game .pnl-hud-link,
+#haPanel[hidden],body:has(#overlay:not([hidden])) #haPanel{display:none!important}
+#haPanel{position:fixed;inset:0 0 0 auto;z-index:40;width:var(--rail);overflow:auto;overscroll-behavior:contain;
+ border-left:2px solid #cea867;background:#fffaf0;color:#183f39;font:15px/1.52 var(--pnl-body);scrollbar-width:thin}
+#haPanel header{background:#113f39;color:#fffaf0;padding:14px 17px 0}
+#haPanel header span{font-size:13px;color:#f3dbaf}
+#haPanel h2,#haPanel h3{margin:6px 0 14px;line-height:1.35;letter-spacing:0;text-transform:none}
+#haPanel h2{font-size:19px;color:white}
+#haPanel h3{font:700 18px/1.4 var(--pnl-body);color:#153f39}
+#haPanel progress{display:block;height:5px;width:100%;accent-color:#dfb463;border:0}
+#haPanel progress::-webkit-progress-bar{background:#487069}
+#haPanel progress::-webkit-progress-value{background:#e7bb70}
+#haPanel section{padding:18px 17px 40px}
+#haPanel .ha-place{font-size:13px;color:#83501a}
+#haPanel article{padding:14px;background:white;border:1px solid #dfd5be;border-radius:12px;margin:12px 0}
+#haPanel p{margin:7px 0 10px;font:inherit;color:inherit}
+#haPanel article p{margin-bottom:0}
+#haPanel button{display:block;width:100%;padding:12px 14px;min-height:44px;border-radius:9px;
+ color:white;background:#126354;border:1px solid transparent;cursor:pointer;font:600 15px/1.4 var(--pnl-body);text-align:left;margin:9px 0}
+#haPanel button:hover,#haPanel button:focus-visible{outline:2px solid #d6a450;outline-offset:1px}
+#haPanel button.ha-choice{background:white;color:#183f39;border-color:#b8c5b9;font-weight:500}
+#haPanel button.ha-toggle{color:#ffe1a7;background:transparent;margin:0;padding:0;min-height:36px}
+#haPanel details{border-top:1px solid #d9cfb8;margin-top:18px;padding-top:12px;font-size:13px}
+#haPanel summary{font-weight:600;cursor:pointer}
+#haPanel ul{padding-left:18px}
+#haPanel .ha-ok,#haPanel .ha-bad{padding:10px 12px;border-radius:8px;background:#def2e5;color:#16513d}
+#haPanel .ha-bad{background:#ffe6d6;color:#853417}
+.ha-active #game .ha-guest{position:absolute;left:0;top:0;color:#633b0e;background:#ffe8bb;border-radius:6px;padding:3px 6px;font-size:12px;pointer-events:none;white-space:nowrap}
+@media(max-width:760px) and (orientation:portrait){
+ body.ha-active:not(.ha-folded) #game{width:100%;height:54dvh}
+ #haPanel{inset:auto 0 0;width:100%;height:46dvh;border:0;border-top:2px solid #cca25c}
+ #haPanel header{padding:4px 14px 0}
+ #haPanel header span{float:right;margin-top:-29px;pointer-events:none}
+ #haPanel h2{font-size:16px;margin:2px 0 9px}
+ #haPanel section{padding:10px 14px 36px}
+ .ha-active #game .ha-guest{font-size:9px;padding:2px}
+ .ha-active #game .area-title{display:none}
+}
+.ha-folded #haPanel{inset:8px 8px auto auto;width:auto;height:auto;border:1px solid #cea867;border-radius:10px}
+.ha-folded #haPanel header{padding:3px 12px}
+#game.ha-interaction .talk-call,#game.ha-interaction .area-title{display:none!important}
+@media(max-width:760px){
+ #game.ha-interaction .game-top,#game.ha-interaction .rpg-camera{display:none!important}
+ #game.ha-interaction .npc-label b{display:none}
+}
