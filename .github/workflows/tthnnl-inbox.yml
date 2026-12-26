@@ -1,0 +1,30 @@
+name: TTHNNL — nhận việc từ chủ kho
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+
+jobs:
+  enqueue:
+    if: >-
+      github.repository == 'luuhuongnnpl-apag/phuc-nguyen-library' &&
+      github.event.issue.user.id == 348332521 &&
+      github.event.sender.id == 348332521 &&
+      startsWith(github.event.issue.title, '[TTHNNL] ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Chuyển số Issue sang nhánh nhận việc, không chạy nội dung Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]]
+          branch=tthnnl-inbox
+          file="repos/$GITHUB_REPOSITORY/contents/.github/tthnnl-inbox/$NUMBER"
+          if gh api "$file?ref=$branch" --silent 2>/dev/null; then exit 0; fi
+          gh api --method PUT "$file" --silent -f branch="$branch" \
+            -f message="TTHNNL #$NUMBER" -f content="$(printf '%s\n' "$NUMBER" | base64)"
