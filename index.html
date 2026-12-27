@@ -61,20 +61,7 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 /* Khung */
 main.wrap{padding-block:22px 40px;display:grid;gap:20px}
 .col-r{display:grid;gap:20px;min-width:0}
-.dg-box{border-style:solid;border-color:var(--band);background:linear-gradient(135deg,var(--tint),var(--paper))}
-.dg-lead{margin:0 0 14px;font-size:clamp(15px,1.6vw,17px)}
-.dg-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
-.dg-lab{display:block;font-weight:700;font-size:15px;margin:0 0 4px;color:var(--head)}
-.dg-form input{width:100%;font:600 17px var(--f-body);text-transform:uppercase;letter-spacing:.03em;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
-.dg-form input::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
-.dg-form input:focus{outline:none;border-color:var(--band)}
-.dg-go{font:800 17px var(--f-body);padding:13px 24px;border:0;border-radius:12px;background:var(--band);color:var(--on-band);cursor:pointer;white-space:nowrap}
-.dg-go:hover{filter:brightness(1.1)}
-.dg-err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
-.dg-admin{margin:4px 0 0;font-size:14px}.dg-admin a{color:var(--head);font-weight:700}
-@media (max-width:640px){.dg-form{grid-template-columns:minmax(0,1fr)}.dg-go{width:100%}}
-@media (max-width:900px){.col-r{display:contents}.dg-box{order:-1}}
-.frame.dg-box{border:2px solid var(--band)!important}
+@media (max-width:900px){.col-r{display:contents}}
 .grid-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;align-items:start}
 .grid-bot{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:20px;align-items:stretch}
 .frame{background:var(--paper);border:2px dashed var(--frame);border-radius:24px;padding:20px clamp(16px,2.6vw,28px) 24px;min-width:0}
@@ -326,8 +313,6 @@ ol.mm-d li{margin:1px 0}
   .mobile-home .htile .im{aspect-ratio:16/8}
   .mobile-home .htile .nm{font-size:12px;text-transform:none;overflow-wrap:anywhere}
   .mobile-home .htile .nm i{flex-shrink:0}
-  .mobile-home .dg-form{grid-template-columns:minmax(0,1fr)!important}
-  .mobile-home .dg-form input{font-size:16px}
 }
 @media(max-width:380px){
   .mobile-menu>summary{padding:8px 9px;font-size:12px}
@@ -381,7 +366,7 @@ ol.mm-d li{margin:1px 0}
 <script src="assets/pnl-nk.js?v=20261130b"></script>
 <script src="assets/pnl-traffic.js?v=20261213a"></script>
 <link rel="stylesheet" href="assets/pnl-audio.css?v=20261217modules2">
-<script src="assets/pnl-shell.js?v=20261221practice1"></script>
+<script src="assets/pnl-shell.js?v=20261227home1"></script>
 <script src="assets/pnl-audio-reader.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio-ux.js?v=20261217modules2"></script>
@@ -541,7 +526,7 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   $("#layout").classList.toggle("mobile-home",id==="home");
   if(!ROUTE_POP){const want=id==="home"?"":"#"+id;if(location.hash!==want)history.pushState(null,"",want||location.pathname+location.search)}
   document.querySelectorAll(".dlg,.dview").forEach(x=>x.remove());document.body.style.overflow="";
-  if(id==="home"){m.innerHTML=homeHTML();bindDg()}
+  if(id==="home"){m.innerHTML=shHomeHTML()}
   else if(id==="gop-y"){if(BE()){m.innerHTML=fbApiHTML();fbApiBind()}else if(!onClaude){m.innerHTML=fbMailHTML();fbMailBind()}else m.innerHTML=fbHTML()}
   else if(id==="quan-ly-ma"){route("home");return} /* 27/11/2026: bỏ mã lớp */
   else if(tlRoute(id,m)){$("#layout").classList.add("no-tools")}
@@ -558,28 +543,6 @@ function route(id){if(needsCode(id)){pending=id;showGate("");return}
   if(id==="home"){$("#layout").classList.remove("no-tools");shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
   shNav();shSide();shMobileNav();if(!sameAudio)window.scrollTo(0,0);countLibraryRoute(id)}
 
-/* Ô trên trang chủ (18/11/2026): đăng nhập tài khoản lớp (mã SV + mật khẩu). 27/11/2026: bỏ mã lớp ôn tập; khách chỉ thấy danh mục. */
-function bindDg(){const f=$("#dg-form");const go=$("[data-dg-go]");if(go)go.onclick=()=>{location.href="lop/#sv/kiemtra"};
-  if(!f)return;["dg-id","dg-pw"].forEach(id=>$("#"+id).addEventListener("input",()=>$("#dg-err").textContent=""));
-  f.onsubmit=e=>{e.preventDefault();const id=$("#dg-id").value.trim().toUpperCase().replace(/\s+/g,""),pw=$("#dg-pw").value;
-    if(!/^[0-9A-Z]{4,16}$/.test(id)){$("#dg-err").textContent="Nhập mã sinh viên (4–16 chữ, số không dấu).";$("#dg-id").focus();return}
-    if(pw.length<4){$("#dg-err").textContent="Nhập mật khẩu (mật khẩu chung của lớp hoặc mật khẩu bạn đã đổi).";$("#dg-pw").focus();return}
-    try{sessionStorage.setItem("pnl-dn",JSON.stringify({id,pw}))}catch(x){}location.href="lop/?dn=1"}}
-function homeHTML(){return shHomeHTML(`<section class="dg-box" aria-labelledby="dg-title"><div class="ftitle" id="dg-title">Học liệu</div>
-      <p class="dg-lead">Chọn hình thức học liệu để tiếp tục học tập.</p>
-      <div class="docs">
-        <button type="button" class="doc" data-go="audio-books" style="border:0;background:none;cursor:pointer;font:inherit">
-          <span class="ph" aria-hidden="true" style="display:grid;place-items:center;font-size:clamp(42px,7vw,68px)">🎧</span>
-          <span class="ttl">Sách nói</span>
-          <span class="sub">Sách và giáo trình dạng âm thanh</span>
-        </button>
-        <button type="button" class="doc" data-go="audio-lessons" style="border:0;background:none;cursor:pointer;font:inherit">
-          <span class="ph" aria-hidden="true" style="display:grid;place-items:center;font-size:clamp(42px,7vw,68px)">🔊</span>
-          <span class="ttl">Bài nghe</span>
-          <span class="sub">Nghe nội dung học tập theo chủ đề</span>
-        </button>
-      </div>
-    </section>`)}
 async function sendFeedback(btn){
   if(cmt){const target=btn.closest("[data-comment-target]")||btn;
     try{const r=await cmt.openComposer({element:target}); if(r&&r.opened===false) note(btn,"Bấm lại một lần nữa để mở khung góp ý.")}
