@@ -241,8 +241,31 @@ def chay_trinh_duyet(loi, ghi_chu):
         assert pg.locator("#catNav [data-go^='aud:'],#main [data-go^='aud:']").count()==0,"Bài nghe còn nằm trong Học phần"
         pg.evaluate("()=>route('home')")
         assert pg.locator("#main .pnl-audio-home .pnl-module-card").count()==2,"Học liệu phải chỉ có Sách nói và Bài nghe"
-        entry = pg.locator("#main a[data-city-entry]")
-        assert entry.count()==1 and "phong-thuc-hanh.html" in entry.get_attribute("href"),"Thiếu khối Trung tâm thực hành nghề luật riêng"
+        # Bố cục lưu trước đây có thể chứa cả hai khung đã bỏ ở bất kỳ cột nào.
+        assert pg.evaluate("""() => {
+            const saved = SH.layout;
+            try {
+                SH.layout = {home:{main:["dg","hocphan","audio","tailieu","lienket"],side:["huongdan","thuchanh","audio"]}};
+                const {main,side} = shBlocks();
+                return main.join(",")==="hocphan,tailieu,audio,lienket" && side.join(",")==="huongdan";
+            } finally { SH.layout = saved; }
+        }"""),"Bố cục cũ làm xuất hiện lại khung trùng"
+        for key in ("audio-books","audio-lessons"):
+            assert pg.locator(f'#main [data-go="{key}"], #sideExtra [data-go="{key}"]').count()==1, f"Thiếu hoặc trùng ô {key}"
+        assert pg.locator('[data-blk="dg"], [data-blk="thuchanh"], #main a[data-city-entry], #sideExtra a[data-city-entry]').count()==0,"Còn khung trùng trên trang chủ"
+        entry = pg.locator("#mobileNav a[data-city-entry]")
+        assert entry.count()==1 and entry.get_attribute("href").startswith("phong-thuc-hanh.html"),"Thiếu lối vào Trung tâm trong menu di động"
+        # Dùng dữ liệu giả cho Liên kết thông dụng, không ghi vào cấu hình thật.
+        assert pg.evaluate("""url => {
+            const saved = SH.links;
+            try {
+                SH.links = [{id:"qa-center",name:"Trung tâm thực hành nghề luật",url}];
+                const box = document.createElement("div");
+                box.innerHTML = shHomePart("lienket");
+                const links = box.querySelectorAll("a.lnk");
+                return links.length===1 && links[0].getAttribute("href")===url;
+            } finally { SH.links = saved; }
+        }""",entry.get_attribute("href")),"Liên kết thông dụng phải giữ lối vào Trung tâm"
         assert pg.locator("#catNav a[data-city-entry]").count()==0,"Lối vào cũ còn nằm trong danh mục bên trái"
         # City: isolated test profile, no interaction with a user's saved game.
         game = b.new_page(viewport={"width": 1366, "height": 900})
