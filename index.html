@@ -540,7 +540,8 @@ async function syncStudentCourses(){
 }
 function route(id){
   const nav=++hpNav;
-  if(session?.sv&&DYN_FS&&scopeForRoute(id)&&Date.now()-(session.checkedAt||0)>300000){
+  // Chỉ làm mới định kỳ phiên đã đồng bộ. Phiên khôi phục được xác minh riêng lúc khởi động.
+  if(session?.sv&&session.checkedAt>0&&DYN_FS&&scopeForRoute(id)&&Date.now()-session.checkedAt>300000){
     const pop=ROUTE_POP;
     syncStudentCourses().then(()=>{if(hpNav!==nav)return;ROUTE_POP=pop;try{route(id)}finally{ROUTE_POP=false}});
     return;
