@@ -62,7 +62,7 @@
     }
     // Phiên bản khối quy tắc PNL: trang quản trị đọc thử pnl_rules_v/<phiên bản>; bị chặn = quy tắc trên máy chủ cũ hơn kho GitHub,
     // trang hiện nút "Cập nhật quy tắc" tự thay khối PNL (từ dòng tiêu đề đầu khối đến dòng kết thúc khối) qua Firebase Rules API. Đổi quy tắc thì tăng số này.
-    match /pnl_rules_v/{v} { allow get: if v == '20261223city1'; }
+    match /pnl_rules_v/{v} { allow get: if v == '20261229hp1'; }
 
 
     // --- Mã lớp ôn tập (trang chủ) ---
@@ -200,9 +200,12 @@
       allow list, create, delete: if isAdmin();
       // giảng viên: tạo tài khoản cho sinh viên lớp được giao; đặt lại mật khẩu, gắn/gỡ lớp được giao
       allow create: if pnlGvHopLe() && request.resource.data.lop is list && request.resource.data.lop.size() > 0
+        && !request.resource.data.keys().hasAny(['hpBoSung', 'hpCapLuc', 'hpCapBoi'])
         && pnlGvDoiLop([], request.resource.data.lop);
       allow update: if pnlGvHopLe()
         && (resource.data.get('lop', []).hasAny(pnlGvTk().get('lop', [])) || request.resource.data.get('lop', []).hasAny(pnlGvTk().get('lop', [])))
+        // Chỉ quản trị được cấp hoặc gỡ học liệu ngoài lớp.
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hpBoSung', 'hpCapLuc', 'hpCapBoi'])
         && pnlGvDoiLop(resource.data.get('lop', []), request.resource.data.get('lop', []));
       allow update: if isAdmin() || (pnlLaChinhMinh(mssv)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pw', 'pwDefault', 'doiLuc'])

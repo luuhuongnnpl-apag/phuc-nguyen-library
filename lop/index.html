@@ -272,6 +272,19 @@ dialog .dbody{display:flex;flex-direction:column;gap:12px;padding:14px 22px 22px
 /* 30/11/2026: nhúng trong trang học phần (?nhung=1) — bỏ thanh trái và đầu trang, dùng khung của trang chủ */
 html.nhung .rail,html.nhung header.top{display:none!important}
 html.nhung #app{min-height:0}
+dialog .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog .fld{min-width:0}
+dialog .hp-picker{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));max-height:min(42vh,360px);gap:4px 14px;overflow-x:hidden}
+dialog .hp-picker label{padding:6px;margin:0;cursor:pointer;overflow-wrap:anywhere;border-radius:6px}
+dialog .hp-picker label:has(:checked){background:#e8f4fb;color:#134e70}
+dialog .hp-picker label[hidden],dialog #l-nam[hidden]{display:none}
+dialog .hp-picker small{display:block;color:#506880;font-size:12px}
+dialog .hp-picker input{accent-color:var(--navy);flex-shrink:0}
+dialog #l-hp,dialog #l-nam{margin-top:7px}
+dialog #l-term{width:100%;max-width:100%;padding:10px 8px;font:inherit;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.hp-account{display:block;margin-top:5px;white-space:nowrap}
+@media(max-width:620px){dialog .row2{grid-template-columns:minmax(0,1fr)}dialog form{padding:14px}dialog .dh{padding:14px 14px 0}}
+#f-lop .df,#hp-personal .df{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:10px 0;z-index:1}
 </style>
 <script>if(/[?&]nhung=1/.test(location.search)&&window.top!==window.self){document.documentElement.classList.add("nhung");
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target)return;const h=a.getAttribute("href")||"";if(h.charAt(0)!=="#"&&!/^javascript:/i.test(h))a.target="_top"},true)}</script>
@@ -286,7 +299,8 @@ html.nhung #app{min-height:0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../assets/pnl-nk.js?v=20261130b"></script>
 <script src="../assets/pnl-traffic.js?v=20261213a"></script>
-<script src="app.js?v=20261213traffic"></script>
+<script src="../assets/pnl-hoc-phan.js?v=20261229hp1"></script>
+<script src="app.js?v=20261229hp1"></script>
 <script src="lop-hoc.js?v=20261211t"></script>
 <script src="ngan-hang.js?v=20261130b"></script>
 <script src="rules-sync.js?v=20261211a"></script>
