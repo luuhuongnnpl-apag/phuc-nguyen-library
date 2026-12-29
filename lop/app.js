@@ -800,29 +800,88 @@ async function viewUsageStats(){
 }
 
 /* ============ QUẢN TRỊ: sinh viên & tài khoản (tìm toàn hệ) ============ */
-async function viewSinhVien(){$("#app").innerHTML=shell("sinhvien",`<div class="page"><div class="empty">Đang tải…</div></div>`);bindOut();
-  const act=S.lop.filter(l=>!l.luuTru);for(const l of act)await loadDs(l.id);
-  const grouped=new Map();
-  for(const l of act)for(const r of S.ds[l.id]||[]){
-    const k=normId(r.mssv);
-    if(!grouped.has(k))grouped.set(k,{...r,classes:[]});
-    grouped.get(k).classes.push(l);
+async function viewSinhVien(){
+  if(!S.admin)return;
+  const user=S.auth.currentUser;
+  if(!user)return;
+  $("#app").innerHTML=shell("sinhvien",`<div class="page" id="sv-directory">
+    <div class="bar"><div><h1 class="t">Sinh viên &amp; tài khoản</h1>
+    <span class="t-sub" id="sv-total">Tài khoản đã cấp, kể cả sinh viên lớp cũ</span></div>
+    <button class="btn sm" id="sv-refresh">Làm mới</button></div>
+    <div class="bar" style="flex-wrap:wrap;gap:10px">
+      <label class="search" style="flex:1 1 260px;min-width:0"><span class="sr">Tìm sinh viên</span><input type="search" id="q" placeholder="Mã SV, họ tên, lớp, học phần…"></label>
+      <select class="btn" id="sv-filter" aria-label="Lọc theo lớp" style="max-width:100%">
+        <option value="all">Tất cả sinh viên</option><option value="open">Có lớp đang mở</option>
+        <option value="old">Chỉ có lớp lưu trữ</option><option value="none">Chưa có lớp trong hệ thống</option>
+      </select>
+    </div>
+    <div class="bar" style="flex-wrap:wrap;gap:8px">
+      <span id="sv-range" role="status"></span><div><button class="btn sm" id="sv-prev">Trang trước</button>
+      <button class="btn sm" id="sv-next">Trang sau</button></div>
+    </div>
+    <div class="scard" style="padding:0"><div class="tbl" style="overflow-x:auto"><table>
+      <thead><tr><th>Họ và tên</th><th>Lớp</th><th>Học phần</th><th>Tài khoản</th></tr></thead>
+      <tbody id="sv-list"></tbody></table></div></div></div>`);
+  bindOut();
+  const root=$("#sv-directory"),input=$("#q"),filter=$("#sv-filter"),prev=$("#sv-prev"),next=$("#sv-next"),
+    range=$("#sv-range"),list=$("#sv-list"),total=$("#sv-total");
+  const active=()=>root.isConnected&&S.admin&&S.auth.currentUser===user&&location.hash==="#sinhvien";
+  const size=50,rows=[],classes=new Map(S.lop.map(l=>[l.id,l]));
+  let page=0,done=false,busy=false,timer;
+  input.value=S.q||"";
+  function project(doc){
+    const a=doc.data(),id=doc.id,name=a.hoTen||id,group=a.lopNienChe||"";
+    const links=[...new Set(Array.isArray(a.lop)?a.lop:[])];
+    const ls=links.map(k=>classes.get(k)).filter(Boolean);
+    const status=ls.some(l=>!l.luuTru)?"open":ls.length?"old":"none";
+    const hp=[...PNLHocPhan.sources(a,ls,S.courses).keys()].map(k=>courseOf(k).name).join(", ");
+    const key=strip([id,name,group,...links,...ls.map(lopName),hp].join(" "));
+    return {id,name,group,ls,status,hp,key,pwDefault:a.pwDefault,button:hpAccountButton(id,a)};
   }
-  const all=[...grouped.values()];
-  const q=strip(S.q);const list=q?all.filter(r=>strip(r.mssv+" "+r.hoTen+" "+r.classes.map(lopName).join(" ")+" "+(r.lopNienChe||"")).includes(q)):all.slice(0,60);
-  if(laSvId(S.q)&&!grouped.has(normId(S.q))){
-    const k=normId(S.q);await loadAcc([k]);const a=S.acc[k];
-    if(a)list.push({mssv:k,hoTen:a.hoTen||k,classes:S.lop.filter(l=>a.lop?.includes(l.id))});
+  function row(r){
+    const links=r.ls.map(l=>`<a href="#lop/${encodeURIComponent(l.id)}">${esc(lopName(l))}</a>${l.luuTru?' <span class="pill gray">Lưu trữ</span>':""}`);
+    return `<tr><td><div class="sv"><div class="av" style="background:${avc(r.name)}">${esc(initials(r.name))}</div><div><b>${esc(r.name)}</b><span>ID: ${esc(r.id)}${r.group?" · "+esc(r.group):""}</span></div></div></td>
+    <td>${links.join("<br>")||"Chưa có lớp trong hệ thống"}</td><td>${esc(r.hp)||"—"}</td>
+    <td>${r.pwDefault===false?'<span class="pill">Đã đổi mật khẩu</span>':'<span class="pill warn">Mật khẩu mặc định</span>'} ${r.button}</td></tr>`;
   }
-  await loadAcc(list.map(r=>r.mssv));
-  if(strip(S.q)!==q||!S.admin||location.hash!=="#sinhvien")return;
-  const body=`<div class="page"><div class="bar"><div><h1 class="t">Sinh viên &amp; tài khoản</h1><span class="t-sub">${all.length} mã sinh viên trong ${act.length} lớp đang mở · Nhập đúng mã để tìm cả tài khoản ngoài lớp.</span></div>
-    <label class="search" style="flex:0 1 420px"><span class="sr">Tìm</span><input type="search" id="q" value="${esc(S.q)}" placeholder="Tìm theo mã SV, tên, lớp…"></label></div>
-    <div class="scard" style="padding:0"><div class="tbl"><table><thead><tr><th>Họ và tên</th><th>Lớp</th><th>Học phần</th><th>Tài khoản</th><th class="acts">Mở</th></tr></thead><tbody>
-    ${list.map(r=>{const a=S.acc[normId(r.mssv)];return `<tr><td><div class="sv"><div class="av" style="background:${avc(r.hoTen)}">${esc(initials(r.hoTen))}</div><div><b>${esc(r.hoTen)}</b><span>ID: ${esc(r.mssv)}${r.lopNienChe?" · "+esc(r.lopNienChe):""}</span></div></div></td><td>${r.classes.map(l=>`<a href="#lop/${encodeURIComponent(l.id)}">${esc(lopName(l))}</a>`).join("<br>")||"Chưa xếp lớp"}</td><td>${[...PNLHocPhan.sources(a,S.lop.filter(l=>a?.lop?.includes(l.id)),S.courses).keys()].map(id=>esc(courseOf(id).name)).join(", ")||"—"}</td><td>${!a?'<span class="pill bad">chưa có</span>':a.pwDefault===false?'<span class="pill">đã đổi MK riêng</span>':'<span class="pill warn">MK chung của lớp</span>'}${hpAccountButton(r.mssv,a)}</td><td class="acts">${r.classes.map(l=>`<a class="ico" href="#lop/${encodeURIComponent(l.id)}" aria-label="Mở lớp ${esc(l.id)}">${I.go}</a>`).join("")}</td></tr>`}).join("")||`<tr><td colspan="5" class="empty" style="border:0">${all.length?"Không có kết quả.":"Chưa có sinh viên. Thêm lớp và nhập danh sách trước."}</td></tr>`}
-    </tbody></table></div></div>${!q&&all.length>60?'<p class="note">Đang hiện 60 dòng đầu — gõ vào ô tìm để lọc.</p>':""}
-    <p class="note">Phân quyền hiện có: <b>Quản trị</b> (Google) thấy và sửa tất cả; <b>Sinh viên</b> (ID + mật khẩu) thấy Học tập, Kiểm tra định kỳ, Điểm danh của lớp mình. <b>Giảng viên</b> (ID + mã quản trị cấp) chỉ thấy lớp, học phần được giao — quản lý ở <a href="#giangvien">Giảng viên &amp; phân quyền</a>.</p></div>`;
-  $("#app").innerHTML=shell("sinhvien",body);bindOut();$("#q").oninput=e=>{S.q=e.target.value;clearTimeout(viewSinhVien._t);viewSinhVien._t=setTimeout(()=>viewSinhVien().then(()=>keepFocus("#q")),250)}}
+  const filtered=()=>filter.value!=="all"||!!input.value.trim();
+  function paint(){
+    const q=strip(input.value.trim());
+    const matches=rows.filter(r=>(filter.value==="all"||r.status===filter.value)&&r.key.includes(q));
+    if(done)total.textContent=rows.length+" tài khoản đã cấp, gồm cả sinh viên lớp cũ";
+    page=Math.min(page,Math.max(0,Math.ceil(matches.length/size)-1));
+    const start=page*size,items=matches.slice(start,start+size);
+    range.textContent=items.length?(start+1)+"–"+(start+items.length)+(done?" / "+matches.length:""):"Không có kết quả.";
+    list.innerHTML=items.map(row).join("");
+    prev.disabled=!page;next.disabled=done&&start+size>=matches.length;
+  }
+  // Only a global search or filter needs to scan beyond the requested page.
+  async function draw(){
+    if(!active()||busy)return;
+    busy=true;prev.disabled=next.disabled=true;
+    try{
+      while(!done&&(filtered()||rows.length<=(page+1)*size)){
+        range.textContent="Đang tải danh sách…";
+        let query=S.fs.collection("pnl_tk").orderBy(firebase.firestore.FieldPath.documentId());
+        if(rows.length)query=query.startAfter(rows[rows.length-1].id);
+        const limit=filtered()?200:(page+1)*size+1-rows.length;
+        const batch=await query.limit(limit).get({source:"server"});
+        if(!active())return;
+        rows.push(...batch.docs.map(project));done=batch.docs.length<limit;
+      }
+      paint();
+    }catch(e){
+      if(active()){list.innerHTML="";range.textContent="Chưa tải đủ tài khoản. Bấm Làm mới để thử lại."}
+    }finally{busy=false}
+  }
+  $("#sv-refresh").onclick=()=>viewSinhVien();
+  input.oninput=()=>{S.q=input.value;page=0;clearTimeout(timer);timer=setTimeout(draw,250)};
+  filter.onchange=()=>{page=0;draw()};
+  prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};
+  if(window.PNLTraffic)user.getIdToken().then(token=>PNLTraffic.count(FB_CFG.projectId,token,null,0))
+    .then(n=>{if(active()&&!done&&Number.isFinite(n))total.textContent=n+" tài khoản đã cấp, gồm cả sinh viên lớp cũ"}).catch(()=>{});
+  await draw();
+}
 
 /* ============ SINH VIÊN ============ */
 /* Khung quản trị của sinh viên (18/11/2026): Trang chủ (về màn hình chính thư viện) · Bảng điều khiển · Học tập · Kiểm tra định kỳ · Bài tập · Điểm danh · Tài khoản */
@@ -935,7 +994,7 @@ function render(){closeMenu();const h=decodeURIComponent((location.hash||"").sli
   if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);
   viewLogin()}
 function svRoute(p){if(p[1]!=="phatbieu"&&typeof SVPB_NGHE!=="undefined"&&SVPB_NGHE){SVPB_NGHE();SVPB_NGHE=null}return p[1]==="phatbieu"?viewSvPhatBieu():p[1]==="lichsu"?viewSvLichSu():p[1]==="diem"?viewSvDiem():p[1]==="kiemtra"?viewSvKiemTra():p[1]==="hoctap"?viewSvHocTap():p[1]==="taikhoan"?viewSvTaiKhoan():p[1]==="diemdanh"?viewSvDiemDanh():p[1]==="baitap"?viewSvBaiTap():viewSvHome()}
-window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.includes("#lop/")||h.startsWith("#hocphan")||h.startsWith("#gopy")||h.startsWith("#sinhvien");if(!keep)S.q="";render()});
+window.addEventListener("hashchange",()=>{const h=location.hash;const keep=h.includes("#lop/")||h.startsWith("#hocphan")||h.startsWith("#gopy")||h.startsWith("#sinhvien");if(!keep||h==="#sinhvien")S.q="";render()});
 
 /* ============ khởi động ============ */
 (async function init(){$("#app").innerHTML=`<div class="login"><div class="box" style="grid-template-columns:1fr;max-width:420px"><div class="form" style="text-align:center"><p class="note">Đang kết nối…</p></div></div></div>`;
