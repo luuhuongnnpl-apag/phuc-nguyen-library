@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 11:22 29/12/2026
+# Kết quả dựng nội dung — 11:30 29/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -15,7 +15,7 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - lop/app.js
-      - lop/index.html
+      - assets/pnl-shell.css
+      - index.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52448087240 · commit 058a895
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52449202349 · commit 1d10073
