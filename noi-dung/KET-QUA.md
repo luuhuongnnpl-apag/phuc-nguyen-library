@@ -1,10 +1,9 @@
-# Kết quả dựng nội dung — 11:08 29/12/2026
+# Kết quả dựng nội dung — 11:12 29/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
-## Bước 2/2 — Chạy thử hiển thị: KHÔNG ĐẠT — web giữ nguyên bản cũ
+## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
 
-- LỖI: Audio Library: sinh viên đúng học phần không vào được
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
 - TTHNNL · Hai phiên mô phỏng máy tính và điện thoại đã khôi phục nhân vật, chặn ghi đè và bỏ lệnh thoát phòng cũ.
 - VPCC · 17 hồ sơ của 3 công chứng viên trên máy tính và điện thoại mô phỏng. Chặn nhận trùng và khôi phục hồ sơ 11.
@@ -16,10 +15,6 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-hoc-phan.js
-      - firebase/firestore-pnl.rules
       - index.html
-      - lop/app.js
-      - lop/index.html
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52446334518 · commit fc51581
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52446808239 · commit e898443
