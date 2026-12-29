@@ -407,3 +407,28 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .mlist .mrow .go{font-size:22px;color:#94a3b8}
 .mlist .mrow.off{opacity:.55;cursor:not-allowed}
 @media (max-width:860px){.only-mob{display:flex}.only-desk{display:none}}
+
+/* Không gian học tập của sinh viên */
+.pnl-study-home{background:var(--p-card);border:1px solid var(--p-line);box-shadow:var(--p-sh);border-radius:6px;padding:clamp(12px,2vw,20px);margin-bottom:20px}
+.pnl-study-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding-bottom:10px;border-bottom:1px solid var(--p-line2);margin-bottom:12px}
+.pnl-study-heading h2{font:700 16px/1.4 var(--p-sans);color:var(--p-navy-d);text-transform:uppercase;letter-spacing:.02em;margin:0}
+.pnl-study-home small,.pnl-study-page small{display:block;font:400 12px/1.5 var(--p-sans);color:var(--p-muted)}
+.pnl-study-my h3,.pnl-study-course h3{margin:0 0 8px;font:700 14px/1.45 var(--p-sans);color:var(--p-ink)}
+.pnl-study-my>div,.pnl-study-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
+.pnl-study-my{margin-bottom:14px}
+.pnl-study-home button,.pnl-study-page .pnl-resume{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:46px;min-width:0;border-radius:6px;background:white;border:1px solid var(--p-line);color:var(--p-navy-d);text-align:left;font:600 14px/1.45 var(--p-sans);overflow-wrap:anywhere;cursor:pointer}
+.pnl-study-home button>svg{display:block;width:23px;height:23px;flex:0 0 23px;color:var(--p-navy)}
+.pnl-study-home button>span{min-width:0}
+.pnl-study-shortcuts button{background:#f2f7fc;border-color:#d7e5f3}
+.pnl-study-shortcuts b{display:block;margin-bottom:3px}
+.pnl-study-shortcuts i{margin-left:auto;font:normal 22px/1 var(--p-sans);color:var(--p-navy)}
+.pnl-study-home .pnl-resume,.pnl-study-page .pnl-resume{display:grid;gap:4px;width:100%;background:#f1f8f4;border-color:#cee4d7;margin:12px 0}
+.pnl-resume .pnl-resume-go,.pnl-resume small:first-child{font-weight:700;color:var(--p-forest)}
+.pnl-study-home button:hover,.pnl-study-page .pnl-resume:hover{border-color:var(--p-navy-l);box-shadow:var(--p-sh)}
+.pnl-study-home button:focus-visible,.pnl-study-page button:focus-visible{outline:2px solid var(--p-navy);outline-offset:2px}
+.pnl-study-track{height:6px;background:#dce5ed;border-radius:6px;overflow:hidden;margin:6px 0}
+.pnl-study-track i{display:block;height:100%;background:var(--p-navy-l)}
+.pnl-study-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.pnl-study-metrics>div{background:var(--p-soft);padding:8px;border-radius:6px;color:var(--p-navy-d)}
+.pnl-study-course{padding:14px 0;border-top:1px solid var(--p-line2);overflow-wrap:anywhere}
+.pnl-study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
