@@ -269,7 +269,7 @@ ol.mm-d li{margin:1px 0}
 .ly li{margin:3px 0}
 </style>
 <link rel="stylesheet" href="assets/pnlib-standard.css">
-<link rel="stylesheet" href="assets/pnl-shell.css?v=20261230home5">
+<link rel="stylesheet" href="assets/pnl-shell.css?v=20261230font1">
 <style>
 /* Điều hướng di động gọn, giữ nguyên bố cục màn hình lớn */
 .mobile-nav{display:none}
@@ -368,7 +368,7 @@ ol.mm-d li{margin:1px 0}
 <script src="assets/pnl-traffic.js?v=20261213a"></script>
 <link rel="stylesheet" href="assets/pnl-audio.css?v=20261217modules2">
 <script src="assets/pnl-hoc-phan.js?v=20261230sv3"></script>
-<script src="assets/pnl-shell.js?v=20261230sv7"></script>
+<script src="assets/pnl-shell.js?v=20261230font1"></script>
 <script src="assets/pnl-audio-reader.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio-ux.js?v=20261217modules2"></script>
@@ -553,6 +553,7 @@ function route(id){
   if(window.PNLAudio)PNLAudio.leave(id);
   document.body.classList.remove("in-course");
   cur=id;const m=$("#main");
+  $("#app").classList.toggle("pnl-student",shStudent());
   $("#layout").classList.toggle("mobile-home",id==="home");
   if(!ROUTE_POP){const want=id==="home"?"":"#"+id;if(location.hash!==want)history.pushState(null,"",want||location.pathname+location.search)}
   document.querySelectorAll(".dlg,.dview").forEach(x=>x.remove());document.body.style.overflow="";

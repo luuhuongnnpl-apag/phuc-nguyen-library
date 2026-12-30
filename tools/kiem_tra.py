@@ -175,6 +175,9 @@ def chay_trinh_duyet(loi, ghi_chu):
         })()""")
         sv.goto(base + "/index.html")
         sv.wait_for_function("typeof shAssigned==='function' && typeof cur!=='undefined'")
+        def sv_font(locator):
+            families=locator.evaluate_all("els=>els.map(el=>getComputedStyle(el).fontFamily.split(',')[0])")
+            assert families and all("Be Vietnam Pro" in f for f in families), f"Phông chữ sinh viên: {families[:3]}"
         for width in (1366, 390):
             sv.set_viewport_size({"width": width, "height": 844})
             sv.evaluate("""async () => {
@@ -183,6 +186,7 @@ def chay_trinh_duyet(loi, ghi_chu):
             }""")
             assert sv.locator("#main .pnl-study-my button").count()==3, "Danh sách học phần sinh viên"
             assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts").count()
+            sv_font(sv.locator(".pnl-study-assigned h2,.pnl-study-assigned button,.hero-title"))
             grid=sv.locator("#main .pnl-study-my>div")
             assert grid.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==(3 if width>860 else 1), "Sai số cột học phần"
             assert sv.locator("#main .searchbar").is_visible(), "Thiếu thanh tìm kiếm"
@@ -193,6 +197,7 @@ def chay_trinh_duyet(loi, ghi_chu):
             assert sv.locator("#svCourseHeader select").is_visible(), "Chưa chọn được lớp trong tổng quan"
             assert sv.locator(".sv-overview .sv-docs").is_visible()
             assert sv.locator(".sv-overview .sv-news").is_visible()
+            sv_font(sv.locator("#svCourseHeader h1,.sv-overview h2,.sv-overview h3,#catNav .ctask"))
             assert sv.locator("#svCourseHeader h1").inner_text()=="Luật Dân sự"
             assert not sv.locator("#app .hero").is_visible()
             if width>860:
@@ -207,6 +212,7 @@ def chay_trinh_duyet(loi, ghi_chu):
             sv.locator("[data-sv-class]").select_option("B",timeout=5000)
             assert "lop=B#sv/diemdanh" in sv.locator("#main iframe").get_attribute("src"), "Sai lớp điểm danh"
             sv.frame_locator("#main iframe").locator("main .scard h2").filter(has_text="· B").first.wait_for(timeout=9000)
+            sv_font(sv.frame_locator("#main iframe").locator("main h1.t,main h2.sec"))
             sv.evaluate("route('home')")
             sv.locator('#main .pnl-study-my [data-go="ky-nang-tu-van-phap-luat-dan-su"]').click(timeout=5000)
             assert sv.locator("#svCourseHeader select").input_value()=="A"

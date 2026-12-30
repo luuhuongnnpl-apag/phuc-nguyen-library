@@ -285,6 +285,11 @@ dialog #l-term{width:100%;max-width:100%;padding:10px 8px;font:inherit;border:1p
 .hp-account{display:block;margin-top:5px;white-space:nowrap}
 @media(max-width:620px){dialog .row2{grid-template-columns:minmax(0,1fr)}dialog form{padding:14px}dialog .dh{padding:14px 14px 0}}
 #f-lop .df,#hp-personal .df{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:10px 0;z-index:1}
+/* Chỉ áp dụng cho khung sinh viên, kể cả khi nhúng trong học phần. */
+body:has(#app>.rail.wide) :is(.rail.wide .brand b,.crumb .pn,h1.t,h2.sec,.hp .cover,.serif,.kpi b,dialog h3){
+  font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  font-weight:700;
+}
 </style>
 <script>if(/[?&]nhung=1/.test(location.search)&&window.top!==window.self){document.documentElement.classList.add("nhung");
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target)return;const h=a.getAttribute("href")||"";if(h.charAt(0)!=="#"&&!/^javascript:/i.test(h))a.target="_top"},true)}</script>

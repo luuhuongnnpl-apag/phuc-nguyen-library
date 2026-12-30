@@ -434,13 +434,17 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .pnl-study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* Không gian sinh viên */
+#app.pnl-student{--f-display:var(--p-sans);--p-serif:var(--p-sans)}
+#app.pnl-student :is(h1,h2,h3,.nav-h,.sv-tag,.cat .nm){font-family:var(--p-sans)}
+#app.pnl-student .hero-title{font-weight:700}
+#app.pnl-student .sv-overview :is(h2,h3){line-height:1.4;font-weight:700}
 
 .pnl-study-assigned{padding:0;border:0;background:transparent;box-shadow:none}
 .pnl-study-assigned .pnl-study-heading{border:0;padding:0;margin:0 0 18px}
-.pnl-study-assigned .pnl-study-heading h2,#svCourseHeader h1{font:700 29px/1.25 Georgia,serif;color:#194b66;text-transform:none;letter-spacing:normal;margin:0}
+.pnl-study-assigned .pnl-study-heading h2,#svCourseHeader h1{font:700 29px/1.25 var(--p-sans);color:#194b66;text-transform:none;letter-spacing:normal;margin:0}
 .pnl-study-assigned .pnl-study-heading small{font-size:14px;color:#19354b}
 .pnl-study-assigned .pnl-study-my>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pnl-study-assigned button{border:1px solid #d9e1e8;border-radius:11px;box-shadow:0 2px 4px #163c5305;min-height:80px;padding:16px;gap:12px;font:600 15px/1.45 Arial,sans-serif;color:#19354b}
+.pnl-study-assigned button{border:1px solid #d9e1e8;border-radius:11px;box-shadow:0 2px 4px #163c5305;min-height:80px;padding:16px;gap:12px;font:600 15px/1.45 var(--p-sans);color:#19354b}
 .pnl-study-assigned button>svg{background:#eaf4f7;padding:8px;border-radius:9px;width:38px;height:38px;flex:0 0 38px;color:#216581}
 .pnl-study-assigned button:after{content:"›";margin-left:auto;color:#658498;font-size:21px}
 .pnl-study-assigned button:hover{background:#e6f1f5;border-color:#689dad}
@@ -451,10 +455,10 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
   #svCourseHeader:not([hidden])~.layout{grid-template-columns:264px minmax(0,1fr)}
 }
 #svCourseHeader:not([hidden])~.layout .catnav.incourse{padding:12px;gap:0}
-#svCourseHeader:not([hidden])~.layout .catnav.incourse .ctask{padding:8px 10px;gap:12px;border-radius:8px;font:400 14px/1.45 Arial,sans-serif}
+#svCourseHeader:not([hidden])~.layout .catnav.incourse .ctask{padding:8px 10px;gap:12px;border-radius:8px;font:500 14px/1.45 var(--p-sans)}
 #svCourseHeader:not([hidden])~.layout .catnav.incourse .tic{background:none;color:inherit;width:20px;height:20px}
 #svCourseHeader:not([hidden])~.layout .catnav.incourse .tic svg{width:20px;height:20px}
-#svCourseHeader:not([hidden])~.layout .catnav.incourse .nav-h{padding:0;margin:21px 10px 7px;font:700 12px/1.45 Arial,sans-serif;letter-spacing:1px;color:#50697d;text-transform:uppercase}
+#svCourseHeader:not([hidden])~.layout .catnav.incourse .nav-h{padding:0;margin:21px 10px 7px;font:700 12px/1.45 var(--p-sans);letter-spacing:1px;color:#50697d;text-transform:uppercase}
 #svCourseHeader button{border:0;background:transparent;padding:0;cursor:pointer;color:#24607e;font:700 14px/1.5 var(--p-sans);margin-bottom:14px}
 #svCourseHeader>div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #svCourseHeader select{max-width:100%;border:1px solid #cedbe5;background:white;padding:9px;border-radius:8px;font:inherit}
@@ -462,7 +466,7 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 #svCourseHeader:not([hidden])~.layout .catnav.incourse :is(.chd,.back){display:none}
 #svCourseHeader:not([hidden])~.layout .catnav.incourse,.sv-overview{border-radius:11px}
 #svCourseHeader:not([hidden])~.layout .catnav.incourse .cat.on{background:#195371;color:white}
-.sv-overview{padding:24px;font:15px/1.45 Arial,sans-serif;color:#19354b}
+.sv-overview{padding:24px;font:15px/1.45 var(--p-sans);color:#19354b}
 .sv-overview p{color:#536c7f;margin:8px 0;white-space:pre-line;overflow-wrap:anywhere}
 .sv-overview button[data-open],.sv-news button{border:0;background:transparent;text-align:left;color:#536c7f;display:flex;align-items:center;gap:12px;cursor:pointer;font:inherit;padding:8px 0;overflow-wrap:anywhere}
 .sv-overview button[data-open]{display:block}
@@ -483,7 +487,7 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
   .sv-overview{padding:16px}
   .mobile-home .pnl-study-assigned{order:-2}
   #mobileNav.sv-in-course .mobile-course-list .chd{display:none}
-  #mobileNav.sv-in-course .mobile-course-list .nav-h{display:block;padding:12px 10px 4px;font-weight:bold;color:var(--p-navy)}
+  #mobileNav.sv-in-course .mobile-course-list .nav-h{display:block;padding:12px 10px 4px;font-weight:700;color:var(--p-navy)}
   #mobileNav.sv-in-course .tic svg{width:18px;height:18px}
   #mobileNav.sv-in-course .cat{min-height:44px;white-space:normal}
   #mobileNav.sv-in-course + .layout .ctabs.mob{display:none}
