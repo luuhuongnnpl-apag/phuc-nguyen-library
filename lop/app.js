@@ -265,8 +265,9 @@ async function grantHomeSession(){
   const me=S.sv;if(!me)return;
   const classes=await svLops(me);
   if(S.sv!==me)return;
-  const courses=[...PNLHocPhan.sources(me,classes,S.courses).keys()];
-  store.set(HOME_KEY,{code:"SV-"+me.mssv,label:me.hoTen,han:"2099-12-31",courses,sv:true,checkedAt:Date.now()});
+  const assigned=PNLHocPhan.sources(me,classes,S.courses);
+  const courses=[...assigned.keys()];
+  store.set(HOME_KEY,{code:"SV-"+me.mssv,label:me.hoTen,han:"2099-12-31",courses,courseClasses:Object.fromEntries(assigned),sv:true,checkedAt:Date.now()});
 }
 /* Đăng nhập giảng viên */
 async function gvLogin(raw,pw){const id=normGv(raw);if(id.length<3)throw new Error("Không có quyền đăng nhập: ID chưa đúng.");
@@ -922,7 +923,27 @@ async function viewSvHome(){const me=svMe();const lops=await svLops(me);const fi
     <div class="grid2"><section class="scard"><h2 class="sec">Lớp và học phần đang học</h2>${hpCards.join("")||(lops.length?'<p class="note">Lớp của bạn chưa được gán học phần.</p>':'<p class="note">Bạn chưa được xếp vào lớp nào. Hãy báo giảng viên.</p>')}</section>
     <section class="scard"><h2 class="sec">Bài kiểm tra cần làm</h2>${can.concat(sap).map(svDgRow).join("")||'<div class="row"><span>Chưa có bài kiểm tra nào đang mở.</span><a class="btn sm" href="#sv/kiemtra">Xem tất cả</a></div>'}</section></div></div></main>`;
   $("#app").innerHTML=rail(SV_RAIL(),true,"home")+body;bindOut();bindSvDd(me,lops,()=>viewSvHome());grantHomeSession().catch(()=>{});if(typeof svPbTile==="function")svPbTile(me,lops).catch(()=>{});if(typeof svTinKhung==="function")svTinKhung(me,lops).catch(()=>{})}
-async function viewSvKiemTra(){const me=svMe();const lops=await svLops(me);const dgs=await svDgs(me,lops);const by={};dgs.forEach(x=>(by[x.hp]=by[x.hp]||[]).push(x));
+// Bộ lọc chỉ dành cho màn hình trong học phần. Không thu hẹp phiên ở grantHomeSession.
+const svParams=new URLSearchParams(location.search);
+const svScope=svParams.has("hp")&&svParams.get("nhung")==="1"
+  ? {hp:svParams.get("hp"),ma:svParams.get("lop")} : null;
+function svScopeOK(){
+  if(!svScope)return true;
+  const {hp,ma}=svScope;
+  const l=S.lop.find(x=>x.id===ma);
+  return !!(hp&&ma&&S.sv?.lop?.includes(ma)&&l&&!l.cha&&lopHps(l).includes(hp))
+}
+async function svPageClasses(me){
+  const classes=await svLops(me);
+  return !svScope?classes:classes.filter(l=>l.id===svScope.ma&&lopHps(l).includes(svScope.hp))
+}
+function svMatches(hp){
+  if(!svScope)return true;
+  if(hp)return (hp==="luat-dan-su-tu-luan"?"luat-dan-su":hp)===svScope.hp;
+  const l=S.lop.find(x=>x.id===svScope.ma);
+  return !!l&&lopHps(l).length===1&&lopHps(l)[0]===svScope.hp
+}
+async function viewSvKiemTra(){const me=svMe();const lops=await svPageClasses(me);const dgs=(await svDgs(me,lops)).filter(x=>svMatches(x.hp));const by={};dgs.forEach(x=>(by[x.hp]=by[x.hp]||[]).push(x));
   const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Kiểm tra định kỳ</span>`)}
   <div class="page" style="max-width:1000px"><h1 class="t">Kiểm tra định kỳ</h1>
     ${Object.keys(by).length?Object.entries(by).map(([h,xs])=>{const c=courseOf(h)||{name:dgTen(xs[0].e)};return `<section class="scard"><h2 class="sec" style="margin-top:0">${esc(c.name)}</h2>${xs.map(svDgRow).join("")}</section>`}).join("")
@@ -944,12 +965,13 @@ async function doiTenKtdk(){if(!S.admin)return;const cu=[...S.lop,...(S.dg||[])]
    Điểm được ghi khi giảng viên mở Bảng điểm của lớp; đã làm tròn (dưới 0,5 bỏ, từ 0,5 lấy 0,5). */
 async function viewSvDiem(){const me=svMe();let xs=[],err="";
   if(S.sv){try{xs=(await S.fs.collection("pnl_kq").where("mssv","==",me.mssv).get()).docs.map(d=>d.data()).filter(x=>!x.an)}catch(x){err=x&&x.code==="permission-denied"?"Máy chủ dữ liệu chưa mở quyền xem điểm (giảng viên cần cập nhật quy tắc) hoặc phiên đăng nhập đã hết hạn — đăng xuất rồi đăng nhập lại.":errMsg(x)}}
+  if(svScope)xs=xs.filter(x=>x.maLop===svScope.ma&&svMatches(x.hp));
   const f=v=>v==null?"—":String(v).replace(".",",");const by={};xs.forEach(x=>(by[x.hp||x.hpTen||"khac"]=by[x.hp||x.hpTen||"khac"]||[]).push(x));
   const sec=Object.entries(by).map(([h,rs])=>{const c=courseOf(h)||{name:rs[0].hpTen||h};rs.sort((a,b)=>String(a.dot).localeCompare(String(b.dot)));
     return `<section class="scard"><h2 class="sec" style="margin-top:0">${esc(c.name||rs[0].hpTen||h)}</h2><div class="tbl"><table><thead><tr><th>Lớp</th><th>Đợt kiểm tra</th><th style="text-align:center">Có mặt</th><th style="text-align:center">Dấu tích</th><th style="text-align:center">Kiểm tra thường xuyên</th><th style="text-align:center">Kiểm tra định kỳ</th><th style="text-align:center">Bài làm</th></tr></thead><tbody>
       ${rs.map(x=>`<tr><td><b>${esc(x.maLop)}</b>${x.tenLop&&x.tenLop!==x.maLop?"<br><span style=\"font-size:12px;color:var(--muted)\">"+esc(x.tenLop)+"</span>":""}</td><td>${esc(x.dot)}</td><td style="text-align:center">${x.tongBuoi?x.coMat+"/"+x.tongBuoi:"—"}</td><td style="text-align:center">${x.tich?x.tich+" ("+(x.tich>0?"+":"")+f(x.tich*0.5)+")":"—"}</td><td style="text-align:center"><b>${f(x.kttx)}</b></td><td style="text-align:center"><b>${x.ktdk!=null?f(x.ktdk):x.cho?'<span class="pill warn">chờ chấm</span>':x.bai==="dang"?'<span class="pill gray">đang làm</span>':'<span class="pill gray">chưa làm</span>'}</b></td><td style="text-align:center">${x.xem?`<button type="button" class="btn sm" data-xem="${esc(x.dot)}">Xem lại bài</button>`:x.ktdk!=null?'<span style="font-size:12px;color:var(--muted)">xem được khi bài kiểm tra đóng</span>':"—"}</td></tr>`).join("")}</tbody></table></div></section>`}).join("");
   const body=`<main>${svHead(me,`<a class="back" href="#sv">${I.back}Bảng điều khiển</a><span class="sep">/</span><span class="sub">Điểm các học phần</span>`)}
-  <div class="page" style="max-width:1000px"><h1 class="t">Điểm các học phần</h1>
+  <div class="page" style="max-width:1000px"><h1 class="t">${svScope?"Điểm học phần":"Điểm các học phần"}</h1>
     ${err?`<div class="empty" style="text-align:left;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)">${esc(err)}</div>`:""}
     ${!S.sv?'<div class="empty">Đang xem như sinh viên: trang này chỉ hiện điểm khi sinh viên đăng nhập bằng tài khoản của mình.</div>':sec||(err?"":'<div class="empty">Chưa có điểm được công bố. Điểm hiện ở đây sau khi giảng viên chấm và mở bảng điểm của lớp.</div>')}
     <p class="note">Chỉ bạn xem được điểm của mình. <b>Kiểm tra thường xuyên</b> = điểm điểm danh (đủ buổi = 7, vắng −0,5/buổi) + mỗi lần phát biểu / dấu tích trên ảnh/file điểm danh +0,5 (gọi mà không có mặt hoặc không trả lời: −0,5/lần) + thưởng kiểm tra định kỳ (từ 9: +0,5; từ 9,5: +1) + nộp sớm (30 bạn đầu) +0,5 + hoàn thành bài giảng e-learning (mỗi bài +0,25, tối đa +1, giảng viên có thể đặt khác), tối đa 10. Điểm làm tròn: phần lẻ dưới 0,5 bỏ, từ 0,5 lấy 0,5 (VD 8,45 → 8,0; 8,69 → 8,5). Thắc mắc về điểm, báo giảng viên.</p></div></main>`;
@@ -982,6 +1004,10 @@ async function viewSvTaiKhoan(){const me=svMe();const lops=await svLops(me);
 
 /* ============ điều hướng ============ */
 function render(){closeMenu();const h=decodeURIComponent((location.hash||"").slice(1));const p=h.split("/");
+  if(svScope&&(!svScopeOK()||p[0]!=="sv"||!["diem","diemdanh","kiemtra","baitap"].includes(p[1]))){
+    $("#app").innerHTML='<main class="page"><p class="empty">Phiên đăng nhập hoặc lớp học không còn phù hợp. <a target="_top" href="../index.html">Quay lại thư viện</a></p></main>';
+    return
+  }
   if(!S.admin&&new URLSearchParams(location.search).get("out")==="1"){(S.sv||S.gv?logout():Promise.resolve()).catch(()=>{}).then(()=>{store.del(SV_KEY);store.del(GV_KEY);const h=store.get(HOME_KEY);if(h&&(h.sv||h.gv))store.del(HOME_KEY);location.href=HOME});return}
   if(staff()){if(!S.loaded)return;if(p[0]==="dd")return viewQrCheckin(p[1],p[2]);
     if(!S.admin&&(GV_AN.includes(p[0])||p[0]==="sv")){if(p[0]!=="home")location.hash="#home";return viewHome()}

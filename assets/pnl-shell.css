@@ -432,3 +432,17 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .pnl-study-metrics>div{background:var(--p-soft);padding:8px;border-radius:6px;color:var(--p-navy-d)}
 .pnl-study-course{padding:14px 0;border-top:1px solid var(--p-line2);overflow-wrap:anywhere}
 .pnl-study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Không gian sinh viên */
+.sv-more>summary{cursor:pointer;color:var(--p-navy);font-weight:600;padding:10px 0}
+.sv-class-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.sv-class-head select,.sv-class-head .b2{max-width:100%;white-space:normal;padding:9px;border:1px solid var(--p-line);border-radius:6px;background:white;color:var(--p-navy);font:inherit}
+.sv-class-head label{max-width:100%}
+@media(max-width:860px){
+  #mobileNav.sv-in-course .mobile-course-list .chd{display:none}
+  #mobileNav.sv-in-course .mobile-course-list .nav-h{display:block;padding:12px 10px 4px;font-weight:bold;color:var(--p-navy)}
+  #mobileNav.sv-in-course .tic svg{width:18px;height:18px}
+  #mobileNav.sv-in-course .cat{min-height:44px;white-space:normal}
+  #mobileNav.sv-in-course + .layout .ctabs.mob,
+  #mobileNav.sv-in-course + .layout [data-cblk="tasks"]{display:none}
+}

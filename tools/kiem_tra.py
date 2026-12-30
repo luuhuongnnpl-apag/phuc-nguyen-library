@@ -153,6 +153,35 @@ def chay_trinh_duyet(loi, ghi_chu):
           return {n,hong}}""")
         for h in kq["hong"]:
             loi.append(f"Mind map không vẽ được: {h}")
+        # Kiểm tra khung sinh viên với phiên giả, chỉ tải tài nguyên máy chủ cục bộ.
+        sv = b.new_page()
+        sv.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base + "/") else r.abort())
+        sv.goto(base + "/index.html")
+        sv.wait_for_function("typeof shAssigned==='function' && typeof cur!=='undefined'")
+        for width in (1366, 390):
+            sv.set_viewport_size({"width": width, "height": 844})
+            sv.evaluate("""() => {
+              session={sv:true,code:'SV-TEST',han:'2099-12-31',courses:['luat-dan-su','luat-dat-dai'],
+                courseClasses:{'luat-dan-su':['A','B'],'luat-dat-dai':[]}};
+              route('home');
+            }""")
+            assert sv.locator("#main .pnl-study-my button").count()==2, "Danh sách học phần sinh viên"
+            assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts,#main [data-blk=hocphan]").count()
+            sv.locator('#main .pnl-study-my [data-go="luat-dan-su"]').click(timeout=5000)
+            menu = "#catNav" if width > 860 else "#mobileNav .mobile-course-list"
+            if width <= 860:
+                sv.locator("#mobileNav summary").first.click(timeout=5000)
+            assert sv.locator(menu+' [data-go^="lop:"]').count()==4, "Thiếu chức năng lớp"
+            sv.locator(menu+' [data-go="lop:luat-dan-su:diemdanh"]').click(timeout=5000)
+            sv.locator("[data-sv-class]").select_option("B",timeout=5000)
+            assert "lop=B#sv/diemdanh" in sv.locator("#main iframe").get_attribute("src"), "Sai lớp điểm danh"
+            sv.evaluate("route('luat-dat-dai')")
+            assert not sv.locator(menu+' [data-go^="lop:"]').count(), "Học liệu riêng hiện lớp"
+            sv.evaluate("route('lop:luat-dat-dai:diem')")
+            assert not sv.locator("#main iframe").count(), "Môn không có lớp vẫn mở bảng điểm"
+            sv.evaluate("session=null;route('home')")
+        sv.close()
+        ghi_chu.append("Không gian sinh viên: danh sách, menu lớp, đổi lớp và học liệu riêng trên máy tính và điện thoại.")
         # Decode the real MP3, then use a 12-second seekable PCM fixture.
         # Python SimpleHTTPRequestHandler has no HTTP Range implementation.
         import io, wave

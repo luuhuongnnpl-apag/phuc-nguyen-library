@@ -31,7 +31,8 @@ window.PNLHocPhan = (() => {
       const d = await get("pnl_dg_lop/" + ma);
       return d.exists ? {...d.data(), id:ma} : null;
     }));
-    return {...saved, courses:[...sources(account,classes,catalog).keys()], checkedAt:Date.now()};
+    const assigned = sources(account,classes,catalog);
+    return {...saved, courses:[...assigned.keys()],courseClasses:Object.fromEntries(assigned),checkedAt:Date.now()};
   }
   return {extra, byClass, sources, refresh};
 })();
