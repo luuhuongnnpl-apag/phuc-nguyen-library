@@ -434,15 +434,43 @@ html.dark .abar,body.dark .abar{background:#2a2414;border-color:#6b5520}
 .pnl-study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* Không gian sinh viên */
-.sv-more>summary{cursor:pointer;color:var(--p-navy);font-weight:600;padding:10px 0}
-.sv-class-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
-.sv-class-head select,.sv-class-head .b2{max-width:100%;white-space:normal;padding:9px;border:1px solid var(--p-line);border-radius:6px;background:white;color:var(--p-navy);font:inherit}
-.sv-class-head label{max-width:100%}
+
+.pnl-study-assigned{padding:0;border:0;background:transparent;box-shadow:none}
+.pnl-study-assigned .pnl-study-heading{border:0;padding:0;margin:0 0 18px}
+.pnl-study-assigned .pnl-study-heading h2,#svCourseHeader h1{font:700 clamp(23px,2vw,29px)/1.25 Georgia,var(--p-serif);color:#194b66;text-transform:none;letter-spacing:normal;margin:0}
+.pnl-study-assigned .pnl-study-heading small{font-size:14px;color:#19354b}
+.pnl-study-assigned .pnl-study-my>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pnl-study-assigned button{border:1px solid #d9e1e8;border-radius:11px;box-shadow:0 2px 4px #163c5305;min-height:80px;padding:14px;gap:10px;font:600 15px/1.45 Arial,sans-serif;color:#19354b}
+.pnl-study-assigned button>svg{background:#eaf4f7;padding:8px;border-radius:9px;width:38px;height:38px;flex:0 0 38px;color:#216581}
+.pnl-study-assigned button:after{content:"›";margin-left:auto;color:#658498;font-size:21px}
+.pnl-study-assigned button:hover{background:#e6f1f5;border-color:#689dad}
+#svCourseHeader{max-width:1400px;margin:22px auto 0;padding:0 24px}
+#svCourseHeader button{border:0;background:transparent;padding:0;cursor:pointer;color:#24607e;font:700 14px/1.5 var(--p-sans);margin-bottom:14px}
+#svCourseHeader>div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#svCourseHeader select{max-width:100%;border:1px solid #cedbe5;background:white;padding:9px;border-radius:8px;font:inherit}
+.sv-tag{background:#e0f2eb;color:#196445;padding:5px 10px;border-radius:6px;font-size:13px}
+#svCourseHeader:not([hidden])~.layout .catnav.incourse :is(.chd,.back){display:none}
+#svCourseHeader:not([hidden])~.layout .catnav.incourse,.sv-overview{border-radius:11px}
+#svCourseHeader:not([hidden])~.layout .catnav.incourse .cat.on{background:#195371;color:white}
+.sv-overview{padding:24px}
+.sv-overview h2{font-size:21px;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid #dee6ec}
+.sv-news{margin-top:18px;padding-top:16px;border-top:1px solid #dee6ec}
+.sv-news h3{margin:0 0 12px;font-size:16px}
+@media(min-width:861px) and (max-width:1350px){
+  .pnl-study-assigned .pnl-study-my>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:860px){
+  #svCourseHeader{padding:0 12px;margin-top:16px}
+  .sv-overview{padding:16px}
+  .mobile-home .pnl-study-assigned{order:-2}
   #mobileNav.sv-in-course .mobile-course-list .chd{display:none}
   #mobileNav.sv-in-course .mobile-course-list .nav-h{display:block;padding:12px 10px 4px;font-weight:bold;color:var(--p-navy)}
   #mobileNav.sv-in-course .tic svg{width:18px;height:18px}
   #mobileNav.sv-in-course .cat{min-height:44px;white-space:normal}
-  #mobileNav.sv-in-course + .layout .ctabs.mob,
-  #mobileNav.sv-in-course + .layout [data-cblk="tasks"]{display:none}
+  #mobileNav.sv-in-course + .layout .ctabs.mob{display:none}
+}
+@media(max-width:720px){
+  .pnl-study-assigned .pnl-study-my>div{grid-template-columns:1fr;gap:8px}
+  .pnl-study-assigned button{min-height:58px;padding:10px;font-size:14px}
+  .pnl-study-assigned button>svg{width:32px;height:32px;flex-basis:32px;padding:6px}
 }

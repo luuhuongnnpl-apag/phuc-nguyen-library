@@ -269,7 +269,7 @@ ol.mm-d li{margin:1px 0}
 .ly li{margin:3px 0}
 </style>
 <link rel="stylesheet" href="assets/pnlib-standard.css">
-<link rel="stylesheet" href="assets/pnl-shell.css?v=20261230sv3">
+<link rel="stylesheet" href="assets/pnl-shell.css?v=20261230home4">
 <style>
 /* Điều hướng di động gọn, giữ nguyên bố cục màn hình lớn */
 .mobile-nav{display:none}
@@ -346,6 +346,7 @@ ol.mm-d li{margin:1px 0}
     <nav class="top-act" id="topAct" aria-label="Tài khoản"><button type="button" class="tbtn home" data-home-top>🏠 Trang chủ</button><span id="who" class="whoami"></span></nav>
   </div></header>
   <section class="hero" aria-label="Giới thiệu"><div class="hero-in"><img src="assets/logo.png" alt="" class="hero-logo"><div><h1 class="hero-title">THƯ VIỆN PHÚC NGUYÊN · TÀI LIỆU LUẬT HỌC</h1><p class="hero-sub">RESEARCH LAW FOR BETTER LIFE</p></div></div></section>
+  <section id="svCourseHeader" hidden></section>
   <nav id="mobileNav" class="mobile-nav" aria-label="Điều hướng di động"></nav>
   <div class="layout" id="layout">
     <aside class="side-nav" aria-label="Danh mục học phần">
@@ -367,7 +368,7 @@ ol.mm-d li{margin:1px 0}
 <script src="assets/pnl-traffic.js?v=20261213a"></script>
 <link rel="stylesheet" href="assets/pnl-audio.css?v=20261217modules2">
 <script src="assets/pnl-hoc-phan.js?v=20261230sv3"></script>
-<script src="assets/pnl-shell.js?v=20261230sv3"></script>
+<script src="assets/pnl-shell.js?v=20261230home4"></script>
 <script src="assets/pnl-audio-reader.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio.js?v=20261217modules2"></script>
 <script src="assets/pnl-audio-ux.js?v=20261217modules2"></script>
@@ -569,8 +570,8 @@ function route(id){
   m.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>route("home"));
   m.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>route(b.dataset.go));
   m.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>sendFeedback(b));
-  if(id==="home"){$("#layout").classList.toggle("no-tools",shStudent());shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
-  shNav();shSide();shMobileNav();if(!sameAudio)window.scrollTo(0,0);countLibraryRoute(id)}
+  if(id==="home"){$("#layout").classList.remove("no-tools");shBindPage(m)}else if(id==="gop-y")$("#layout").classList.add("no-tools");
+  shNav();shSide();shStudentHeader(id);shMobileNav();if(!sameAudio)window.scrollTo(0,0);countLibraryRoute(id)}
 
 async function sendFeedback(btn){
   if(cmt){const target=btn.closest("[data-comment-target]")||btn;
@@ -782,7 +783,7 @@ function shMobileNav(){
   if(!nav)return;
   const adm=shAdmin();
   const current=shAudioRoute(cur)?null:COURSES.find(c=>c.id===(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||"")));
-  const courseItems=(shStudent()?shAssigned():COURSES.filter(c=>!c.hidden||adm)).map(c=>{
+  const courseItems=COURSES.filter(c=>!c.hidden||adm).map(c=>{
     const ready=shCourseReady(c);
     return '<button type="button" class="cat'+(current&&current.id===c.id?' on':'')+(ready?'':' soon')+'" data-go="'+esc(c.id)+'"><span class="dot" style="background:'+esc(c.c||"#1d5677")+'"></span><span class="nm">'+esc(c.name)+'</span>'+(c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':'')+'</button>';
   }).join("");

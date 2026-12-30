@@ -137,15 +137,35 @@ function shClassRoute(id,m){
     m.innerHTML='<section class="box"><p class="empty">Không có lớp phù hợp. Hãy quay lại không gian học tập để kiểm tra quyền.</p><button class="b2" data-home>Trang chủ</button></section>';
     return true
   }
+  const {ma}=shClassState(cid);
+  const url="lop/?"+new URLSearchParams({nhung:"1",hp:cid,lop:ma})+"#sv/"+key;
+  m.innerHTML='<iframe class="pnl-frame" title="'+esc(tab[1]+" · "+ma)+'" src="'+esc(url)+'"></iframe>';
+  return true
+}
+function shClassState(cid){
+  const ids=shClasses(cid);
   const slot=JSON.stringify([session.code,cid]);
   const selected=shClassChoice.get(slot), ma=ids.includes(selected)?selected:ids[0];
-  const picker=ids.length===1?'Lớp '+esc(ma):'<label>Lớp <select data-sv-class>'+ids.map(x=>'<option value="'+esc(x)+'"'+(x===ma?' selected':'')+'>'+esc(x)+'</option>').join("")+'</select></label>';
-  const url="lop/?"+new URLSearchParams({nhung:"1",hp:cid,lop:ma})+"#sv/"+key;
-  m.innerHTML='<section class="box sv-class-head"><button class="b2" data-go="'+esc(cid)+'">'+esc(c.name)+'</button>'+picker+'</section>'+
-    '<iframe class="pnl-frame" title="'+esc(tab[1]+" · "+ma)+'" src="'+esc(url)+'"></iframe>';
-  const sel=m.querySelector("[data-sv-class]");
-  if(sel)sel.onchange=()=>{if(ids.includes(sel.value)){shClassChoice.set(slot,sel.value);route(id)}};
-  return true
+  return {ids,slot,ma}
+}
+function shStudentHeader(id){
+  const head=document.getElementById("svCourseHeader");
+  const cid=shStudent()&&!shAudioRoute(id)&&scopeForRoute(id);
+  const c=cid&&course(cid);
+  head.hidden=!c;
+  head.innerHTML="";
+  if(!c)return;
+  const {ids,slot,ma}=shClassState(cid);
+  const picker=ids.length>1?'<select data-sv-class aria-label="Chọn lớp">'+ids.map(x=>'<option value="'+esc(x)+'"'+(x===ma?' selected':'')+'>Lớp '+esc(x)+'</option>').join("")+'</select>':
+    '<span class="sv-tag">'+(ma?'Lớp '+esc(ma):session.courses?.includes(cid)?'Học liệu được cấp riêng':'Học liệu mở')+'</span>';
+  head.innerHTML='<button type="button">← Không gian học tập</button><div><h1>'+esc(c.name)+'</h1>'+picker+'</div>';
+  head.querySelector("button").onclick=()=>route("home");
+  const sel=head.querySelector("select");
+  if(sel)sel.onchange=()=>{
+    if(!ids.includes(sel.value))return;
+    shClassChoice.set(slot,sel.value);
+    if(id.startsWith("lop:")||id===cid)route(id)
+  };
 }
 function shScope(id){if(/^tim:/.test(id)||id==="tu-hoc"||id==="tien-trinh")return "";if(/^(on|qt|bg|aud|lop):/.test(id))return id.split(":")[1];if(/^tm:/.test(id)){const f=SH.folders.find(x=>x.id===id.slice(3));return f?f.course:""}if(/^qt-/.test(id))return "";return null}
 function shAudioRoute(id){return ["audio-library","audio-books","audio-lessons"].includes(id)||/^aud:/.test(id)}
@@ -209,7 +229,7 @@ function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=s
     <div class="chd"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><b>${esc(c.name)}</b></div>
     ${it("home",cid,shSvg("folder"),"Tổng quan &amp; tài liệu")}
     ${shClasses(cid).length?'<div class="nav-h">Lớp học</div>'+SH_CLASS_TABS.map(([k,t,ic])=>it("lop-"+k,"lop:"+cid+":"+k,shSvg(ic),esc(t))).join(""):""}
-    <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>it(k,k==="mindmap"&&!has&&ed?"qt:"+cid+":chuong":shTaskHref(cid,k),shSvg(ic),t,k==="mindmap"&&!has&&!ed,col[0])).join("");
+    <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>(shStudent()&&k==="daluu"?'<div class="nav-h">Tự ôn</div>':"")+it(k,k==="mindmap"&&!has&&ed?"qt:"+cid+":chuong":shTaskHref(cid,k),shSvg(ic),t,k==="mindmap"&&!has&&!ed,col[0])).join("");
   if(ed)h+=`<div class="nav-h">Quản trị học phần</div>${it("qt-chuong","qt:"+cid+":chuong","","🗺 Tóm tắt &amp; mind map")}${it("qt-nh","qt:"+cid+":nh","","❓ Ngân hàng câu hỏi")}${it("qt-lop","qt:"+cid+":lop","","🏫 Lớp &amp; kiểm tra định kỳ")}${shAdmin()?`<button type="button" class="cat ctask" data-editcourse="${esc(cid)}"><span class="nm">✎ Sửa học phần</span></button>`:""}`;
   nav.innerHTML=h;nav.classList.add("incourse");const an=document.getElementById("adminNav");if(an)an.hidden=true;
   shBindNav();nav.querySelectorAll("[data-editcourse]").forEach(b=>b.onclick=()=>shCourseDlg(SH.hp[b.dataset.editcourse]||null,b.dataset.editcourse))}
@@ -217,14 +237,10 @@ function shNav(){const nav=document.getElementById("catNav");if(!nav||typeof COU
   const curC=typeof cur==="undefined"||shAudioRoute(cur)?"":(shScope(cur)||(course(cur)?cur:(tlParse(cur)||{}).k||""));
   if(curC&&course(curC)&&cur!=="home"&&!/^tim:/.test(cur)){shCourseNav(nav,curC);return}nav.classList.remove("incourse");
   let h=`<button type="button" class="cat home${cur==="home"?" on":""}" data-home>${SH_HOME_IC}<span class="nm">TRANG CHỦ</span></button>`;
-  if(shStudent()){
-    h+='<a class="cat" href="lop/#sv">Bảng điều khiển</a><a class="cat" href="lop/#sv/lichsu">Lịch sử hoạt động</a><a class="cat" href="lop/#sv/taikhoan">Tài khoản</a>';
-  }else{
   h+='<div class="nav-h">Học phần</div>';
   COURSES.forEach(c=>{if(c.hidden&&!adm)return;const n=SH.docs.filter(d=>d.course===c.id).length,ready=shCourseReady(c);
     h+=`<button type="button" class="cat${curC===c.id?" on":""}${ready?"":" soon"}" data-go="${esc(c.id)}"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><span class="nm">${esc(c.name)}</span>${c.hidden?'<span class="tag">Ẩn</span>':!ready?'<span class="tag">Sắp có</span>':n?`<span class="n">${n}</span>`:""}</button>`});
   if(adm){h+=`<button type="button" class="cat add" data-newcourse><span class="nm">＋ Thêm học phần</span></button>`}
-  }
   h+='<div class="nav-h">Học liệu</div>'+shModuleLinks();
   nav.innerHTML=h;
   const adminNav=document.getElementById("adminNav");
@@ -257,7 +273,6 @@ function shBlockHTML(k){const adm=shAdmin();
   return `<div class="blk" data-blk="${k}">${adm?'<button type="button" class="dh" title="Giữ và kéo để chuyển khung sang vị trí khác">⠿</button>':""}${h}</div>`}
 function shSide(){const s=document.getElementById("sideExtra");if(!s)return;
   if(typeof cur!=="undefined"&&cur!=="home"){s.innerHTML="";return}
-  if(shStudent()){s.innerHTML="";return}
   s.innerHTML=shBlocks().side.map(shBlockHTML).join("");
   s.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.preventDefault();route(b.dataset.go)});
   shBindPage(s);
@@ -277,18 +292,17 @@ function shStudyLink(c,last){if(!last||!["luyentap","tomtat","tinhhuong","baigia
 function shStudyRows(){return shStudyAllowed().map(c=>({c,last:shStudyLocal(c.id,"study-last"),s:shStudyLocal(c.id,"study-summary")}))}
 function shStudyResume(){const row=shStudyRows().filter(x=>x.last&&Number.isFinite(x.last.at)).sort((a,b)=>b.last.at-a.last.at)[0];if(!row)return "";const {c,last,s}=row;const t=({luyentap:"Luyện tập",tomtat:"Tóm tắt lý thuyết",tinhhuong:"Tình huống",baigiang:"Bài giảng",mindmap:"Mind map"})[last.tab]||"Lộ trình học";const p=s&&s.total?Math.round(s.answered*100/s.total):null;return '<button type="button" class="pnl-resume" data-go="'+esc(shStudyLink(c,last))+'"><small>HỌC TIẾP</small><strong>'+esc(c.name)+'</strong><span>'+esc(t)+(last.chapter?' · Chương '+esc(last.chapter):'')+'</span>'+(p!==null?'<div class="pnl-study-track"><i style="width:'+p+'%"></i></div><small>'+p+'% câu hỏi đã luyện</small>':'')+'<span class="pnl-resume-go">Tiếp tục →</span></button>'}
 function shStudyQuick(){const rows=shStudyRows(),saved=rows.reduce((n,x)=>n+(x.s?.saved||0),0),wrong=rows.reduce((n,x)=>n+(x.s?.wrong||0),0);return '<div class="pnl-study-shortcuts"><button type="button" data-go="tu-hoc">'+shSvg("bookmark")+'<span><b>Ôn tập cá nhân</b><small>'+saved+' câu đã lưu · '+wrong+' câu sai</small></span><i>›</i></button><button type="button" data-go="tien-trinh">'+shSvg("chart")+'<span><b>Tiến trình tự ôn</b><small>Xem theo học phần</small></span><i>›</i></button></div>'}
-function shStudyHome(){if(shAdmin()||shGvAny())return "";const rows=shStudyRows();return '<section class="pnl-study-home"><div class="pnl-study-heading"><h2>Không gian học tập</h2><small>Dữ liệu tự ôn trên thiết bị</small></div>'+shStudyResume()+(rows.length?'<div class="pnl-study-my"><h3>Học phần của tôi</h3><div>'+rows.map(({c})=>'<button type="button" data-go="'+esc(c.id)+'">'+shSvg("law")+'<span>'+esc(c.name)+'</span></button>').join("")+'</div></div>':'')+shStudyQuick()+'</section>'}
-function shStudyHTML(progress){const rows=shStudyRows();const total=rows.reduce((n,x)=>n+(x.s?.answered||0),0),right=rows.reduce((n,x)=>n+(x.s?.correct||0),0),saved=rows.reduce((n,x)=>n+(x.s?.saved||0),0);const go=(c,tab,mode="")=>esc("on:"+c.id+":"+tab+(mode?":0:"+mode:""));return '<section class="box pnl-study-page"><h2 class="box-title">'+(progress?"Tiến trình tự ôn":"Ôn tập cá nhân")+'</h2>'+shCrumbs([[progress?"Tiến trình tự ôn":"Ôn tập cá nhân",""]])+'<p class="muted">Kết quả trên trình duyệt của thiết bị này, không phải điểm học tập chính thức.</p>'+shStudyResume()+'<div class="pnl-study-metrics"><div><small>Đã luyện</small><b>'+total+'</b></div><div><small>Tỷ lệ đúng</small><b>'+(total?Math.round(right*100/total)+'%':'—')+'</b></div><div><small>Đã lưu</small><b>'+saved+'</b></div></div>'+(!rows.length?'<p class="empty">Đăng nhập để mở học phần của lớp hoặc chọn học phần mở công khai.</p>':'')+rows.map(({c,s})=>{const a=s?.answered||0,t=s?.total||0,p=t?Math.round(a*100/t):0;return '<article class="pnl-study-course"><h3>'+esc(c.name)+'</h3><small>'+(s?a+'/'+t+' câu đã luyện · '+(a?Math.round(100*s.correct/a)+'% đúng':'Chưa luyện'):'Chưa có dữ liệu tự ôn')+'</small><div class="pnl-study-track"><i style="width:'+p+'%"></i></div><div class="pnl-study-actions"><button type="button" class="b2" data-go="'+go(c,"lotrinh")+'">Lộ trình</button><button type="button" class="b2" data-go="'+go(c,"daluu")+'">Câu đã lưu ('+(s?.saved||0)+')</button><button type="button" class="b2" data-go="'+go(c,"luyentap","wrong")+'">Ôn câu sai</button><button type="button" class="b2" data-go="'+go(c,"lichsu")+'">Chi tiết</button></div></article>'}).join("")+'<p><a href="lop/#sv">Kết quả học tập và điểm chính thức →</a></p></section>'}
-function shHomeHTML(){
+function shStudyHome(){
   if(shStudent()){
     const list=shAssigned();
     const items=list.map(c=>'<button type="button" data-go="'+esc(c.id)+'">'+shSvg("law")+'<span>'+esc(c.name)+'</span></button>').join("");
-    const other=[...shBlocks().main,...shBlocks().side].filter(k=>k!=="hocphan");
-    return '<section class="pnl-study-home"><div class="pnl-study-heading"><h2>Không gian học tập</h2><small>'+list.length+' học phần</small></div>'+
+    return '<section class="pnl-study-home pnl-study-assigned"><div class="pnl-study-heading"><h2>Không gian học tập</h2><small>'+list.length+' học phần</small></div>'+
       (items?'<div class="pnl-study-my"><div>'+items+'</div></div>':'<p class="empty">'+(session.checkedAt?'Chưa có học phần được gán.':'Đang tải học phần…')+'</p>')+
-      '</section><details class="sv-more"><summary>Tìm kiếm và tài nguyên thư viện</summary>'+shSearchBar("")+other.map(shBlockHTML).join("")+'</details>'
+      '</section>'
   }
-  return shSearchBar("")+shStudyHome()+shBlocks().main.map(shBlockHTML).join("")}
+  if(shAdmin()||shGvAny())return "";const rows=shStudyRows();return '<section class="pnl-study-home"><div class="pnl-study-heading"><h2>Không gian học tập</h2><small>Dữ liệu tự ôn trên thiết bị</small></div>'+shStudyResume()+(rows.length?'<div class="pnl-study-my"><h3>Học phần của tôi</h3><div>'+rows.map(({c})=>'<button type="button" data-go="'+esc(c.id)+'">'+shSvg("law")+'<span>'+esc(c.name)+'</span></button>').join("")+'</div></div>':'')+shStudyQuick()+'</section>'}
+function shStudyHTML(progress){const rows=shStudyRows();const total=rows.reduce((n,x)=>n+(x.s?.answered||0),0),right=rows.reduce((n,x)=>n+(x.s?.correct||0),0),saved=rows.reduce((n,x)=>n+(x.s?.saved||0),0);const go=(c,tab,mode="")=>esc("on:"+c.id+":"+tab+(mode?":0:"+mode:""));return '<section class="box pnl-study-page"><h2 class="box-title">'+(progress?"Tiến trình tự ôn":"Ôn tập cá nhân")+'</h2>'+shCrumbs([[progress?"Tiến trình tự ôn":"Ôn tập cá nhân",""]])+'<p class="muted">Kết quả trên trình duyệt của thiết bị này, không phải điểm học tập chính thức.</p>'+shStudyResume()+'<div class="pnl-study-metrics"><div><small>Đã luyện</small><b>'+total+'</b></div><div><small>Tỷ lệ đúng</small><b>'+(total?Math.round(right*100/total)+'%':'—')+'</b></div><div><small>Đã lưu</small><b>'+saved+'</b></div></div>'+(!rows.length?'<p class="empty">Đăng nhập để mở học phần của lớp hoặc chọn học phần mở công khai.</p>':'')+rows.map(({c,s})=>{const a=s?.answered||0,t=s?.total||0,p=t?Math.round(a*100/t):0;return '<article class="pnl-study-course"><h3>'+esc(c.name)+'</h3><small>'+(s?a+'/'+t+' câu đã luyện · '+(a?Math.round(100*s.correct/a)+'% đúng':'Chưa luyện'):'Chưa có dữ liệu tự ôn')+'</small><div class="pnl-study-track"><i style="width:'+p+'%"></i></div><div class="pnl-study-actions"><button type="button" class="b2" data-go="'+go(c,"lotrinh")+'">Lộ trình</button><button type="button" class="b2" data-go="'+go(c,"daluu")+'">Câu đã lưu ('+(s?.saved||0)+')</button><button type="button" class="b2" data-go="'+go(c,"luyentap","wrong")+'">Ôn câu sai</button><button type="button" class="b2" data-go="'+go(c,"lichsu")+'">Chi tiết</button></div></article>'}).join("")+'<p><a href="lop/#sv">Kết quả học tập và điểm chính thức →</a></p></section>'}
+function shHomeHTML(){return shSearchBar("")+shStudyHome()+shBlocks().main.map(shBlockHTML).join("")}
 /* Tìm kiếm (như PND): tên học phần, chương, ý trong mind map, tài liệu */
 const shFold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
 function shSearchBar(q){return `<form class="searchbar" data-search role="search"><input type="search" name="q" value="${esc(q)}" placeholder="Tìm học phần, chương, ý trong mind map, tài liệu… (đặt trong ngoặc kép để tìm đúng cụm từ)" aria-label="Tìm kiếm"><button type="submit">Tìm</button></form>`}
@@ -356,6 +370,10 @@ const SH_CBLK=["chapters","docs"];
 function shMobList(cid){const has=shHasMaps(cid),ed=shEdit(cid);return `<div class="mlist only-mob"><div class="grp-title">Nội dung học tập</div>${shTasks(cid).map(([k,t,sub,col,ic])=>{const off=k==="mindmap"&&!has&&!ed;
   return `<button type="button" class="mrow${off?" off":""}" ${off?"disabled":`data-go="${k==="mindmap"&&!has?"qt:"+cid+":chuong":shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><span class="tic">${shSvg(ic)}</span><span class="nm"><b>${t}</b><small>${off?"Đang biên soạn":sub}</small></span><span class="go">›</span></button>`}).join("")}</div>`}
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
+  if(shStudent()){
+    const news=shClasses(c.id).length?'<section class="sv-news"><h3>Thông báo của lớp</h3><button type="button" class="b2" data-go="lop:'+esc(c.id)+':baitap">Bài tập &amp; bảng tin →</button></section>':"";
+    return '<section class="box sv-overview"><h2>Tổng quan &amp; tài liệu</h2>'+shDocsBlock(c.id,"")+news+'</section>'
+  }
   const st=SH_STATUS[shCourseStatus(c)][0];
   const tasks=shTasks(c.id).map(([k,t,sub,col,ic],i)=>{const off=k==="mindmap"&&!has;
     return `<button type="button" class="card${off?" off":""}" data-task="${k}" ${off?"":`data-go="${shTaskHref(c.id,k)}"`} style="--c1:${col[0]};--c2:${col[1]}"><span class="cv">${shSvg(ic)}</span><span class="badge">${i+1}</span><span class="nm">${t}<small>${off?"Đang biên soạn":sub}</small></span></button>`}).join("");

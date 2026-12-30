@@ -166,11 +166,19 @@ def chay_trinh_duyet(loi, ghi_chu):
               route('home');
             }""")
             assert sv.locator("#main .pnl-study-my button").count()==2, "Danh sách học phần sinh viên"
-            assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts,#main [data-blk=hocphan]").count()
+            assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts").count()
+            assert sv.locator("#main .searchbar").is_visible(), "Thiếu thanh tìm kiếm"
+            for block in ("hocphan","tailieu","audio","lienket","huongdan"):
+                assert sv.locator(f'#layout [data-blk="{block}"] .box').first.is_visible(), f"Khung bị ẩn: {block}"
+            assert sv.locator('#catNav [data-go="luat-dan-su"]').count(), "Thiếu danh mục học phần"
             sv.locator('#main .pnl-study-my [data-go="luat-dan-su"]').click(timeout=5000)
+            assert sv.locator("#svCourseHeader select").is_visible(), "Chưa chọn được lớp trong tổng quan"
+            assert sv.locator(".sv-overview").is_visible()
+            sv.locator("#svCourseHeader select").select_option("A",timeout=5000)
             menu = "#catNav" if width > 860 else "#mobileNav .mobile-course-list"
             if width <= 860:
                 sv.locator("#mobileNav summary").first.click(timeout=5000)
+            assert "Tự ôn" in sv.locator(menu).text_content()
             assert sv.locator(menu+' [data-go^="lop:"]').count()==4, "Thiếu chức năng lớp"
             sv.locator(menu+' [data-go="lop:luat-dan-su:diemdanh"]').click(timeout=5000)
             sv.locator("[data-sv-class]").select_option("B",timeout=5000)
