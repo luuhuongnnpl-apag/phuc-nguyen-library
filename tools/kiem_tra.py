@@ -213,9 +213,11 @@ def chay_trinh_duyet(loi, ghi_chu):
             assert sv.locator(menu+' [data-go^="lop:"]').count()==4
             sv.evaluate("route('luat-dat-dai')")
             assert sv.locator(menu+' [data-go^="lop:"]').count()==4
-            assert "chưa được gán lớp" in sv.locator(".sv-news").inner_text()
+            assert sv.locator(".sv-news p").text_content()=="Chưa tham gia lớp học"
+            assert sv.locator("#svCourseHeader .sv-tag").text_content()=="Chưa tham gia lớp học"
             sv.evaluate("route('lop:luat-dat-dai:diem')")
             assert not sv.locator("#main iframe").count(), "Môn không có lớp vẫn mở bảng điểm"
+            assert sv.locator("#main .sv-overview p").text_content()=="Chưa tham gia lớp học"
             sv.evaluate("session=null;route('home')")
         sv.close()
         ghi_chu.append("Phiên sinh viên thử: đồng bộ lớp, menu bốn mục, điểm danh lớp B, Kỹ năng tư vấn pháp luật dân sự lớp A, học liệu chưa gán lớp trên máy tính và điện thoại.")

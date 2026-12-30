@@ -134,7 +134,7 @@ function shClassRoute(id,m){
   const [,cid,key]=id.split(":"), c=course(cid), ids=shClasses(cid);
   const tab=SH_CLASS_TABS.find(t=>t[0]===key);
   if(shStudent()&&c&&!c.hidden&&tab&&!ids.length){
-    m.innerHTML='<section class="box sv-overview"><h2>'+esc(tab[1])+'</h2><p>Bạn chưa được gán lớp cho học phần này.</p><button type="button" class="b2" data-go="'+esc(cid)+'">← Tổng quan &amp; tài liệu</button></section>';
+    m.innerHTML='<section class="box sv-overview"><h2>'+esc(tab[1])+'</h2><p>Chưa tham gia lớp học</p><button type="button" class="b2" data-go="'+esc(cid)+'">← Tổng quan &amp; tài liệu</button></section>';
     return true
   }
   if(!c||c.hidden||!ids.length||!tab){
@@ -161,7 +161,7 @@ function shStudentHeader(id){
   if(!c)return;
   const {ids,slot,ma}=shClassState(cid);
   const picker=ids.length?'<select data-sv-class aria-label="Chọn lớp">'+ids.map(x=>'<option value="'+esc(x)+'"'+(x===ma?' selected':'')+'>Lớp '+esc(x)+'</option>').join("")+'</select>':
-    '<span class="sv-tag">Chưa được gán lớp</span>';
+    '<span class="sv-tag">Chưa tham gia lớp học</span>';
   head.innerHTML='<button type="button">← Không gian học tập</button><div><h1>'+esc(c.name)+'</h1>'+picker+'</div>';
   head.querySelector("button").onclick=()=>route("home");
   const sel=head.querySelector("select");
@@ -378,7 +378,7 @@ async function shStudentNotice(cid,m){
   const el=m.querySelector("[data-sv-notice]");
   if(!el)return;
   const {ma}=shClassState(cid);
-  if(!ma){el.textContent="Bạn chưa được gán lớp cho học phần này.";return}
+  if(!ma){el.textContent="Chưa tham gia lớp học";return}
   if(typeof DYN_FS==="undefined"||!DYN_FS){el.textContent="Mở bảng tin để xem thông báo của lớp.";return}
   const q=DYN_FS.collection("pnl_tin").where("maLop","==",ma);
   try{
