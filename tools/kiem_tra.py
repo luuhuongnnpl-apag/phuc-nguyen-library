@@ -156,16 +156,32 @@ def chay_trinh_duyet(loi, ghi_chu):
         # Kiểm tra khung sinh viên với phiên giả, chỉ tải tài nguyên máy chủ cục bộ.
         sv = b.new_page()
         sv.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base + "/") else r.abort())
+        # Cùng một tài khoản thử cho cả trang học phần và trang lớp nhúng.
+        sv.add_init_script("""(() => {
+          const data={
+            'pnl_phien/test':{mssv:'TEST'},
+            'pnl_tk/TEST':{hoTen:'PNL Test',lop:['A','B'],hpBoSung:['luat-dat-dai']},
+            'pnl_dg_lop/A':{hps:['luat-dan-su','ky-nang-tu-van-phap-luat-dan-su']},
+            'pnl_dg_lop/B':{hps:['luat-dan-su']}
+          };
+          const empty={where:()=>empty,get:async()=>({docs:[]})};
+          window.testDB={doc:path=>({get:async()=>({exists:!!data[path],data:()=>data[path]})}),collection:()=>empty};
+          if(location.pathname.endsWith('/lop/')){
+            localStorage.setItem('pnl-lop-sv',JSON.stringify({mssv:'TEST',uid:'test'}));
+            const user={uid:'test',isAnonymous:true};
+            window.firebase={initializeApp(){},firestore:()=>window.testDB,
+              auth:()=>({currentUser:user,onAuthStateChanged:cb=>cb(user)})};
+          }
+        })()""")
         sv.goto(base + "/index.html")
         sv.wait_for_function("typeof shAssigned==='function' && typeof cur!=='undefined'")
         for width in (1366, 390):
             sv.set_viewport_size({"width": width, "height": 844})
-            sv.evaluate("""() => {
-              session={sv:true,code:'SV-TEST',han:'2099-12-31',courses:['luat-dan-su','luat-dat-dai'],
-                courseClasses:{'luat-dan-su':['A','B'],'luat-dat-dai':[]}};
+            sv.evaluate("""async () => {
+              session=await PNLHocPhan.refresh(window.testDB,{sv:true,code:'SV-TEST',han:'2099-12-31'},COURSES);
               route('home');
             }""")
-            assert sv.locator("#main .pnl-study-my button").count()==2, "Danh sách học phần sinh viên"
+            assert sv.locator("#main .pnl-study-my button").count()==3, "Danh sách học phần sinh viên"
             assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts").count()
             grid=sv.locator("#main .pnl-study-my>div")
             assert grid.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==(3 if width>860 else 1), "Sai số cột học phần"
@@ -190,13 +206,19 @@ def chay_trinh_duyet(loi, ghi_chu):
             sv.locator(menu+' [data-go="lop:luat-dan-su:diemdanh"]').click(timeout=5000)
             sv.locator("[data-sv-class]").select_option("B",timeout=5000)
             assert "lop=B#sv/diemdanh" in sv.locator("#main iframe").get_attribute("src"), "Sai lớp điểm danh"
+            sv.frame_locator("#main iframe").locator("main .scard h2").filter(has_text="· B").first.wait_for(timeout=9000)
+            sv.evaluate("route('home')")
+            sv.locator('#main .pnl-study-my [data-go="ky-nang-tu-van-phap-luat-dan-su"]').click(timeout=5000)
+            assert sv.locator("#svCourseHeader select").input_value()=="A"
+            assert sv.locator(menu+' [data-go^="lop:"]').count()==4
             sv.evaluate("route('luat-dat-dai')")
-            assert not sv.locator(menu+' [data-go^="lop:"]').count(), "Học liệu riêng hiện lớp"
+            assert sv.locator(menu+' [data-go^="lop:"]').count()==4
+            assert "chưa được gán lớp" in sv.locator(".sv-news").inner_text()
             sv.evaluate("route('lop:luat-dat-dai:diem')")
             assert not sv.locator("#main iframe").count(), "Môn không có lớp vẫn mở bảng điểm"
             sv.evaluate("session=null;route('home')")
         sv.close()
-        ghi_chu.append("Không gian sinh viên: danh sách, menu lớp, đổi lớp và học liệu riêng trên máy tính và điện thoại.")
+        ghi_chu.append("Phiên sinh viên thử: đồng bộ lớp, menu bốn mục, điểm danh lớp B, Kỹ năng tư vấn pháp luật dân sự lớp A, học liệu chưa gán lớp trên máy tính và điện thoại.")
         # Decode the real MP3, then use a 12-second seekable PCM fixture.
         # Python SimpleHTTPRequestHandler has no HTTP Range implementation.
         import io, wave

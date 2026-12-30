@@ -133,6 +133,10 @@ const shClassChoice=new Map();
 function shClassRoute(id,m){
   const [,cid,key]=id.split(":"), c=course(cid), ids=shClasses(cid);
   const tab=SH_CLASS_TABS.find(t=>t[0]===key);
+  if(shStudent()&&c&&!c.hidden&&tab&&!ids.length){
+    m.innerHTML='<section class="box sv-overview"><h2>'+esc(tab[1])+'</h2><p>Bạn chưa được gán lớp cho học phần này.</p><button type="button" class="b2" data-go="'+esc(cid)+'">← Tổng quan &amp; tài liệu</button></section>';
+    return true
+  }
   if(!c||c.hidden||!ids.length||!tab){
     m.innerHTML='<section class="box"><p class="empty">Không có lớp phù hợp. Hãy quay lại không gian học tập để kiểm tra quyền.</p><button class="b2" data-home>Trang chủ</button></section>';
     return true
@@ -156,8 +160,8 @@ function shStudentHeader(id){
   head.innerHTML="";
   if(!c)return;
   const {ids,slot,ma}=shClassState(cid);
-  const picker=ids.length>1?'<select data-sv-class aria-label="Chọn lớp">'+ids.map(x=>'<option value="'+esc(x)+'"'+(x===ma?' selected':'')+'>Lớp '+esc(x)+'</option>').join("")+'</select>':
-    '<span class="sv-tag">'+(ma?'Lớp '+esc(ma):session.courses?.includes(cid)?'Học liệu được cấp riêng':'Học liệu mở')+'</span>';
+  const picker=ids.length?'<select data-sv-class aria-label="Chọn lớp">'+ids.map(x=>'<option value="'+esc(x)+'"'+(x===ma?' selected':'')+'>Lớp '+esc(x)+'</option>').join("")+'</select>':
+    '<span class="sv-tag">Chưa được gán lớp</span>';
   head.innerHTML='<button type="button">← Không gian học tập</button><div><h1>'+esc(c.name)+'</h1>'+picker+'</div>';
   head.querySelector("button").onclick=()=>route("home");
   const sel=head.querySelector("select");
@@ -228,7 +232,7 @@ function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=s
   let h=`<button type="button" class="cat back" data-home>← ${shStudent()?"Không gian học tập":"Tất cả học phần"}</button>
     <div class="chd"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><b>${esc(c.name)}</b></div>
     ${it("home",cid,shSvg("folder"),"Tổng quan &amp; tài liệu")}
-    ${shClasses(cid).length?'<div class="nav-h">Lớp học</div>'+SH_CLASS_TABS.map(([k,t,ic])=>it("lop-"+k,"lop:"+cid+":"+k,shSvg(ic),esc(t))).join(""):""}
+    ${shStudent()?'<div class="nav-h">Lớp học</div>'+SH_CLASS_TABS.map(([k,t,ic])=>it("lop-"+k,"lop:"+cid+":"+k,shSvg(ic),esc(t))).join(""):""}
     <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>(shStudent()&&k==="daluu"?'<div class="nav-h">Tự ôn</div>':"")+it(k,k==="mindmap"&&!has&&ed?"qt:"+cid+":chuong":shTaskHref(cid,k),shSvg(shStudent()&&k==="tomtat"?"folder":ic),t,k==="mindmap"&&!has&&!ed,col[0])).join("");
   if(ed)h+=`<div class="nav-h">Quản trị học phần</div>${it("qt-chuong","qt:"+cid+":chuong","","🗺 Tóm tắt &amp; mind map")}${it("qt-nh","qt:"+cid+":nh","","❓ Ngân hàng câu hỏi")}${it("qt-lop","qt:"+cid+":lop","","🏫 Lớp &amp; kiểm tra định kỳ")}${shAdmin()?`<button type="button" class="cat ctask" data-editcourse="${esc(cid)}"><span class="nm">✎ Sửa học phần</span></button>`:""}`;
   nav.innerHTML=h;nav.classList.add("incourse");const an=document.getElementById("adminNav");if(an)an.hidden=true;
@@ -374,7 +378,8 @@ async function shStudentNotice(cid,m){
   const el=m.querySelector("[data-sv-notice]");
   if(!el)return;
   const {ma}=shClassState(cid);
-  if(!ma||typeof DYN_FS==="undefined"||!DYN_FS){el.textContent="Mở bảng tin để xem thông báo của lớp.";return}
+  if(!ma){el.textContent="Bạn chưa được gán lớp cho học phần này.";return}
+  if(typeof DYN_FS==="undefined"||!DYN_FS){el.textContent="Mở bảng tin để xem thông báo của lớp.";return}
   const q=DYN_FS.collection("pnl_tin").where("maLop","==",ma);
   try{
     let rows;
@@ -390,7 +395,7 @@ async function shStudentNotice(cid,m){
 }
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
   if(shStudent()){
-    const news=shClasses(c.id).length?'<section class="sv-news"><h3>Thông báo của lớp</h3><p data-sv-notice>Đang tải…</p><button type="button" data-go="lop:'+esc(c.id)+':baitap">'+shSvg("case")+'Bài tập &amp; bảng tin</button></section>':"";
+    const news='<section class="sv-news"><h3>Thông báo của lớp</h3><p data-sv-notice>Đang tải…</p><button type="button" data-go="lop:'+esc(c.id)+':baitap">'+shSvg("case")+'Bài tập &amp; bảng tin</button></section>';
     return '<section class="box sv-overview"><h2>Tổng quan &amp; tài liệu</h2>'+shDocsBlock(c.id,"")+news+'</section>'
   }
   const st=SH_STATUS[shCourseStatus(c)][0];
