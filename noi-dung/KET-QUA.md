@@ -1,11 +1,11 @@
-# Kết quả dựng nội dung — 21:52 30/12/2026
+# Kết quả dựng nội dung — 21:59 30/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
 ## Bước 2/2 — Chạy thử hiển thị: ĐẠT, web đã được cập nhật
 
 - Audio pipeline: kiểm thử duyệt nội dung và hash nguồn đạt.
-- Không gian sinh viên: danh sách, menu lớp, đổi lớp và học liệu riêng trên máy tính và điện thoại.
+- Phiên sinh viên thử: đồng bộ lớp, menu bốn mục, điểm danh lớp B, Kỹ năng tư vấn pháp luật dân sự lớp A, học liệu chưa gán lớp trên máy tính và điện thoại.
 - TTHNNL · Hai phiên mô phỏng máy tính và điện thoại đã khôi phục nhân vật, chặn ghi đè và bỏ lệnh thoát phòng cũ.
 - VPCC · 17 hồ sơ của 3 công chứng viên trên máy tính và điện thoại mô phỏng. Chặn nhận trùng và khôi phục hồ sơ 11.
 - VPCC · Ô tô 03 đạt 26 bước ở 1366 và 390 px, tải lại bước 8, dự thảo, ký, kế toán, lưu trữ, +55/−75 EXP và luyện lại.
@@ -16,9 +16,8 @@
 ## Cảnh báo về file bị sửa
 
     Lần đẩy này sửa cả file ngoài noi-dung/ (chỉ Claude hoặc giảng viên được sửa các file này):
-      - assets/pnl-shell.css
       - assets/pnl-shell.js
       - index.html
       - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52774409013 · commit 1110050
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52775562633 · commit 27cb647
