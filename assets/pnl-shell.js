@@ -192,7 +192,7 @@ function shRoute(id,m){
   if(id==="qt-ma"){route("home");return true} /* 27/11/2026: bỏ mã lớp */
   if(id==="qt-dg"){m.innerHTML=shGuard()||`<section class="box"><h2 class="box-title">Quản trị kiểm tra định kỳ<span class="sp"></span><a class="b2 sm" href="danh-gia/#quan-tri" target="_blank" rel="noopener">Mở thẻ mới ↗</a></h2><iframe src="danh-gia/?nhung=1#quan-tri" title="Quản trị kiểm tra định kỳ" style="width:100%;height:calc(100vh - 220px);min-height:640px;border:1px solid var(--p-line);border-radius:6px"></iframe></section>`;shBindPage(m);return true}
   if(id==="qt-sl"){m.innerHTML=shGuard()||shBackupHTML();if(shAdmin())shBackupBind(m);else shBindPage(m);return true}
-  const c=course(id);if(c){m.innerHTML=shCourseHTML(c);shBindPage(m);return true}
+  const c=course(id);if(c){m.innerHTML=shCourseHTML(c);shBindPage(m);if(shStudent())shStudentNotice(c.id,m);return true}
   return false}
 function shGuard(){return shAdmin()?"":`<section class="box"><h2 class="box-title">Dành cho quản trị</h2><p class="empty">Đăng nhập Google bằng tài khoản quản trị để dùng chức năng này.</p><div class="page-tools"><button type="button" class="hl" data-glogin>Đăng nhập Google</button><button type="button" data-home>Về trang chủ</button></div></section>`}
 function shCrumbs(parts){return `<div class="crumbs"><a class="home-link" data-home>${SH_HOME_IC}Trang chủ</a>${parts.map((p,i)=>`<span>/</span>`+(i===parts.length-1||!p[1]?`<span>${esc(p[0])}</span>`:`<a data-go="${esc(p[1])}">${esc(p[0])}</a>`)).join("")}</div>`}
@@ -203,7 +203,7 @@ function shWho(){const w=document.getElementById("who"),act=document.getElementB
   w.textContent=adm?"Quản trị · "+((fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.email)||""):acc?(acc.gv?"Giảng viên · ":"Sinh viên · ")+(acc.label||""):"";
   act.querySelectorAll("[data-dyn]").forEach(x=>x.remove());
   /* tài khoản lớp (sinh viên) / giảng viên: nút Quản trị mở không gian của mình ở lop/; Đăng xuất hủy phiên ở trang Lớp học rồi quay về */
-  if(acc){w.insertAdjacentHTML("afterend",'<a class="tbtn hl" data-dyn href="lop/'+(acc.gv?"#home":"#sv")+'" style="text-decoration:none">'+(acc.gv?"Quản trị":"Bảng điều khiển")+'</a><a class="tbtn" data-dyn href="lop/?out=1" style="text-decoration:none">Đăng xuất</a>');return}
+  if(acc){w.insertAdjacentHTML("afterend",'<a class="tbtn hl" data-dyn href="lop/'+(acc.gv?"#home":"#sv")+'" style="text-decoration:none">Quản trị</a><a class="tbtn" data-dyn href="lop/?out=1" style="text-decoration:none">Đăng xuất</a>');return}
   w.insertAdjacentHTML("afterend",adm?'<a class="tbtn hl" data-dyn href="lop/#home" style="text-decoration:none">Quản trị</a><button type="button" class="tbtn" data-dyn data-out>Đăng xuất</button>':'<button type="button" class="tbtn hl" data-dyn data-in>Đăng nhập</button>');
   act.querySelectorAll("[data-in]").forEach(b=>b.onclick=shLoginDlg);
   act.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>shLogout())}
@@ -229,7 +229,7 @@ function shCourseNav(nav,cid){const c=course(cid)||{id:cid,name:cid};const has=s
     <div class="chd"><span class="dot" style="background:${esc(c.c||"#1d5677")}"></span><b>${esc(c.name)}</b></div>
     ${it("home",cid,shSvg("folder"),"Tổng quan &amp; tài liệu")}
     ${shClasses(cid).length?'<div class="nav-h">Lớp học</div>'+SH_CLASS_TABS.map(([k,t,ic])=>it("lop-"+k,"lop:"+cid+":"+k,shSvg(ic),esc(t))).join(""):""}
-    <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>(shStudent()&&k==="daluu"?'<div class="nav-h">Tự ôn</div>':"")+it(k,k==="mindmap"&&!has&&ed?"qt:"+cid+":chuong":shTaskHref(cid,k),shSvg(ic),t,k==="mindmap"&&!has&&!ed,col[0])).join("");
+    <div class="nav-h">Nội dung học tập</div>`+shTasks(cid).map(([k,t,,col,ic])=>(shStudent()&&k==="daluu"?'<div class="nav-h">Tự ôn</div>':"")+it(k,k==="mindmap"&&!has&&ed?"qt:"+cid+":chuong":shTaskHref(cid,k),shSvg(shStudent()&&k==="tomtat"?"folder":ic),t,k==="mindmap"&&!has&&!ed,col[0])).join("");
   if(ed)h+=`<div class="nav-h">Quản trị học phần</div>${it("qt-chuong","qt:"+cid+":chuong","","🗺 Tóm tắt &amp; mind map")}${it("qt-nh","qt:"+cid+":nh","","❓ Ngân hàng câu hỏi")}${it("qt-lop","qt:"+cid+":lop","","🏫 Lớp &amp; kiểm tra định kỳ")}${shAdmin()?`<button type="button" class="cat ctask" data-editcourse="${esc(cid)}"><span class="nm">✎ Sửa học phần</span></button>`:""}`;
   nav.innerHTML=h;nav.classList.add("incourse");const an=document.getElementById("adminNav");if(an)an.hidden=true;
   shBindNav();nav.querySelectorAll("[data-editcourse]").forEach(b=>b.onclick=()=>shCourseDlg(SH.hp[b.dataset.editcourse]||null,b.dataset.editcourse))}
@@ -369,9 +369,28 @@ const SH_CBLK=["chapters","docs"];
 /* điện thoại: thanh bên bị ẩn → trang học phần hiện danh sách Nội dung học tập (máy tính dùng thanh bên) */
 function shMobList(cid){const has=shHasMaps(cid),ed=shEdit(cid);return `<div class="mlist only-mob"><div class="grp-title">Nội dung học tập</div>${shTasks(cid).map(([k,t,sub,col,ic])=>{const off=k==="mindmap"&&!has&&!ed;
   return `<button type="button" class="mrow${off?" off":""}" ${off?"disabled":`data-go="${k==="mindmap"&&!has?"qt:"+cid+":chuong":shTaskHref(cid,k)}"`} style="--c1:${col[0]}"><span class="tic">${shSvg(ic)}</span><span class="nm"><b>${t}</b><small>${off?"Đang biên soạn":sub}</small></span><span class="go">›</span></button>`}).join("")}</div>`}
+// Chỉ đọc thông báo thuộc lớp đang chọn. Không đánh dấu đã xem trên bảng tin.
+async function shStudentNotice(cid,m){
+  const el=m.querySelector("[data-sv-notice]");
+  if(!el)return;
+  const {ma}=shClassState(cid);
+  if(!ma||typeof DYN_FS==="undefined"||!DYN_FS){el.textContent="Mở bảng tin để xem thông báo của lớp.";return}
+  const q=DYN_FS.collection("pnl_tin").where("maLop","==",ma);
+  try{
+    let rows;
+    try{rows=(await q.orderBy("luc","desc").limit(1).get()).docs}
+    catch(e){
+      if(e.code!=="failed-precondition")throw e;
+      rows=(await q.get()).docs.sort((a,b)=>(b.data().luc?.seconds||0)-(a.data().luc?.seconds||0))
+    }
+    const item=rows[0]?.data();
+    if(item&&item.maLop!==ma)return;
+    el.textContent=item?[item.tieuDe,item.noiDung].filter(Boolean).join(" · "):"Chưa có thông báo nào."
+  }catch(e){el.textContent="Mở bảng tin để xem thông báo của lớp."}
+}
 function shCourseHTML(c){const adm=shEdit(c.id),own=shAdmin();const has=shHasMaps(c.id);
   if(shStudent()){
-    const news=shClasses(c.id).length?'<section class="sv-news"><h3>Thông báo của lớp</h3><button type="button" class="b2" data-go="lop:'+esc(c.id)+':baitap">Bài tập &amp; bảng tin →</button></section>':"";
+    const news=shClasses(c.id).length?'<section class="sv-news"><h3>Thông báo của lớp</h3><p data-sv-notice>Đang tải…</p><button type="button" data-go="lop:'+esc(c.id)+':baitap">'+shSvg("case")+'Bài tập &amp; bảng tin</button></section>':"";
     return '<section class="box sv-overview"><h2>Tổng quan &amp; tài liệu</h2>'+shDocsBlock(c.id,"")+news+'</section>'
   }
   const st=SH_STATUS[shCourseStatus(c)][0];
@@ -393,6 +412,10 @@ function shDocsBlock(cid,fid){const adm=shEdit(cid);
   const docs=SH.docs.filter(d=>d.course===cid&&(d.folder||"")===fid).sort((a,b)=>String(b.added||"").localeCompare(String(a.added||"")));
   const folders=kids.map(f=>{const n=SH.docs.filter(d=>d.folder===f.id).length;return `<div class="card-wrap" data-fid="${esc(f.id)}"><button type="button" class="card" data-go="tm:${esc(f.id)}" style="--c1:#2e5c8a;--c2:#4f86b8"><span class="cv">${shSvg("folder")}</span><span class="nm">${esc(f.name)}<small>${n} tài liệu</small></span></button>${adm?`<span class="ftools"><button type="button" title="Đổi tên" data-renfolder="${esc(f.id)}">✎</button><button type="button" title="Xóa thư mục" data-delfolder="${esc(f.id)}">🗑</button></span>`:""}</div>`}).join("");
   docs.sort((a,b)=>(a.order??1e9)-(b.order??1e9)||String(b.added||"").localeCompare(String(a.added||"")));
+  if(!fid&&shStudent()){
+    const links=docs.map(d=>'<button type="button" data-open="'+esc(d.id)+'">'+esc(shFmt(d)[0])+' · '+esc(d.title)+(d.note?'<small>'+esc(d.note)+'</small>':'')+'</button>').join("");
+    return '<section class="sv-docs"><h3>Tài liệu, giáo trình</h3>'+(folders?'<div class="cards">'+folders+'</div>':'')+(links||(!folders?'<p>'+(SH.loaded?'Chưa có tài liệu.':'Đang tải…')+'</p>':''))+'</section>'
+  }
   if(!folders&&!docs.length&&!adm)return `<div class="grp-title">Tài liệu, giáo trình</div><p class="empty">${SH.loaded?"Giảng viên chưa đưa tài liệu lên mục này.":"Đang tải…"}</p>`;
   return `<div class="${shAdmin()?"dropz":""}" data-dropz="${esc(cid)}|${esc(fid)}"><div class="grp-title">${fid?"Nội dung thư mục":"Tài liệu, giáo trình"}</div>${folders||adm?`<div class="cards" style="margin-bottom:14px">${folders}${adm?`<button type="button" class="add-card" data-newfolder="${esc(cid)}|${esc(fid)}">＋ Thư mục mới</button><button type="button" class="add-card" data-adddoc="${esc(cid)}|${esc(fid)}">⤒ Thêm tài liệu${fid?" vào đây":""}</button>`:""}</div>`:""}
     ${docs.length?shDocTable(docs):folders?"":`<p class="empty">Chưa có tài liệu.</p>`}${shAdmin()?'<p class="drophint">Kéo tệp từ máy tính thả vào khung này để tải lên.</p>':""}</div>`}

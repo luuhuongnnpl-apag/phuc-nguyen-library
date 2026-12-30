@@ -167,13 +167,20 @@ def chay_trinh_duyet(loi, ghi_chu):
             }""")
             assert sv.locator("#main .pnl-study-my button").count()==2, "Danh sách học phần sinh viên"
             assert not sv.locator("#main .pnl-resume,#main .pnl-study-shortcuts").count()
+            grid=sv.locator("#main .pnl-study-my>div")
+            assert grid.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==(3 if width>860 else 1), "Sai số cột học phần"
             assert sv.locator("#main .searchbar").is_visible(), "Thiếu thanh tìm kiếm"
             for block in ("hocphan","tailieu","audio","lienket","huongdan"):
                 assert sv.locator(f'#layout [data-blk="{block}"] .box').first.is_visible(), f"Khung bị ẩn: {block}"
             assert sv.locator('#catNav [data-go="luat-dan-su"]').count(), "Thiếu danh mục học phần"
             sv.locator('#main .pnl-study-my [data-go="luat-dan-su"]').click(timeout=5000)
             assert sv.locator("#svCourseHeader select").is_visible(), "Chưa chọn được lớp trong tổng quan"
-            assert sv.locator(".sv-overview").is_visible()
+            assert sv.locator(".sv-overview .sv-docs").is_visible()
+            assert sv.locator(".sv-overview .sv-news").is_visible()
+            assert sv.locator("#svCourseHeader h1").inner_text()=="Luật Dân sự"
+            assert not sv.locator("#app .hero").is_visible()
+            if width>860:
+                assert sv.locator("#catNav").bounding_box()["x"] < sv.locator(".sv-overview").bounding_box()["x"]
             sv.locator("#svCourseHeader select").select_option("A",timeout=5000)
             menu = "#catNav" if width > 860 else "#mobileNav .mobile-course-list"
             if width <= 860:
