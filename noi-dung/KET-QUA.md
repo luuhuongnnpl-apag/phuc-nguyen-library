@@ -1,4 +1,4 @@
-# Kết quả dựng nội dung — 21:59 30/12/2026
+# Kết quả dựng nội dung — 22:02 30/12/2026
 
 **Bước 1/2 (đọc nội dung): ĐẠT.** Bước 2 (chạy thử hiển thị) xem ở mục cuối file này.
 
@@ -20,4 +20,4 @@
       - index.html
       - tools/kiem_tra.py
 
-Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52775562633 · commit 27cb647
+Lần chạy: https://github.com/luuhuongnnpl-apag/phuc-nguyen-library/actions/runs/52776114761 · commit 53d3370
